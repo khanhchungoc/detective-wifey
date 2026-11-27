@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import {
-  IoChevronBack,
+  IoChevronForward,
   IoDocumentsOutline,
   IoGitBranchOutline,
   IoGridOutline,
@@ -1250,21 +1250,11 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
             </span>
           </button>
 
-          {/* Split Floating Bottom Bar: Back (Left) & Tactical Actions (Right) */}
+          {/* Split Floating Bottom Bar: Tactical Actions (Left) & Back (Right) */}
           <div
             className="corkboard-control-dock pointer-events-none absolute inset-x-3 z-20 flex items-center justify-between gap-2"
             style={{ bottom: 'max(14px, var(--phone-system-bottom, 18px))' }}
           >
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Đóng sổ tay của vợ"
-              title="Quay lại màn hình chính"
-              className="pointer-events-auto relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md hover:bg-slate-800 active:scale-95 transition-all cursor-pointer after:absolute after:-inset-1 after:content-['']"
-            >
-              <IoChevronBack className="h-4 w-4" aria-hidden="true" />
-            </button>
-
             <div className="pointer-events-auto flex items-center gap-1 rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md">
               <button
                 type="button"
@@ -1287,6 +1277,16 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
                 </span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Đóng sổ tay của vợ"
+              title="Quay lại màn hình chính"
+              className="pointer-events-auto relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md hover:bg-slate-800 active:scale-95 transition-all cursor-pointer after:absolute after:-inset-1 after:content-['']"
+            >
+              <IoChevronForward className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
 
           {/* Undo Notification Banner */}

@@ -21,7 +21,7 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
 
 ### Acceptance Criteria
 
-1. Tapping the "Đối chất" action button from the Wife's Detective Notebook top bar opens the Anytime Confrontation stage as a full-screen modal overlay (`z-index: 80`).
+1. Tapping the "Đối chất" action button from the Wife's Detective Notebook split bottom control bar (bottom-left) opens the Anytime Confrontation stage as a full-screen modal overlay (`z-index: 80`).
 2. Opening confrontation automatically evaluates the player's active corkboard Knowledge Graph state (verified edges between clues, bridge identifiers, and unmasked suspects) against `caseConfig.groundTruth` without requiring manual card slotting or drag-and-drop submission.
 3. **Suspect Selection & Dynamic Disguise Unmasking (Giai đoạn chọn nghi phạm & Lột trần vỏ bọc)**:
    - When launching confrontation, Step 1 presents the suspect selection tray (`"Chọn nghi phạm"`) displaying Polaroid cards for candidates present on the active corkboard.

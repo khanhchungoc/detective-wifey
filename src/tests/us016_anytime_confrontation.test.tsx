@@ -1,6 +1,7 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import {
   evaluateConfrontation,
   calculateConfrontationPreflight,
@@ -513,7 +514,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   });
 
   describe('WifeNotebookModal Dock Confrontation Button', () => {
-    it('AC 1: Renders full-bleed corkboard with floating stats overlay and split bottom dock (Back + Xếp gọn + Đối chất)', () => {
+    it('AC 1: Renders full-bleed corkboard with floating stats overlay and split bottom dock (Xếp gọn + Đối chất on left, right-arrow Back on right)', () => {
       const html = renderToStaticMarkup(
         <WifeNotebookModal
           caseTitle="Cơn ghen lúc nửa đêm"
@@ -531,6 +532,21 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('notebook-wood-frame');
       expect(html).toContain('Xếp gọn');
       expect(html).toContain('Đối chất');
+
+      const dockHtml = html.slice(html.indexOf('corkboard-control-dock'));
+      const arrangeIndex = dockHtml.indexOf('Xếp gọn');
+      const confrontIndex = dockHtml.indexOf('Đối chất');
+      const backIndex = dockHtml.indexOf('Đóng sổ tay của vợ');
+
+      expect(arrangeIndex).toBeGreaterThan(-1);
+      expect(confrontIndex).toBeGreaterThan(arrangeIndex);
+      expect(backIndex).toBeGreaterThan(confrontIndex);
+
+      const backButtonHtml = dockHtml.slice(backIndex);
+      const forwardIconSvg = renderToStaticMarkup(<IoChevronForward className="h-4 w-4" aria-hidden="true" />);
+      const backIconSvg = renderToStaticMarkup(<IoChevronBack className="h-4 w-4" aria-hidden="true" />);
+      expect(backButtonHtml).toContain(forwardIconSvg);
+      expect(backButtonHtml).not.toContain(backIconSvg);
     });
   });
 

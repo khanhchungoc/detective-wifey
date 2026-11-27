@@ -24,7 +24,7 @@
 ```
 
 - **Top Bar Surface**: Darkroom Slate Header (`#090C10` - `#111722`) with `#F1F5F9` text and forensic status indicators.
-- **[Back] Button**: Closes the Notebook and returns to the active virtual app or OS home screen.
+- **[Back] Button**: Positioned on the bottom-right of the split floating dock with a right-pointing arrow (`IoChevronForward`); closes the Notebook and returns to the active virtual app or OS home screen.
 - **[Radar: MiniMap]**: Compact floating radar indicator (44px × 44px) showing the player's current viewport relative to the overall 2D canvas boundary (1200px × 1200px virtual canvas).
 - **Segmented Tabs**:
   - `[Tab: BangNoiDay]`: Interactive 2D Node Canvas.
@@ -225,7 +225,7 @@
 
 | Wireframe Token | Canonical Ionicons Component | Purpose |
 |---|---|---|
-| `[Back]` | `IoChevronBack` | Close notebook and return to virtual app/launcher |
+| `[Back]` | `IoChevronForward` | Close notebook (bottom-right, pointing right) and return to virtual app/launcher |
 | `[Radar: MiniMap]` | `IoScanOutline` | Visual viewport radar & canvas overview |
 | `[Mask]` | `IoGlassesOutline` | Disguised contact alias node |
 | `[Phone]` | `IoCallOutline` | Phone number identifier bridge node |
