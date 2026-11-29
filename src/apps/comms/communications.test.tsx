@@ -61,6 +61,13 @@ describe('Phone and Messages contracts', () => {
     expect(searchThreads(data.threads, '  ĐẶT PHÒNG ')).toHaveLength(1);
     expect(searchThreads(data.threads, 'missing')).toHaveLength(0);
   });
+  it('allows a saved contact with no SMS thread (blank history)', () => {
+    const blank = { ...payload, threads: [] };
+    const data = readAppData(blank);
+    expect(data.contacts).toHaveLength(1);
+    expect(matchThread(data.contacts[0], data.threads)).toBeUndefined();
+    expect(() => renderToStaticMarkup(createElement(CommsApp, props({ phone: blank })))).not.toThrow();
+  });
   it('handles malformed optional payloads without throwing', () => {
     expect(readAppData(null)).toEqual({ calls: [], contacts: [], threads: [] });
     expect(readAppData({ calls: [null, 3], threads: 'invalid' }).calls).toEqual([]);

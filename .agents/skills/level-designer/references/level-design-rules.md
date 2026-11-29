@@ -20,6 +20,7 @@
   - ❌ **Cấm**: *"Tối nay vợ có kiểm tra máy không anh?"*, *"Chiếc váy ren đỏ hôm trước anh mua đẹp lắm á"*, *"Tháng này anh gửi tiêu vặt rồi nhé bé cưng"*.
   - ✅ **Chuẩn**: Nhân vật trò chuyện tự nhiên, dùng tiếng lóng, tiếng lóng công sở, hoặc ẩn ý đời thường:
     - Đối chiếu tiêu chí lời thoại và dấu vết tại [phương pháp, mục 3](story-first-design.md#3-kết-nối-rất-tinh-tế-nhưng-có-thể-kiểm-chứng).
+- **Phép thử đọc độc lập cho luồng vỏ bọc**: Đọc riêng luồng chat của vỏ bọc, nó phải trông như hội thoại bình thường của đúng nhân vật được ngụy trang (đồng nghiệp bàn việc, thợ hẹn lịch...). Cấm emoji tình cảm (🥹 😔 ❤️), ẩn ý ái muội, chi tiết tả không gian hẹn hò (như "tầng 2 cho yên tĩnh"). Mỗi chỗ lỡ lời chỉ có nghĩa khi đối chiếu với bản ghi ở app khác (ví dụ "tròn 1 tháng" chỉ rõ nghĩa khi thấy thiệp "15/09 - 15/10").
 
 ### 1.2. Quy tắc Thông báo Mồi nhử (Notification Hook Invariant)
 - **Thông báo đẩy (Notification Toast) chỉ được tạo điểm khả nghi / kích thích tò mò, KHÔNG BAO GIỜ được tiết lộ chân tướng hoặc số tiền / nội dung nhạy cảm**:
@@ -27,6 +28,7 @@
   - ✅ **Chuẩn**: Thông báo giữ nguyên sự mơ hồ:
     - `banking • Biến động số dư`: *"Biến động số dư: -15.000.000 đ. Nhấn để xem chi tiết giao dịch."* (Buộc người chơi phải mở `banking` để điều tra người nhận).
     - `internet-messaging • Vừa xong`: *"Người liên hệ: Mai mình gửi lại nhé."* (Cần đọc ngữ cảnh trước đó để biết đang nhắc tới việc gì).
+- **Luồng manh mối không đứng đầu danh sách**: Tin khởi phát thường là tin mới nhất, nên đặt thêm hoạt động đời thường sau nó và trước giờ kiểm tra máy (nhóm tắt thông báo, tin dịch vụ) để luồng manh mối không nằm trên cùng hộp thư. Không gắn số chưa đọc, ghim hay màu nổi bật cho luồng manh mối.
 
 ### 1.3. Mô hình "Tam giác Bằng chứng Gián tiếp" (Cross-App Forensic Triangle)
 Một kết luận bắt ghen chuẩn mực bắt buộc phải được ghép từ **ít nhất 3 mảnh ghép gián tiếp** phân bổ ở các ứng dụng khác nhau:
@@ -45,7 +47,7 @@ Chọn nguồn theo [phương pháp truyện trước ứng dụng](story-first-
 - Ngân hàng chỉ hiển thị tên tài khoản pháp lý (ví dụ: `Nguyen Thi Thu Huong`). Người chơi phải tự đối chiếu với danh bạ, email, hoặc kênh chat công ty để nhận ra đây chính là "Hương Đồng Nghiệp".
 
 ### 1.6. Quy tắc Đồ thị Tri thức & Bóc trần Danh tính Gián tiếp (Zero-Spoiler Knowledge Graph Invariant)
-- **Tách biệt Alias và Suspect**: Nhân vật ngụy trang ban đầu (như *"Anh Tuấn Thợ Điện"*) phải là một `AliasNode` (`isInitialDisguise: true`), KHÔNG ĐƯỢC gán sẵn liên kết trực tiếp tới `SuspectNode` (`suspect_huong`).
+- **Tách biệt Alias và Suspect**: Nhân vật ngụy trang ban đầu (như *"Khoa BE"*) phải là một `AliasNode` (`isInitialDisguise: true`), KHÔNG ĐƯỢC gán sẵn liên kết trực tiếp tới `SuspectNode` (`suspect_huong`).
 - **Cầu nối Độc lập Bắt buộc (`BridgeNode`)**: Người chơi bắt buộc phải thu thập và nối qua ít nhất một mã định danh khách quan (số điện thoại đầy đủ trong danh bạ / đơn hàng, tên tài khoản pháp lý không dấu) thì hệ thống mới kích hoạt bóc trần danh tính (`bridges_identity`).
 - **Mâu thuẫn Ngoại phạm Cặp đôi (`Contradiction Edge`)**: Mọi bằng chứng nói dối ngoại phạm phải có 2 nút đối lập cùng mốc thời gian (ví dụ: Tin nhắn Zola khai *"vẫn đang họp công ty"* lúc 20:46 <-> Biên lai Bank quẹt thẻ quán ăn lúc 20:48) được nối bằng cạnh `contradicts_alibi`.
 
@@ -53,9 +55,10 @@ Chọn nguồn theo [phương pháp truyện trước ứng dụng](story-first-
 - **Hệ điều hành dùng chung danh bạ duy nhất (Single Unified Phonebook)**:
   - Trên điện thoại thực tế, `phone` (Danh bạ & Cuộc gọi), `messages` (SMS) và ứng dụng OTT của bên thứ ba (`internet-messaging` / Zola) **đều đồng bộ từ cùng một danh bạ hệ điều hành**.
   - **Không thể đặt tên alias khác nhau cho cùng một số điện thoại giữa các app**: Nếu số điện thoại `0988456234` được lưu trong Danh bạ là *"Anh Tuấn Thợ Điện"*, thì trong ứng dụng SMS và Zola số này BẮT BUỘC phải mang cùng một tên hiển thị *"Anh Tuấn Thợ Điện"*.
+  - **Luồng SMS theo liên hệ là tùy chọn**: Liên hệ trong danh bạ có thể không có luồng SMS (để trống). Ghi rõ trong `level-XX-phone-data.md` liên hệ nào có luồng SMS để dev không tự thêm hoặc xóa.
   - **Liên kết đồ thị thống nhất (Unified Alias Mapping)**: Bất kỳ bản ghi nào (SMS, Zola chat, Nhật ký cuộc gọi) xuất phát từ cùng một số điện thoại được ngụy trang đều đại diện cho cùng một vỏ bọc (`node_alias_tuan`), và việc người chơi ghim vỏ bọc từ SMS hay Zola đều có giá trị tương đương khi nối tới cầu nối số điện thoại (`BridgeNode`).
 - **Nhất quán Khẩu khí & Persona của Vỏ bọc (Disguise Persona Alignment)**:
-  - Khi người chồng cố tình lưu tên bồ nhí thành một vỏ bọc (ví dụ: "Anh Tuấn Thợ Điện" hoặc "Thợ Điện Minh Tuấn"), nếu người đó nhắn tin qua SMS hay Zola, nội dung tin nhắn và văn phong trao đổi phải phản ánh chân thực nhân vật thực sự đằng sau (hoặc giải thích được logic tại sao có tin nhắn đó). Tuyệt đối không để xảy ra lỗi tự mâu thuẫn đại từ trong cùng một câu (ví dụ: gọi đối phương là `"Anh Tuấn ơi"` nhưng lại xưng `"giúp anh nhé"`).
+  - Khi người chồng cố tình lưu tên bồ nhí thành một vỏ bọc (ví dụ: "Khoa BE" cho một người tình nữ), nếu người đó nhắn tin qua SMS hay Zola, nội dung tin nhắn và văn phong trao đổi phải phản ánh chân thực nhân vật thực sự đằng sau (hoặc giải thích được logic tại sao có tin nhắn đó). Tuyệt đối không để xảy ra lỗi tự mâu thuẫn đại từ trong cùng một câu (ví dụ: gọi đối phương là `"Anh Tuấn ơi"` nhưng lại xưng `"giúp anh nhé"`).
 
 ---
 
@@ -94,7 +97,7 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
   - Các mỏ neo thực tế của người vợ (tuổi, size quần áo/giày dép, món ăn dị ứng, địa chỉ nhà chung, ngày kỷ niệm cưới) được định nghĩa trong `husband-profile.md` để người chơi có cơ sở khách quan phát hiện món quà/đơn hàng không dành cho vợ.
   - Dàn nhân vật cố định (Vợ, Mẹ ruột, Bạn thân, Sếp) giữ nguyên nhân khẩu học và cách xưng hô xuyên suốt các màn; chiêu trò che giấu của chồng nâng cấp dần từ Màn 1 đến Màn 3.
 - Các chiêu trò ngụy trang điển hình:
-  - Đặt tên danh bạ bồ nhí là thợ sửa chữa, sếp, tổng đài, đồng nghiệp.
+  - Đặt tên danh bạ bồ nhí là thợ sửa chữa, sếp, tổng đài, đồng nghiệp. Vỏ bọc của thủ phạm phải là loại liên hệ nhạt, đại từ xưng hô tự nhiên với người thật phía sau (ví dụ đồng nghiệp nam trẻ "Khoa BE" xưng `em` - `anh` che cho người tình nữ). Không dùng meme ai cũng biết (như "Anh Tuấn Thợ Điện") làm vỏ bọc thủ phạm: người chơi đoán ra ngay. Meme chỉ dùng làm bẫy nghi ngờ vô tội.
   - Dùng lời nhắn chuyển khoản ngân hàng 1.000đ, 2.000đ để nhắn tin khi bị chặn.
   - Lập "Quỹ đen" trong ví con, tài khoản phụ ngân hàng.
   - Mượn cớ "đặt hàng hộ đồng nghiệp để áp mã Freeship Extra".
@@ -168,7 +171,8 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - Bẫy nghi ngờ phải xuất phát từ hành vi giấu diếm thật nhưng có lý do vô tội hoặc bất ngờ:
      - Chồng lén chuyển tiền hàng tháng vào quỹ bí mật -> Thực chất là tiết kiệm mua nhẫn kim cương kỷ niệm ngày cưới cho vợ (`CLUE-BANK-04`).
      - Chồng đặt mua robot hút bụi giao về nhà mẹ đẻ -> Mua quà mừng thọ mẹ (`CLUE-POSH-03`).
-2. **Lời Roasting Khi Vợ Ghen Nhầm (`overJealousRoast`)**:
+2. **Khoảnh khắc trông có tội**: Mỗi bẫy nghi ngờ có ít nhất một bản ghi trông đáng ngờ trong cùng khung giờ vụ án (tin nhắn "e đợi a nãy giờ", chuyển khoản lúc tối, bản xem trước bị cắt, đơn quà người nhận nữ) và một bản ghi giải oan đọc được trước đối chất, ở luồng hoặc app khác. Nội dung chuyển khoản do chồng gõ giữ chung chung ("CK", "Coc") để người chơi phải đọc chat.
+3. **Lời Roasting Khi Vợ Ghen Nhầm (`overJealousRoast`)**:
    - Khi người chơi cáo buộc nhầm người vô tội, trò chơi phải đưa ra câu chọc quê hài hước, phản ánh sự xấu hổ của người vợ vì ghen bóng ghen gió.
 
 ---

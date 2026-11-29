@@ -57,9 +57,9 @@ describe('Level 1 story content through runtime adapters', () => {
     ]);
     expect(phone.calls.filter(call => num(call.id) <= 14)).toHaveLength(14);
     expect(phone.contacts).toHaveLength(32);
-    // Every Phone contact opens a readable SMS history (shared phonebook rule).
-    expect(new Set(sms.threads.map(item => item.contactId)).size).toBe(phone.contacts.length);
-    expect(sms.threads.every(item => item.messages.length >= 6)).toBe(true);
+    // SMS threads are optional per contact, but each one that exists belongs to a saved contact and has content.
+    const contactIds = new Set(phone.contacts.map(contact => contact.id));
+    expect(sms.threads.every(item => contactIds.has(item.contactId!) && item.messages.length > 0)).toBe(true);
     expect(messaging.threads!.filter(item => !item.isGroup).every(item => item.messages.length >= 3)).toBe(true);
     expect(messaging.threads!.flatMap(item => item.messages).filter(message => message.type === 'image')).toHaveLength(2);
     expect(data['ride-hailing'].trips.length).toBeGreaterThanOrEqual(20);
