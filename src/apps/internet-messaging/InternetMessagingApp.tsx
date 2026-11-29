@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { readMessagingData } from './data';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
@@ -14,6 +15,12 @@ import { MessagingDiscoverView } from './components/MessagingDiscoverView';
 import { MessagingTimelineView } from './components/MessagingTimelineView';
 import { MessagingMyDocumentsView } from './components/MessagingMyDocumentsView';
 import { MessagingThread, MessagingContact, MessagingCloudDocument } from './types';
+import { ContactAvatarPhotoPreview, type AvatarPreviewTarget } from '../../shared/ui/ContactAvatar';
+import {
+  FullscreenImageViewer,
+  measureImageOriginDelta,
+  type ImageOriginDelta,
+} from '../../shared/ui/FullscreenImageViewer';
 
 const DEFAULT_CONTACTS: MessagingContact[] = [
   {
@@ -107,9 +114,16 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
 
   const currentUser = messagingData.currentUser;
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<MessagingTab>('messages');
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [showCloudDrawer, setShowCloudDrawer] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<{
+    name: string;
+    avatarIndex?: number;
+    isGroup?: boolean;
+    originDelta: ImageOriginDelta | null;
+  } | null>(null);
   const detailLayerRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
   const swipeProgressRef = useRef(0);
@@ -244,12 +258,26 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
     onTagSuspect(suspectName, 'internet-messaging', source);
   };
 
+  const openAvatarPreview = useCallback((target: AvatarPreviewTarget) => {
+    setAvatarPreview({
+      name: target.name,
+      avatarIndex: target.avatarIndex,
+      isGroup: target.isGroup,
+      originDelta: measureImageOriginDelta(rootRef.current, target.originElement),
+    });
+  }, []);
+
   return (
     <div
-      className="flex flex-col h-full w-full bg-[#FFFFFF] text-[#0F172A] select-none font-sans overflow-hidden min-h-[44px]"
+      ref={rootRef}
+      className="relative flex flex-col h-full w-full bg-[#FFFFFF] text-[#0F172A] select-none font-sans overflow-hidden min-h-[44px]"
     >
       {/* Viewport Content */}
-      <div className="flex-1 flex flex-col min-h-0 relative overflow-hidden">
+      <div
+        className="flex-1 flex flex-col min-h-0 relative overflow-hidden"
+        inert={Boolean(avatarPreview)}
+        aria-hidden={Boolean(avatarPreview)}
+      >
         {/* Base Layer: Screens with Bottom Tab Bar (z-10 stacking context stays strictly behind z-20 detail views) */}
         <div
           style={{ backfaceVisibility: 'hidden' }}
@@ -275,6 +303,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
                   swipeProgressRef.current = 0;
                   setShowCloudDrawer(true);
                 }}
+                onPreviewAvatar={openAvatarPreview}
               />
             )}
 
@@ -284,6 +313,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
                 contacts={contacts}
                 onTagSuspect={handleTag}
                 onReturnHome={onReturnHome}
+                onPreviewAvatar={openAvatarPreview}
               />
             )}
 
@@ -350,6 +380,8 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
                 onTagSuspect={handleTag}
                 onSwipeProgress={handleDetailSwipeProgress}
                 onSwipeEnd={handleDetailSwipeEnd}
+                onPreviewAvatar={openAvatarPreview}
+                isAvatarPreviewOpen={Boolean(avatarPreview)}
               />
             ) : (
               <MessagingMyDocumentsView
@@ -364,6 +396,28 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
           </div>
         )}
       </div>
+
+      <AnimatePresence>
+        {avatarPreview && (
+          <FullscreenImageViewer
+            key={`avatar-${avatarPreview.name}-${avatarPreview.avatarIndex ?? 'auto'}`}
+            contentKey={`avatar-${avatarPreview.name}-${avatarPreview.avatarIndex ?? 'auto'}`}
+            title={avatarPreview.name}
+            backLabel="Quay lại"
+            backAriaLabel="Đóng ảnh đại diện"
+            onBack={() => setAvatarPreview(null)}
+            originDelta={avatarPreview.originDelta}
+            zIndexClassName="z-50"
+          >
+            <ContactAvatarPhotoPreview
+              name={avatarPreview.name}
+              avatarIndex={avatarPreview.avatarIndex}
+              isGroup={avatarPreview.isGroup}
+              className="w-full h-full"
+            />
+          </FullscreenImageViewer>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

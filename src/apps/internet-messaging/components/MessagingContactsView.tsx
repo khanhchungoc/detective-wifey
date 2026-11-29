@@ -4,7 +4,7 @@ import { IoBookOutline, IoChevronForward, IoPersonAddOutline, IoPersonOutline, I
 import { MessagingContact } from '../types';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
 import { StoryEvidenceTarget } from '../../../features/investigation';
-import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
+import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
 import type { EvidenceSource } from '../../../shared/contracts/evidence';
 import { contactEvidence } from '../contactEvidence';
 
@@ -13,12 +13,14 @@ interface MessagingContactsViewProps {
   contacts: MessagingContact[];
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
+  onPreviewAvatar?: (target: AvatarPreviewTarget) => void;
 }
 
 export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
   caseId,
   contacts,
   onTagSuspect,
+  onPreviewAvatar,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'friends' | 'oa'>('all');
@@ -156,7 +158,13 @@ export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
                     >
                       <div className="flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-all cursor-pointer min-h-[60px]">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <ContactAvatar name={contact.name} avatarIndex={contact.avatarIndex} size={40} />
+                          <ContactAvatarButton
+                            name={contact.name}
+                            avatarIndex={contact.avatarIndex}
+                            size={40}
+                            buttonClassName="-m-0.5"
+                            onPreview={onPreviewAvatar}
+                          />
                           <div className="min-w-0 flex-1">
                             <h4 className="text-ios-headline font-bold text-[#0F172A] truncate">
                               {contact.name}

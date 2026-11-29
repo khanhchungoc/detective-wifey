@@ -205,7 +205,9 @@ export function ControlCenter({
   return <>
     <button data-control-center-trigger type="button" aria-label="Mở trung tâm điều khiển"
       aria-haspopup="dialog" aria-expanded={open} disabled={disabled} tabIndex={open ? -1 : 0}
-      className="absolute inset-x-0 top-0 z-40 flex h-[var(--phone-system-top,59px)] min-h-[44px] items-start justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300"
+      className={`absolute top-0 z-40 flex h-[var(--phone-system-top,59px)] min-h-[44px] items-start justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 ${
+        showStatusBar ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-28'
+      }`}
       style={{ touchAction: 'none', top: 'env(safe-area-inset-top, 0px)', pointerEvents: disabled || open ? 'none' : 'auto' }}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
