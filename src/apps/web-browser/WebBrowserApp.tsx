@@ -18,8 +18,10 @@ import {
   pushBrowserRoute,
   readAppData,
   searchPages,
+  suggestHistoryPages,
   type BrowserNavState,
   type BrowserRoute,
+  type WebPage,
 } from './data';
 
 const BRAND = getAppBrand('web-browser');
@@ -39,14 +41,15 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
   );
 
   const [nav, setNav] = useState<BrowserNavState>({
-    entries: [{ view: 'history' }],
+    entries: [{ view: 'start' }],
     index: 0,
   });
-  const [addressDraft, setAddressDraft] = useState<string>(() => getRouteDisplayUrl({ view: 'history' }));
+  const [addressDraft, setAddressDraft] = useState<string>(() => getRouteDisplayUrl({ view: 'start' }));
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
 
-  const currentRoute = nav.entries[nav.index] ?? { view: 'history' };
+  const currentRoute = nav.entries[nav.index] ?? { view: 'start' };
 
   const baseRoute = useMemo<Exclude<BrowserRoute, { view: 'page' }>>(() => {
     for (let i = nav.index; i >= 0; i -= 1) {
@@ -55,17 +58,26 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
         return entry;
       }
     }
-    return { view: 'history' };
+    return { view: 'start' };
   }, [nav.entries, nav.index]);
+
+  const historySuggestions = useMemo(() => {
+    if (!isEditingAddress) return [];
+    const currentUrl = getRouteDisplayUrl(currentRoute);
+    if (addressDraft.trim() === currentUrl && currentUrl !== '') return [];
+    return suggestHistoryPages(browserData.history, addressDraft);
+  }, [addressDraft, browserData.history, currentRoute, isEditingAddress]);
 
   const navigateTo = useCallback((route: BrowserRoute) => {
     setNav(prev => pushBrowserRoute(prev, route));
     setAddressDraft(getRouteDisplayUrl(route));
+    setIsEditingAddress(false);
     setMenuOpen(false);
   }, []);
 
   const handleGoBack = useCallback(() => {
     setMenuOpen(false);
+    setIsEditingAddress(false);
     if (nav.index <= 0) {
       onReturnHome();
       return;
@@ -85,6 +97,7 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
 
   const handleGoForward = useCallback(() => {
     setMenuOpen(false);
+    setIsEditingAddress(false);
     setNav(prev => {
       const next = goForwardRoute(prev);
       const nextRoute = next.entries[next.index];
@@ -93,14 +106,23 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
     });
   }, []);
 
+  const handleSelectSuggestion = useCallback((page: WebPage) => {
+    navigateTo({ view: 'page', page });
+  }, [navigateTo]);
+
   const handleSearchSubmit = useCallback(() => {
     setMenuOpen(false);
+    setIsEditingAddress(false);
     const trimmed = addressDraft.trim();
-    if (!trimmed || trimmed === 'netsurf://history') {
+    if (!trimmed || /^safali:\/\/start$/i.test(trimmed)) {
+      navigateTo({ view: 'start' });
+      return;
+    }
+    if (/^safali:\/\/history$/i.test(trimmed)) {
       navigateTo({ view: 'history' });
       return;
     }
-    if (trimmed === 'netsurf://tabs') {
+    if (/^safali:\/\/tabs$/i.test(trimmed)) {
       navigateTo({ view: 'tabs' });
       return;
     }
@@ -115,6 +137,7 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
 
   const handleReload = useCallback(() => {
     setMenuOpen(false);
+    setIsEditingAddress(false);
     setAddressDraft(getRouteDisplayUrl(currentRoute));
   }, [currentRoute]);
 
@@ -122,7 +145,7 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
     <MotionConfig reducedMotion="user">
       <div
         {...(nav.index > 0 && currentRoute.view !== 'page' ? innerSwipeHandlers : {})}
-        className="relative flex flex-col h-full w-full bg-[#F2F2F7] text-[#111827] select-none font-sans overflow-hidden"
+        className="relative flex flex-col h-full w-full bg-[#0B1329] text-[var(--ios-label-dark-primary)] select-none font-sans overflow-hidden"
       >
         <SlideStackView
           base={
@@ -133,6 +156,9 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
               tabs={browserData.tabs}
               caseId={caseData.caseId}
               husbandShortName={caseData.husband.shortName}
+              onOpenStart={() => navigateTo({ view: 'start' })}
+              onOpenHistory={() => navigateTo({ view: 'history' })}
+              onOpenTabs={() => navigateTo({ view: 'tabs' })}
               onOpenPage={(page) => navigateTo({ view: 'page', page })}
               onTriggerEvidence={setEvidenceItem}
             />
@@ -154,13 +180,19 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
 
         <BrowserToolbar
           addressDraft={addressDraft}
+          isEditingAddress={isEditingAddress}
+          onAddressFocus={() => setIsEditingAddress(true)}
+          onAddressBlur={() => setIsEditingAddress(false)}
           onAddressDraftChange={setAddressDraft}
+          suggestions={historySuggestions}
+          onSelectSuggestion={handleSelectSuggestion}
           onSubmitSearch={handleSearchSubmit}
           onReload={handleReload}
           canGoBack={nav.index > 0}
           canGoForward={nav.index < nav.entries.length - 1}
           onGoBack={handleGoBack}
           onGoForward={handleGoForward}
+          onOpenStart={() => navigateTo({ view: 'start' })}
           onOpenHistory={() => navigateTo({ view: 'history' })}
           onOpenTabs={() => navigateTo({ view: 'tabs' })}
           tabCount={browserData.tabs.length}
@@ -188,9 +220,9 @@ export const appDefinition: AppDefinition = {
   displayName: BRAND.brandName,
   icon: IoCompass,
   iconAsset: webBrowserIcon,
-  themeGradient: 'from-blue-600 to-indigo-700',
-  themeColor: '#0284C7',
-  bottomBarColor: '#F2F2F7',
+  themeGradient: 'from-sky-500 to-blue-700',
+  themeColor: '#007AFF',
+  bottomBarColor: '#0B1329',
   isLocked: false,
   component: WebBrowserApp,
 };

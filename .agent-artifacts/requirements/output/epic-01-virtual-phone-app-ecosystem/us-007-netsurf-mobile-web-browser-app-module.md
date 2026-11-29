@@ -2,59 +2,58 @@
 type: Requirement Story
 epic: "Epic 01: Virtual Phone Shell & MVP Parody App Suite (Release 1)"
 status: draft
-description: "Functioning local NetSurf browser (iOS Liquid Glass Safari parody) with page reader, accent-insensitive address bar search, open tabs switcher, Safari-parody SVG icon, and source-preserving evidence pinning."
-tags: [requirement, user-story, web-browser, netsurf, safari-parody, forensic-clues]
-timestamp: "2026-11-29T02:16:00+07:00"
+description: "Functioning local Safali browser (iOS 27 Liquid Glass Safari parody) using Phone OS design tokens and transparency, Start Page homescreen, live history typeahead suggestions, open tabs switcher, Safari-parody SVG icon, and source-preserving evidence pinning."
+tags: [requirement, user-story, web-browser, safali, safari-parody, forensic-clues]
+timestamp: "2026-11-29T03:55:00+07:00"
 ---
 
-# US-007 - NetSurf Mobile Web Browser App Module (MVP)
+# US-007 - Safali Mobile Web Browser App Module (MVP)
 
 ### Epic: [Epic 01: Virtual Phone Shell & MVP Parody App Suite (Release 1)](./epic.md)
 
-As a **Player**, I want to open visited history pages and active tabs, search local level pages from the floating Safari-parody address bar, and long-press pin page records into my Detective Notebook.
+As a **Player**, I want Safali to open to an iOS 27-style Start Page using Phone OS Liquid Glass tokens, suggest matching history pages as I type in the URL bar, open visited pages and active tabs, and long-press pin page records into my Detective Notebook.
 
 ---
 
 ### Canonical Wireframe Reference
 
-- **ASCII Wireframe (Screen SSOT)**: [NetSurf Mobile Browser ASCII Wireframe](./wireframes/wireframe-netsurf-browser.md)
-- **Functional Specification**: [NetSurf Features](../../../project-knowledge-base/solution-context/apps/web-browser/features.md)
-- **Visual Design Specification**: [NetSurf App Design](../../../project-knowledge-base/solution-context/apps/web-browser/app-design.md)
-- **Implementation Plan Reference**: [NETSURF_BROWSER_PLAN.md](../../plans/NETSURF_BROWSER_PLAN.md)
+- **ASCII Wireframe (Screen SSOT)**: [Safali Mobile Browser ASCII Wireframe](./wireframes/wireframe-netsurf-browser.md)
+- **Functional Specification**: [Safali Features](../../../project-knowledge-base/solution-context/apps/web-browser/features.md)
+- **Visual Design Specification**: [Safali App Design](../../../project-knowledge-base/solution-context/apps/web-browser/app-design.md)
+- **Phone OS Design Tokens**: [Design Tokens](../../../project-knowledge-base/solution-context/design-system/tokens.md)
 
 ---
 
 ### Acceptance Criteria
 
-#### AC01: App Entry, Brand Icon & Liquid Glass Safari Shell
-1. Tapping NetSurf in the active app grid renders its custom Safari-parody SVG app icon (`web-browser-icon.svg`) on the launcher and opens the NetSurf module inside the shared virtual phone shell without duplicating the status bar or Dynamic Island.
-2. The module renders a floating Liquid Glass bottom navigation bar matching the signed-off layout: a left circular `<` Back button, a center dark frosted-glass address/search pill (`[document icon]`, editable input, `[reload]` button), and a right circular `...` menu button.
-3. All circular buttons, address pill controls, and popup menu items satisfy the minimum 44x44px touch target requirement and use Ionicons (`react-icons/io5`) with zero raw Unicode emojis.
+#### AC01: App Branding, SVG Icon & Phone OS Liquid Glass Design System
+1. The browser app (`web-browser`) is branded as **Safali**, renders its Safari-parody SVG icon (`web-browser-icon.svg`) on the launcher, and mounts inside the shared phone shell without duplicating the status bar or Dynamic Island.
+2. Safali consumes Phone OS design system tokens and Liquid Glass surfaces (`.glass-subtle`, `.glass-elevated`, `.glass-toast-light`, `.glass-scrim`, `--ios-label-*`, `text-ios-*`, `font-sans`, `.touch-target-min`), preserving automatic reduced-transparency fallbacks.
+3. The floating bottom navigation bar includes a left circular `<` Back button (`.glass-toast-light`), a center dark translucent URL/search pill (`.glass-elevated` with document icon, editable input, and `↻` reload button), and a right circular `...` button (`.glass-toast-light`).
 
-#### AC02: Browsing History & Local Page Reader
-1. NetSurf opens on the `history` view listing all `history` entries from `caseData.appsData['web-browser']` (title, URL, and `time`). If `history` is empty, it displays `"Không có lịch sử tìm kiếm."`.
-2. Tapping any history row opens the `page` reader view showing the page title, optional timestamp, full paragraph-split `content` (split on blank lines), and the page's URL in the floating bottom address pill.
-3. Swiping right (via `SlideStackView`) or tapping `<` (Back) steps back through the in-app navigation stack (`history` / `page` / `results` / `tabs`) and restores the previous screen.
+#### AC02: iOS 27 Start Page Homescreen (Default View)
+1. Opening Safali when no tab is opened displays the iOS 27-style **Start Page (`start`)**, never the history list by default, with an empty URL input showing the placeholder `"Tìm kiếm hoặc nhập địa chỉ web"`.
+2. The Start Page renders the Safali header (`Safali` / `Trang bắt đầu`), **Truy cập nhanh** translucent glass tiles (`Lịch sử` with page count and `Thẻ đang mở` with tab count), active **Thẻ đang mở** preview cards (if any), and a **Báo cáo quyền riêng tư** flavor card.
+3. Tapping `Lịch sử` opens the `history` view; tapping `Thẻ đang mở` opens the `tabs` switcher; tapping an open tab card opens that page in `page` view.
 
-#### AC03: Working Address Bar Search & URL Lookup
-1. Typing in the floating address pill and submitting with Enter (IME-safe so Vietnamese Telex/VNI composition keys do not trigger premature submission) searches all local level pages (`history` + `tabs`, deduplicated by URL) across `title`, `url`, and `content`, ignoring case and Vietnamese diacritics.
-2. Typing an exact known URL (with or without `http://`/`https://` prefix) or matching exactly one page opens that page directly in `page` view.
-3. Matching two or more pages opens the `results` view displaying clickable result cards; matching zero pages opens the `results` view displaying `"Không tìm thấy trang"`.
-4. Tapping the reload (`↻`) button inside the address pill resets any unsubmitted draft text back to the current route's URL/display state without mutating level data.
+#### AC03: Live History Typeahead & Address Bar Search
+1. Typing into the bottom URL/search box displays a `.glass-toast-light` **`GỢI Ý TỪ LỊCH SỬ`** typeahead popover directly above the address bar listing matching pages from `history` (accent-insensitive, prioritizing title and URL over content, capped at 5 results).
+2. Tapping a typeahead suggestion (or selecting with ArrowUp/ArrowDown + Enter) immediately opens that page in `page` view and closes the suggestion list; pressing Escape dismisses the suggestion list.
+3. Submitting the URL input without picking a suggestion (IME-safe Enter) searches `history` + `tabs` (deduplicated by URL): an exact URL or single match opens `page` directly; 2+ matches open `results`; 0 matches open `results` showing `"Không tìm thấy trang"`.
+4. Tapping `↻` resets unsubmitted input text to the current route's display URL without mutating level data.
 
-#### AC04: Floating `...` Action Menu & Open Tabs Switcher
-1. Tapping `...` toggles a floating frosted-glass popover menu anchored above the bottom-right chrome, dismissible by tapping outside, tapping `...` again, or pressing `Escape` (restoring focus to `...`).
-2. The `...` menu displays read-only/decorative Safari-parody items (`Chia sẻ`, `Thêm dấu trang`, `+ Thẻ mới`, `Thẻ ẩn danh` disabled in Release 1), an active `Tiến tới` action when forward stack history exists, and a 2-column bottom footer with **`Lịch sử`** and **`Tất cả thẻ (N)`** showing `N = tabs.length`.
-3. Tapping `Lịch sử` navigates to `history`; tapping `Tất cả thẻ (N)` opens the `tabs` switcher listing all `tabs` from level data (or `"Không có thẻ đang mở."` when none exist); tapping any tab card opens its `page` view.
+#### AC04: Local Page Reader, Navigation Stack & `...` Menu
+1. Tapping a history row, tab card, search result, or typeahead suggestion opens the `page` reader view showing the URL strip, title, optional timestamp, and blank-line-split `content` paragraphs.
+2. Swiping right (`SlideStackView` / `useSwipeBack`) or tapping `<` steps back through the in-app stack (`start` / `history` / `tabs` / `results` / `page`).
+3. Tapping `...` opens a `.glass-toast-light` floating menu dismissible via outside click, `...`, or `Escape` (restoring focus to `...`), containing read-only Safari-parody controls (`Chia sẻ`, `Thêm dấu trang`, `Tiến tới`, `Thẻ mới`, `Thẻ ẩn danh` disabled in Release 1) and a 3-column footer for **`Trang đầu`**, **`Lịch sử`**, and **`Thẻ (N)`**.
 
 #### AC05: Zero-Spoiler Long-Press Pinning & `source` Integrity
-1. History rows, tab cards, search result cards, and the opened page body are wrapped in `StoryEvidenceTarget` (`380ms` hold or keyboard `Enter`/`Space`) and pass `source: { caseId, recordId, clueRefId }` matching the underlying `WebPage` record (`id` as `recordId`, `clueRefId` preserved when present).
-2. Pinning `hist_026` from history, search results, or the opened page view passes `source.recordId === 'hist_026'` and `source.clueRefId === 'CLUE-BROW-05'` to the Wife's Detective Notebook.
-3. Visible `"Nhấn giữ"` hint labels and static pin buttons are completely absent across all NetSurf views; ordinary filler entries and clue entries share identical visual affordances.
+1. History rows, tab cards (on Start Page and Tabs view), search result cards, and the opened page body are wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space`) and pass `source: { caseId, recordId, clueRefId }` (`hist_026` carries `CLUE-BROW-05`).
+2. Visible `"Nhấn giữ"` hint labels and static pin buttons are absent across all Safali views.
 
 #### AC06: Declarative Data Reader & Read-Only Boundary
-1. `readAppData` parses `history` and optional `tabs` (defaulting missing `tabs` to `[]`), preserving `id`, `title`, `url`, `content`, `time`, `timestamp`, and `clueRefId`, and never reads or fabricates `suspectName` identity labels.
-2. NetSurf never embeds external iframes, makes network calls, mutates level data, edits/deletes history, or creates/closes tabs.
+1. `readAppData` parses `history` and optional `tabs` (defaulting missing `tabs` to `[]`), preserving `id`, `title`, `url`, `content`, `time`, `timestamp`, and `clueRefId` without reading or fabricating `suspectName`.
+2. Safali never embeds external iframes, makes network calls, edits/deletes history, or creates/closes tabs.
 
 ---
 
@@ -62,18 +61,7 @@ As a **Player**, I want to open visited history pages and active tabs, search lo
 
 - Live internet browsing, external iframes, or real URL navigation.
 - Incognito tab mode, date-grouped history headers (`Hôm nay`, `Hôm qua`), rich HTML/image page rendering, and `CLUE-BROW-01..04` (deferred to `US-039` in Epic 05).
-- Creating/closing tabs, deleting browsing history, or persisting browser bookmarks.
-
----
-
-### Non-functional Requirements
-
-| Requirement | Acceptance Boundary |
-|---|---|
-| Platform & Latency | 100% client-side execution; in-app route transitions complete in under 100ms with zero network requests. |
-| Typography & Icons | Strictly `font-sans` with `text-ios-*` scale tokens (no `font-mono` even for URLs) and Ionicons vector icons (`react-icons/io5`); zero raw emojis. |
-| Accessibility | Address bar `<input>` has an accessible `<label>`, `...` menu supports `Escape` close + focus restoration, and all buttons meet 44x44px touch targets. |
-| Reduced Motion | Floating menu and slide transitions respect `prefers-reduced-motion: reduce`. |
+- Creating/closing tabs, deleting browsing history, or persisting bookmarks.
 
 ---
 
@@ -85,16 +73,10 @@ As a **Player**, I want to open visited history pages and active tabs, search lo
 
 ---
 
-### Open Questions
-
-None.
-
----
-
 ### Citations
 
-- [Signed-off NetSurf Elicitation](../elicitation/2026-11-29-us-007-netsurf-browser.md)
-- [Signed-off NetSurf ASCII Wireframe](./wireframes/wireframe-netsurf-browser.md)
-- [NETSURF_BROWSER_PLAN.md](../../plans/NETSURF_BROWSER_PLAN.md)
-- [NetSurf Features](../../../project-knowledge-base/solution-context/apps/web-browser/features.md)
-- [NetSurf App Design](../../../project-knowledge-base/solution-context/apps/web-browser/app-design.md)
+- [Signed-off Safali Elicitation](../elicitation/2026-11-29-us-007-netsurf-browser.md)
+- [Signed-off Safali ASCII Wireframe](./wireframes/wireframe-netsurf-browser.md)
+- [Safali Features](../../../project-knowledge-base/solution-context/apps/web-browser/features.md)
+- [Safali App Design](../../../project-knowledge-base/solution-context/apps/web-browser/app-design.md)
+- [Phone OS Design Tokens](../../../project-knowledge-base/solution-context/design-system/tokens.md)
