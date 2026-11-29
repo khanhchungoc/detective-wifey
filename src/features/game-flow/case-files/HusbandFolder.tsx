@@ -96,8 +96,8 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
             </h2>
           </LabelStrip>
 
-          <div className="relative flex min-h-0 flex-1 items-center justify-center pt-3">
-            <AttachedPhoto src={comingSoon ? null : husband.portraitUrl} className="h-full max-h-[clamp(10.5rem,30dvh,16.5rem)]" />
+          <div className="relative flex min-h-0 flex-1 items-center justify-center py-2">
+            <AttachedPhoto src={comingSoon ? null : husband.portraitUrl} className="h-full max-h-[clamp(14rem,42dvh,22rem)]" />
             <RubberStamp
               tone={comingSoon ? 'slate' : 'red'}
               dataAttrs={{

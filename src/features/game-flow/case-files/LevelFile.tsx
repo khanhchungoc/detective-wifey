@@ -243,7 +243,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
                   e.stopPropagation();
                   onStart();
                 }}
-                className={`${CTA_PRIMARY} w-full active:scale-[0.98]`}
+                className={`${CTA_PRIMARY} w-full`}
               >
                 {isOngoing ? "Tiếp tục điều tra" : isGuide ? "Bắt đầu hướng dẫn" : "Điều tra màn này"}
               </button>

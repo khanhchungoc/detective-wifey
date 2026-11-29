@@ -69,12 +69,20 @@ export function launcherFlight(x: number, y: number, originX: number, originY: n
   return { x: dx / length * distance, y: dy / length * distance };
 }
 
+let pendingGhost: { clone: HTMLElement; rect: DOMRect } | undefined;
+let activeGhost: HTMLElement | undefined;
+const clearGhost = () => {
+  activeGhost?.remove();
+  activeGhost = undefined;
+  pendingGhost = undefined;
+};
+
 /** Measure in viewport coordinates so compact and desktop shells share the same motion. */
 export function appTransition(kind: 'open' | 'close', appId: string, update: () => void): void {
-  transition(kind, update, () => prepareAppTransition(appId));
+  transition(kind, update, () => prepareAppTransition(appId, kind));
 }
 
-function prepareAppTransition(appId: string): void {
+function prepareAppTransition(appId: string, kind: 'open' | 'close'): void {
   if (typeof document !== 'undefined') {
     const viewport = document.querySelector('[data-app-transition-bounds]')?.getBoundingClientRect();
     const grid = document.querySelector<HTMLElement>('.phone-app-grid')?.getBoundingClientRect();
@@ -99,6 +107,19 @@ function prepareAppTransition(appId: string): void {
     style.setProperty('--dock-origin-x', `${dockOriginX.toFixed(2)}%`);
     style.setProperty('--app-x0', `${viewport?.x ?? 0}px`);
     style.setProperty('--app-y0', `${viewport?.y ?? 0}px`);
+    style.setProperty('--icon-x0', `${icon?.x ?? 0}px`);
+    style.setProperty('--icon-y0', `${icon?.y ?? 0}px`);
+    clearGhost();
+    if (
+      kind === 'close'
+      && measured
+      && iconElement
+      && typeof iconElement.cloneNode === 'function'
+      && document.body
+    ) {
+      const clone = iconElement.cloneNode(true) as HTMLElement;
+      pendingGhost = { clone, rect: icon };
+    }
   }
 }
 
@@ -188,10 +209,28 @@ function flushPending(): void {
     try {
       request.restoreGesture?.();
       flushSync(() => { for (const update of request.updates) update(); });
-      if (canAnimate()) { settleEntrances(); nameContent(); markLayered(); }
+      if (canAnimate()) {
+        settleEntrances();
+        nameContent();
+        markLayered();
+        if (pendingGhost && document.body) {
+          const { clone, rect } = pendingGhost;
+          pendingGhost = undefined;
+          clone.style.position = 'fixed';
+          clone.style.left = `${rect.left}px`;
+          clone.style.top = `${rect.top}px`;
+          clone.style.width = `${rect.width}px`;
+          clone.style.height = `${rect.height}px`;
+          clone.style.margin = '0';
+          clone.style.pointerEvents = 'none';
+          clone.style.viewTransitionName = 'phone-app-icon';
+          document.body.appendChild(clone);
+          activeGhost = clone;
+        }
+      }
     } finally { committing = false; }
   };
-  if (!canAnimate()) { commit(); return; }
+  if (!canAnimate()) { clearGhost(); commit(); return; }
   request.prepare?.();
   clearLift();
   if (request.lift) {
@@ -212,6 +251,7 @@ function flushPending(): void {
   nameContent();
   let handle: TransitionHandle;
   try { handle = document.startViewTransition(commit); } catch {
+    clearGhost();
     commit();
     restoreRegions();
     clearLift();
@@ -229,6 +269,7 @@ function flushPending(): void {
     restoreRegions();
     if (active !== current) return;
     active = undefined;
+    clearGhost();
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.swipeMotion;
     delete document.documentElement.dataset.layered;

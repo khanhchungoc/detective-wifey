@@ -285,4 +285,45 @@ describe('motion navigation safety', () => {
     expect(region.style.viewTransitionName).toBe('');
     expect(root.dataset.motion).toBeUndefined();
   });
+
+  it('mounts a detached phone-app-icon ghost during close commit and removes it on cleanup', async () => {
+    const bounds = { x: 0, y: 0, width: 390, height: 844 };
+    const cloneStyle: Record<string, string> = {};
+    const remove = vi.fn();
+    const appendChild = vi.fn();
+    const clone = { style: cloneStyle, remove };
+    const icon = {
+      getBoundingClientRect: () => ({ left: 20, top: 180, x: 20, y: 180, width: 60, height: 60 }),
+      cloneNode: () => clone,
+    };
+    const root = {
+      dataset: {} as Record<string, string>,
+      style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+    };
+    let commit = () => {};
+    let finish = () => {};
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal('document', {
+      documentElement: root,
+      body: { appendChild },
+      querySelector: (selector: string) => selector === '[data-app-transition-bounds]' ? { getBoundingClientRect: () => bounds } : null,
+      querySelectorAll: (selector: string) => selector === '[data-launch-app]'
+        ? [{ dataset: { launchApp: 'banking' }, querySelector: () => icon }] : [],
+      startViewTransition: (callback: () => void) => {
+        commit = callback;
+        return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
+      },
+    });
+    appTransition('close', 'banking', () => {});
+    await Promise.resolve();
+    expect(appendChild).not.toHaveBeenCalled();
+    commit();
+    expect(appendChild).toHaveBeenCalledWith(clone);
+    expect(cloneStyle.viewTransitionName).toBe('phone-app-icon');
+    expect(cloneStyle.left).toBe('20px');
+    expect(cloneStyle.top).toBe('180px');
+    finish();
+    await Promise.resolve();
+    expect(remove).toHaveBeenCalledOnce();
+  });
 });

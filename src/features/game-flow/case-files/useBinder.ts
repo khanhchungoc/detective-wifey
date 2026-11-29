@@ -9,9 +9,11 @@ import {
 } from './pagerLogic';
 import type { PagerHandlers } from './usePager';
 
-const SHUFFLE_DURATION_MS = 560;
-const SNAP_DURATION_MS = 380;
-const SHUFFLE_EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
+const SHUFFLE_DURATION_MS = 320;
+const SNAP_DURATION_MS = 300;
+const LIFT_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
+const SPRING_EASE =
+  'linear(0, 0.062, 0.219, 0.425, 0.644, 0.846, 1.012, 1.132, 1.204, 1.232, 1.226, 1.194, 1.148, 1.097, 1.048, 1.007, 0.976, 0.956, 0.947, 0.946, 0.952, 0.962, 0.974, 0.986, 1)';
 const INCOMING_LIFT_PX = -34;
 const OUTGOING_TUCK_PX = 16;
 const MAX_DRAG_ROTATE_DEG = 3;
@@ -116,11 +118,11 @@ export function useBinder(params: {
         toEl.style.zIndex = String(STACK_ACTIVE_Z + 1);
         const anim = toEl.animate(
           [
-            { transform: restTransform(toPrev.y), offset: 0 },
-            { transform: restTransform(INCOMING_LIFT_PX), offset: 0.45 },
+            { transform: restTransform(toPrev.y), offset: 0, easing: LIFT_EASE },
+            { transform: restTransform(INCOMING_LIFT_PX), offset: 0.45, easing: SPRING_EASE },
             { transform: restTransform(toRest.y), offset: 1 },
           ],
-          { duration: SHUFFLE_DURATION_MS, easing: SHUFFLE_EASE },
+          { duration: SHUFFLE_DURATION_MS },
         );
         const settleZ = () => {
           if (logicalIndexRef.current === to) {
@@ -141,11 +143,11 @@ export function useBinder(params: {
           : restTransform(OUTGOING_TUCK_PX);
         const anim = fromEl.animate(
           [
-            { transform: startFrame, offset: 0 },
-            { transform: midFrame, offset: 0.45 },
+            { transform: startFrame, offset: 0, easing: LIFT_EASE },
+            { transform: midFrame, offset: 0.45, easing: SPRING_EASE },
             { transform: restTransform(fromRest.y), offset: 1 },
           ],
-          { duration: SHUFFLE_DURATION_MS, easing: SHUFFLE_EASE },
+          { duration: SHUFFLE_DURATION_MS },
         );
         activeAnimsRef.current.push(anim);
       }
@@ -175,7 +177,7 @@ export function useBinder(params: {
       if (reduced || typeof el.animate !== 'function') return;
       const anim = el.animate(
         [{ transform: dragTransform(dx, rest.y, rotate) }, { transform: restTransform(rest.y) }],
-        { duration: SNAP_DURATION_MS, easing: SHUFFLE_EASE },
+        { duration: SNAP_DURATION_MS, easing: SPRING_EASE },
       );
       activeAnimsRef.current.push(anim);
     },
