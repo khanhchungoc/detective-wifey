@@ -34,6 +34,16 @@ const SHEET_CLOSE_TRANSITION = { duration: SHEET_CLOSE_MS / 1000, ease: SHEET_CL
 const DISMISS_DISTANCE = 80;
 const DISMISS_VELOCITY = 0.45;
 
+const VIETNAMESE_WEEKDAYS = [
+  'Chủ Nhật',
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+];
+
 function formatVietnameseDate(photo: PhotoItem): string {
   const raw = photo.timestamp || photo.date || '';
 
@@ -45,12 +55,23 @@ function formatVietnameseDate(photo: PhotoItem): string {
   // Check if matches DD/MM or DD/MM/YYYY
   const parts = raw.split('/');
   if (parts.length >= 2) {
-    const day = parts[0];
-    const month = parts[1];
-    const year = parts[2] ? parts[2].split(' ')[0] : '2026';
+    const day = parts[0].trim();
+    const month = parts[1].trim();
+    const monthDigits = month.split(' ')[0];
+    const yearPart = parts[2] ? parts[2].trim().split(' ')[0] : '2026';
+    const yearNum = Number.parseInt(yearPart, 10) || 2026;
+    const monthNum = Number.parseInt(monthDigits, 10);
+    const dayNum = Number.parseInt(day, 10);
+    const parsedDate =
+      Number.isFinite(dayNum) && Number.isFinite(monthNum)
+        ? new Date(Date.UTC(yearNum, monthNum - 1, dayNum))
+        : null;
+    const weekday = parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? VIETNAMESE_WEEKDAYS[parsedDate.getUTCDay()]
+      : 'Thứ Năm';
     const timeMatch = raw.match(/(\d{1,2}:\d{2})/);
     const time = timeMatch ? timeMatch[1] : '18:37';
-    return `Lúc ${time} Thứ Năm, ngày ${day} tháng ${month}, ${year}`;
+    return `Lúc ${time} ${weekday}, ngày ${day} tháng ${monthDigits}, ${yearPart}`;
   }
 
   return `Lúc 18:37 Thứ Năm, ngày 22 tháng 10, 2026`;

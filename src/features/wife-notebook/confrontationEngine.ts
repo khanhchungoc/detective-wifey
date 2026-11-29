@@ -72,6 +72,7 @@ export interface ScriptedConfrontationState {
   currentStrikes: number;
   newStrikesRemaining: number;
   isMaxStrikesReached: boolean;
+  isSafePractice?: boolean;
   isWrongSuspect: boolean;
 }
 
@@ -177,6 +178,8 @@ export function createScriptedConfrontation({
   const totalSteps = 1 + script.beats.length + (hasEnding ? 1 : 0);
   const isWrongSuspect = resolveIsWrongSuspect(caseConfig, accusedSuspectId, knowledgeGraph);
 
+  const isSafePractice = caseConfig.levelNumber === 0;
+
   return {
     phase: 'opening',
     husbandName: caseConfig.husband.shortName,
@@ -199,6 +202,7 @@ export function createScriptedConfrontation({
     currentStrikes,
     newStrikesRemaining: currentStrikes,
     isMaxStrikesReached: false,
+    isSafePractice,
     isWrongSuspect,
   };
 }
@@ -282,7 +286,10 @@ export function advanceScriptedConfrontation(
     });
 
     if (!matched || !choice.onTrue) {
-      const newStrikesRemaining = Math.max(0, state.currentStrikes - 1);
+      const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
+      const newStrikesRemaining = isSafePractice
+        ? state.currentStrikes
+        : Math.max(0, state.currentStrikes - 1);
       return {
         ...state,
         phase: 'failed',
@@ -293,7 +300,8 @@ export function advanceScriptedConfrontation(
         canAccuse: false,
         stars: 0,
         newStrikesRemaining,
-        isMaxStrikesReached: newStrikesRemaining === 0,
+        isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
+        isSafePractice,
       };
     }
 

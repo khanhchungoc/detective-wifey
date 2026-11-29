@@ -123,6 +123,7 @@ export interface ConfrontationConfirmModalProps {
   suspectsOnBoard?: SuspectOnBoard[];
   selectedSuspectId?: string | null;
   husbandName: string;
+  levelNumber?: number;
   getSourceApp?: (id: string) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'> | undefined;
   onSelectSuspect?: (suspectId: string | null) => void;
   onConfirmConfront: (suspectId?: string) => void;
@@ -136,10 +137,12 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   selectedSuspectId,
   getSourceApp,
   husbandName,
+  levelNumber = 1,
   onSelectSuspect,
   onConfirmConfront,
   onCancel,
 }) => {
+  const levelCode = String(levelNumber).padStart(2, '0');
   const dialogRef = useRef<HTMLDivElement>(null);
   const [confrontLabel] = useState(() => CONFRONTATION_LABELS[Math.floor(Math.random() * CONFRONTATION_LABELS.length)]);
 
@@ -232,7 +235,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
         {/* Sealed Casefile Top File Tab */}
         <div className="pointer-events-none absolute top-0 left-3 z-10 flex items-center rounded-t-[4px] border border-b-0 border-[#2A3544] bg-[#141A22] px-2.5 py-0.5 shadow-sm">
           <span className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.14em] text-[#FACC15]">
-            FILE 01
+            FILE {levelCode}
           </span>
         </div>
 
@@ -265,7 +268,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 aria-hidden="true"
                 className="rounded-[2px] bg-[#E11D48] px-1.5 py-0.5 font-sans text-ios-caption-2 font-extrabold tracking-widest text-white shadow-sm"
               >
-                #01
+                #{levelCode}
               </span>
             )}
             <button
@@ -476,7 +479,9 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                   className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#E11D48]/55 bg-[#E11D48]/12 px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#FDA4AF] shrink-0"
                 >
                   <IoWarningOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" />
-                  Đối chất thất bại: mất 1 lượt nghi ngờ.
+                  {levelNumber === 0
+                    ? 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt nghi ngờ.'
+                    : 'Đối chất thất bại: mất 1 lượt nghi ngờ.'}
                 </p>
               )}
 
@@ -491,7 +496,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                     <span>{confrontLabel.toLocaleUpperCase('vi')}!</span>
                   </span>
                   <span className="rounded-[2px] bg-[#090C10] px-1.5 py-0.5 font-sans text-[11px] font-extrabold text-[#FDA4AF] shadow-sm">
-                    #01
+                    #{levelCode}
                   </span>
                 </button>
                 <button

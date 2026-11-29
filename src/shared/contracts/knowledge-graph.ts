@@ -25,6 +25,7 @@ export interface CaseGraphNode {
   subtitle?: string;
   sourceAppId?: string;
   recordRefId?: string;
+  alternateRecordRefIds?: string[];
   clueRefId?: string;
   isInitialDisguise?: boolean;
   metadata?: Record<string, string>;

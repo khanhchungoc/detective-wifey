@@ -201,25 +201,25 @@ describe('TutorialPopupGuide component', () => {
         step: 'open_phone',
         eyebrow: 'Bước 4 / 8',
         title: 'Kiểm tra danh bạ',
-        snippet: 'chạm thanh ngang dưới cùng',
+        snippet: 'Điện thoại',
       },
       {
         step: 'open_notebook',
         eyebrow: 'Bước 5 / 8',
         title: 'Mở Sổ tay điều tra',
-        snippet: 'biểu tượng cuốn sổ có số đỏ ở mép phải màn hình',
+        snippet: 'Sổ tay',
       },
       {
         step: 'connect_alias',
         eyebrow: 'Bước 6 / 8',
         title: 'Nối dây vạch mặt',
-        snippet: 'chạm vào thẻ thứ nhất, rồi chạm tiếp vào thẻ thứ hai',
+        snippet: 'Chạm lần lượt từng thẻ',
       },
       {
         step: 'independent_alibi',
         eyebrow: 'Bước 6 / 8',
         title: 'Tự tìm bằng chứng nói dối',
-        snippet: 'Ảnh (Photos)',
+        snippet: 'chứng cứ ngoại phạm',
       },
     ];
 

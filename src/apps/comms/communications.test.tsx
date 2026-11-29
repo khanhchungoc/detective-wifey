@@ -95,4 +95,11 @@ describe('Phone and Messages contracts', () => {
     expect(detailHtml).not.toContain('<input');
     expect(html).not.toContain('Ghim');
   });
+  it('exposes combined phone and note evidence payloads on contacts without adding Ghim buttons', () => {
+    const data = readAppData(payload);
+    expect(data.contacts[0].phone).toBe('0123');
+    expect(data.contacts[0].notes).toBe('Ghi chú màn chơi');
+    const html = renderToStaticMarkup(createElement(CommsApp, props({ phone: { ...payload, calls: [] } })));
+    expect(html).not.toContain('Ghim');
+  });
 });

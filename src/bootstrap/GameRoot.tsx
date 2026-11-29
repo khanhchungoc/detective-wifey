@@ -65,7 +65,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
     const match = getAvailableLevels(caseConfig.husbandId).find(lvl => lvl.caseId === caseConfig.caseId);
-    return match?.levelTitle.replace(/^MÀN\s+\d+:\s*/i, '').trim() || `Hồ sơ ${caseConfig.husband.shortName}`;
+    return match?.levelTitle.replace(/^MÀN\s+\d+(?:\s*\([^)]*\))?:\s*/i, '').trim() || `Hồ sơ ${caseConfig.husband.shortName}`;
   }, [caseConfig.caseId, caseConfig.husbandId, caseConfig.husband.shortName]);
   const activeApp = activeAppId !== 'home' ? getAppDefinition(activeAppId) ?? null : null;
   const contexts = useMemo(() => Object.fromEntries(Object.values(APP_REGISTRY)

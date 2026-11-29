@@ -191,11 +191,20 @@ export function createEdgeBetweenNodes(
     const canonicalNode = canonicalGraph.nodes.find(n => n.nodeId === targetId);
     const app = pinned?.sourceAppId ?? canonicalNode?.sourceAppId;
     const refs = new Set<string>(
-      [pinned?.recordRefId, pinned?.conversationId, canonicalNode?.recordRefId,
-        ...(pinned?.messages?.map(message => message.recordId) ?? [])].filter((ref): ref is string => Boolean(ref)),
+      [
+        pinned?.recordRefId,
+        pinned?.conversationId,
+        canonicalNode?.recordRefId,
+        ...(canonicalNode?.alternateRecordRefIds ?? []),
+        ...(pinned?.messages?.map(message => message.recordId) ?? []),
+      ].filter((ref): ref is string => Boolean(ref)),
     );
     for (const other of canonicalGraph.nodes) {
-      if (other.nodeId === targetId || !other.recordRefId || !refs.has(other.recordRefId)) continue;
+      if (other.nodeId === targetId) continue;
+      const otherRefs = [other.recordRefId, ...(other.alternateRecordRefIds ?? [])].filter(
+        (ref): ref is string => Boolean(ref),
+      );
+      if (!otherRefs.some(ref => refs.has(ref))) continue;
       if (!other.sourceAppId || !app || other.sourceAppId === app) ids.push(other.nodeId);
     }
     return ids;
@@ -304,6 +313,51 @@ export function evaluateUnmaskedSuspects(
           unmaskedIds.push(suspect.nodeId);
           unmaskedIds.push(alias.nodeId);
           break;
+        }
+      }
+    }
+  }
+
+  for (const edge of activeEdges) {
+    const canonicalEdge = canonicalGraph.edges.find(
+      ce =>
+        ce.edgeId === edge.edgeId ||
+        (ce.sourceNodeId === edge.sourceNodeId && ce.targetNodeId === edge.targetNodeId) ||
+        (ce.sourceNodeId === edge.targetNodeId && ce.targetNodeId === edge.sourceNodeId),
+    );
+    const isCanonical = edge.isCanonical ?? Boolean(canonicalEdge);
+    if (!isCanonical) continue;
+    const isSmokingGunBridge =
+      (canonicalEdge?.relationship ?? edge.relationship) === 'bridges_identity' &&
+      Boolean(canonicalEdge?.isSmokingGun ?? edge.isSmokingGun);
+    if (!isSmokingGunBridge) continue;
+
+    const endpointIds = [
+      edge.sourceNodeId,
+      edge.targetNodeId,
+      ...(canonicalEdge ? [canonicalEdge.sourceNodeId, canonicalEdge.targetNodeId] : []),
+    ];
+    for (const endpointId of endpointIds) {
+      const endpointNode = canonicalGraph.nodes.find(n => n.nodeId === endpointId);
+      if (!endpointNode) continue;
+      if (endpointNode.unmasksToSuspectId) {
+        unmaskedIds.push(endpointNode.unmasksToSuspectId);
+        unmaskedIds.push(endpointNode.nodeId);
+      }
+      const endpointRefs = new Set<string>(
+        [endpointNode.recordRefId, ...(endpointNode.alternateRecordRefIds ?? [])].filter(
+          (ref): ref is string => Boolean(ref),
+        ),
+      );
+      for (const alias of aliasNodes) {
+        if (!alias.unmasksToSuspectId) continue;
+        if (endpointNode.sourceAppId && alias.sourceAppId && endpointNode.sourceAppId !== alias.sourceAppId) continue;
+        const aliasRefs = [alias.recordRefId, ...(alias.alternateRecordRefIds ?? [])].filter(
+          (ref): ref is string => Boolean(ref),
+        );
+        if (aliasRefs.some(ref => endpointRefs.has(ref))) {
+          unmaskedIds.push(alias.unmasksToSuspectId);
+          unmaskedIds.push(alias.nodeId);
         }
       }
     }

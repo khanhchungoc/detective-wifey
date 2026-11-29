@@ -239,7 +239,7 @@ export const StartupActionArea: React.FC<StartupActionAreaProps> = ({
               >
                 <IoPlay aria-hidden="true" className="w-[18px] h-[18px] shrink-0" />
                 <span>
-                  {ongoingLevelNumber ? `Tiếp tục · Màn ${ongoingLevelNumber}` : 'Tiếp tục'}
+                  {ongoingLevelNumber !== undefined ? `Tiếp tục · Màn ${ongoingLevelNumber}` : 'Tiếp tục'}
                 </span>
               </motion.button>
             )}
