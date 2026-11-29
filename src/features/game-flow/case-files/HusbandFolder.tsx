@@ -10,7 +10,7 @@ import {
   RedactionBar,
   RubberStamp,
   Staple,
-  husbandFolderMaskStyle,
+  husbandFolderClipStyle,
 } from './FolderParts';
 import { husbandCardOpacity, husbandCardTransform, husbandCardZIndex } from './usePager';
 
@@ -59,10 +59,9 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
         transform: husbandCardTransform(offset, reduced),
         opacity: husbandCardOpacity(offset, reduced),
         zIndex: husbandCardZIndex(offset),
-        contain: 'layout paint',
         backfaceVisibility: 'hidden',
       }}
-      className={`absolute inset-y-0 left-0 right-0 mx-auto flex w-[86%] max-w-[24rem] flex-col will-change-transform select-none rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-text/80 ${
+      className={`absolute inset-y-0 left-0 right-0 mx-auto flex w-[86%] max-w-[24rem] flex-col select-none rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-text/80 ${
         isActive && !comingSoon ? 'cursor-pointer' : ''
       }`}
     >
@@ -72,9 +71,9 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
         className="pointer-events-none absolute inset-x-[2px] bottom-[2px] top-[34px] rounded-[4px] shadow-[0_16px_30px_-10px_rgba(0,0,0,0.72)]"
       />
 
-      {/* Tab and folder body are ONE continuous masked cardstock sheet: one paper colour, one grain, zero seam. */}
+      {/* Tab and folder body are ONE continuous clipped cardstock sheet: one paper colour, one grain, zero seam. */}
       <div
-        style={husbandFolderMaskStyle(index)}
+        style={husbandFolderClipStyle(index)}
         className="relative flex min-h-0 flex-1 flex-col rounded-[4px] bg-game-manila"
       >
         <PaperSurface />

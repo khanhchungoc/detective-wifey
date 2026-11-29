@@ -150,7 +150,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const bottomTheme = activeAppDefinition?.bottomBarColor ?? appTheme;
   const systemInsets = {
     '--phone-system-top': showStatusBar ? '59px' : 'env(safe-area-inset-top, 0px)',
-    '--phone-system-bottom': isIOS ? 'env(safe-area-inset-bottom, 0px)' : 'calc(44px + env(safe-area-inset-bottom, 0px))',
+    '--phone-system-bottom': 'calc(44px + env(safe-area-inset-bottom, 0px))',
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -266,7 +266,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', ...(isIOS || isLocked ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' } : {}), paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
+          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', ...(isLocked ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' } : {}), paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
         }}
       >
       {/* 1. Phone OS Status Bar */}
@@ -458,8 +458,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         </div>
       )}
 
-      {/* One gesture area keeps launcher and app geometry identical. */}
-      {!isIOS && !isLocked && <button
+      {/* One gesture area keeps launcher and app geometry identical across iOS and Android. */}
+      {!isLocked && <button
         type="button"
         onClick={onReturnHome}
         className="phone-system-home relative z-40 flex w-full shrink-0 items-center justify-center cursor-pointer active:opacity-75 transition-opacity"

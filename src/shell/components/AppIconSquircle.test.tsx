@@ -40,4 +40,17 @@ describe('AppIconSquircle markup and touch feedback hooks', () => {
     expect(html).toContain('data-grayed-out="true"');
     expect(html).toContain('aria-disabled="true"');
   });
+
+  it('clips iconAsset images inside rounded squircle container without filter drop-shadow', () => {
+    const html = renderToStaticMarkup(
+      createElement(AppIconSquircle, {
+        app: { ...mockApp, iconAsset: '/assets/safali.svg' },
+        onClick: () => {},
+      })
+    );
+
+    expect(html).toContain('shadow-md');
+    expect(html).toContain('clip-path:inset(0 round 22.5%)');
+    expect(html).not.toContain('drop-shadow-md');
+  });
 });

@@ -71,7 +71,7 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('w-14 h-14');
     expect(html).not.toContain('Im lặng');
     expect(html).toContain('Zola');
-    expect(html).toContain('<img src="/assets/icons/zola.png" alt="Zola" class="h-full w-full object-cover"/>');
+    expect(html).toContain('<img src="/assets/icons/zola.png" alt="Zola" class="h-full w-full object-cover"');
     expect(html).toContain('w-11 h-11');
     expect(html).toContain('px-4 py-3.5');
     expect(html).toContain('Bạn có 3 tin nhắn mới');

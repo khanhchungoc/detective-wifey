@@ -6,8 +6,8 @@
   --ease-ios-in-out: cubic-bezier(.42, 0, .58, 1);
   --ios-sheet-open-duration: .28s;
   --ios-sheet-close-duration: .24s;
-  --ios-app-open-duration: .48s;
-  --ios-app-close-duration: .5s;
+  --ios-app-open-duration: .4s;
+  --ios-app-close-duration: .42s;
   --ios-app-duration: var(--ios-app-open-duration);
   --ios-app-fade-duration: .10s;
   /* Upward overshoot of the close arc (vertical only); swipe-home lifts it further. */
@@ -46,8 +46,12 @@ html[data-motion='open']::view-transition-group(*) { animation-duration: var(--i
 html[data-motion='close']::view-transition-group(*) { animation-duration: var(--ios-app-close-duration); animation-timing-function: var(--ease-ios-default); }
 ::view-transition-old(*), ::view-transition-new(*) {
   mix-blend-mode: normal;
+}
+::view-transition-image-pair(phone-app),
+::view-transition-image-pair(phone-app-icon),
+::view-transition-old(phone-app-grid),
+::view-transition-old(phone-dock-apps) {
   will-change: transform, opacity;
-  transform: translateZ(0);
 }
 ::view-transition-old(root) { animation: none; opacity: 1; }
 ::view-transition-new(root) { animation: none; }
@@ -114,27 +118,32 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
   from { border-radius: var(--app-card-radius); }
   to { border-radius: 0px; }
 }
-/* Close sling, split so only the vertical part arcs: `translate` carries Y (up past the straight line,
-   then down into the icon) while `transform` carries X and scale on one smooth curve. Both animations
-   run on ::view-transition-image-pair using pure relative deltas so each ::view-transition-group keeps
-   the browser's exact snapshot-containing-block transform (zero offset jump on mobile URL bars). */
-@keyframes ios-app-sling-y {
-  0% { translate: 0 0; animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
-  35% { translate: 0 var(--app-close-mid-dy, 0px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  100% { translate: 0 var(--app-close-dy, 0px); }
+/* Single compositor transform sling for close (avoids WebKit dual translate+transform desync/stutter). */
+@keyframes ios-app-sling {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(1, 1);
+    animation-timing-function: cubic-bezier(.25, .6, .45, 1);
+  }
+  35% {
+    transform: translate3d(calc(var(--app-close-dx, 0px) * 0.56), var(--app-close-mid-dy, 0px), 0) scale(calc(1 + (var(--app-close-sx, .96) - 1) * 0.56), calc(1 + (var(--app-close-sy, .96) - 1) * 0.56));
+    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+  }
+  100% {
+    transform: translate3d(var(--app-close-dx, 0px), var(--app-close-dy, 0px), 0) scale(var(--app-close-sx, .96), var(--app-close-sy, .96));
+  }
 }
-@keyframes ios-app-sling-xs {
-  from { transform: translateX(0) scale(1); }
-  to { transform: translateX(var(--app-close-dx, 0px)) scale(var(--app-close-sx, .96), var(--app-close-sy, .96)); }
-}
-@keyframes ios-icon-sling-y {
-  0% { translate: 0 var(--icon-close-start-dy, 0px); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
-  35% { translate: 0 var(--icon-close-mid-dy, 0px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  100% { translate: 0 0; }
-}
-@keyframes ios-icon-sling-xs {
-  from { transform: translateX(var(--icon-close-start-dx, 0px)) scale(var(--icon-close-sx, 1), var(--icon-close-sy, 1)); }
-  to { transform: translateX(0) scale(1); }
+@keyframes ios-icon-sling {
+  0% {
+    transform: translate3d(var(--icon-close-start-dx, 0px), var(--icon-close-start-dy, 0px), 0) scale(var(--icon-close-sx, 1), var(--icon-close-sy, 1));
+    animation-timing-function: cubic-bezier(.25, .6, .45, 1);
+  }
+  35% {
+    transform: translate3d(calc(var(--icon-close-start-dx, 0px) * 0.44), var(--icon-close-mid-dy, 0px), 0) scale(calc(var(--icon-close-sx, 1) + (1 - var(--icon-close-sx, 1)) * 0.56), calc(var(--icon-close-sy, 1) + (1 - var(--icon-close-sy, 1)) * 0.56));
+    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1, 1);
+  }
 }
 @keyframes ios-app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ios-app-fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -201,11 +210,11 @@ html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-
 }
 html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app) {
   transform-origin: 50% 50%;
-  animation: ios-app-sling-y var(--ios-app-close-duration) both, ios-app-sling-xs var(--ios-app-close-duration) cubic-bezier(.3, .6, .2, 1) both;
+  animation: ios-app-sling var(--ios-app-close-duration) both;
 }
 html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app-icon) {
   transform-origin: 50% 50%;
-  animation: ios-icon-sling-y var(--ios-app-close-duration) both, ios-icon-sling-xs var(--ios-app-close-duration) cubic-bezier(.3, .6, .2, 1) both;
+  animation: ios-icon-sling var(--ios-app-close-duration) both;
 }
 html[data-motion='close']::view-transition-old(phone-app) {
   /* Crossfade smoothly into the flying uniform app icon, leaving the resting icon intact underneath. */

@@ -9,11 +9,10 @@ import {
 } from './pagerLogic';
 import type { PagerHandlers } from './usePager';
 
-const SHUFFLE_DURATION_MS = 320;
-const SNAP_DURATION_MS = 300;
+const SHUFFLE_DURATION_MS = 300;
+const SNAP_DURATION_MS = 260;
 const LIFT_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
-const SPRING_EASE =
-  'linear(0, 0.062, 0.219, 0.425, 0.644, 0.846, 1.012, 1.132, 1.204, 1.232, 1.226, 1.194, 1.148, 1.097, 1.048, 1.007, 0.976, 0.956, 0.947, 0.946, 0.952, 0.962, 0.974, 0.986, 1)';
+const SPRING_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const INCOMING_LIFT_PX = -34;
 const OUTGOING_TUCK_PX = 16;
 const MAX_DRAG_ROTATE_DEG = 3;
@@ -49,8 +48,8 @@ const dragTransform = (x: number, y: number, deg: number) =>
 
 /**
  * Physical manila-folder stack driven by native compositor-thread WAAPI (`element.animate`).
- * Only the moving sheets animate (`transform: translate3d(...)` only, zero scale or filter
- * re-rasterization), keeping 120Hz smooth frame times on Chrome Android.
+ * Coalesces pointer drags to rAF and uses cubic-bezier curves so WebKit CoreAnimation
+ * hardware-accelerates sheet transitions on iOS Safari and Chrome as well as Android.
  */
 export function useBinder(params: {
   index: number;
@@ -63,6 +62,8 @@ export function useBinder(params: {
   const { index, total, reduced, strideRatio = 0.7, onIndexChange } = params;
   const sheetElsRef = useRef<(HTMLDivElement | null)[]>([]);
   const activeAnimsRef = useRef<Animation[]>([]);
+  const dragFrameRef = useRef<number | undefined>(undefined);
+  const pendingDragRef = useRef<{ el: HTMLDivElement; dx: number; rot: number } | null>(null);
   const logicalIndexRef = useRef(index);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
   const widthRef = useRef(0);
@@ -84,12 +85,21 @@ export function useBinder(params: {
     return () => observer.disconnect();
   }, []);
 
+  const stopDragFrame = useCallback(() => {
+    if (dragFrameRef.current !== undefined && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(dragFrameRef.current);
+    }
+    dragFrameRef.current = undefined;
+    pendingDragRef.current = null;
+  }, []);
+
   const cancelAnimations = useCallback(() => {
+    stopDragFrame();
     for (const anim of activeAnimsRef.current) {
       anim.cancel();
     }
     activeAnimsRef.current = [];
-  }, []);
+  }, [stopDragFrame]);
 
   const applyRestTransforms = useCallback((target: number) => {
     for (let i = 0; i < sheetElsRef.current.length; i += 1) {
@@ -115,6 +125,7 @@ export function useBinder(params: {
       const fromPrev = resolveSheetRestPose(from, from);
 
       if (toEl && typeof toEl.animate === 'function') {
+        toEl.style.willChange = 'transform';
         toEl.style.zIndex = String(STACK_ACTIVE_Z + 1);
         const anim = toEl.animate(
           [
@@ -125,6 +136,7 @@ export function useBinder(params: {
           { duration: SHUFFLE_DURATION_MS },
         );
         const settleZ = () => {
+          toEl.style.willChange = '';
           if (logicalIndexRef.current === to) {
             toEl.style.zIndex = String(toRest.zIndex);
           }
@@ -135,6 +147,7 @@ export function useBinder(params: {
       }
 
       if (fromEl && from !== to && typeof fromEl.animate === 'function') {
+        fromEl.style.willChange = 'transform';
         const startFrame = fromDrag
           ? dragTransform(fromDrag.dx, fromPrev.y, fromDrag.rotate)
           : restTransform(fromPrev.y);
@@ -149,6 +162,11 @@ export function useBinder(params: {
           ],
           { duration: SHUFFLE_DURATION_MS },
         );
+        const clearFrom = () => {
+          fromEl.style.willChange = '';
+        };
+        anim.onfinish = clearFrom;
+        anim.oncancel = clearFrom;
         activeAnimsRef.current.push(anim);
       }
     },
@@ -174,11 +192,20 @@ export function useBinder(params: {
       const rest = resolveSheetRestPose(activeIdx, activeIdx);
       if (!el) return;
       el.style.transform = restTransform(rest.y);
-      if (reduced || typeof el.animate !== 'function') return;
+      if (reduced || typeof el.animate !== 'function') {
+        el.style.willChange = '';
+        return;
+      }
+      el.style.willChange = 'transform';
       const anim = el.animate(
         [{ transform: dragTransform(dx, rest.y, rotate) }, { transform: restTransform(rest.y) }],
         { duration: SNAP_DURATION_MS, easing: SPRING_EASE },
       );
+      const clearEl = () => {
+        el.style.willChange = '';
+      };
+      anim.onfinish = clearEl;
+      anim.oncancel = clearEl;
       activeAnimsRef.current.push(anim);
     },
     [cancelAnimations, reduced],
@@ -219,6 +246,8 @@ export function useBinder(params: {
           d.dragging = true;
           draggedRef.current = true;
           cancelAnimations();
+          const activeEl = sheetElsRef.current[d.base];
+          if (activeEl) activeEl.style.willChange = 'transform';
           e.currentTarget.setPointerCapture(e.pointerId);
         }
         const dt = Math.max(1, e.timeStamp - d.lastT);
@@ -238,7 +267,22 @@ export function useBinder(params: {
         d.currentDx = visualDx;
         d.currentRotate = rot;
 
-        el.style.transform = dragTransform(visualDx, 0, rot);
+        pendingDragRef.current = { el, dx: visualDx, rot };
+        if (typeof requestAnimationFrame !== 'function') {
+          pendingDragRef.current = null;
+          el.style.transform = dragTransform(visualDx, 0, rot);
+          return;
+        }
+        if (dragFrameRef.current === undefined) {
+          dragFrameRef.current = requestAnimationFrame(() => {
+            dragFrameRef.current = undefined;
+            const pending = pendingDragRef.current;
+            pendingDragRef.current = null;
+            if (pending) {
+              pending.el.style.transform = dragTransform(pending.dx, 0, pending.rot);
+            }
+          });
+        }
       },
       onPointerUp: (e) => {
         const d = dragRef.current;

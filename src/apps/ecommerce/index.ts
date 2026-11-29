@@ -5,7 +5,8 @@ import { getAppBrand } from '../../shared/branding';
 import ecommerceIcon from './assets/ecommerce-icon.svg';
 
 const BRAND = getAppBrand('ecommerce');
-const LazyEcommerceApp = lazy(() => import('./EcommerceApp').then(m => ({ default: m.EcommerceApp })));
+const loadEcommerceApp = () => import('./EcommerceApp').then(m => ({ default: m.EcommerceApp }));
+const LazyEcommerceApp = lazy(loadEcommerceApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['ecommerce'],
@@ -18,4 +19,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyEcommerceApp,
+  preload: loadEcommerceApp,
 };

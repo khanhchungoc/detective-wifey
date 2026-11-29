@@ -39,7 +39,7 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
       <div
         ref={pager.surfaceRef}
         {...pager.handlers}
-        style={{ touchAction: 'pan-y' }}
+        style={{ touchAction: 'none', perspective: reduced ? undefined : '1100px' }}
         className="relative min-h-0 w-full flex-1 overflow-hidden px-1"
       >
         {husbands.map((husband, idx) => (

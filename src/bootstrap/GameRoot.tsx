@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExter
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { PhoneShell } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
-import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS } from './appRegistry';
+import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS, preloadApps } from './appRegistry';
 import { createAppContext } from './appContext';
 import { getAvailableLevels, getCaseMasters, loadCaseByLevel, LevelSelectorSheet } from '../features/case-runtime';
 import { LocalStorageAdapter, type GameStateRepository } from '../features/session';
@@ -84,6 +84,12 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const disabledAppIds = useMemo(() => (
     ALL_LAUNCHER_APP_IDS.filter(id => !enabledAppIds.has(id))
   ), [enabledAppIds]);
+
+  useEffect(() => {
+    if (flowStage !== 'phone-lockscreen' && flowStage !== 'phone-home') return;
+    const timer = window.setTimeout(() => preloadApps(enabledAppIds), 80);
+    return () => window.clearTimeout(timer);
+  }, [flowStage, enabledAppIds]);
 
   const upper = useMemo(() => (
     UPPER_GRID_APP_IDS.map(getAppDefinition).filter((app): app is AppDefinition => Boolean(app))
