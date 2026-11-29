@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { PhoneShell } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS } from './appRegistry';
@@ -220,6 +220,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const maxStars = useMemo(() => Math.max(1, game.availableLevels().length) * 3, [game]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="w-full h-[100dvh] flex justify-center items-center overflow-hidden bg-game-backdrop">
       <AnimatePresence mode="wait">
         {flowStage === 'startup' ? (
@@ -382,27 +383,25 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 />
                 </Suspense>
                 </AnchoredOverlay>
-                {isLevel0 && flowStage === 'phone-home' && (
-                  <TutorialPopupGuide
-                    step={tutorialState.activeStep}
-                    visible={!tutorialState.dismissedCurrentPopup}
-                    onDismiss={() => setTutorialState(prev => dismissCurrentPopup(prev))}
-                    onSkipGuide={() => setTutorialState(prev => skipTutorialGuide(prev))}
-                    onEnterLevel1={() => {
-                      setOpenNotebookCase(null);
-                      setTutorialState(prev => dismissCurrentPopup(prev));
-                      if (game.selectLevel(1)) {
-                        setLockscreenReturnStage('level-context');
-                        setFlowStage('level-context');
-                      }
-                    }}
-                    onReplayLevel0={() => {
-                      setOpenNotebookCase(null);
-                      void game.restart();
-                      setTutorialState(createInitialTutorialState());
-                    }}
-                  />
-                )}
+                <TutorialPopupGuide
+                  step={tutorialState.activeStep}
+                  visible={isLevel0 && flowStage === 'phone-home' && !tutorialState.dismissedCurrentPopup}
+                  onDismiss={() => setTutorialState(prev => dismissCurrentPopup(prev))}
+                  onSkipGuide={() => setTutorialState(prev => skipTutorialGuide(prev))}
+                  onEnterLevel1={() => {
+                    setOpenNotebookCase(null);
+                    setTutorialState(prev => dismissCurrentPopup(prev));
+                    if (game.selectLevel(1)) {
+                      setLockscreenReturnStage('level-context');
+                      setFlowStage('level-context');
+                    }
+                  }}
+                  onReplayLevel0={() => {
+                    setOpenNotebookCase(null);
+                    void game.restart();
+                    setTutorialState(createInitialTutorialState());
+                  }}
+                />
                 {briefingRecallOpen && (
                   <LevelContextBriefing
                     briefing={activeBriefing}
@@ -447,5 +446,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

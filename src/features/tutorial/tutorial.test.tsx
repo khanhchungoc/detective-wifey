@@ -273,4 +273,14 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('min-h-[48px]');
     expect(html).not.toContain('>Bỏ qua</button>');
   });
+
+  it('starts every tutorial step scrim and card from Motion initial states for open/close animation', () => {
+    for (const step of allSteps) {
+      const html = renderToStaticMarkup(
+        <TutorialPopupGuide {...baseProps} step={step} visible={true} />,
+      );
+      expect(html).toContain('opacity:0');
+      expect(html).toContain('transform:translateY(');
+    }
+  });
 });
