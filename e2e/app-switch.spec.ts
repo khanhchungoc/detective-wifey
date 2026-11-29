@@ -94,10 +94,12 @@ test.describe('App switch animation', () => {
       w.__openCorners = [];
       const tick = (): void => {
         if (document.documentElement.dataset.motion === 'open') {
-          const cs = getComputedStyle(document.documentElement, '::view-transition-new(phone-app)');
-          const m = /round\s+([\d.]+)%/.exec(cs.clipPath);
-          if (m) w.__openCorners?.push(Number(m[1]));
-          else if (cs.clipPath === 'inset(0px)' || cs.clipPath === 'inset(0px round 0%)') w.__openCorners?.push(0);
+          const g = getComputedStyle(document.documentElement, '::view-transition-group(phone-app)');
+          if (parseFloat(g.width) > 0) {
+            const cs = getComputedStyle(document.documentElement, '::view-transition-new(phone-app)');
+            const r = parseFloat(cs.borderTopLeftRadius);
+            if (!Number.isNaN(r)) w.__openCorners?.push(r);
+          }
         }
         requestAnimationFrame(tick);
       };
@@ -109,8 +111,8 @@ test.describe('App switch animation', () => {
 
     const corners = await page.evaluate(() => (window as Window & { __openCorners?: number[] }).__openCorners ?? []);
     expect(corners.length, 'open animation produced corner samples').toBeGreaterThan(2);
-    expect(corners[0]).toBeGreaterThan(5);
-    expect(corners[corners.length - 1]).toBeLessThan(1);
+    expect(corners[0]).toBeGreaterThan(10);
+    expect(corners[corners.length - 1]).toBeLessThan(2);
     expect(errors).toEqual([]);
   });
 });

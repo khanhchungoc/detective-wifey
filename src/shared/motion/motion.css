@@ -106,15 +106,13 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
 @keyframes ios-pop { to { transform: translateX(calc(100% - var(--swipe-distance, 0px))); } }
 @keyframes ios-reveal { from { transform: translateX(-25%); opacity: .6; } }
 @keyframes ios-app-in {
-  /* Compositor-only transform + clip-path transitions corners from icon squircle (22.5%) to square (0%). */
-  from {
-    transform: translate3d(var(--app-dx, 0px), var(--app-dy, 0px), 0) scale(var(--app-scale-x), var(--app-scale-y));
-    clip-path: inset(0 round 22.5%);
-  }
-  to {
-    transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 round 0%);
-  }
+  /* Strictly compositor-only transform on ::view-transition-image-pair(phone-app) so motion never stalls on main-thread paint. */
+  from { transform: translate3d(var(--app-dx, 0px), var(--app-dy, 0px), 0) scale(var(--app-scale-x), var(--app-scale-y)); }
+  to { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ios-app-radius-in {
+  from { border-radius: var(--app-card-radius); }
+  to { border-radius: 0px; }
 }
 /* Close sling, split so only the vertical part arcs: `translate` carries Y (up past the straight line,
    then down into the icon) while `transform` carries X and scale on one smooth curve. Both animations
@@ -177,10 +175,15 @@ html[data-layered][data-motion='push']::view-transition-old(phone-content),
 html[data-layered][data-motion='pop']::view-transition-old(phone-content) { animation: none; opacity: 1; z-index: auto; }
 html[data-layered][data-motion='push']::view-transition-new(phone-content),
 html[data-layered][data-motion='pop']::view-transition-new(phone-content) { animation-name: ios-app-fade-in; }
+html[data-motion='open']::view-transition-group(phone-app) { animation: none; }
+html[data-motion='open']::view-transition-image-pair(phone-app) {
+  transform-origin: 50% 50%;
+  animation: ios-app-in var(--ios-app-open-duration) var(--ease-ios-spring) both;
+}
 html[data-motion='open']::view-transition-new(phone-app) {
-  animation-name: ios-app-in, ios-app-fade-in;
-  animation-duration: var(--ios-app-open-duration), var(--ios-app-fade-duration);
-  animation-timing-function: var(--ease-ios-spring), var(--ease-ios-default);
+  animation-name: ios-app-fade-in, ios-app-radius-in;
+  animation-duration: var(--ios-app-fade-duration), var(--ios-app-open-duration);
+  animation-timing-function: var(--ease-ios-default), var(--ease-ios-spring);
   animation-fill-mode: both;
   animation-delay: 0s, 0s;
 }
