@@ -82,7 +82,7 @@ describe('Phone and Messages contracts', () => {
     expect(html).not.toContain('Ghim');
     expect(html).not.toContain('Yêu thích');
   });
-  it('opens the requested thread with reaction and draft inspection over a mounted inbox and no composer', () => {
+  it('opens the requested thread with reaction, draft inspection, and read-only composer over a mounted inbox', () => {
     const html = renderToStaticMarkup(createElement(MessagesApp, { ...props({ messages: payload }), initialThreadId: 'thread' }));
     const detailIdx = html.indexOf('data-detail-layer');
     expect(detailIdx).toBeGreaterThan(0);
@@ -92,6 +92,7 @@ describe('Phone and Messages contracts', () => {
     expect(detailHtml).toContain('Xác nhận đặt phòng');
     expect(detailHtml).toContain('Xem thời gian phản ứng');
     expect(detailHtml).toContain('Xem bản nháp hẹn giờ đã hủy');
+    expect(detailHtml).toContain('Khung soạn tin nhắn');
     expect(detailHtml).not.toContain('<input');
     expect(html).not.toContain('Ghim');
   });

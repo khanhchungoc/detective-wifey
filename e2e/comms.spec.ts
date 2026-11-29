@@ -45,6 +45,14 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await longPressAndPin(page, firstTarget);
     await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /[1-9]\d* manh mối/);
 
+    // Open a conversation thread and confirm the bottom composer bar is visible
+    await page.locator('.messages-thread-row').first().click();
+    const composer = page.getByLabel('Khung soạn tin nhắn');
+    await expect(composer).toBeVisible();
+    const box = await composer.boundingBox();
+    const vp = page.viewportSize();
+    expect(box && vp && box.y + box.height <= vp.height).toBe(true);
+
     expect(errors).toEqual([]);
   });
 });

@@ -10,7 +10,7 @@ let active: { handle: TransitionHandle; commit: () => void } | undefined;
 interface MotionRequest {
   kind: MotionKind;
   updates: (() => void)[];
-  prepare?: () => void;
+  prepare?: (lift?: LiftPose) => void;
   restoreGesture?: () => void;
   swipeDistance?: number;
   lift?: LiftPose;
@@ -20,9 +20,16 @@ export interface LiftPose { x: number; y: number; scale: number }
 interface LiftHandoff { pose: LiftPose; restore: () => void; consumed: boolean }
 let lift: LiftHandoff | undefined;
 const LIFT_VARS = ['--lift-tx', '--lift-ty', '--lift-scale'] as const;
+const CLOSE_VARS = [
+  '--app-close-dx', '--app-close-dy', '--app-close-mid-dy', '--app-close-sx', '--app-close-sy',
+  '--icon-close-start-dx', '--icon-close-start-dy', '--icon-close-mid-dy', '--icon-close-sx', '--icon-close-sy',
+] as const;
 const clearLift = () => {
   for (const name of LIFT_VARS) document.documentElement?.style?.removeProperty(name);
   if (document.documentElement?.dataset) delete document.documentElement.dataset.lift;
+};
+const clearCloseVars = () => {
+  for (const name of CLOSE_VARS) document.documentElement?.style?.removeProperty(name);
 };
 let pending: MotionRequest | undefined;
 let committing = false;
@@ -69,20 +76,25 @@ export function launcherFlight(x: number, y: number, originX: number, originY: n
   return { x: dx / length * distance, y: dy / length * distance };
 }
 
-let pendingGhost: { clone: HTMLElement; rect: DOMRect } | undefined;
+let pendingGhost: { clone: HTMLElement; rect: DOMRect; hideTargets: HTMLElement[] } | undefined;
 let activeGhost: HTMLElement | undefined;
+let hiddenTargets: HTMLElement[] = [];
 const clearGhost = () => {
   activeGhost?.remove();
   activeGhost = undefined;
   pendingGhost = undefined;
+  for (const el of hiddenTargets) {
+    if (el.style) el.style.visibility = '';
+  }
+  hiddenTargets = [];
 };
 
 /** Measure in viewport coordinates so compact and desktop shells share the same motion. */
 export function appTransition(kind: 'open' | 'close', appId: string, update: () => void): void {
-  transition(kind, update, () => prepareAppTransition(appId, kind));
+  transition(kind, update, (liftPose) => prepareAppTransition(appId, kind, liftPose));
 }
 
-function prepareAppTransition(appId: string, kind: 'open' | 'close'): void {
+function prepareAppTransition(appId: string, kind: 'open' | 'close', liftPose?: LiftPose): void {
   if (typeof document !== 'undefined') {
     const viewport = document.querySelector('[data-app-transition-bounds]')?.getBoundingClientRect();
     const grid = document.querySelector<HTMLElement>('.phone-app-grid')?.getBoundingClientRect();
@@ -90,41 +102,56 @@ function prepareAppTransition(appId: string, kind: 'open' | 'close'): void {
     const buttons = Array.from(document.querySelectorAll<HTMLElement>('[data-launch-app]'));
     const launcher = buttons.find(element => element.dataset.launchApp === appId);
     const iconElement = launcher?.querySelector<HTMLElement>('.phone-app-icon');
+    const badge = launcher?.querySelector<HTMLElement>('.phone-app-badge');
     const icon = iconElement?.getBoundingClientRect();
     const style = document.documentElement.style;
-    const measured = viewport && icon && viewport.width > 0 && viewport.height > 0;
+    const measured = Boolean(viewport && icon && viewport.width > 0 && viewport.height > 0 && icon.width > 0 && icon.height > 0);
     const gridBounds = grid && grid.width > 0 && grid.height > 0 ? grid : viewport;
-    const originX = measured && gridBounds ? ((icon.x + icon.width / 2 - gridBounds.x) / gridBounds.width) * 100 : 50;
-    const originY = measured && gridBounds ? ((icon.y + icon.height / 2 - gridBounds.y) / gridBounds.height) * 100 : 50;
-    const dockOriginX = measured && dock && dock.width > 0 ? ((icon.x + icon.width / 2 - dock.x) / dock.width) * 100 : 50;
+    const originX = measured && gridBounds && icon ? ((icon.x + icon.width / 2 - gridBounds.x) / gridBounds.width) * 100 : 50;
+    const originY = measured && gridBounds && icon ? ((icon.y + icon.height / 2 - gridBounds.y) / gridBounds.height) * 100 : 50;
+    const dockOriginX = measured && dock && dock.width > 0 && icon ? ((icon.x + icon.width / 2 - dock.x) / dock.width) * 100 : 50;
+    const dx = measured && viewport && icon ? icon.x + icon.width / 2 - viewport.x - viewport.width / 2 : 0;
+    const dy = measured && viewport && icon ? icon.y + icon.height / 2 - viewport.y - viewport.height / 2 : 0;
+    const scaleX = measured && viewport && icon ? icon.width / viewport.width : 0.96;
+    const scaleY = measured && viewport && icon ? icon.height / viewport.height : 0.96;
     // Finish geometry reads before invalidating styles.
-    style.setProperty('--app-dx', measured ? `${icon.x + icon.width / 2 - viewport.x - viewport.width / 2}px` : '0px');
-    style.setProperty('--app-dy', measured ? `${icon.y + icon.height / 2 - viewport.y - viewport.height / 2}px` : '0px');
-    style.setProperty('--app-scale-x', measured ? `${icon.width / viewport.width}` : '.96');
-    style.setProperty('--app-scale-y', measured ? `${icon.height / viewport.height}` : '.96');
+    style.setProperty('--app-dx', `${dx}px`);
+    style.setProperty('--app-dy', `${dy}px`);
+    style.setProperty('--app-scale-x', `${scaleX}`);
+    style.setProperty('--app-scale-y', `${scaleY}`);
     style.setProperty('--app-origin-x', `${originX.toFixed(2)}%`);
     style.setProperty('--app-origin-y', `${originY.toFixed(2)}%`);
     style.setProperty('--dock-origin-x', `${dockOriginX.toFixed(2)}%`);
-    style.setProperty('--app-x0', `${viewport?.x ?? 0}px`);
-    style.setProperty('--app-y0', `${viewport?.y ?? 0}px`);
-    style.setProperty('--icon-x0', `${icon?.x ?? 0}px`);
-    style.setProperty('--icon-y0', `${icon?.y ?? 0}px`);
     clearGhost();
-    if (
-      kind === 'close'
-      && measured
-      && iconElement
-      && typeof iconElement.cloneNode === 'function'
-      && document.body
-    ) {
-      const clone = iconElement.cloneNode(true) as HTMLElement;
-      pendingGhost = { clone, rect: icon };
+    clearCloseVars();
+    if (kind === 'close' && measured) {
+      // Relative deltas inside each ::view-transition-image-pair keep the browser's UA
+      // snapshot-containing-block transform intact (fixes Chrome Android / iOS toolbar offsets).
+      const ltx = liftPose?.x ?? 0;
+      const lty = liftPose?.y ?? 0;
+      const lsc = liftPose && liftPose.scale > 0 ? liftPose.scale : 1;
+      const arc = liftPose ? -60 : -24;
+      style.setProperty('--app-close-dx', `${(dx - ltx) / lsc}px`);
+      style.setProperty('--app-close-dy', `${(dy - lty) / lsc}px`);
+      style.setProperty('--app-close-mid-dy', `${((dy - lty) * 0.35 + arc) / lsc}px`);
+      style.setProperty('--app-close-sx', `${scaleX / lsc}`);
+      style.setProperty('--app-close-sy', `${scaleY / lsc}`);
+      style.setProperty('--icon-close-start-dx', `${ltx - dx}px`);
+      style.setProperty('--icon-close-start-dy', `${lty - dy}px`);
+      style.setProperty('--icon-close-mid-dy', `${(lty - dy) * 0.65 + arc}px`);
+      style.setProperty('--icon-close-sx', `${lsc / scaleX}`);
+      style.setProperty('--icon-close-sy', `${lsc / scaleY}`);
+      if (iconElement && typeof iconElement.cloneNode === 'function' && document.body && icon) {
+        const clone = iconElement.cloneNode(true) as HTMLElement;
+        const hideTargets = [iconElement, badge].filter((el): el is HTMLElement => Boolean(el));
+        pendingGhost = { clone, rect: icon, hideTargets };
+      }
     }
   }
 }
 
 /** One browser capture for all presentation updates in the same event. */
-export function transition(kind: MotionKind, update: () => void, prepare?: () => void): void {
+export function transition(kind: MotionKind, update: () => void, prepare?: (lift?: LiftPose) => void): void {
   if (committing) { update(); return; }
   if (!canAnimate()) {
     flushPending();
@@ -145,7 +172,10 @@ export function transition(kind: MotionKind, update: () => void, prepare?: () =>
     pending = { kind, updates: [], prepare };
     queueMicrotask(flushPending);
   }
-  if (priority[kind] >= priority[pending.kind]) {
+  if (priority[kind] > priority[pending.kind]) {
+    pending.kind = kind;
+    pending.prepare = prepare;
+  } else if (priority[kind] === priority[pending.kind] && prepare) {
     pending.kind = kind;
     pending.prepare = prepare;
   }
@@ -214,8 +244,12 @@ function flushPending(): void {
         nameContent();
         markLayered();
         if (pendingGhost && document.body) {
-          const { clone, rect } = pendingGhost;
+          const { clone, rect, hideTargets } = pendingGhost;
           pendingGhost = undefined;
+          for (const el of hideTargets) {
+            if (el.style) el.style.visibility = 'hidden';
+          }
+          hiddenTargets = hideTargets;
           clone.style.position = 'fixed';
           clone.style.left = `${rect.left}px`;
           clone.style.top = `${rect.top}px`;
@@ -231,7 +265,7 @@ function flushPending(): void {
     } finally { committing = false; }
   };
   if (!canAnimate()) { clearGhost(); commit(); return; }
-  request.prepare?.();
+  request.prepare?.(request.lift);
   clearLift();
   if (request.lift) {
     const pose = request.lift;
@@ -255,6 +289,7 @@ function flushPending(): void {
     commit();
     restoreRegions();
     clearLift();
+    clearCloseVars();
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.swipeMotion;
     delete document.documentElement.dataset.layered;
@@ -270,6 +305,7 @@ function flushPending(): void {
     if (active !== current) return;
     active = undefined;
     clearGhost();
+    clearCloseVars();
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.swipeMotion;
     delete document.documentElement.dataset.layered;
