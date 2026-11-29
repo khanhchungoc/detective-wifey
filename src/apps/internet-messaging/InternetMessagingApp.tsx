@@ -36,6 +36,7 @@ const DEFAULT_CONTACTS: MessagingContact[] = [
     department: 'Phòng Tài Chính Kế Toán',
     section: 'L',
     avatarGradient: 'from-teal-400 to-emerald-600',
+    avatarIndex: 28,
   },
 ];
 

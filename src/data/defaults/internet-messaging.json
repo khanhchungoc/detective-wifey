@@ -5,6 +5,7 @@
       "threadId": "thread_007",
       "contactName": "Lan Anh Kế Toán",
       "avatarGradient": "from-teal-400 to-emerald-600",
+      "avatarIndex": 28,
       "timestamp": "15 phút",
       "unreadCount": 0,
       "isPinned": false,
@@ -98,7 +99,8 @@
       "phone": "0988886677",
       "department": "Kỹ thuật toà nhà",
       "section": "A",
-      "avatarGradient": "from-amber-400 to-orange-500"
+      "avatarGradient": "from-amber-400 to-orange-500",
+      "avatarIndex": 0
     },
     {
       "id": "contact_020",
@@ -112,7 +114,8 @@
       "name": "Lan Anh Kế Toán",
       "department": "Phòng Tài Chính Kế Toán",
       "section": "L",
-      "avatarGradient": "from-teal-400 to-emerald-600"
+      "avatarGradient": "from-teal-400 to-emerald-600",
+      "avatarIndex": 28
     }
   ],
   "cloudDocuments": [
