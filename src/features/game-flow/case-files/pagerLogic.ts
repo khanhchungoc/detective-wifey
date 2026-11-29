@@ -57,8 +57,25 @@ export function applyRubberBand(pos: number, total: number, resistance = 0.35): 
   return pos;
 }
 
-/** Opens on the highest unlocked playable case; falls back to the first non-guide file, then the first file. */
-export function resolveDefaultLevelIndex(levels: LevelCardItem[]): number {
+/** Opens on Màn 0 if unplayed; otherwise opens on the highest unlocked playable case. */
+export function resolveDefaultLevelIndex(
+  levels: LevelCardItem[],
+  options?: { level0Played?: boolean },
+): number {
+  const guideIdx = levels.findIndex(
+    (lvl) => (lvl.isGuide || lvl.levelNumber === 0) && lvl.unlocked && !lvl.comingSoon,
+  );
+  const hasPlayedHigherLevel = levels.some(
+    (lvl) => lvl.levelNumber > 0 && (lvl.bestStars ?? 0) > 0,
+  );
+  const guidePlayed =
+    options?.level0Played ??
+    ((guideIdx >= 0 && (levels[guideIdx].bestStars ?? 0) > 0) || hasPlayedHigherLevel);
+
+  if (guideIdx >= 0 && !guidePlayed) {
+    return guideIdx;
+  }
+
   let best = -1;
   levels.forEach((lvl, idx) => {
     if (lvl.isGuide || !lvl.unlocked) return;

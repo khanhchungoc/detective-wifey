@@ -165,4 +165,16 @@ test.describe('Level 0 tutorial popup motion', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('defaults level selector to Màn 0 when player has not played it yet', async ({ page }) => {
+    const errors = collectErrors(page);
+    await clearStorageOnFirstLoad(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await page.locator('[data-husband-id="husband_01"]').click();
+
+    await expect(page.locator('[data-level-file="case_00"]')).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('[data-level-file="case_01"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(errors).toEqual([]);
+  });
 });

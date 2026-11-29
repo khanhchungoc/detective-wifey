@@ -74,7 +74,7 @@ describe('caseRuntime', () => {
 });
 
 describe('LevelSelectorSheet', () => {
-  it('renders active badge for current level and locked state for levels above unlockedMaxLevel', () => {
+  it('renders active badge for current level and comingSoon state for unreleased levels', () => {
     const html = renderToStaticMarkup(
       <LevelSelectorSheet
         levels={LEVEL_CATALOG}
@@ -89,8 +89,22 @@ describe('LevelSelectorSheet', () => {
     expect(html).toContain('HỒ SƠ VỤ ÁN &amp; CHỌN MÀN CHƠI');
     expect(html).toContain('Đang chơi');
     expect(html).toContain('Tiếp tục điều tra');
-    expect(html).toContain('KHÓA');
-    expect(html).toContain('Mở sau Màn 1');
-    expect(html).toContain('Mở sau Màn 2');
+    expect(html).toContain('SẮP CÓ');
+    expect(html).toContain('Đang phát triển');
+  });
+
+  it('defaults unrated levels to 0 earned stars instead of seeded mock ratings', () => {
+    const html = renderToStaticMarkup(
+      <LevelSelectorSheet
+        levels={LEVEL_CATALOG}
+        activeLevelNumber={0}
+        unlockedMaxLevel={1}
+        starRatings={{}}
+        onSelectLevel={() => {}}
+        onClose={() => {}}
+      />,
+    );
+
+    expect(html).not.toContain('text-amber-400 fill-amber-400');
   });
 });

@@ -57,7 +57,7 @@ export class PlaySession {
       resumableSession: null, ongoingSession: null, systemAlertToast: null,
       playerProgress: {
         schemaVersion: 2, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
-        bestStarRatings: { case_01: 3, case_02: 2 }, earnedWifeTitles: [], audioMutePreference: false,
+        bestStarRatings: {}, earnedWifeTitles: [], audioMutePreference: false,
       },
     };
   }

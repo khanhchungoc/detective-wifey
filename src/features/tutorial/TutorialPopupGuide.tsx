@@ -357,48 +357,45 @@ const StepBody: React.FC<{ step: Exclude<TutorialStepId, 'complete'> }> = ({ ste
     case 'open_messages':
       return (
         <p>
-          Vừa có tin nhắn từ <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> nghe hơi sai sai. Bạn mở mục <span className="font-semibold text-game-text">Tin nhắn</span> (biểu tượng xanh lá) rồi chạm vào cuộc trò chuyện của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> xem sao nhé.
+          Vừa có tin nhắn từ <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> nghe hơi sai sai. Hãy mở <span className="font-semibold text-game-text">Tin nhắn</span> và kiểm tra cuộc trò chuyện với <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
         </p>
       );
     case 'pin_message':
       return (
         <p>
-          Mở cuộc trò chuyện <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>, thấy dòng nào đáng nghi thì bạn cứ <span className="font-semibold text-game-text">nhấn giữ</span> vào đó một chút, rồi bấm <span className="font-semibold text-game-text">Ghim</span> để lưu vào Sổ tay nhé.
+          Tìm tin nhắn đáng nghi nhất trong cuộc trò chuyện của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>, nhấn giữ vào tin nhắn đó để lưu chứng cứ vào Sổ tay.
         </p>
       );
     case 'open_phone':
       return (
         <p>
-          Chuẩn rồi. Giờ bạn <span className="font-semibold text-game-text">chạm thanh ngang dưới cùng</span> để về màn hình chính, mở <span className="font-semibold text-game-text">Điện thoại</span> -&gt; chọn tab <span className="font-semibold text-game-text">Danh bạ</span> -&gt; chạm <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>. Xem mục <span className="font-semibold text-game-text">Ghi chú</span> rồi nhấn giữ vào đó để ghim lại nhé.
+          Chuẩn rồi. Giờ hãy mở ứng dụng <span className="font-semibold text-game-text">Điện thoại</span>, xem thông tin và ghi chú của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> trong <span className="font-semibold text-game-text">Danh bạ</span> rồi nhấn giữ để ghim thêm manh mối.
         </p>
       );
     case 'open_notebook':
       return (
         <p>
-          Có 2 manh mối rồi nè. Bạn chạm vào <span className="font-semibold text-game-text">biểu tượng cuốn sổ có số đỏ ở mép phải màn hình</span> để mở Sổ tay ghép chứng cứ nhé.
+          Bạn đã có 2 manh mối. Mở <span className="font-semibold text-game-text">Sổ tay</span> để ghép chứng cứ lại với nhau.
         </p>
       );
     case 'connect_alias':
       return (
         <p>
-          Hai thẻ này đang khớp nhau đấy. Bạn <span className="font-semibold text-game-text">chạm vào thẻ thứ nhất, rồi chạm tiếp vào thẻ thứ hai</span> để nối dây lột trần danh tính thật của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
+          Hai thẻ này đang khớp thông tin với nhau. Chạm lần lượt từng thẻ để nối dây và lật mặt danh tính thật của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
         </p>
       );
     case 'independent_alibi':
       return (
         <div>
           <p className="text-ios-subheadline text-game-text">
-            Hay quá, <span className="font-semibold">&quot;Tùng Gara&quot;</span> hóa ra là <span className="font-semibold">Lê Ngọc Vy</span>. Giờ đến lượt bạn tự trổ tài nhé:
+            Hay quá, <span className="font-semibold">&quot;Tùng Gara&quot;</span> hóa ra là <span className="font-semibold">Lê Ngọc Vy</span>. Giờ đến lượt bạn tự điều tra nốt chứng cứ ngoại phạm:
           </p>
           <ul className="mt-2.5 space-y-2 rounded-xl border border-white/10 bg-game-elevated p-3 text-ios-footnote text-game-text-secondary">
             <li>
-              - Bấm <span className="font-semibold text-game-text">&lt; góc dưới trái</span> để quay lại điện thoại.
+              - Tìm tin nhắn chồng nói <span className="font-semibold text-game-text">&quot;đang ngồi công ty&quot;</span> với <span className="font-semibold text-game-text">Vợ</span> và ảnh quán cà phê trong <span className="font-semibold text-game-text">Ảnh</span> (kiểm tra thông tin địa điểm và thời gian).
             </li>
             <li>
-              - Tìm tin nhắn chồng bảo <span className="font-semibold text-game-text">&quot;đang ngồi công ty&quot;</span> (trong mục <span className="font-semibold text-game-text">Vợ</span>) và bức ảnh quán cà phê trong <span className="font-semibold text-game-text">Ảnh (Photos)</span> (bấm biểu tượng <span className="font-semibold text-game-text">i</span> góc trên phải để xem địa điểm).
-            </li>
-            <li>
-              - Ghim cả 2, nối dây trong Sổ tay rồi bấm nút đỏ <span className="font-semibold text-game-text">Đối chất</span> ở góc dưới phải.
+              - Ghim cả hai chứng cứ, nối dây trong <span className="font-semibold text-game-text">Sổ tay</span> rồi bắt đầu <span className="font-semibold text-game-text">Đối chất</span>.
             </li>
           </ul>
         </div>

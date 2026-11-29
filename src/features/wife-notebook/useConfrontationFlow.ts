@@ -197,7 +197,11 @@ export function useConfrontationFlow({
   }, [caseConfig, edges, knowledgeGraph, onConfrontationVictory, placedNodes]);
 
   const handleCloseConfrontation = useCallback(() => {
-    if (scriptedConfrontation?.phase === 'failed' && !scriptedPenaltyAppliedRef.current) {
+    if (
+      scriptedConfrontation?.phase === 'failed' &&
+      !scriptedConfrontation.isSafePractice &&
+      !scriptedPenaltyAppliedRef.current
+    ) {
       scriptedPenaltyAppliedRef.current = true;
       onApplyConfrontationStrike?.();
       if (scriptedConfrontation.isMaxStrikesReached) {

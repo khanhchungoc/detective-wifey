@@ -226,15 +226,17 @@ export function deriveNodesFromTaggedEvidence(
     // 1. Match the canonical graph node: the conversation itself, then any pinned message, then the
     // record id. Distinct records (e.g. tx_003 vs tx_005) sharing a clueRefId must NOT collapse into one card.
     const inApp = (n: CaseGraphNode) => n.sourceAppId === tag.sourceApp;
+    const matchesRef = (n: CaseGraphNode, ref: string) =>
+      n.recordRefId === ref || Boolean(n.alternateRecordRefIds?.includes(ref));
     let canonicalMatch = conversationId
-      ? canonicalGraph.nodes.find(n => inApp(n) && n.recordRefId === conversationId)
+      ? canonicalGraph.nodes.find(n => inApp(n) && matchesRef(n, conversationId))
       : undefined;
     for (const m of incomingMessages) {
       if (canonicalMatch) break;
-      canonicalMatch = canonicalGraph.nodes.find(n => inApp(n) && n.recordRefId === m.recordId);
+      canonicalMatch = canonicalGraph.nodes.find(n => inApp(n) && matchesRef(n, m.recordId));
     }
     if (!canonicalMatch && tag.evidence?.recordId) {
-      canonicalMatch = canonicalGraph.nodes.find(n => inApp(n) && n.recordRefId === tag.evidence!.recordId);
+      canonicalMatch = canonicalGraph.nodes.find(n => inApp(n) && matchesRef(n, tag.evidence!.recordId));
     }
 
     // A tag with its own record id is a distinct record even when it shares a clueRefId with a canonical node.

@@ -147,7 +147,9 @@ export async function longPressAndPin(
   if (!box) throw new Error('Cannot long-press element without a bounding box');
   const x = box.x + box.width / 2;
   const y = box.y + box.height / 2;
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog').filter({
+    has: page.getByRole('button', { name: 'Ghim', exact: true }),
+  });
   await touchHold(page, { x, y }, async () => {
     await expect(dialog).toBeVisible({ timeout: 2500 });
   });

@@ -181,12 +181,31 @@ export interface CaseMaster {
   orgs: Org[];
 }
 
+export interface CaseBriefingBeatConfig {
+  beatId: string;
+  speakerRole: 'husband' | 'wife';
+  speaker?: string;
+  locationTime: string;
+  mood: ConfrontationMood;
+  line: string;
+}
+
+export interface CaseBriefingConfig {
+  hookQuestion?: string;
+  statedAlibi: string;
+  suspicionHook: string;
+  introBeats: CaseBriefingBeatConfig[];
+}
+
 export interface CaseConfig {
   caseId: string;
   husbandId: string;
   /** Phone owner identity, resolved from master data. The only source of the husband's names. */
   husband: HusbandMaster;
   levelNumber: 0 | 1 | 2 | 3;
+  /** Story calendar date (YYYY-MM-DD) used for lockscreen and OS narrative clocks. */
+  narrativeDate?: string;
+  briefing?: CaseBriefingConfig;
   allowedStrikes: number;
   groundTruth: GroundTruth;
   suspectPool: Suspect[];

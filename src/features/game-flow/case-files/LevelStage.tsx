@@ -21,10 +21,11 @@ interface LevelStageProps {
   husband: HusbandProfile;
   levels: LevelCardItem[];
   ongoingCaseId?: string;
+  level0Played?: boolean;
   reduced: boolean;
   onBack: () => void;
   onSelectLevel: (level: LevelCardItem) => void;
-  /** Test seam: starting file index. Defaults to the highest unlocked non-guide case. */
+  /** Test seam: starting file index. Defaults to unplayed Màn 0 or highest unlocked case. */
   initialIndex?: number;
 }
 
@@ -32,12 +33,15 @@ export const LevelStage: React.FC<LevelStageProps> = ({
   husband,
   levels,
   ongoingCaseId,
+  level0Played,
   reduced,
   onBack,
   onSelectLevel,
   initialIndex,
 }) => {
-  const [index, setIndex] = useState(() => initialIndex ?? resolveDefaultLevelIndex(levels));
+  const [index, setIndex] = useState(
+    () => initialIndex ?? resolveDefaultLevelIndex(levels, { level0Played }),
+  );
   const [lockedFeedback, setLockedFeedback] = useState<string | null>(null);
   const [shakingId, setShakingId] = useState<string | null>(null);
   const [coverGone, setCoverGone] = useState(false);

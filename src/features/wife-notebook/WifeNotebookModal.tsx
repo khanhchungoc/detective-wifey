@@ -487,6 +487,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           getSourceApp={getSourceApp}
           selectedSuspectId={confrontation.selectedConfrontationSuspectId}
           husbandName={caseConfig.husband.shortName}
+          levelNumber={caseConfig.levelNumber}
           onSelectSuspect={confrontation.handleSelectConfrontationSuspect}
           onConfirmConfront={confrontation.handleExecuteConfrontation}
           onCancel={confrontation.handleCancelConfrontation}
