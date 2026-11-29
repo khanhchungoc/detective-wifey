@@ -33,6 +33,55 @@ describe('motion navigation safety', () => {
     expect(Number(properties.get('--app-scale-y'))).toBeCloseTo(60 / 844);
     expect(properties.get('--app-origin-x')).toBe('12.82%');
     expect(properties.get('--app-origin-y')).toBe('24.88%');
+    expect(properties.get('--app-close-dx')).toBe('-145px');
+    expect(properties.get('--app-close-dy')).toBe('-212px');
+    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo(60 / 390);
+    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo(60 / 844);
+    expect(properties.get('--icon-close-start-dx')).toBe('145px');
+    expect(properties.get('--icon-close-start-dy')).toBe('212px');
+    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(390 / 60);
+    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(844 / 60);
+    expect(properties.has('--app-x0')).toBe(false);
+    expect(properties.has('--icon-x0')).toBe(false);
+    commit();
+    finish();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(properties.has('--app-close-dx')).toBe(false);
+    expect(properties.has('--icon-close-sx')).toBe(false);
+  });
+
+  it('computes lift-compensated relative close variables so lifted card and icon stay locked', async () => {
+    const properties = new Map<string, string>();
+    const bounds = { x: 0, y: 56, width: 390, height: 844 };
+    const icon = { getBoundingClientRect: () => ({ x: 120, y: 780, width: 60, height: 60 }) };
+    let commit = () => {};
+    let finish = () => {};
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal('document', {
+      documentElement: { dataset: {}, style: {
+        setProperty: (name: string, value: string) => properties.set(name, value),
+        removeProperty: (name: string) => properties.delete(name),
+      } },
+      querySelector: (selector: string) => selector === '[data-app-transition-bounds]' ? { getBoundingClientRect: () => bounds } : null,
+      querySelectorAll: (selector: string) => selector === '[data-launch-app]'
+        ? [{ dataset: { launchApp: 'internet-messaging' }, querySelector: () => icon }] : [],
+      startViewTransition: (callback: () => void) => {
+        commit = callback;
+        return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
+      },
+    });
+    handoffLift({ x: 10, y: -120, scale: 0.75 }, vi.fn(), () => appTransition('close', 'internet-messaging', () => {}));
+    await Promise.resolve();
+    // dx = (120 + 30) - (0 + 195) = -45, dy = (780 + 30) - (56 + 422) = 332
+    expect(Number.parseFloat(properties.get('--app-close-dx') ?? '')).toBeCloseTo((-45 - 10) / 0.75);
+    expect(Number.parseFloat(properties.get('--app-close-dy') ?? '')).toBeCloseTo((332 - -120) / 0.75);
+    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo((60 / 390) / 0.75);
+    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo((60 / 844) / 0.75);
+    expect(Number.parseFloat(properties.get('--icon-close-start-dx') ?? '')).toBeCloseTo(10 - -45);
+    expect(Number.parseFloat(properties.get('--icon-close-start-dy') ?? '')).toBeCloseTo(-120 - 332);
+    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(0.75 / (60 / 390));
+    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(0.75 / (60 / 844));
     commit();
     finish();
     await Promise.resolve();

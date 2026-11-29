@@ -4,57 +4,113 @@ import { launchApp, startCleanPhone, swipeUpHome } from './helpers/phone';
 // Reduced motion skips the view-transition fly-out, which is exactly what this spec observes.
 test.use({ reducedMotion: 'no-preference' });
 
-type Sample = { cx: number; cy: number; scale: number };
-type SampleWindow = Window & { __cardSamples?: Sample[] };
+type BoxSample = { cx: number; cy: number; sw: number; sh: number };
+type FrameSample = { app: BoxSample; icon: BoxSample };
+type SampleWindow = Window & { __closeSamples?: FrameSample[] };
 
-async function center(page: Page, selector: string): Promise<{ x: number; y: number }> {
+async function boxOf(page: Page, selector: string): Promise<{ cx: number; cy: number; width: number; height: number }> {
   const box = await page.locator(selector).first().boundingBox();
   if (!box) throw new Error(`${selector} has no bounding box`);
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return { cx: box.x + box.width / 2, cy: box.y + box.height / 2, width: box.width, height: box.height };
+}
+
+async function startCloseSampler(page: Page): Promise<void> {
+  // Each ::view-transition-group keeps the browser's UA snapshot-containing-block transform;
+  // ::view-transition-image-pair carries the relative sling translation and scale inside it.
+  await page.evaluate(() => {
+    const w = window as SampleWindow;
+    w.__closeSamples = [];
+    const parseMatrix = (t: string): number[] => {
+      const m = /^matrix\(([^)]+)\)$/.exec(t);
+      return m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
+    };
+    const parseTranslate = (t: string): [number, number] => {
+      if (!t || t === 'none') return [0, 0];
+      const parts = t.split(' ').map(parseFloat);
+      return [parts[0] || 0, parts[1] || 0];
+    };
+    const readBox = (name: string): BoxSample | null => {
+      const g = getComputedStyle(document.documentElement, `::view-transition-group(${name})`);
+      const p = getComputedStyle(document.documentElement, `::view-transition-image-pair(${name})`);
+      const width = parseFloat(g.width);
+      const height = parseFloat(g.height);
+      if (!(width > 0 && height > 0)) return null;
+      const gm = parseMatrix(g.transform);
+      const pm = parseMatrix(p.transform);
+      const [ptx, pty] = parseTranslate(p.translate);
+      const cx = width / 2 + gm[4] + (ptx + pm[4]) * gm[0];
+      const cy = height / 2 + gm[5] + (pty + pm[5]) * gm[3];
+      return { cx, cy, sw: width * gm[0] * pm[0], sh: height * gm[3] * pm[3] };
+    };
+    const tick = (): void => {
+      if (document.documentElement.dataset.motion === 'close') {
+        const app = readBox('phone-app');
+        const icon = readBox('phone-app-icon');
+        if (app && icon) w.__closeSamples?.push({ app, icon });
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
 }
 
 test.describe('App switch animation', () => {
-  test('swipe-up close flies the Zola card onto its icon', async ({ page }) => {
+  test('swipe-up close flies the Zola card and icon locked together onto the dock icon', async ({ page }) => {
     const errors = await startCleanPhone(page);
-    const iconSelector = '[data-launch-app="internet-messaging"]';
+    const iconSelector = '[data-launch-app="internet-messaging"] .phone-app-icon';
     await launchApp(page, 'internet-messaging');
 
-    // The closing card is a view-transition group (not a DOM node). Its animated transform places
-    // and scales the whole card around its centre, and the separate `translate` property carries the
-    // vertical arc, so the card centre on screen is both translations plus half the group's size.
-    // Sampled every frame.
+    await startCloseSampler(page);
+    await swipeUpHome(page);
+    await expect(page.locator('[data-app-surface]')).toBeHidden();
+    await expect(page.locator(iconSelector).first()).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.motion ?? '')).toBe('');
+
+    const samples = await page.evaluate(() => (window as SampleWindow).__closeSamples ?? []);
+    expect(samples.length, 'close animation produced snapshot frames').toBeGreaterThan(2);
+
+    // Card and travelling icon stay locked together on every frame.
+    const maxCenterDrift = Math.max(...samples.map(s => Math.hypot(s.app.cx - s.icon.cx, s.app.cy - s.icon.cy)));
+    const maxSizeDrift = Math.max(...samples.map(s => Math.hypot(s.app.sw - s.icon.sw, s.app.sh - s.icon.sh)));
+    expect(maxCenterDrift).toBeLessThan(4);
+    expect(maxSizeDrift).toBeLessThan(4);
+
+    // Final animation frame lands on the real icon position and size with no jump.
+    const icon = await boxOf(page, iconSelector);
+    const last = samples[samples.length - 1];
+    expect(Math.hypot(last.app.cx - icon.cx, last.app.cy - icon.cy)).toBeLessThan(12);
+    expect(Math.hypot(last.icon.cx - icon.cx, last.icon.cy - icon.cy)).toBeLessThan(12);
+    expect(Math.abs(last.app.sw - icon.width)).toBeLessThan(16);
+    expect(Math.abs(last.app.sh - icon.height)).toBeLessThan(16);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('opening an app transitions corners from rounded to pointy', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+
     await page.evaluate(() => {
-      const w = window as SampleWindow;
-      w.__cardSamples = [];
+      const w = window as Window & { __openCorners?: number[] };
+      w.__openCorners = [];
       const tick = (): void => {
-        const cs = getComputedStyle(document.documentElement, '::view-transition-group(phone-app)');
-        const m = /^matrix\(([^)]+)\)$/.exec(cs.transform);
-        const width = parseFloat(cs.width);
-        const height = parseFloat(cs.height);
-        if (m && width > 0 && height > 0) {
-          const v = m[1].split(',').map(Number);
-          const [tx = 0, ty = 0] = cs.translate === 'none' ? [] : cs.translate.split(' ').map(parseFloat);
-          w.__cardSamples?.push({ cx: v[4] + tx + width / 2, cy: v[5] + ty + height / 2, scale: v[0] });
+        if (document.documentElement.dataset.motion === 'open') {
+          const cs = getComputedStyle(document.documentElement, '::view-transition-new(phone-app)');
+          const m = /round\s+([\d.]+)%/.exec(cs.clipPath);
+          if (m) w.__openCorners?.push(Number(m[1]));
+          else if (cs.clipPath === 'inset(0px)' || cs.clipPath === 'inset(0px round 0%)') w.__openCorners?.push(0);
         }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
 
-    await swipeUpHome(page);
-    await expect(page.locator('[data-app-surface]')).toBeHidden();
-    await expect(page.locator(iconSelector).first()).toBeVisible();
+    await launchApp(page, 'internet-messaging');
     await expect.poll(() => page.evaluate(() => document.documentElement.dataset.motion ?? '')).toBe('');
 
-    const samples = await page.evaluate(() => (window as SampleWindow).__cardSamples ?? []);
-    expect(samples.length, 'close animation produced snapshot frames').toBeGreaterThan(2);
-
-    const icon = await center(page, iconSelector);
-    const last = samples[samples.length - 1];
-    // Card ends on the icon (a few dozen px) and shrank to icon size, not stuck mid-screen.
-    expect(Math.hypot(last.cx - icon.x, last.cy - icon.y)).toBeLessThan(40);
-    expect(last.scale).toBeLessThan(0.3);
-
+    const corners = await page.evaluate(() => (window as Window & { __openCorners?: number[] }).__openCorners ?? []);
+    expect(corners.length, 'open animation produced corner samples').toBeGreaterThan(2);
+    expect(corners[0]).toBeGreaterThan(5);
+    expect(corners[corners.length - 1]).toBeLessThan(1);
     expect(errors).toEqual([]);
   });
 });
