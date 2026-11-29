@@ -86,7 +86,7 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('data-lockscreen-wallpaper="true"');
     expect(html).toContain('data-lockscreen-ui="true"');
     expect(html.indexOf('data-lockscreen-wallpaper="true"')).toBeLessThan(html.indexOf('data-lockscreen-ui="true"'));
-    expect(html).toContain('data-lockscreen-notif-peek="true"');
+    expect(html).not.toContain('data-lockscreen-notif-peek');
     expect(html).toContain('data-lockscreen-back="true"');
     expect(html).toContain('data-lockscreen-camera="true"');
     expect(html).not.toContain('data-lockscreen-home-bar');
