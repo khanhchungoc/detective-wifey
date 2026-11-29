@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import {
   IoChevronDown,
   IoChevronUp,
@@ -18,6 +17,13 @@ export const isControlSwipe = (dx: number, dy: number, direction: 'down' | 'up')
 export const NOTIFICATION_HINT_KEY = 'detective_notification_swiped_down';
 
 const ACTION_TAP_FEEDBACK_MS = 95;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 const getStorage = (): Storage | null => {
   try {
@@ -66,7 +72,7 @@ export function ControlCenter({
   open?: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const shouldReduceMotion = Boolean(useReducedMotion());
+  const shouldReduceMotion = prefersReducedMotion();
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
@@ -318,20 +324,13 @@ export function ControlCenter({
             {actions.map(({ label, icon: Icon, run, opensOverlayOrNavigates }, index) => {
               const isPending = pendingActionIndex === index;
               return (
-                <motion.button
+                <button
                   key={index}
                   type="button"
                   data-cc-action={index}
                   data-pressed={isPending ? 'true' : undefined}
                   aria-busy={isPending || undefined}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                  animate={
-                    isPending && !shouldReduceMotion
-                      ? { scale: 0.94 }
-                      : { scale: 1 }
-                  }
-                  transition={{ type: 'spring', stiffness: 550, damping: 30 }}
-                  className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                  className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-[transform,background-color] duration-150 ease-out active:scale-[0.94] data-[pressed=true]:scale-[0.94] data-[pressed=true]:bg-white/25 motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:data-[pressed=true]:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                     isPending ? 'bg-white/25' : ''
                   } ${index === 0 ? 'col-span-2' : ''}`}
                   onClick={() => handleActionClick(index, run, opensOverlayOrNavigates)}
@@ -346,15 +345,13 @@ export function ControlCenter({
                     <Icon aria-hidden className="h-8 w-8" />
                   )}
                   <span className="mt-3 text-sm font-semibold">{label}</span>
-                </motion.button>
+                </button>
               );
             })}
           </div>
-          <motion.button
+          <button
             type="button"
             aria-label="Đóng trung tâm điều khiển"
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 550, damping: 30 }}
             onClick={() => {
               if (suppressActionClick.current) {
                 suppressActionClick.current = false;
@@ -362,10 +359,10 @@ export function ControlCenter({
               }
               change(false);
             }}
-            className="mt-8 flex min-h-11 items-center justify-center self-center rounded-full px-8 transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="mt-8 flex min-h-11 items-center justify-center self-center rounded-full px-8 transition-[transform,background-color] duration-150 ease-out hover:bg-white/15 active:scale-90 motion-reduce:transition-colors motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <IoChevronUp aria-hidden className="h-6 w-6" />
-          </motion.button>
+          </button>
         </section>
       </div>
     </div>
