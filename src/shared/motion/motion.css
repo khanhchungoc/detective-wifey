@@ -26,8 +26,8 @@ html[data-motion='push'] [data-app-viewport],
 html[data-motion='pop'] [data-app-viewport] { view-transition-name: phone-content; }
 html[data-motion='open'] [data-app-surface],
 html[data-motion='close'] [data-app-surface] { view-transition-name: phone-app; }
-html:is([data-motion='open'], [data-motion='close']) .phone-app-grid { view-transition-name: phone-app-grid; }
-html:is([data-motion='open'], [data-motion='close']) .phone-dock-grid { view-transition-name: phone-dock-apps; }
+html[data-motion='open'] .phone-app-grid { view-transition-name: phone-app-grid; }
+html[data-motion='open'] .phone-dock-grid { view-transition-name: phone-dock-apps; }
 html:is([data-motion='open'], [data-motion='close']) .phone-system-status { view-transition-name: system-status; }
 html:is([data-motion='open'], [data-motion='close']) .phone-system-home { view-transition-name: system-home; }
 html:is([data-motion='sheet-in'], [data-motion='sheet-out'], [data-swipe-motion]) .ios-sheet { view-transition-name: phone-sheet; }
@@ -64,20 +64,6 @@ html:is([data-motion='sheet-in'], [data-motion='sheet-out'])::view-transition-ne
 /* Static corner clip (compositor-only; an animated radius repaints on the busy main thread and
    stutters). It scales with the card: ~display radius at full size, small at icon size. */
 ::view-transition-old(phone-app), ::view-transition-new(phone-app) { border-radius: var(--app-card-radius); }
-/* Close morph: the real launcher icon rides the card's path at the card's size and crossfades in,
-   so the screen visibly becomes the icon. The badge pops in last. */
-::view-transition-group(phone-app-icon) { z-index: 11; animation: none; }
-::view-transition-group(phone-app-badge) { z-index: 12; animation: none; }
-html[data-motion='close']::view-transition-old(phone-app-icon),
-html[data-motion='close']::view-transition-old(phone-app-badge) { animation: none; opacity: 0; }
-html[data-motion='close']::view-transition-new(phone-app-icon) {
-  animation: ios-app-fade-in calc(var(--ios-app-close-duration) * .45) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .35);
-}
-html[data-motion='close']::view-transition-new(phone-app-badge) {
-  animation: ios-app-fade-in .12s linear both;
-  animation-delay: calc(var(--ios-app-close-duration) - .12s);
-}
 ::view-transition-group(system-status), ::view-transition-group(system-home) { z-index: 40; }
 ::view-transition-group(notification-banner),
 ::view-transition-group(phone-sheet), ::view-transition-group(evidence-modal),
@@ -116,8 +102,7 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
 }
 /* Close sling, split so only the vertical part arcs: `translate` carries Y (up past the straight line,
    then down into the icon) while `transform` carries X and scale on one smooth curve. Everything else
-   keeps moving through the top of the arc, so there is no pause. --app-x0/y0 place the card group;
-   the icon group uses the same curves offset to its own box so both stay locked together. */
+   keeps moving through the top of the arc, so there is no pause. --app-x0/y0 place the card group. */
 @keyframes ios-app-sling-y {
   0% { translate: 0 var(--lift-ty, 0px); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
   35% { translate: 0 calc(var(--lift-ty, 0px) * .65 + var(--app-dy, 0px) * .35 + var(--app-sling-arc)); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
@@ -127,15 +112,6 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
   from { transform: translate(calc(var(--app-x0, 0px) + var(--lift-tx, 0px)), var(--app-y0, 0px)) scale(var(--lift-scale, 1)); }
   to { transform: translate(calc(var(--app-x0, 0px) + var(--app-dx, 0px)), var(--app-y0, 0px)) scale(var(--app-scale-x), var(--app-scale-y)); }
 }
-@keyframes ios-icon-sling-y {
-  0% { translate: 0 calc(var(--lift-ty, 0px) - var(--app-dy, 0px)); animation-timing-function: cubic-bezier(.25, .6, .45, 1); }
-  35% { translate: 0 calc((var(--lift-ty, 0px) - var(--app-dy, 0px)) * .65 + var(--app-sling-arc)); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  100% { translate: 0 0; }
-}
-@keyframes ios-icon-sling-xs {
-  from { transform: translate(calc(var(--icon-x0, 0px) + var(--lift-tx, 0px) - var(--app-dx, 0px)), var(--icon-y0, 0px)) scale(calc(var(--lift-scale, 1) / var(--app-scale-x)), calc(var(--lift-scale, 1) / var(--app-scale-y))); }
-  to { transform: translate(var(--icon-x0, 0px), var(--icon-y0, 0px)) scale(1); }
-}
 @keyframes ios-app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ios-app-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ios-icons-out {
@@ -143,19 +119,9 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
   45% { opacity: .85; }
   100% { transform: scale(1.35); opacity: 0; }
 }
-@keyframes ios-icons-in {
-  0% { transform: scale(1.35); opacity: 0; }
-  30% { opacity: .7; }
-  100% { transform: none; opacity: 1; }
-}
 @keyframes ios-dock-out {
   0% { transform: none; opacity: 1; }
   100% { transform: scale(1.22); opacity: 0; }
-}
-@keyframes ios-dock-in {
-  0% { transform: scale(1.22); opacity: 0; }
-  30% { opacity: .7; }
-  100% { transform: none; opacity: 1; }
 }
 @keyframes ios-sheet-in { from { transform: translateY(100%); opacity: 0; } }
 @keyframes ios-sheet-out { to { transform: translateY(100%); opacity: 0; } }
@@ -204,32 +170,12 @@ html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-
   transform-origin: 50% 50%;
   animation: ios-app-sling-y var(--ios-app-close-duration) both, ios-app-sling-xs var(--ios-app-close-duration) cubic-bezier(.3, .6, .2, 1) both;
 }
-html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-app-icon) {
-  transform-origin: 50% 50%;
-  animation: ios-icon-sling-y var(--ios-app-close-duration) both, ios-icon-sling-xs var(--ios-app-close-duration) cubic-bezier(.3, .6, .2, 1) both;
-}
 html[data-lift] { --app-sling-arc: -60px; }
 html[data-motion='close']::view-transition-old(phone-app) {
-  /* Crossfades with the travelling icon over the middle of the flight. */
+  /* Hold card opaque along the arc and dissolve into the live homescreen icon at touchdown. */
   animation: ios-app-fade-out calc(var(--ios-app-close-duration) * .45) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .35);
+  animation-delay: calc(var(--ios-app-close-duration) * .55);
   z-index: 2;
-}
-/* The home screen is already visible behind a lifted card: no icon zoom-in (it flashed on release). */
-html[data-lift][data-motion='close']::view-transition-new(phone-app-grid),
-html[data-lift][data-motion='close']::view-transition-new(phone-dock-apps) { animation: none; }
-html[data-motion='close']::view-transition-new(phone-app-grid) {
-  animation: ios-icons-in var(--ios-app-close-duration) var(--ease-ios-spring) both;
-}
-html[data-motion='close']::view-transition-old(phone-app-grid) { animation: none; opacity: 0; }
-html[data-motion='close']::view-transition-new(phone-dock-apps) {
-  animation: ios-dock-in var(--ios-app-close-duration) var(--ease-ios-spring) both;
-}
-html[data-motion='close']::view-transition-old(phone-dock-apps) { animation: none; opacity: 0; }
-html[data-swipe-motion][data-motion='close']::view-transition-new(phone-app-grid),
-html[data-swipe-motion][data-motion='close']::view-transition-new(phone-dock-apps),
-html[data-swipe-motion][data-motion='close']::view-transition-new(phone-app-icon) {
-  animation: ios-reveal .28s var(--ease-ios-default) both;
 }
 /* Persistent overlays stay still when another region changes. Only unmatched
    snapshots represent an actual entrance or exit. */

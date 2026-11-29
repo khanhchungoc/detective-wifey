@@ -120,7 +120,7 @@ export const LevelStage: React.FC<LevelStageProps> = ({
   const caseCode = husband.caseCode ?? 'HỒ SƠ';
 
   return (
-    <section aria-label="Danh sách màn chơi" className="flex min-h-0 w-full flex-1 flex-col gap-2 py-3">
+    <section aria-label="Danh sách màn chơi" className="flex min-h-0 w-full flex-1 flex-col gap-2 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1.25rem))]">
       <div className="flex shrink-0 items-center justify-between gap-3 px-4">
         <button
           type="button"

@@ -43,6 +43,7 @@ export interface VirtualAppProps {
   unlockedChallenges: ReadonlySet<string>;
   initialThreadId?: string;
   onOpenMessages?: (threadId: string) => boolean;
+  onViewChange?: (view: { tab?: string; detailId?: string | null }) => void;
 }
 
 /**

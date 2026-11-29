@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import { PhoneShell } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
@@ -29,10 +29,12 @@ import { appTransition, transition } from '../shared/motion/transition';
 import { AnchoredOverlay } from '../shared/ui/AnchoredOverlay';
 import { getAppBadgeCount } from '../shared/data/appBadge';
 import {
+  TUTORIAL_STEP_DELAY_MS,
   TutorialPopupGuide,
   createInitialTutorialState,
   dismissCurrentPopup,
   readLevel0Status,
+  resolveNextTutorialStep,
   skipTutorialGuide,
   triggerTutorialStep,
   writeLevel0Status,
@@ -137,60 +139,124 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const [lockscreenReturnStage, setLockscreenReturnStage] = useState<'level-selector' | 'level-context'>('level-context');
   const isLevel0 = caseConfig.levelNumber === 0;
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
+  const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
+  const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
+  const [confrontStarted, setConfrontStarted] = useState(false);
+  const [levelCompleted, setLevelCompleted] = useState(false);
 
   useEffect(() => {
     if (isLevel0) {
       setTutorialState(createInitialTutorialState());
+      setAppViews({});
+      setVerifiedLevel0Edges([]);
+      setConfrontStarted(false);
+      setLevelCompleted(false);
     }
   }, [isLevel0, state.appSessionId]);
 
+  const viewChangeHandlers = useMemo(() => ({
+    messages: (view: { tab?: string; detailId?: string | null }) =>
+      setAppViews(prev => (prev.messages?.tab === view.tab && prev.messages?.detailId === view.detailId ? prev : { ...prev, messages: view })),
+    phone: (view: { tab?: string; detailId?: string | null }) =>
+      setAppViews(prev => (prev.phone?.tab === view.tab && prev.phone?.detailId === view.detailId ? prev : { ...prev, phone: view })),
+    photos: (view: { tab?: string; detailId?: string | null }) =>
+      setAppViews(prev => (prev.photos?.tab === view.tab && prev.photos?.detailId === view.detailId ? prev : { ...prev, photos: view })),
+  }), []);
+
+  const handleVerifiedEdgesChange = useCallback((edgeIds: string[]) => {
+    setVerifiedLevel0Edges(prev => (
+      prev.length === edgeIds.length && prev.every((id, index) => id === edgeIds[index])
+        ? prev
+        : edgeIds
+    ));
+  }, []);
+
   const hasMessagesPin = useMemo(
-    () => state.taggedSuspects.some(item => item.sourceApp === 'messages'),
+    () => state.taggedSuspects.some(
+      item => item.sourceApp === 'messages'
+        && item.evidence?.clueRefId !== 'CLUE-ZOLA-07'
+        && item.evidence?.recordId !== 'msg_l0_002_05',
+    ),
     [state.taggedSuspects],
   );
   const hasPhonePin = useMemo(
     () => state.taggedSuspects.some(item => item.sourceApp === 'phone'),
     [state.taggedSuspects],
   );
+  const hasAlibiMessagePin = useMemo(
+    () => state.taggedSuspects.some(
+      item => item.evidence?.recordId === 'msg_l0_002_05' || item.evidence?.clueRefId === 'CLUE-ZOLA-07',
+    ),
+    [state.taggedSuspects],
+  );
+  const hasCafePhotoPin = useMemo(
+    () => state.taggedSuspects.some(
+      item => item.evidence?.recordId === 'photo_l0_001' || item.evidence?.clueRefId === 'CLUE-PHOT-05',
+    ),
+    [state.taggedSuspects],
+  );
+
+  const nextTutorialStep = useMemo(() => {
+    if (!isLevel0 || flowStage !== 'phone-home') return null;
+    const goalDismissed = tutorialState.seenSteps.includes('goal')
+      && (tutorialState.activeStep !== 'goal' || tutorialState.dismissedCurrentPopup);
+    return resolveNextTutorialStep({
+      activeAppId,
+      notebookOpen,
+      messagesThreadId: appViews.messages?.detailId ?? null,
+      phoneTab: appViews.phone?.tab ?? 'calls',
+      phoneContactId: appViews.phone?.detailId ?? null,
+      photosDetailId: appViews.photos?.detailId ?? null,
+      photosInfoOpen: appViews.photos?.tab === 'info',
+      hasMessagesPin,
+      hasPhonePin,
+      hasAlibiMessagePin,
+      hasCafePhotoPin,
+      aliasVerified: verifiedLevel0Edges.includes('edge_l0_alias_identity'),
+      alibiVerified: verifiedLevel0Edges.includes('edge_l0_alibi_photo'),
+      confrontStarted,
+      levelCompleted,
+      goalDismissed,
+    });
+  }, [
+    isLevel0,
+    flowStage,
+    activeAppId,
+    notebookOpen,
+    appViews,
+    hasMessagesPin,
+    hasPhonePin,
+    hasAlibiMessagePin,
+    hasCafePhotoPin,
+    verifiedLevel0Edges,
+    confrontStarted,
+    levelCompleted,
+    tutorialState.seenSteps,
+    tutorialState.activeStep,
+    tutorialState.dismissedCurrentPopup,
+  ]);
 
   useEffect(() => {
-    if (!isLevel0 || flowStage !== 'phone-home' || activeAppId !== 'home') return;
-    if (tutorialState.activeStep === 'goal' && tutorialState.dismissedCurrentPopup && !tutorialState.guideSkipped) {
-      const timer = window.setTimeout(() => {
-        setTutorialState(prev => triggerTutorialStep(prev, 'open_messages'));
-      }, 2000);
-      return () => window.clearTimeout(timer);
+    if (!nextTutorialStep) return undefined;
+    if (nextTutorialStep !== 'complete') {
+      if (tutorialState.guideSkipped || tutorialState.seenSteps.includes(nextTutorialStep)) {
+        return undefined;
+      }
+      if (!tutorialState.dismissedCurrentPopup && tutorialState.activeStep !== null) {
+        return undefined;
+      }
     }
-    return undefined;
-  }, [isLevel0, flowStage, activeAppId, tutorialState.activeStep, tutorialState.dismissedCurrentPopup, tutorialState.guideSkipped]);
-
-  useEffect(() => {
-    if (!isLevel0 || flowStage !== 'phone-home') return;
-    if (activeAppId === 'messages') {
-      setTutorialState(prev => triggerTutorialStep(prev, 'pin_message'));
-    }
-  }, [isLevel0, flowStage, activeAppId]);
-
-  useEffect(() => {
-    if (!isLevel0 || flowStage !== 'phone-home') return;
-    if (hasMessagesPin && !hasPhonePin) {
-      setTutorialState(prev => triggerTutorialStep(prev, 'open_phone'));
-    }
-  }, [isLevel0, flowStage, hasMessagesPin, hasPhonePin]);
-
-  useEffect(() => {
-    if (!isLevel0 || flowStage !== 'phone-home') return;
-    if (hasMessagesPin && hasPhonePin && !notebookOpen) {
-      setTutorialState(prev => triggerTutorialStep(prev, 'open_notebook'));
-    }
-  }, [isLevel0, flowStage, hasMessagesPin, hasPhonePin, notebookOpen]);
-
-  useEffect(() => {
-    if (!isLevel0 || flowStage !== 'phone-home') return;
-    if (notebookOpen && hasMessagesPin && hasPhonePin) {
-      setTutorialState(prev => triggerTutorialStep(prev, 'connect_alias'));
-    }
-  }, [isLevel0, flowStage, notebookOpen, hasMessagesPin, hasPhonePin]);
+    const timer = window.setTimeout(() => {
+      setTutorialState(prev => triggerTutorialStep(prev, nextTutorialStep));
+    }, TUTORIAL_STEP_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [
+    nextTutorialStep,
+    tutorialState.guideSkipped,
+    tutorialState.seenSteps,
+    tutorialState.dismissedCurrentPopup,
+    tutorialState.activeStep,
+  ]);
 
   const handleSelectLevelCard = (card: LevelCardItem) => {
     if (card.comingSoon) return;
@@ -365,12 +431,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     launch(appId);
                   }}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
-                  onConfront={isLevel0 ? () => setTutorialState(prev => triggerTutorialStep(prev, 'confrontation_rules')) : undefined}
-                  onVerifiedEdgesChange={isLevel0 ? (edgeIds) => {
-                    if (edgeIds.includes('edge_l0_alias_identity') && !edgeIds.includes('edge_l0_alibi_photo')) {
-                      setTutorialState(prev => triggerTutorialStep(prev, 'independent_alibi'));
-                    }
-                  } : undefined}
+                  onConfront={isLevel0 ? () => setConfrontStarted(true) : undefined}
+                  onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
                   onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
                   onConfrontationVictory={(stars, wifeTitle) => {
                     game.recordConfrontationVerdict(stars, wifeTitle);
@@ -381,7 +443,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   onNextLevel={() => {
                     if (isLevel0) {
                       setOpenNotebookCase(null);
-                      setTutorialState(prev => triggerTutorialStep(prev, 'complete'));
+                      setLevelCompleted(true);
                       return;
                     }
                     game.forgiveAndAdvanceLevel();
@@ -406,6 +468,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     setOpenNotebookCase(null);
                     void game.restart();
                     setTutorialState(createInitialTutorialState());
+                    setAppViews({});
+                    setVerifiedLevel0Edges([]);
+                    setConfrontStarted(false);
+                    setLevelCompleted(false);
                   }}
                 />
                 <AnimatePresence>
@@ -441,6 +507,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 onTagSuspect={game.tag} onReturnHome={returnHome} onRequestUnlock={id => transition('sheet-in', () => game.requestUnlock(id))}
                 unlockedChallenges={state.unlockedChallenges}
                 initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
+                onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}
                 onOpenMessages={threadId => {
                   if (!enabledAppIds.has('messages')) return false;
                   transition('push', () => {

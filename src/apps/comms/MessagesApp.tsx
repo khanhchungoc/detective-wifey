@@ -1,5 +1,5 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useEffect, useState, useRef, useLayoutEffect } from 'react';
 import { IoChatbubble, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
 import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { StoryEvidenceTarget } from '../../features/investigation';
@@ -13,6 +13,7 @@ import './communications.css';
 const reactions = { heart: IoHeart, like: IoThumbsUp, laugh: IoHappy, exclamation: IoAlert };
 const reactionLabels: Record<string, string> = { heart: 'Yêu thích', like: 'Thích', laugh: 'Cười', exclamation: 'Nhấn mạnh' };
 export function MessagesApp(props: VirtualAppProps) {
+  const { onViewChange } = props;
   const data = readCommunicationData(props.caseData);
   const [query, setQuery] = useState('');
   const [threadId, setThreadId] = useState<string | null>(props.initialThreadId ?? null);
@@ -23,6 +24,10 @@ export function MessagesApp(props: VirtualAppProps) {
   const visible = searchThreads(data.threads, query);
   const pinned = query.trim() ? [] : visible.filter(t => t.pinned);
   const messagesContainerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    onViewChange?.({ detailId: threadId });
+  }, [onViewChange, threadId]);
 
   useLayoutEffect(() => {
     if (threadId && messagesContainerRef.current) {

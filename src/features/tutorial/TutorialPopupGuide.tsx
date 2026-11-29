@@ -7,8 +7,13 @@ import {
   IoChatbubbleEllipsesOutline,
   IoCheckmarkCircleOutline,
   IoCompassOutline,
+  IoFlashOutline,
   IoGitNetworkOutline,
+  IoImagesOutline,
+  IoInformationCircleOutline,
   IoJournalOutline,
+  IoPeopleOutline,
+  IoPersonOutline,
   IoPinOutline,
   IoRefreshOutline,
   IoStar,
@@ -55,35 +60,79 @@ const STAR_RULES: readonly StarRuleRow[] = [
 
 const STEP_HEADER_META: Record<Exclude<TutorialStepId, 'complete'>, StepHeaderMeta> = {
   goal: {
-    eyebrow: 'Bước 1 / 8',
+    eyebrow: 'Bước 1 / 19',
     title: 'Chào mừng thám tử',
   },
   open_messages: {
-    eyebrow: 'Bước 2 / 8',
-    title: 'Có tin nhắn lạ',
+    eyebrow: 'Bước 2 / 19',
+    title: 'Mở Tin nhắn',
+  },
+  open_tung_thread: {
+    eyebrow: 'Bước 3 / 19',
+    title: 'Mở cuộc trò chuyện',
   },
   pin_message: {
-    eyebrow: 'Bước 3 / 8',
+    eyebrow: 'Bước 4 / 19',
     title: 'Ghim manh mối đầu tiên',
   },
   open_phone: {
-    eyebrow: 'Bước 4 / 8',
-    title: 'Kiểm tra danh bạ',
+    eyebrow: 'Bước 5 / 19',
+    title: 'Mở ứng dụng Điện thoại',
+  },
+  open_contacts_tab: {
+    eyebrow: 'Bước 6 / 19',
+    title: 'Chuyển sang Danh bạ',
+  },
+  open_contact_detail: {
+    eyebrow: 'Bước 7 / 19',
+    title: 'Xem chi tiết liên hệ',
+  },
+  pin_contact_note: {
+    eyebrow: 'Bước 8 / 19',
+    title: 'Ghim ghi chú bí mật',
   },
   open_notebook: {
-    eyebrow: 'Bước 5 / 8',
+    eyebrow: 'Bước 9 / 19',
     title: 'Mở Sổ tay điều tra',
   },
   connect_alias: {
-    eyebrow: 'Bước 6 / 8',
+    eyebrow: 'Bước 10 / 19',
     title: 'Nối dây vạch mặt',
   },
-  independent_alibi: {
-    eyebrow: 'Bước 6 / 8',
-    title: 'Tự tìm bằng chứng nói dối',
+  open_wife_messages: {
+    eyebrow: 'Bước 11 / 19',
+    title: 'Kiểm tra tin nhắn với Vợ',
+  },
+  pin_alibi_message: {
+    eyebrow: 'Bước 12 / 19',
+    title: 'Ghim lời khai ngoại phạm',
+  },
+  open_photos: {
+    eyebrow: 'Bước 13 / 19',
+    title: 'Mở ứng dụng Ảnh',
+  },
+  open_cafe_photo: {
+    eyebrow: 'Bước 14 / 19',
+    title: 'Xem ảnh quán cà phê',
+  },
+  open_photo_info: {
+    eyebrow: 'Bước 15 / 19',
+    title: 'Xem thông tin ảnh',
+  },
+  pin_photo_location: {
+    eyebrow: 'Bước 16 / 19',
+    title: 'Ghim địa điểm quán cà phê',
+  },
+  connect_alibi_pair: {
+    eyebrow: 'Bước 17 / 19',
+    title: 'Nối bằng chứng ngoại phạm',
+  },
+  start_confrontation: {
+    eyebrow: 'Bước 18 / 19',
+    title: 'Bắt đầu Đối chất',
   },
   confrontation_rules: {
-    eyebrow: 'Bước 7 / 8',
+    eyebrow: 'Bước 19 / 19',
     title: 'Chuẩn bị Đối chất',
   },
 };
@@ -111,16 +160,32 @@ function renderStepIcon(step: TutorialStepId): React.ReactElement {
     case 'goal':
       return <IoCompassOutline aria-hidden="true" className={iconClass} />;
     case 'open_messages':
+    case 'open_tung_thread':
+    case 'open_wife_messages':
       return <IoChatbubbleEllipsesOutline aria-hidden="true" className={iconClass} />;
     case 'pin_message':
+    case 'pin_contact_note':
+    case 'pin_alibi_message':
+    case 'pin_photo_location':
       return <IoPinOutline aria-hidden="true" className={iconClass} />;
     case 'open_phone':
       return <IoCallOutline aria-hidden="true" className={iconClass} />;
+    case 'open_contacts_tab':
+      return <IoPeopleOutline aria-hidden="true" className={iconClass} />;
+    case 'open_contact_detail':
+      return <IoPersonOutline aria-hidden="true" className={iconClass} />;
     case 'open_notebook':
       return <IoJournalOutline aria-hidden="true" className={iconClass} />;
     case 'connect_alias':
-    case 'independent_alibi':
+    case 'connect_alibi_pair':
       return <IoGitNetworkOutline aria-hidden="true" className={iconClass} />;
+    case 'open_photos':
+    case 'open_cafe_photo':
+      return <IoImagesOutline aria-hidden="true" className={iconClass} />;
+    case 'open_photo_info':
+      return <IoInformationCircleOutline aria-hidden="true" className={iconClass} />;
+    case 'start_confrontation':
+      return <IoFlashOutline aria-hidden="true" className={iconClass} />;
     case 'confrontation_rules':
       return <IoTrophyOutline aria-hidden="true" className={iconClass} />;
     case 'complete':
@@ -357,25 +422,49 @@ const StepBody: React.FC<{ step: Exclude<TutorialStepId, 'complete'> }> = ({ ste
     case 'open_messages':
       return (
         <p>
-          Vừa có tin nhắn từ <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> nghe hơi sai sai. Hãy mở <span className="font-semibold text-game-text">Tin nhắn</span> và kiểm tra cuộc trò chuyện với <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
+          Vừa có tin nhắn từ <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> nghe hơi sai sai. Chạm mở ứng dụng <span className="font-semibold text-game-text">Tin nhắn</span> trên màn hình chính.
+        </p>
+      );
+    case 'open_tung_thread':
+      return (
+        <p>
+          Chạm vào cuộc trò chuyện của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> để đọc nội dung tin nhắn.
         </p>
       );
     case 'pin_message':
       return (
         <p>
-          Tìm tin nhắn đáng nghi nhất trong cuộc trò chuyện của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>, nhấn giữ vào tin nhắn đó để lưu chứng cứ vào Sổ tay.
+          Tìm tin nhắn đáng nghi nhất rồi <span className="font-semibold text-game-text">nhấn giữ</span> vào tin nhắn đó để lưu vào Sổ tay.
         </p>
       );
     case 'open_phone':
       return (
         <p>
-          Chuẩn rồi. Giờ hãy mở ứng dụng <span className="font-semibold text-game-text">Điện thoại</span>, xem thông tin và ghi chú của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> trong <span className="font-semibold text-game-text">Danh bạ</span> rồi nhấn giữ để ghim thêm manh mối.
+          Chuẩn rồi! Giờ quay ra màn hình chính rồi mở ứng dụng <span className="font-semibold text-game-text">Điện thoại</span>.
+        </p>
+      );
+    case 'open_contacts_tab':
+      return (
+        <p>
+          Chạm vào mục <span className="font-semibold text-game-text">Danh bạ</span> ở thanh dưới cùng để tra người này.
+        </p>
+      );
+    case 'open_contact_detail':
+      return (
+        <p>
+          Chạm vào <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> để mở chi tiết liên hệ và xem ghi chú.
+        </p>
+      );
+    case 'pin_contact_note':
+      return (
+        <p>
+          Thấy ghi chú bí mật rồi chứ? <span className="font-semibold text-game-text">Nhấn giữ</span> vào phần <span className="font-semibold text-game-text">Ghi chú</span> (hoặc số điện thoại) để ghim danh tính thật.
         </p>
       );
     case 'open_notebook':
       return (
         <p>
-          Bạn đã có 2 manh mối. Mở <span className="font-semibold text-game-text">Sổ tay</span> để ghép chứng cứ lại với nhau.
+          Bạn đã có 2 manh mối. Chạm nút <span className="font-semibold text-game-text">Sổ tay</span> ở góc dưới để ghép chứng cứ lại với nhau.
         </p>
       );
     case 'connect_alias':
@@ -384,21 +473,53 @@ const StepBody: React.FC<{ step: Exclude<TutorialStepId, 'complete'> }> = ({ ste
           Hai thẻ này đang khớp thông tin với nhau. Chạm lần lượt từng thẻ để nối dây và lật mặt danh tính thật của <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
         </p>
       );
-    case 'independent_alibi':
+    case 'open_wife_messages':
       return (
-        <div>
-          <p className="text-ios-subheadline text-game-text">
-            Hay quá, <span className="font-semibold">&quot;Tùng Gara&quot;</span> hóa ra là <span className="font-semibold">Lê Ngọc Vy</span>. Giờ đến lượt bạn tự điều tra nốt chứng cứ ngoại phạm:
-          </p>
-          <ul className="mt-2.5 space-y-2 rounded-xl border border-white/10 bg-game-elevated p-3 text-ios-footnote text-game-text-secondary">
-            <li>
-              - Tìm tin nhắn chồng nói <span className="font-semibold text-game-text">&quot;đang ngồi công ty&quot;</span> với <span className="font-semibold text-game-text">Vợ</span> và ảnh quán cà phê trong <span className="font-semibold text-game-text">Ảnh</span> (kiểm tra thông tin địa điểm và thời gian).
-            </li>
-            <li>
-              - Ghim cả hai chứng cứ, nối dây trong <span className="font-semibold text-game-text">Sổ tay</span> rồi bắt đầu <span className="font-semibold text-game-text">Đối chất</span>.
-            </li>
-          </ul>
-        </div>
+        <p>
+          Hay quá, <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> hóa ra là <span className="font-semibold text-game-text">Lê Ngọc Vy</span>. Giờ đóng Sổ tay và mở cuộc trò chuyện với <span className="font-semibold text-game-text">&quot;Vợ&quot;</span> trong Tin nhắn.
+        </p>
+      );
+    case 'pin_alibi_message':
+      return (
+        <p>
+          Tìm tin nhắn chồng nói <span className="font-semibold text-game-text">&quot;đang ngồi công ty fix lỗi gấp&quot;</span>, <span className="font-semibold text-game-text">nhấn giữ</span> để ghim lời khai vào Sổ tay.
+        </p>
+      );
+    case 'open_photos':
+      return (
+        <p>
+          Đã có lời khai! Giờ quay ra màn hình chính rồi mở ứng dụng <span className="font-semibold text-game-text">Ảnh</span>.
+        </p>
+      );
+    case 'open_cafe_photo':
+      return (
+        <p>
+          Chạm vào ảnh bàn nước quán cà phê để phóng to xem chi tiết.
+        </p>
+      );
+    case 'open_photo_info':
+      return (
+        <p>
+          Chạm biểu tượng <span className="font-semibold text-game-text">(i)</span> ở góc trên bên phải để kiểm tra thời gian và địa điểm chụp.
+        </p>
+      );
+    case 'pin_photo_location':
+      return (
+        <p>
+          <span className="font-semibold text-game-text">Nhấn giữ</span> vào thông tin địa điểm hoặc thời gian để ghim bằng chứng quán cà phê.
+        </p>
+      );
+    case 'connect_alibi_pair':
+      return (
+        <p>
+          Đủ bằng chứng rồi! Mở <span className="font-semibold text-game-text">Sổ tay</span> và nối tin nhắn của Vợ với ảnh quán cà phê.
+        </p>
+      );
+    case 'start_confrontation':
+      return (
+        <p>
+          Nối xong cả 2 cặp rồi! Bấm nút <span className="font-semibold text-game-text">Đối chất</span> ở góc dưới để hỏi tội chồng nhé.
+        </p>
       );
     case 'confrontation_rules':
       return (
