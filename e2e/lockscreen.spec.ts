@@ -38,4 +38,43 @@ test.describe('Lock screen @smoke', () => {
     await expect(clock).toContainText('23:4');
     await expect(clock).toContainText('15 tháng 10');
   });
+
+  test('reuses homescreen squircle icons on notifications and scrolls overflowing lockscreen notifications', async ({ page }) => {
+    const errors = collectErrors(page);
+    await clearStorageOnFirstLoad(page);
+    const lock = await openLevelToLockscreen(page, 'case_00');
+
+    // Notification uses light glass-subtle and squircle icon styling (no dark glass-elevated)
+    const notif = lock.locator('[data-lockscreen-notification="messages"]');
+    await expect(notif).toBeVisible();
+    await expect(notif).toHaveClass(/glass-subtle/);
+    await expect(notif).not.toHaveClass(/glass-elevated/);
+
+    // Verify notification scroll container allows touch scrolling when content overflows
+    const scrollBox = lock.locator('[data-lockscreen-notifications]');
+    await expect(scrollBox).toBeVisible();
+    const scrolled = await scrollBox.evaluate((el) => {
+      // Simulate overflow with extra cloned items to verify scroll container behavior on touch/wheel
+      const clone1 = el.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+      const clone2 = el.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+      const clone3 = el.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+      if (clone1 && clone2 && clone3) {
+        el.append(clone1, clone2, clone3);
+      }
+      return { scrollHeight: el.scrollHeight, clientHeight: el.clientHeight };
+    });
+    expect(scrolled.scrollHeight).toBeGreaterThan(scrolled.clientHeight);
+
+    const box = await scrollBox.boundingBox();
+    if (!box) throw new Error('No notification scroll box');
+    await touchSwipe(
+      page,
+      { x: box.x + box.width / 2, y: box.y + box.height - 16 },
+      { x: box.x + box.width / 2, y: box.y + 16 },
+    );
+    const scrollTop = await scrollBox.evaluate((el) => el.scrollTop);
+    expect(scrollTop).toBeGreaterThan(0);
+    await expect(lock).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

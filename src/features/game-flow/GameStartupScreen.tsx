@@ -48,6 +48,7 @@ interface WindowWithAudio {
 const DEFAULT_PRELOAD_DURATION_MS = 300;
 const DEFAULT_PRELOAD_STEPS = 5;
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const PRELOADED_ASSET_CACHE = new Set<string>();
 
 export function unlockWebAudio(targetWindow?: WindowWithAudio): boolean {
   const win = targetWindow ?? (typeof window !== 'undefined' ? (window as unknown as WindowWithAudio) : undefined);
@@ -282,8 +283,13 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
   preloadAssets,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [progress, setProgress] = useState(0);
-  const [isReady, setIsReady] = useState(false);
+  const hasCachedAssets = Boolean(
+    preloadAssets &&
+    preloadAssets.length > 0 &&
+    preloadAssets.every((src) => PRELOADED_ASSET_CACHE.has(src)),
+  );
+  const [progress, setProgress] = useState(() => (hasCachedAssets ? 100 : 0));
+  const [isReady, setIsReady] = useState(hasCachedAssets);
   const [isStarting, setIsStarting] = useState(false);
 
   const onStartRef = useRef(onStart);
@@ -307,6 +313,12 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
 
   useEffect(() => {
     const assets = preloadAssets ?? [];
+    if (assets.length > 0 && assets.every((src) => PRELOADED_ASSET_CACHE.has(src))) {
+      setProgress(100);
+      setIsReady(true);
+      return undefined;
+    }
+
     setProgress(0);
     setIsReady(false);
 
@@ -314,6 +326,9 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
       assets,
       (nextProgress) => setProgress(nextProgress),
       () => {
+        for (const src of assets) {
+          PRELOADED_ASSET_CACHE.add(src);
+        }
         setProgress(100);
         setIsReady(true);
       },

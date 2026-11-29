@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { CaseConfig, CaseMaster, LevelMetadata } from '../../shared/contracts/case-schema';
 import type {
   CaseBriefingData,
@@ -178,6 +179,7 @@ export function buildCaseBriefing(
 
 export interface LockscreenAppIconMeta {
   appName?: string;
+  icon?: ComponentType<{ className?: string }>;
   iconAsset?: string;
   themeGradient?: string;
 }
@@ -197,6 +199,7 @@ export function buildLockscreenConfig(
       id: `lock_${toast.toastId}`,
       appId: toast.sourceAppId,
       appName: meta?.appName ?? toast.sourceAppId,
+      icon: meta?.icon,
       iconAsset: meta?.iconAsset,
       themeGradient: meta?.themeGradient,
       maskedBody: isMessage ? 'Bạn có 1 tin nhắn mới' : 'Có 1 thông báo mới',

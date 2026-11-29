@@ -45,8 +45,22 @@ nav.app-bottom-nav > button svg {
   animation: ios-unlock-fly-in 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--fly-delay, 0ms) backwards;
 }
 
+@keyframes ios-unlock-fly-in-glass {
+  0% {
+    transform: translate3d(var(--fly-x, 0px), var(--fly-y, 0px), 0) scale(var(--fly-scale, 1.2));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-unlock-fly-in-glass {
+  animation: ios-unlock-fly-in-glass 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--fly-delay, 0ms) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ios-unlock-fly-in {
+  .ios-unlock-fly-in,
+  .ios-unlock-fly-in-glass {
     animation: none;
   }
 }
