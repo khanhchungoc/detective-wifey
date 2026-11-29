@@ -1,5 +1,5 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   IoCall,
   IoCallOutline,
@@ -30,6 +30,7 @@ function contactEvidenceSnippet(contact: Contact): string {
 }
 
 export function CommsApp(props: VirtualAppProps) {
+  const { onViewChange } = props;
   const data = readCommunicationData(props.caseData);
   const [tab, setTab] = useState<'calls' | 'contacts'>('calls');
   const [missedOnly, setMissedOnly] = useState(false);
@@ -39,6 +40,10 @@ export function CommsApp(props: VirtualAppProps) {
   const evidence = useCommunicationEvidence(props.caseData.caseId, props.onTagSuspect, 'phone');
   const calls = data.calls.filter(call => !missedOnly || call.direction === 'missed');
   const openContact = (next: Contact) => { setContact(next); setFeedback(''); setNotesOpen(true); };
+
+  useEffect(() => {
+    onViewChange?.({ tab, detailId: contact?.id ?? null });
+  }, [onViewChange, tab, contact?.id]);
   return <div className="min-h-[44px] communication-app phone-app">
     <CommunicationHeader title="Điện thoại" />
     <main className="communication-scroll">
@@ -86,11 +91,7 @@ export function CommsApp(props: VirtualAppProps) {
                 <ContactAvatar name={c.name} avatarIndex={c.avatarIndex} />
                 <div className="communication-flex-copy">
                   <strong>{c.name}</strong>
-                  {(c.phone || c.notes) && (
-                    <small className="phone-contact-preview">
-                      {[c.phone, c.notes].filter(Boolean).join(' · ')}
-                    </small>
-                  )}
+                  {c.phone && <small className="phone-contact-preview">{c.phone}</small>}
                 </div>
               </div>,
             )}
@@ -143,7 +144,6 @@ export function CommsApp(props: VirtualAppProps) {
               contactEvidenceSnippet(contact),
               <div className="phone-notes-card">
                 <p>{contact.notes}</p>
-                <span className="phone-evidence-caption">Nhấn giữ để lưu liên hệ và ghi chú</span>
               </div>,
             )
           : <p className="phone-notes-empty">Chưa có ghi chú</p>)}

@@ -345,7 +345,7 @@ body {
   max-height: 100dvh;
   container-type: inline-size;
 }
-.phone-launcher { padding: 12px 16px 0; gap: 12px; }
+.phone-launcher { padding: 12px 16px 18px; gap: 12px; }
 .phone-clock-widget {
   margin: 0 4px 18px;
   padding: 16px 20px;
@@ -374,7 +374,7 @@ body {
   .phone-app-grid { column-gap: 6px; row-gap: 12px; }
 }
 @media (max-height: 650px) {
-  .phone-launcher { padding-top: 6px; gap: 6px; }
+  .phone-launcher { padding-top: 6px; padding-bottom: 12px; gap: 6px; }
   .phone-clock-widget { padding: 10px 14px; margin-bottom: 10px; }
   .phone-app-grid { row-gap: 10px; }
   .phone-dock { padding-block: 8px; }

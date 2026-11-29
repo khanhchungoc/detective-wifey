@@ -124,7 +124,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
           onAnimationComplete={() => {
             if (isShaking) onShakeDone();
           }}
-          className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 pt-[4.5rem]"
+          className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 pb-5 pt-[4.5rem]"
         >
           <div className="flex items-start justify-between gap-3">
             <span

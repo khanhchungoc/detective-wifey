@@ -110,10 +110,11 @@ test.describe('Level 0 tutorial popup motion', () => {
       'goal scrim stops blocking pointer events on close',
     ).toBe(true);
 
-    // Wait for Step 2 coach card (triggers 2s after Step 1 dismissal) and verify open + close motion.
+    // Wait for Step 2 coach card (triggers ~1.5s after Step 1 dismissal) and verify open + close motion.
     await installPopupProbe(page, 'open_messages');
     const messagesCoach = page.locator('[data-tutorial-step="open_messages"]');
-    await expect(messagesCoach).toBeVisible({ timeout: 5000 });
+    await expect(messagesCoach).toHaveCount(0);
+    await expect(messagesCoach).toBeVisible({ timeout: 4000 });
     await expect.poll(async () => messagesCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
 
     const openCoachFrames = await readPopupFrames(page, 'open_messages');
@@ -140,11 +141,29 @@ test.describe('Level 0 tutorial popup motion', () => {
       'coach popup slides down on close',
     ).toBe(true);
 
-    // Launch Messages to trigger Step 3 (pin_message) and verify open + skip-close animations.
-    await installPopupProbe(page, 'pin_message');
+    // Launch Messages -> delays ~1.5s before Step 3 (open_tung_thread) appears.
+    await installPopupProbe(page, 'open_tung_thread');
     await launchApp(page, 'messages');
+    const tungCoach = page.locator('[data-tutorial-step="open_tung_thread"]');
+    await expect(tungCoach).toHaveCount(0);
+    await expect(tungCoach).toBeVisible({ timeout: 4000 });
+    await expect.poll(async () => tungCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+
+    const openTungFrames = await readPopupFrames(page, 'open_tung_thread');
+    expect(
+      openTungFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'open_tung_thread popup animates opacity on open',
+    ).toBe(true);
+
+    await tungCoach.getByRole('button', { name: 'Đã hiểu' }).click();
+    await expect(tungCoach).toHaveCount(0);
+
+    // Open "Tùng Gara" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
+    await installPopupProbe(page, 'pin_message');
+    await page.locator('.messages-thread-row', { hasText: 'Tùng Gara' }).first().click();
     const pinCoach = page.locator('[data-tutorial-step="pin_message"]');
-    await expect(pinCoach).toBeVisible();
+    await expect(pinCoach).toHaveCount(0);
+    await expect(pinCoach).toBeVisible({ timeout: 4000 });
     await expect.poll(async () => pinCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
 
     const openPinFrames = await readPopupFrames(page, 'pin_message');

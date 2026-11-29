@@ -18,6 +18,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
   onReturnHome,
   onRequestUnlock,
   unlockedChallenges,
+  onViewChange,
 }) => {
   const photosData = useMemo(() => readPhotosData(caseData.appsData?.photos), [caseData.appsData?.photos]);
 
@@ -52,6 +53,13 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
     if (!activePhotoId) return null;
     return photosData.photos.find((p) => p.id === activePhotoId) || null;
   }, [activePhotoId, photosData.photos]);
+
+  useEffect(() => {
+    onViewChange?.({
+      tab: isInfoOpen ? 'info' : selectedPhoto ? 'lightbox' : 'grid',
+      detailId: selectedPhoto?.id ?? null,
+    });
+  }, [onViewChange, isInfoOpen, selectedPhoto]);
 
   const handleStepPhoto = useCallback((direction: -1 | 1) => {
     if (activePhotoIndex < 0) return;
