@@ -50,6 +50,7 @@ Mỗi màn chơi bắt đầu bằng việc thiết kế file [level-XX-storyboa
 
 - Chuẩn bị trước hành động, giao hàng trước lấy hàng, quyền giữ/trao vật rõ; các cuộc gặp không mâu thuẫn. Ghi khoảng trống nếu chưa kiểm chứng được quãng di chuyển, không tự đặt thời gian hành trình.
 - Ngày, giờ, tên, số, địa điểm, tiền, trạng thái và đồ vật khớp giữa `husband-profile.md`, `level-XX-storyboard.md`, `level-XX.md` và `level-XX-phone-data.md`; không có dữ liệu sau lúc kiểm tra máy.
+- Mỗi thông báo khởi phát trùng nguyên văn và đúng phút với tin nhắn trong luồng nguồn. Lời giới thiệu màn (`storySnippet`, briefing) không nêu tên đồ vật, người hay chi tiết người chơi phải tự tìm ra.
 - Kiểm tra toàn bộ lời thoại tiếng Việt trong `level-XX-phone-data.md`: đại từ xưng hô (`anh/em/chị/con/mày/tao...`) và khẩu khí viết tắt phải khớp 100% với độ tuổi, vai vế của từng nhân vật đối thoại với người chồng.
 - Nếu có `ecommerce`, đối chiếu từng thông báo với đơn nguồn theo **Thông báo Shopoo khớp lịch sử đơn hàng** ở mục 2.
 - Ít nhất một đường giải đầy đủ qua dữ liệu nhìn thấy; người chơi có thể bắt đầu từ thứ tự khác. Không phụ thuộc ảnh chưa tạo hoặc trường/màn chưa tồn tại.
