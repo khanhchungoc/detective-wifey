@@ -292,8 +292,22 @@ describe('case file helpers', () => {
     expect(clampPageIndex(1, 0)).toBe(0);
   });
 
-  it('picks the highest unlocked non-guide case as default file', () => {
+  it('opens on Màn 0 when playable and unplayed, then highest unlocked non-guide case afterwards', () => {
     expect(resolveDefaultLevelIndex(LEVELS)).toBe(1);
+    const playableGuideLevels: LevelCardItem[] = [
+      { ...LEVELS[0], comingSoon: false, unlocked: true, bestStars: 0 },
+      { ...LEVELS[1], unlocked: true, bestStars: 0 },
+      LEVELS[2],
+    ];
+    expect(resolveDefaultLevelIndex(playableGuideLevels)).toBe(0);
+    expect(resolveDefaultLevelIndex(playableGuideLevels, { level0Played: true })).toBe(1);
+    const playedGuideLevels: LevelCardItem[] = [
+      { ...playableGuideLevels[0], bestStars: 3 },
+      playableGuideLevels[1],
+      playableGuideLevels[2],
+    ];
+    expect(resolveDefaultLevelIndex(playedGuideLevels)).toBe(1);
+
     const allUnlocked = LEVELS.map((l) => ({ ...l, unlocked: true }));
     expect(resolveDefaultLevelIndex(allUnlocked)).toBe(2);
     const onlyGuide = [LEVELS[0]];

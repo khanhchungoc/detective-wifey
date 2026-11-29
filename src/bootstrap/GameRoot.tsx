@@ -262,6 +262,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               levels={levelCards}
               initialHusbandId={caseConfig.husbandId}
               ongoingCaseId={state.ongoingSession?.caseId}
+              level0Played={
+                readLevel0Status() !== 'not_started' ||
+                (state.playerProgress.bestStarRatings.case_00 ?? 0) > 0
+              }
               isMuted={isMuted}
               onToggleMute={() => setIsMuted(prev => !prev)}
               onSelectLevel={handleSelectLevelCard}
