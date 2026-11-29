@@ -141,7 +141,9 @@ body {
   height: 100dvh;
   overflow: hidden;
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -323,6 +325,16 @@ body {
     --ios27-glass-fill-light-bottom: #f8fafc;
     --ios27-glass-scrim-fill: rgba(6, 10, 18, 0.86);
     --ios27-glass-specular-rim: rgba(255, 255, 255, 0.42);
+  }
+}
+
+/* Keep crisp Liquid Glass translucency while avoiding oversized 3x-Retina blur kernels on mobile GPUs. */
+@media (pointer: coarse) {
+  :root {
+    --ios27-glass-blur-regular: 14px;
+    --ios27-glass-blur-dock: 18px;
+    --ios27-glass-blur-elevated: 16px;
+    --ios27-glass-blur-scrim: 12px;
   }
 }
 

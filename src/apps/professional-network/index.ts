@@ -4,9 +4,9 @@ import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
 
 const BRAND = getAppBrand('professional-network');
-const LazyProfessionalNetworkApp = lazy(() =>
-  import('./ProfessionalNetworkApp').then(m => ({ default: m.ProfessionalNetworkApp })),
-);
+const loadProfessionalNetworkApp = () =>
+  import('./ProfessionalNetworkApp').then(m => ({ default: m.ProfessionalNetworkApp }));
+const LazyProfessionalNetworkApp = lazy(loadProfessionalNetworkApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['professional-network'],
@@ -18,4 +18,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#F3F2F0',
   isLocked: false,
   component: LazyProfessionalNetworkApp,
+  preload: loadProfessionalNetworkApp,
 };

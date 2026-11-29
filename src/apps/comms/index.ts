@@ -2,8 +2,10 @@ import { lazy } from 'react';
 import { IoCall, IoChatbubble } from 'react-icons/io5';
 import type { AppDefinition } from '../../shared/contracts/app-contracts';
 
-const LazyCommsApp = lazy(() => import('./CommsApp').then(m => ({ default: m.CommsApp })));
-const LazyMessagesApp = lazy(() => import('./MessagesApp').then(m => ({ default: m.MessagesApp })));
+const loadCommsApp = () => import('./CommsApp').then(m => ({ default: m.CommsApp }));
+const loadMessagesApp = () => import('./MessagesApp').then(m => ({ default: m.MessagesApp }));
+const LazyCommsApp = lazy(loadCommsApp);
+const LazyMessagesApp = lazy(loadMessagesApp);
 
 export const phoneDefinition: AppDefinition = {
   appId: 'phone',
@@ -15,6 +17,7 @@ export const phoneDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyCommsApp,
+  preload: loadCommsApp,
 };
 
 export const appDefinition: AppDefinition = {
@@ -32,4 +35,5 @@ export const messagesDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyMessagesApp,
+  preload: loadMessagesApp,
 };

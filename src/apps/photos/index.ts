@@ -3,7 +3,8 @@ import { IoImages } from 'react-icons/io5';
 import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import photosIcon from './assets/photos-icon.svg';
 
-const LazyPhotosApp = lazy(() => import('./PhotosApp').then(m => ({ default: m.PhotosApp })));
+const loadPhotosApp = () => import('./PhotosApp').then(m => ({ default: m.PhotosApp }));
+const LazyPhotosApp = lazy(loadPhotosApp);
 
 export const appDefinition: AppDefinition = {
   appId: 'photos',
@@ -16,4 +17,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#000000',
   isLocked: false,
   component: LazyPhotosApp,
+  preload: loadPhotosApp,
 };

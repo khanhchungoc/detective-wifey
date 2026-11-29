@@ -124,7 +124,6 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
     frame = undefined;
     if (surface && lifted) {
       surface.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-      surface.style.borderRadius = `${radius}px`;
     }
   };
 
@@ -233,10 +232,10 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
     if (!lifted) {
       lifted = true;
       surface.style.willChange = 'transform';
+      surface.style.borderRadius = `${maxRadius}px`;
     }
     const progress = Math.min(1, upward / 260);
-    // Corners go from the screen's sharp edge to a rounded card early in the lift.
-    radius = Number((Math.min(1, progress * 3) * maxRadius).toFixed(1));
+    radius = maxRadius;
     scale = Number((1 - progress * 0.28).toFixed(4));
     tx = Number(((clientX - startCoords.x) * 0.45).toFixed(1));
     ty = Number((-upward * 0.55).toFixed(1));

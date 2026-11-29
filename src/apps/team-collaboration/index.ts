@@ -4,9 +4,9 @@ import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
 
 const BRAND = getAppBrand('team-collaboration');
-const LazyTeamCollaborationApp = lazy(() =>
-  import('./TeamCollaborationApp').then(m => ({ default: m.TeamCollaborationApp })),
-);
+const loadTeamCollaborationApp = () =>
+  import('./TeamCollaborationApp').then(m => ({ default: m.TeamCollaborationApp }));
+const LazyTeamCollaborationApp = lazy(loadTeamCollaborationApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['team-collaboration'],
@@ -18,4 +18,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#F5F5F5',
   isLocked: false,
   component: LazyTeamCollaborationApp,
+  preload: loadTeamCollaborationApp,
 };

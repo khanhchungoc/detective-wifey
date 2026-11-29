@@ -7,10 +7,9 @@ import {
   resolvePagerTarget,
 } from './pagerLogic';
 
-const PAGER_DURATION_MS = 320;
+const PAGER_DURATION_MS = 300;
 const PAGER_REDUCED_MS = 160;
-const PAGER_EASE =
-  'linear(0, 0.062, 0.219, 0.425, 0.644, 0.846, 1.012, 1.132, 1.204, 1.232, 1.226, 1.194, 1.148, 1.097, 1.048, 1.007, 0.976, 0.956, 0.947, 0.946, 0.952, 0.962, 0.974, 0.986, 1)';
+const PAGER_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /** Horizontal offset between adjacent folders as a percentage of card width. */
 const SLOT_PCT = 88;
@@ -46,13 +45,13 @@ interface DragState {
   dragging: boolean;
 }
 
-/** Pure 3D cover-flow transform for a card at `offset = cardIndex - pagerPos`. */
+/** Pure affine 3D cover-flow transform for a card at `offset = cardIndex - pagerPos` (parent holds perspective). */
 export function husbandCardTransform(offset: number, reduced: boolean): string {
   if (reduced) return 'translate3d(0%, 0px, 0px)';
   const xPct = offset * SLOT_PCT;
   const rotY = Math.max(-MAX_ROTATE_Y_DEG, Math.min(MAX_ROTATE_Y_DEG, -offset * ROTATE_Y_PER_SLOT));
   const scale = 1 - Math.min(Math.abs(offset), 1.4) * SCALE_DROP_PER_SLOT;
-  return `perspective(1100px) translate3d(${xPct.toFixed(2)}%, 0px, 0px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+  return `translate3d(${xPct.toFixed(2)}%, 0px, 0px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
 }
 
 export function husbandCardOpacity(offset: number, reduced: boolean): number {
@@ -67,7 +66,8 @@ export function husbandCardZIndex(offset: number): number {
 
 /**
  * 3D cover-flow pager driven by native compositor-thread WAAPI (`element.animate`).
- * Zero JS rAF loops during transitions; pointer drags update `style.transform` directly.
+ * Coalesces pointer drags to rAF and uses cubic-bezier curves so WebKit CoreAnimation
+ * composites every transition on the GPU without main-thread easing ticks.
  */
 export function usePager(params: {
   index: number;
@@ -82,8 +82,11 @@ export function usePager(params: {
   const cardElsRef = useRef<(HTMLDivElement | null)[]>([]);
   const widthRef = useRef(0);
   const currentPosRef = useRef(index);
+  const lastZRoundedRef = useRef(index);
   const targetRef = useRef(index);
   const activeAnimsRef = useRef<Animation[]>([]);
+  const dragFrameRef = useRef<number | undefined>(undefined);
+  const pendingDragPosRef = useRef<number | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const draggedRef = useRef(false);
   const onChangeRef = useRef(onIndexChange);
@@ -102,25 +105,58 @@ export function usePager(params: {
     return () => observer.disconnect();
   }, []);
 
+  const stopDragFrame = useCallback(() => {
+    if (dragFrameRef.current !== undefined && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(dragFrameRef.current);
+    }
+    dragFrameRef.current = undefined;
+    pendingDragPosRef.current = null;
+  }, []);
+
   const cancelAnims = useCallback(() => {
+    stopDragFrame();
     for (const anim of activeAnimsRef.current) {
       anim.cancel();
     }
     activeAnimsRef.current = [];
-  }, []);
+  }, [stopDragFrame]);
 
   const applyPos = useCallback(
     (pos: number) => {
+      const rounded = Math.round(pos);
+      const updateZ = rounded !== lastZRoundedRef.current;
+      if (updateZ) lastZRoundedRef.current = rounded;
+
       for (let i = 0; i < cardElsRef.current.length; i += 1) {
         const el = cardElsRef.current[i];
         if (!el) continue;
         const offset = i - pos;
         el.style.transform = husbandCardTransform(offset, reduced);
         el.style.opacity = String(husbandCardOpacity(offset, reduced));
-        el.style.zIndex = String(husbandCardZIndex(offset));
+        if (updateZ) el.style.zIndex = String(husbandCardZIndex(offset));
+        el.style.willChange = Math.abs(offset) <= 1.6 ? 'transform, opacity' : '';
       }
     },
     [reduced],
+  );
+
+  const scheduleApply = useCallback(
+    (pos: number) => {
+      pendingDragPosRef.current = pos;
+      if (typeof requestAnimationFrame !== 'function') {
+        pendingDragPosRef.current = null;
+        applyPos(pos);
+        return;
+      }
+      if (dragFrameRef.current !== undefined) return;
+      dragFrameRef.current = requestAnimationFrame(() => {
+        dragFrameRef.current = undefined;
+        const next = pendingDragPosRef.current;
+        pendingDragPosRef.current = null;
+        if (next !== null) applyPos(next);
+      });
+    },
+    [applyPos],
   );
 
   const settle = useCallback(
@@ -129,6 +165,7 @@ export function usePager(params: {
       const fromPos = currentPosRef.current;
       targetRef.current = target;
       currentPosRef.current = target;
+      lastZRoundedRef.current = target;
 
       for (let i = 0; i < cardElsRef.current.length; i += 1) {
         const el = cardElsRef.current[i];
@@ -142,11 +179,13 @@ export function usePager(params: {
         el.style.opacity = String(endOpacity);
         el.style.zIndex = String(husbandCardZIndex(toOffset));
 
-        if (fromPos === target || typeof el.animate !== 'function') continue;
+        const isVisible = Math.abs(fromOffset) <= 1.6 || Math.abs(toOffset) <= 1.6;
+        if (fromPos === target || typeof el.animate !== 'function' || !isVisible) {
+          el.style.willChange = '';
+          continue;
+        }
 
-        // Skip animating cards completely off-screen at both ends.
-        if (Math.abs(fromOffset) > 1.6 && Math.abs(toOffset) > 1.6) continue;
-
+        el.style.willChange = 'transform, opacity';
         const anim = reduced
           ? el.animate(
               [{ opacity: husbandCardOpacity(fromOffset, true) }, { opacity: endOpacity }],
@@ -165,6 +204,11 @@ export function usePager(params: {
               ],
               { duration: PAGER_DURATION_MS, easing: PAGER_EASE },
             );
+        const clearWillChange = () => {
+          if (dragFrameRef.current === undefined) el.style.willChange = '';
+        };
+        anim.onfinish = clearWillChange;
+        anim.oncancel = clearWillChange;
         activeAnimsRef.current.push(anim);
       }
     },
@@ -224,7 +268,7 @@ export function usePager(params: {
         if (s > 0) {
           const nextPos = applyRubberBand(d.startPos - dx / s, total);
           currentPosRef.current = nextPos;
-          applyPos(nextPos);
+          scheduleApply(nextPos);
         }
       },
       onPointerUp: (e) => {
@@ -253,7 +297,7 @@ export function usePager(params: {
         settle(clampPageIndex(Math.round(d.startPos), total));
       },
     }),
-    [applyPos, cancelAnims, index, reduced, settle, stride, total],
+    [cancelAnims, index, reduced, scheduleApply, settle, stride, total],
   );
 
   const consumeDragClick = useCallback(() => {

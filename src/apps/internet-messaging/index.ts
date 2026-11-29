@@ -5,9 +5,9 @@ import { getAppBrand } from '../../shared/branding';
 import messagingIcon from './assets/messaging-icon.svg';
 
 const BRAND = getAppBrand('internet-messaging');
-const LazyInternetMessagingApp = lazy(() =>
-  import('./InternetMessagingApp').then(m => ({ default: m.InternetMessagingApp })),
-);
+const loadInternetMessagingApp = () =>
+  import('./InternetMessagingApp').then(m => ({ default: m.InternetMessagingApp }));
+const LazyInternetMessagingApp = lazy(loadInternetMessagingApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['internet-messaging'],
@@ -20,4 +20,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyInternetMessagingApp,
+  preload: loadInternetMessagingApp,
 };

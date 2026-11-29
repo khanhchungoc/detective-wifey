@@ -4,7 +4,8 @@ import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
 
 const BRAND = getAppBrand('email');
-const LazyEmailApp = lazy(() => import('./EmailApp').then(m => ({ default: m.EmailApp })));
+const loadEmailApp = () => import('./EmailApp').then(m => ({ default: m.EmailApp }));
+const LazyEmailApp = lazy(loadEmailApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['email'],
@@ -16,4 +17,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyEmailApp,
+  preload: loadEmailApp,
 };

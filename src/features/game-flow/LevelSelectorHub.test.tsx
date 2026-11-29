@@ -136,7 +136,7 @@ describe('LevelSelectorHub husband stage', () => {
 
   it('keeps swipe-friendly touch action and no mono, emoji, em dash or arbitrary text sizes', () => {
     const html = renderHub();
-    expect(html).toContain('touch-action:pan-y');
+    expect(html).toContain('touch-action:none');
     expect(html).not.toContain('font-mono');
     expect(html).not.toMatch(ARBITRARY_TEXT_PX_REGEX);
     expect(html).not.toMatch(RAW_EMOJI_REGEX);
@@ -265,8 +265,7 @@ describe('physical manila-folder stack', () => {
   it('uses organic deckled paper edges and static masks without SVG turbulence filters', () => {
     const hubHtml = renderHub();
     const stageHtml = renderLevelStage(1);
-    expect(hubHtml).toContain('mask-image:url(');
-    expect(hubHtml).toContain('-webkit-mask-image:url(');
+    expect(hubHtml).toContain('clip-path:polygon(');
     expect(stageHtml).toContain('mask-image:url(');
     expect(stageHtml).toContain('-webkit-mask-image:url(');
     expect(hubHtml).not.toContain('feTurbulence');

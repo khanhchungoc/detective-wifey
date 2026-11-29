@@ -4,9 +4,9 @@ import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
 
 const BRAND = getAppBrand('ride-hailing');
-const LazyRideHailingApp = lazy(() =>
-  import('./RideHailingApp').then(m => ({ default: m.RideHailingApp })),
-);
+const loadRideHailingApp = () =>
+  import('./RideHailingApp').then(m => ({ default: m.RideHailingApp }));
+const LazyRideHailingApp = lazy(loadRideHailingApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['ride-hailing'],
@@ -18,4 +18,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#F3F4F6',
   isLocked: false,
   component: LazyRideHailingApp,
+  preload: loadRideHailingApp,
 };

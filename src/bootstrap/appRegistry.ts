@@ -72,3 +72,16 @@ export function getAllApps(): AppDefinition[] {
   return Object.values(APP_REGISTRY);
 }
 
+const preloadedApps = new Set<string>();
+
+/** Warm lazy micro-app chunks while idle on lockscreen/homescreen so first tap never stalls transitions. */
+export function preloadApps(appIds: Iterable<string>): void {
+  for (const appId of appIds) {
+    if (preloadedApps.has(appId)) continue;
+    preloadedApps.add(appId);
+    void APP_REGISTRY[appId]?.preload?.().catch(() => {
+      preloadedApps.delete(appId);
+    });
+  }
+}
+
