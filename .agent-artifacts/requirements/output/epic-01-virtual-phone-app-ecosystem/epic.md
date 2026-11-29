@@ -53,7 +53,7 @@ Players experience a fluid, culturally authentic smartphone simulation where sno
 * [US-003 - `Zola` Private Messaging App Module](us-003-zola-private-messaging-app-module.md) - *Status: draft*
 * [US-004 - `Techcornbank` Bank & E-Wallet App Module](us-004-techcornbank-bank-e-wallet-app-module.md) - *Status: draft*
 * [US-005 - `Shopoo` E-Commerce App Module](us-005-poshee-e-commerce-app-module.md) - *Status: draft*
-* [US-007 - `NetSurf` Mobile Web Browser App Module (MVP)](us-007-netsurf-mobile-web-browser-app-module.md) - *Status: draft; ASCII signed-off*
+* [US-007 - `Safali` Mobile Web Browser App Module (MVP)](us-007-netsurf-mobile-web-browser-app-module.md) - *Status: draft; ASCII signed-off*
 * [US-008 - `Photos` Gallery & Media Forensics App Module](us-008-photos-gallery-media-forensics-app-module.md) - *Status: draft*
 * [US-009 - `Phone` Mobile Dialer & Contacts App Module](us-009-phone-mobile-dialer-contacts-app-module.md) - *Status: draft*
 * [US-026 - `Messages` SMS & Parody Chat App Module](us-026-messages-sms-parody-chat-app-module.md) - *Status: draft*
@@ -77,7 +77,7 @@ Players experience a fluid, culturally authentic smartphone simulation where sno
 * [Zola Group Chat ASCII Wireframe](wireframes/wireframe-us-030-zola-group-chat.md)
 * [Techcornbank Banking ASCII Wireframe](wireframes/wireframe-techcornbank-banking.md)
 * [Shopoo E-Commerce ASCII Wireframe](wireframes/wireframe-poshee-ecommerce.md)
-* [NetSurf Mobile Browser ASCII Wireframe](wireframes/wireframe-netsurf-browser.md) - *Status: signed-off*.
+* [Safali Mobile Browser ASCII Wireframe](wireframes/wireframe-netsurf-browser.md) - *Status: signed-off*.
 * [Phone Investigation ASCII Wireframe](wireframes/wireframe-phone-investigation.md)
 * [Messages Investigation ASCII Wireframe](wireframes/wireframe-messages-investigation.md)
 * [Game Boot & Parody App Launch Splash Screens ASCII Wireframe](wireframes/wireframe-us-025-boot-and-splash-screens.md) - *Status: signed-off*.
