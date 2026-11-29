@@ -159,7 +159,8 @@
     "role": "friend",
     "phones": [
       "0912668120"
-    ]
+    ],
+    "avatarIndex": 16
   },
   {
     "personId": "person_013",
@@ -169,7 +170,8 @@
     "role": "friend",
     "phones": [
       "0936215477"
-    ]
+    ],
+    "avatarIndex": 17
   },
   {
     "personId": "person_014",
@@ -179,7 +181,8 @@
     "role": "friend",
     "phones": [
       "0904381926"
-    ]
+    ],
+    "avatarIndex": 18
   },
   {
     "personId": "person_015",
@@ -189,7 +192,8 @@
     "role": "friend",
     "phones": [
       "0368552190"
-    ]
+    ],
+    "avatarIndex": 19
   },
   {
     "personId": "person_016",
@@ -199,7 +203,8 @@
     "role": "friend",
     "phones": [
       "0983117045"
-    ]
+    ],
+    "avatarIndex": 20
   },
   {
     "personId": "person_017",
@@ -209,7 +214,8 @@
     "role": "friend",
     "phones": [
       "0913999009"
-    ]
+    ],
+    "avatarIndex": 21
   },
   {
     "personId": "person_018",
@@ -219,7 +225,8 @@
     "role": "friend",
     "phones": [
       "0389420616"
-    ]
+    ],
+    "avatarIndex": 22
   },
   {
     "personId": "person_019",
@@ -229,7 +236,8 @@
     "role": "friend",
     "phones": [
       "0866500500"
-    ]
+    ],
+    "avatarIndex": 23
   },
   {
     "personId": "person_020",
@@ -239,7 +247,8 @@
     "role": "friend",
     "phones": [
       "0857334812"
-    ]
+    ],
+    "avatarIndex": 24
   },
   {
     "personId": "person_021",
@@ -249,7 +258,8 @@
     "role": "friend",
     "phones": [
       "0975246318"
-    ]
+    ],
+    "avatarIndex": 25
   },
   {
     "personId": "person_022",
@@ -259,7 +269,8 @@
     "role": "friend",
     "phones": [
       "0942731560"
-    ]
+    ],
+    "avatarIndex": 26
   },
   {
     "personId": "person_023",
@@ -269,7 +280,8 @@
     "role": "friend",
     "phones": [
       "0918886668"
-    ]
+    ],
+    "avatarIndex": 27
   },
   {
     "personId": "person_024",
@@ -279,7 +291,8 @@
     "role": "friend",
     "phones": [
       "0965120892"
-    ]
+    ],
+    "avatarIndex": 13
   },
   {
     "personId": "person_025",
@@ -290,7 +303,8 @@
     "phones": [
       "0903456189"
     ],
-    "orgId": "org_001"
+    "orgId": "org_001",
+    "avatarIndex": 10
   },
   {
     "personId": "person_026",
@@ -300,7 +314,8 @@
     "role": "friend",
     "phones": [
       "0397158295"
-    ]
+    ],
+    "avatarIndex": 14
   },
   {
     "personId": "person_027",

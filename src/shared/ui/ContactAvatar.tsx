@@ -5,6 +5,7 @@ import {
   IoPeopleOutline,
   IoStorefrontOutline,
 } from 'react-icons/io5';
+import contactAvatarCommunitySheet from '../assets/contact-avatar-community-sheet.webp';
 import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
 import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
 import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
@@ -19,8 +20,14 @@ const groupNames = new Set([
 ]);
 
 const flowerShopNames = new Set(['Tiệm Hoa Tươi Mimosa']);
-const propertyOfficeNames = new Set(['Ban Quản Lý']);
+const propertyOfficeNames = new Set([
+  'Ban Quản Lý',
+  'BQL CT2 An Bình',
+  'Anh Bách QLDA - Ban Quản Lý Toà Nhà',
+  'Bác Bảo Vệ Chung Cư',
+]);
 const serviceNames = new Set([
+  'California Fitness',
   'Chăm sóc thuê bao',
   'EVN_HANOI',
   'Giao Hàng',
@@ -32,6 +39,7 @@ const serviceNames = new Set([
   'Shipper Mua sắm (0971***333)',
   'SPX_EXPRESS',
   'Thông tin gói cước',
+  'Tổng đài nhà mạng',
   'VIETCOMBANK',
   'VIETTEL_QC',
   'Viettel CSKH',
@@ -114,12 +122,14 @@ export function ContactAvatar({ name, avatarIndex, isGroup = false, size = 44, s
       </span>
     );
   }
-  const column = index % 4;
-  const row = Math.floor(index / 4);
+  const sheet = index >= 16 ? contactAvatarCommunitySheet : contactAvatarSheet;
+  const slot = index >= 16 ? index - 16 : index;
+  const column = slot % 4;
+  const row = Math.floor(slot / 4);
   const style: CSSProperties = {
     ...dimensions,
     backgroundColor: '#E5E5EA',
-    backgroundImage: `url(${contactAvatarSheet})`,
+    backgroundImage: `url(${sheet})`,
     backgroundRepeat: 'no-repeat',
     backgroundSize: '400% 400%',
     backgroundPosition: `${(column / 3) * 100}% ${(row / 3) * 100}%`,
