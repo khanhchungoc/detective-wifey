@@ -117,6 +117,7 @@ export function BottomSheet({ title, onClose, children, suspended = false }: Bot
   return (
     <div
       ref={backdropRef}
+      inert={suspended}
       className="absolute inset-0 z-40 flex flex-col justify-end bg-black/50 will-change-[opacity]"
       onClick={event => { if (!suspended && event.target === event.currentTarget) requestClose(); }}
     >

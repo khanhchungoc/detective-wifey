@@ -13,7 +13,7 @@ interface HusbandStageProps {
 }
 
 const NAV_BUTTON =
-  'touch-target-min shrink-0 inline-flex items-center justify-center rounded-xl bg-game-dossier text-game-text-secondary border border-white/10 hover:bg-game-elevated hover:text-game-text active:scale-95 transition-[transform,color,background-color] disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70';
+  'game-btn-tactile touch-target-min shrink-0 inline-flex items-center justify-center rounded-xl bg-game-dossier text-game-text-secondary border border-white/10 hover:bg-game-elevated hover:text-game-text disabled:opacity-30 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70';
 
 export const HusbandStage: React.FC<HusbandStageProps> = ({
   husbands,
@@ -34,7 +34,7 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
   return (
     <section
       aria-label="Chọn hồ sơ chồng"
-      className="flex min-h-0 w-full flex-1 flex-col gap-3 py-4"
+      className="flex min-h-0 w-full flex-1 flex-col gap-3 pt-4 pb-[max(1.75rem,calc(env(safe-area-inset-bottom,0px)+1.5rem))]"
     >
       <div
         ref={pager.surfaceRef}

@@ -47,6 +47,44 @@ export function getSuspectsOnBoard({
 
   // Helper to test if identity bridging exists between alias / phone and real suspect / order
   const hasIdentityBridgingEdge = (suspectId: string) => {
+    const culpritVariant = `node_${suspectId}`;
+    const nodeMapsToSuspect = (nodeId: string): boolean => {
+      const placed = placedNodes.find(n => n.nodeId === nodeId);
+      if (
+        placed &&
+        (placed.subjectSuspectId === suspectId ||
+          placed.suspectId === suspectId ||
+          placed.nodeId.includes(suspectId))
+      ) {
+        return true;
+      }
+      if (!knowledgeGraph) return false;
+      const kgNode = knowledgeGraph.nodes.find(n => n.nodeId === nodeId);
+      const refs = new Set<string>(
+        [
+          placed?.recordRefId,
+          placed?.conversationId,
+          kgNode?.recordRefId,
+          ...(kgNode?.alternateRecordRefIds ?? []),
+          ...(placed?.messages?.map(m => m.recordId) ?? []),
+        ].filter((ref): ref is string => Boolean(ref)),
+      );
+      const app = placed?.sourceAppId ?? kgNode?.sourceAppId;
+      return knowledgeGraph.nodes.some(n => {
+        const matchesUnmaskTarget =
+          n.unmasksToSuspectId === suspectId ||
+          n.unmasksToSuspectId === culpritVariant ||
+          Boolean(n.unmasksToSuspectId?.includes(suspectId));
+        if (!matchesUnmaskTarget) return false;
+        if (n.nodeId === nodeId) return true;
+        if (app && n.sourceAppId && n.sourceAppId !== app) return false;
+        const candidateRefs = [n.recordRefId, ...(n.alternateRecordRefIds ?? [])].filter(
+          (ref): ref is string => Boolean(ref),
+        );
+        return candidateRefs.some(ref => refs.has(ref));
+      });
+    };
+
     return edges.some(edge => {
       const rel = edge.relationship;
       const isBridge = rel === 'bridges_identity' ||
@@ -60,6 +98,12 @@ export function getSuspectsOnBoard({
       if (edge.edgeId === 'edge_order_phone' || edge.edgeId.startsWith('shared_phone_') || edge.edgeId === 'edge_order_name' ||
           edge.edgeId === 'edge_name_suspect') {
         return suspectId === culpritId;
+      }
+
+      if (edge.isCanonical !== false && edge.isSmokingGun && rel === 'bridges_identity') {
+        if (nodeMapsToSuspect(edge.sourceNodeId) || nodeMapsToSuspect(edge.targetNodeId)) {
+          return true;
+        }
       }
 
       const sourceNode = placedNodes.find(n => n.nodeId === edge.sourceNodeId);
@@ -98,7 +142,30 @@ export function getSuspectsOnBoard({
     const tagged = taggedSuspects.find(tag => tag.suspectId === poolItem.suspectId);
 
     if (boardNode || tagged) {
-      const cleanRealName = poolItem.displayName.split('·')[0].trim();
+      const stripMeta = (raw: string) => raw.split('·')[0].split('(')[0].trim();
+      const canonicalSuspectNode = knowledgeGraph?.nodes.find(
+        kn =>
+          kn.type === 'suspect' &&
+          (kn.nodeId === poolItem.suspectId ||
+            kn.nodeId === `node_${poolItem.suspectId}` ||
+            kn.nodeId.endsWith(`_${poolItem.suspectId}`)),
+      );
+      const canonicalAliasNode = knowledgeGraph?.nodes.find(
+        kn =>
+          kn.type === 'alias' &&
+          (kn.unmasksToSuspectId === poolItem.suspectId ||
+            kn.unmasksToSuspectId === `node_${poolItem.suspectId}` ||
+            kn.unmasksToSuspectId?.includes(poolItem.suspectId)),
+      );
+
+      let cleanRealName = stripMeta(poolItem.displayName);
+      if (
+        canonicalSuspectNode?.label &&
+        canonicalAliasNode?.label &&
+        stripMeta(poolItem.displayName).toLowerCase() === stripMeta(canonicalAliasNode.label).toLowerCase()
+      ) {
+        cleanRealName = stripMeta(canonicalSuspectNode.label);
+      }
 
       const isSameAsRealName = (str?: string) => {
         if (!str) return false;
@@ -110,12 +177,6 @@ export function getSuspectsOnBoard({
       let alias: string | undefined;
 
       // 1. Check knowledge graph for canonical disguise alias (e.g. node_alias_01 for suspect_01)
-      const canonicalAliasNode = knowledgeGraph?.nodes.find(kn =>
-        kn.type === 'alias' &&
-        (kn.unmasksToSuspectId === poolItem.suspectId ||
-          kn.unmasksToSuspectId === `node_${poolItem.suspectId}` ||
-          kn.unmasksToSuspectId?.includes(poolItem.suspectId))
-      );
       if (canonicalAliasNode?.label && !isSameAsRealName(canonicalAliasNode.label)) {
         alias = canonicalAliasNode.label;
       }
@@ -189,7 +250,13 @@ export function getSuspectsOnBoard({
 
       let unmaskedEvidenceHint: string | undefined;
       if (isUnmasked) {
-        const hasPhoneBridge = edges.some(e => e.edgeId === 'edge_order_phone' || e.edgeId.startsWith('shared_phone_') || e.edgeId === 'edge_alias_phone');
+        const hasPhoneBridge = edges.some(
+          e =>
+            e.edgeId === 'edge_order_phone' ||
+            e.edgeId.startsWith('shared_phone_') ||
+            e.edgeId === 'edge_alias_phone' ||
+            e.edgeId === 'edge_l0_alias_identity',
+        );
         const phoneLabel = knowledgeGraph?.nodes.find(n => n.type === 'bridge_id' && /^SĐT/i.test(n.label))?.label;
         if (hasPhoneBridge && phoneLabel) {
           unmaskedEvidenceHint = `Trùng ${phoneLabel}`;

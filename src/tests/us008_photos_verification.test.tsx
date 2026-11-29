@@ -183,7 +183,7 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
     );
 
     // Formatted Vietnamese date and time
-    expect(html).toContain('Lúc 21:30 Thứ Năm, ngày 13 tháng 10, 2026');
+    expect(html).toContain('Lúc 21:30 Thứ Ba, ngày 13 tháng 10, 2026');
     expect(html).not.toContain('Điều chỉnh');
 
     // Original filename

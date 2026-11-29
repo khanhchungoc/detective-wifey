@@ -17,6 +17,20 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await longPressAndPin(page, firstTarget);
     await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /[1-9]\d* manh mối/);
 
+    await page.getByRole('button', { name: 'Danh bạ' }).click();
+    const firstContactRow = page.locator('.phone-contact-row [data-evidence-target="true"]').first();
+    await expect(firstContactRow).toBeVisible();
+    await longPressAndPin(page, firstContactRow);
+    await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /[1-9]\d* manh mối/);
+
+    await page.locator('.phone-contact-row .phone-info').first().click();
+    const contactSheet = page.getByRole('dialog', { name: 'Chi tiết liên hệ' });
+    await expect(contactSheet).toBeVisible();
+    await page.waitForTimeout(300);
+    const sheetEvidenceTarget = contactSheet.locator('[data-evidence-target="true"]').first();
+    await expect(sheetEvidenceTarget).toBeVisible();
+    await longPressAndPin(page, sheetEvidenceTarget);
+
     expect(errors).toEqual([]);
   });
 
@@ -30,6 +44,14 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await expect(firstTarget).toBeVisible();
     await longPressAndPin(page, firstTarget);
     await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /[1-9]\d* manh mối/);
+
+    // Open a conversation thread and confirm the bottom composer bar is visible
+    await page.locator('.messages-thread-row').first().click();
+    const composer = page.getByLabel('Khung soạn tin nhắn');
+    await expect(composer).toBeVisible();
+    const box = await composer.boundingBox();
+    const vp = page.viewportSize();
+    expect(box && vp && box.y + box.height <= vp.height).toBe(true);
 
     expect(errors).toEqual([]);
   });

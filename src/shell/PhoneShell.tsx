@@ -56,6 +56,7 @@ export interface PhoneShellProps {
   onLockscreenPasscodeFail?: () => void;
   onOpenBriefing?: () => void;
   onRequestLevelSelector?: () => void;
+  hasBlockingOverlay?: boolean;
 }
 
 /** Phone presentation and transient OS state. Gameplay is supplied by the host. */
@@ -75,6 +76,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   onLockscreenPasscodeFail,
   onOpenBriefing,
   onRequestLevelSelector,
+  hasBlockingOverlay = false,
 }) => {
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
@@ -148,7 +150,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const bottomTheme = activeAppDefinition?.bottomBarColor ?? appTheme;
   const systemInsets = {
     '--phone-system-top': showStatusBar ? '59px' : 'env(safe-area-inset-top, 0px)',
-    '--phone-system-bottom': isIOS ? 'env(safe-area-inset-bottom, 0px)' : 'calc(34px + env(safe-area-inset-bottom, 0px))',
+    '--phone-system-bottom': isIOS ? 'env(safe-area-inset-bottom, 0px)' : 'calc(44px + env(safe-area-inset-bottom, 0px))',
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -264,7 +266,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
+          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', ...(isIOS || isLocked ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' } : {}), paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
         }}
       >
       {/* 1. Phone OS Status Bar */}
@@ -321,7 +323,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
               {/* Clock Widget */}
               <div
                 key={`clock-${unlockBurstKey}`}
-                className={`phone-clock-widget ${unlockBurstKey > 0 ? 'ios-unlock-fly-in' : ''}`}
+                className={`phone-clock-widget ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
                 style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '-52px', '--fly-scale': '1.22', '--fly-delay': '0ms' } as React.CSSProperties) : undefined}
               >
                 <div className="text-4xl font-light tracking-tight text-white leading-none tabular-nums">
@@ -367,21 +369,25 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
             </div>
 
             {/* Bottom Section: IoSearchOutline Pill, Dock, Home Bar */}
-            <div
-              key={`dock-${unlockBurstKey}`}
-              className={`flex flex-col gap-3 shrink-0 ${unlockBurstKey > 0 ? 'ios-unlock-fly-in' : ''}`}
-              style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '80px', '--fly-scale': '1.2', '--fly-delay': '40ms' } as React.CSSProperties) : undefined}
-            >
+            <div className="flex flex-col gap-3 shrink-0">
               {/* Search Pill */}
               <div className="flex justify-center mb-0.5 tall:mb-1">
-                <div className="glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90">
+                <div
+                  key={`search-${unlockBurstKey}`}
+                  className={`glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90 ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
+                  style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '48px', '--fly-scale': '1.18', '--fly-delay': '25ms' } as React.CSSProperties) : undefined}
+                >
                   <IoSearchOutline aria-hidden="true" className="w-3.5 h-3.5 text-sky-300" />
                   <span>Tìm kiếm</span>
                 </div>
               </div>
 
               {/* Frosted Glass Dock Tray (Fast Access Apps) */}
-              <div className="glass-dock phone-dock">
+              <div
+                key={`dock-${unlockBurstKey}`}
+                className={`glass-dock phone-dock ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
+                style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '80px', '--fly-scale': '1.2', '--fly-delay': '40ms' } as React.CSSProperties) : undefined}
+              >
                 <div className="phone-dock-grid grid grid-flow-col auto-cols-fr">
                   {activeDockApps.map((app) => {
                     const isGrayedOut = Boolean(grayedOutAppIds?.includes(app.appId));
@@ -472,7 +478,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 
       <ControlCenter
         open={controlCenterOpen}
-        disabled={isLocked || notebookOpen || showLevelSheet || showPwaGuide}
+        disabled={isLocked || notebookOpen || showLevelSheet || showPwaGuide || hasBlockingOverlay}
         isFullscreen={isFullscreen}
         showStatusBar={showStatusBar}
         onToggleFullscreen={handleToggleFullscreen}
@@ -510,7 +516,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 
       <NotebookTab
         open={notebookOpen}
-        hidden={isLocked || notebookOpen || controlCenterOpen || showLevelSheet || showPwaGuide}
+        hidden={isLocked || notebookOpen || controlCenterOpen || showLevelSheet || showPwaGuide || hasBlockingOverlay}
         evidenceCount={notebookEvidenceCount}
         caseNumber={notebookCaseNumber}
         onOpen={onOpenNotebook}

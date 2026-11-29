@@ -619,22 +619,28 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                     <div className="flex items-center justify-between gap-2 font-sans text-ios-footnote font-semibold text-amber-300">
                       <span className="flex items-center gap-1.5">
                         <IoWarningOutline className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                        <span>Cảnh báo: Mất 1 lượt nghi ngờ khi rút lui</span>
+                        <span>
+                          {session.isSafePractice
+                            ? 'Màn hướng dẫn: Chưa mất lượt nghi ngờ, quay lại nối thêm chứng cứ'
+                            : 'Cảnh báo: Mất 1 lượt nghi ngờ khi rút lui'}
+                        </span>
                       </span>
-                      <span className="tabular-nums">{usedStrikes}/{maxStrikes}</span>
+                      {!session.isSafePractice && <span className="tabular-nums">{usedStrikes}/{maxStrikes}</span>}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      {Array.from({ length: maxStrikes }).map((_, idx) => (
-                        <div
-                          key={idx}
-                          className={`h-2 flex-1 rounded-sm ${
-                            idx < usedStrikes
-                              ? 'bg-rose-500'
-                              : 'bg-white/10 border border-white/15'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                    {!session.isSafePractice && (
+                      <div className="flex items-center gap-1.5">
+                        {Array.from({ length: maxStrikes }).map((_, idx) => (
+                          <div
+                            key={idx}
+                            className={`h-2 flex-1 rounded-sm ${
+                              idx < usedStrikes
+                                ? 'bg-rose-500'
+                                : 'bg-white/10 border border-white/15'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <button

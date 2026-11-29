@@ -9,8 +9,33 @@ import {
   skipTutorialGuide,
   triggerTutorialStep,
   writeLevel0Status,
+  type Level0TutorialContext,
   type TutorialStepId,
+  resolveNextTutorialStep,
+  TUTORIAL_STEP_DELAY_MS,
 } from './index';
+
+function baseTutorialContext(overrides: Partial<Level0TutorialContext> = {}): Level0TutorialContext {
+  return {
+    activeAppId: 'home',
+    notebookOpen: false,
+    messagesThreadId: null,
+    phoneTab: 'calls',
+    phoneContactId: null,
+    photosDetailId: null,
+    photosInfoOpen: false,
+    hasMessagesPin: false,
+    hasPhonePin: false,
+    hasAlibiMessagePin: false,
+    hasCafePhotoPin: false,
+    aliasVerified: false,
+    alibiVerified: false,
+    confrontStarted: false,
+    levelCompleted: false,
+    goalDismissed: true,
+    ...overrides,
+  };
+}
 
 describe('Level 0 Tutorial state helpers', () => {
   it('initializes at the opening goal step with goal already in seenSteps', () => {
@@ -67,6 +92,122 @@ describe('Level 0 Tutorial state helpers', () => {
     expect(completed.dismissedCurrentPopup).toBe(false);
     expect(completed.completed).toBe(true);
     expect(completed.seenSteps).toContain('complete');
+  });
+
+  it('resolves each single-screen tutorial step cleanly and sets delay within 1-2 seconds', () => {
+    expect(TUTORIAL_STEP_DELAY_MS).toBeGreaterThanOrEqual(1000);
+    expect(TUTORIAL_STEP_DELAY_MS).toBeLessThanOrEqual(2000);
+    expect(resolveNextTutorialStep(baseTutorialContext({ goalDismissed: false }))).toBeNull();
+    expect(resolveNextTutorialStep(baseTutorialContext())).toBe('open_messages');
+    expect(resolveNextTutorialStep(baseTutorialContext({ activeAppId: 'messages' }))).toBe('open_tung_thread');
+    expect(
+      resolveNextTutorialStep(baseTutorialContext({ activeAppId: 'messages', messagesThreadId: 'thread_l0_001' })),
+    ).toBe('pin_message');
+    expect(resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true }))).toBe('open_phone');
+    expect(
+      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, activeAppId: 'phone' })),
+    ).toBe('open_contacts_tab');
+    expect(
+      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, activeAppId: 'phone', phoneTab: 'contacts' })),
+    ).toBe('open_contact_detail');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          activeAppId: 'phone',
+          phoneTab: 'contacts',
+          phoneContactId: 'contact_l0_001',
+        }),
+      ),
+    ).toBe('pin_contact_note');
+    expect(resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true }))).toBe(
+      'open_notebook',
+    );
+    expect(
+      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, notebookOpen: true })),
+    ).toBe('connect_alias');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, aliasVerified: true, notebookOpen: true }),
+      ),
+    ).toBe('open_wife_messages');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          activeAppId: 'messages',
+          messagesThreadId: 'thread_l0_002',
+        }),
+      ),
+    ).toBe('pin_alibi_message');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, aliasVerified: true, hasAlibiMessagePin: true }),
+      ),
+    ).toBe('open_photos');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          hasAlibiMessagePin: true,
+          activeAppId: 'photos',
+        }),
+      ),
+    ).toBe('open_cafe_photo');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          hasAlibiMessagePin: true,
+          activeAppId: 'photos',
+          photosDetailId: 'photo_l0_001',
+        }),
+      ),
+    ).toBe('open_photo_info');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          hasAlibiMessagePin: true,
+          activeAppId: 'photos',
+          photosDetailId: 'photo_l0_001',
+          photosInfoOpen: true,
+        }),
+      ),
+    ).toBe('pin_photo_location');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          hasAlibiMessagePin: true,
+          hasCafePhotoPin: true,
+        }),
+      ),
+    ).toBe('connect_alibi_pair');
+    expect(
+      resolveNextTutorialStep(
+        baseTutorialContext({
+          hasMessagesPin: true,
+          hasPhonePin: true,
+          aliasVerified: true,
+          hasAlibiMessagePin: true,
+          hasCafePhotoPin: true,
+          alibiVerified: true,
+        }),
+      ),
+    ).toBe('start_confrontation');
+    expect(resolveNextTutorialStep(baseTutorialContext({ confrontStarted: true }))).toBe('confrontation_rules');
+    expect(resolveNextTutorialStep(baseTutorialContext({ levelCompleted: true }))).toBe('complete');
   });
 });
 
@@ -132,11 +273,22 @@ describe('TutorialPopupGuide component', () => {
   const allSteps: readonly TutorialStepId[] = [
     'goal',
     'open_messages',
+    'open_tung_thread',
     'pin_message',
     'open_phone',
+    'open_contacts_tab',
+    'open_contact_detail',
+    'pin_contact_note',
     'open_notebook',
     'connect_alias',
-    'independent_alibi',
+    'open_wife_messages',
+    'pin_alibi_message',
+    'open_photos',
+    'open_cafe_photo',
+    'open_photo_info',
+    'pin_photo_location',
+    'connect_alibi_pair',
+    'start_confrontation',
     'confrontation_rules',
     'complete',
   ];
@@ -170,7 +322,7 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('bg-black/35');
-    expect(html).toContain('Bước 1 / 8');
+    expect(html).toContain('Bước 1 / 19');
     expect(html).toContain('Chào mừng thám tử');
     expect(html).toContain('Lướt các ứng dụng trên máy để tìm chi tiết lạ');
     expect(html).toContain('Nhấn giữ vào thông tin nghi ngờ để ghim lại');
@@ -183,44 +335,25 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('<svg');
   });
 
-  it('renders bottom coach cards (Steps 2 to 6b) with bg-black/15 scrim, expected guidance, and Đã hiểu action', () => {
+  it('renders bottom coach cards (Steps 2 to 18) with atomic guidance, bg-black/15 scrim, and Đã hiểu action', () => {
     const cases: Array<{ step: TutorialStepId; eyebrow: string; title: string; snippet: string }> = [
-      {
-        step: 'open_messages',
-        eyebrow: 'Bước 2 / 8',
-        title: 'Có tin nhắn lạ',
-        snippet: 'Tin nhắn',
-      },
-      {
-        step: 'pin_message',
-        eyebrow: 'Bước 3 / 8',
-        title: 'Ghim manh mối đầu tiên',
-        snippet: 'nhấn giữ',
-      },
-      {
-        step: 'open_phone',
-        eyebrow: 'Bước 4 / 8',
-        title: 'Kiểm tra danh bạ',
-        snippet: 'chạm thanh ngang dưới cùng',
-      },
-      {
-        step: 'open_notebook',
-        eyebrow: 'Bước 5 / 8',
-        title: 'Mở Sổ tay điều tra',
-        snippet: 'biểu tượng cuốn sổ có số đỏ ở mép phải màn hình',
-      },
-      {
-        step: 'connect_alias',
-        eyebrow: 'Bước 6 / 8',
-        title: 'Nối dây vạch mặt',
-        snippet: 'chạm vào thẻ thứ nhất, rồi chạm tiếp vào thẻ thứ hai',
-      },
-      {
-        step: 'independent_alibi',
-        eyebrow: 'Bước 6 / 8',
-        title: 'Tự tìm bằng chứng nói dối',
-        snippet: 'Ảnh (Photos)',
-      },
+      { step: 'open_messages', eyebrow: 'Bước 2 / 19', title: 'Mở Tin nhắn', snippet: 'Tin nhắn' },
+      { step: 'open_tung_thread', eyebrow: 'Bước 3 / 19', title: 'Mở cuộc trò chuyện', snippet: 'Tùng Gara' },
+      { step: 'pin_message', eyebrow: 'Bước 4 / 19', title: 'Ghim manh mối đầu tiên', snippet: 'nhấn giữ' },
+      { step: 'open_phone', eyebrow: 'Bước 5 / 19', title: 'Mở ứng dụng Điện thoại', snippet: 'Điện thoại' },
+      { step: 'open_contacts_tab', eyebrow: 'Bước 6 / 19', title: 'Chuyển sang Danh bạ', snippet: 'Danh bạ' },
+      { step: 'open_contact_detail', eyebrow: 'Bước 7 / 19', title: 'Xem chi tiết liên hệ', snippet: 'Tùng Gara' },
+      { step: 'pin_contact_note', eyebrow: 'Bước 8 / 19', title: 'Ghim ghi chú bí mật', snippet: 'Ghi chú' },
+      { step: 'open_notebook', eyebrow: 'Bước 9 / 19', title: 'Mở Sổ tay điều tra', snippet: 'Sổ tay' },
+      { step: 'connect_alias', eyebrow: 'Bước 10 / 19', title: 'Nối dây vạch mặt', snippet: 'Chạm lần lượt' },
+      { step: 'open_wife_messages', eyebrow: 'Bước 11 / 19', title: 'Kiểm tra tin nhắn với Vợ', snippet: 'Lê Ngọc Vy' },
+      { step: 'pin_alibi_message', eyebrow: 'Bước 12 / 19', title: 'Ghim lời khai ngoại phạm', snippet: 'đang ngồi công ty' },
+      { step: 'open_photos', eyebrow: 'Bước 13 / 19', title: 'Mở ứng dụng Ảnh', snippet: 'Ảnh' },
+      { step: 'open_cafe_photo', eyebrow: 'Bước 14 / 19', title: 'Xem ảnh quán cà phê', snippet: 'quán cà phê' },
+      { step: 'open_photo_info', eyebrow: 'Bước 15 / 19', title: 'Xem thông tin ảnh', snippet: '(i)' },
+      { step: 'pin_photo_location', eyebrow: 'Bước 16 / 19', title: 'Ghim địa điểm quán cà phê', snippet: 'Nhấn giữ' },
+      { step: 'connect_alibi_pair', eyebrow: 'Bước 17 / 19', title: 'Nối bằng chứng ngoại phạm', snippet: 'Sổ tay' },
+      { step: 'start_confrontation', eyebrow: 'Bước 18 / 19', title: 'Bắt đầu Đối chất', snippet: 'Đối chất' },
     ];
 
     for (const item of cases) {
@@ -238,13 +371,13 @@ describe('TutorialPopupGuide component', () => {
     }
   });
 
-  it('renders Step 7 (confrontation_rules) with centered scrim, SVG star rules, and Vào hỏi tội thôi CTA', () => {
+  it('renders Step 19 (confrontation_rules) with centered scrim, SVG star rules, and Vào hỏi tội thôi CTA', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="confrontation_rules" visible={true} />,
     );
 
     expect(html).toContain('bg-black/35');
-    expect(html).toContain('Bước 7 / 8');
+    expect(html).toContain('Bước 19 / 19');
     expect(html).toContain('Chuẩn bị Đối chất');
     expect(html).toContain('Cách tính sao (từ Màn 1 trở đi)');
     expect(html).toContain('1 sao:');
@@ -258,7 +391,7 @@ describe('TutorialPopupGuide component', () => {
     expect(svgMatches.length).toBe(8);
   });
 
-  it('renders Step 8 (complete) with centered scrim, normal-level reminder, and Level 1 / Replay actions', () => {
+  it('renders complete step with centered scrim, normal-level reminder, and Level 1 / Replay actions', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="complete" visible={true} />,
     );
@@ -272,5 +405,15 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('Chơi lại Màn 0');
     expect(html).toContain('min-h-[48px]');
     expect(html).not.toContain('>Bỏ qua</button>');
+  });
+
+  it('starts every tutorial step scrim and card from Motion initial states for open/close animation', () => {
+    for (const step of allSteps) {
+      const html = renderToStaticMarkup(
+        <TutorialPopupGuide {...baseProps} step={step} visible={true} />,
+      );
+      expect(html).toContain('opacity:0');
+      expect(html).toContain('transform:translateY(');
+    }
   });
 });

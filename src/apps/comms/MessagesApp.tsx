@@ -1,6 +1,6 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useState, useRef, useLayoutEffect } from 'react';
-import { IoChatbubble, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
+import { useEffect, useState, useRef, useLayoutEffect } from 'react';
+import { IoAdd, IoArrowUp, IoChatbubble, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
 import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { StoryEvidenceTarget } from '../../features/investigation';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
@@ -13,6 +13,7 @@ import './communications.css';
 const reactions = { heart: IoHeart, like: IoThumbsUp, laugh: IoHappy, exclamation: IoAlert };
 const reactionLabels: Record<string, string> = { heart: 'Yêu thích', like: 'Thích', laugh: 'Cười', exclamation: 'Nhấn mạnh' };
 export function MessagesApp(props: VirtualAppProps) {
+  const { onViewChange } = props;
   const data = readCommunicationData(props.caseData);
   const [query, setQuery] = useState('');
   const [threadId, setThreadId] = useState<string | null>(props.initialThreadId ?? null);
@@ -23,6 +24,10 @@ export function MessagesApp(props: VirtualAppProps) {
   const visible = searchThreads(data.threads, query);
   const pinned = query.trim() ? [] : visible.filter(t => t.pinned);
   const messagesContainerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    onViewChange?.({ detailId: threadId });
+  }, [onViewChange, threadId]);
 
   useLayoutEffect(() => {
     if (threadId && messagesContainerRef.current) {
@@ -142,32 +147,47 @@ export function MessagesApp(props: VirtualAppProps) {
               avatarIndex={thread?.avatarIndex}
             />
             {thread ? (
-              <main ref={messagesContainerRef} className="communication-scroll messages-conversation">
-                {!thread.messages.length && <EmptyState>Chưa có tin nhắn</EmptyState>}
-                {thread.messages.filter(m => !m.canceled).map(message => {
-                  const Reaction = reactions[message.reaction?.type as keyof typeof reactions] ?? IoHeart;
-                  return <article key={message.id} className={`messages-message ${message.outgoing ? 'is-outgoing' : ''}`}>
-                    {evidence.wrap(
-                      message,
-                      thread.name,
-                      message.body,
-                      <div className="messages-bubble">{message.body}</div>,
-                      {
-                        kind: 'message',
-                        conversationId: thread.id,
-                        visibleAlias: thread.name,
-                        eventTime: message.time,
-                      }
-                    )}
-                    {message.time && <time>{message.time}</time>}
-                    {message.reaction && <div className="messages-reaction">{evidence.wrap({ ...message, id: `${message.id}:reaction` }, thread.name,
-                      `${reactionLabels[message.reaction.type] || 'Phản ứng'} · ${message.reaction.time}`,
-                      <button type="button" aria-label={`Xem thời gian phản ứng ${reactionLabels[message.reaction.type] || ''}`} onClick={() => setReactionTime(message.reaction?.time || 'Không có thời gian phản ứng')}><Reaction aria-hidden="true" /><span>{reactionLabels[message.reaction.type] || 'Phản ứng'}</span></button>)}</div>}
-                  </article>;
-                })}
-                {reactionTime && <p className="communication-feedback" role="status">{reactionTime}</p>}
-                {thread.messages.filter(m => m.canceled).map(message => <button type="button" className="messages-draft-link" key={message.id} onClick={() => setDraft(message)}><IoTimeOutline />Xem bản nháp hẹn giờ đã hủy<IoChevronForward /></button>)}
-              </main>
+              <>
+                <main ref={messagesContainerRef} className="communication-scroll messages-conversation">
+                  {!thread.messages.length && <EmptyState>Chưa có tin nhắn</EmptyState>}
+                  {thread.messages.filter(m => !m.canceled).map(message => {
+                    const Reaction = reactions[message.reaction?.type as keyof typeof reactions] ?? IoHeart;
+                    return <article key={message.id} className={`messages-message ${message.outgoing ? 'is-outgoing' : ''}`}>
+                      {evidence.wrap(
+                        message,
+                        thread.name,
+                        message.body,
+                        <div className="messages-bubble">{message.body}</div>,
+                        {
+                          kind: 'message',
+                          conversationId: thread.id,
+                          visibleAlias: thread.name,
+                          eventTime: message.time,
+                        }
+                      )}
+                      {message.time && <time>{message.time}</time>}
+                      {message.reaction && <div className="messages-reaction">{evidence.wrap({ ...message, id: `${message.id}:reaction` }, thread.name,
+                        `${reactionLabels[message.reaction.type] || 'Phản ứng'} · ${message.reaction.time}`,
+                        <button type="button" aria-label={`Xem thời gian phản ứng ${reactionLabels[message.reaction.type] || ''}`} onClick={() => setReactionTime(message.reaction?.time || 'Không có thời gian phản ứng')}><Reaction aria-hidden="true" /><span>{reactionLabels[message.reaction.type] || 'Phản ứng'}</span></button>)}</div>}
+                    </article>;
+                  })}
+                  {reactionTime && <p className="communication-feedback" role="status">{reactionTime}</p>}
+                  {thread.messages.filter(m => m.canceled).map(message => <button type="button" className="messages-draft-link" key={message.id} onClick={() => setDraft(message)}><IoTimeOutline />Xem bản nháp hẹn giờ đã hủy<IoChevronForward /></button>)}
+                </main>
+                <footer className="messages-composer" aria-label="Khung soạn tin nhắn">
+                  <button type="button" className="messages-composer-add" aria-label="Thêm tệp đính kèm">
+                    <span className="messages-composer-add-circle" aria-hidden="true">
+                      <IoAdd />
+                    </span>
+                  </button>
+                  <div className="messages-composer-pill">
+                    <span>Tin nhắn</span>
+                    <span className="messages-composer-send" aria-hidden="true">
+                      <IoArrowUp />
+                    </span>
+                  </div>
+                </footer>
+              </>
             ) : (
               <EmptyState>Không có cuộc trò chuyện</EmptyState>
             )}

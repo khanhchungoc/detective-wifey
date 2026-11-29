@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useReducer, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import {
   IoBackspaceOutline,
-  IoBagHandleOutline,
+  IoBagHandle,
   IoCameraOutline,
-  IoCardOutline,
-  IoChatbubbleEllipsesOutline,
+  IoCard,
+  IoChatbubble,
+  IoChatbubbleOutline,
   IoChevronBack,
   IoLockClosedOutline,
   IoLockOpenOutline,
@@ -19,6 +20,7 @@ import type {
   LockscreenNotificationItem,
   PhoneLockscreenConfig,
 } from '../../shared/contracts/game-flow';
+import { AppIconVisual } from './AppIconSquircle';
 
 export interface PhoneLockscreenProps {
   config: PhoneLockscreenConfig;
@@ -199,32 +201,21 @@ function parseBatteryRatio(batteryPercent: string): number {
   return Math.max(0, Math.min(100, numeric)) / 100;
 }
 
-function getNotificationIconBgClass(appId: string): string {
-  const kind = getNotificationIconKind(appId);
-  switch (kind) {
-    case 'card':
-      return 'bg-rose-600/90 border-rose-300/20';
-    case 'bag':
-      return 'bg-orange-500/90 border-orange-200/20';
-    case 'chat':
-      return 'bg-sky-500/90 border-sky-200/20';
+function getFallbackNotificationIcon(appId: string) {
+  switch (appId) {
+    case 'banking':
+      return IoCard;
+    case 'ecommerce':
+      return IoBagHandle;
+    case 'internet-messaging':
+      return IoChatbubbleOutline;
+    case 'messages':
+    case 'comms':
+    case 'phone':
+    case 'team-collaboration':
+      return IoChatbubble;
     default:
-      return 'bg-indigo-500/85 border-indigo-200/20';
-  }
-}
-
-function renderNotificationIcon(appId: string): React.ReactNode {
-  const kind = getNotificationIconKind(appId);
-  const iconClass = 'w-5 h-5 text-white shrink-0';
-  switch (kind) {
-    case 'card':
-      return <IoCardOutline aria-hidden="true" className={iconClass} />;
-    case 'bag':
-      return <IoBagHandleOutline aria-hidden="true" className={iconClass} />;
-    case 'chat':
-      return <IoChatbubbleEllipsesOutline aria-hidden="true" className={iconClass} />;
-    default:
-      return <IoNotificationsOutline aria-hidden="true" className={iconClass} />;
+      return IoNotificationsOutline;
   }
 }
 
@@ -425,6 +416,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   );
   const swipeStartRef = useRef<{ x: number; y: number; id: number } | null>(null);
   const swipeLastRef = useRef<{ dx: number; dy: number } | null>(null);
+  const notifListRef = useRef<HTMLDivElement>(null);
+  const [isNotifScrollable, setIsNotifScrollable] = useState(false);
   const dragY = useMotionValue(0);
   const hasPasscode = Boolean(config.passcode);
   const isScanning = state.mode === 'scanning';
@@ -432,6 +425,26 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   const gaugeRadius = 24;
   const gaugeCircumference = 2 * Math.PI * gaugeRadius;
   const batteryDashOffset = gaugeCircumference * (1 - batteryRatio);
+
+  useLayoutEffect(() => {
+    const el = notifListRef.current;
+    if (!el) {
+      setIsNotifScrollable(false);
+      return;
+    }
+    const check = () => {
+      setIsNotifScrollable(el.scrollHeight > el.clientHeight + 1);
+    };
+    check();
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(check) : null;
+    resizeObserver?.observe(el);
+    const mutationObserver = typeof MutationObserver === 'function' ? new MutationObserver(check) : null;
+    mutationObserver?.observe(el, { childList: true });
+    return () => {
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
+    };
+  }, [config.notifications]);
 
   useEffect(() => {
     if (state.mode !== 'scanning') return;
@@ -524,6 +537,16 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
 
   const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (state.mode !== 'lockscreen' || event.button !== 0 || !event.isPrimary) return;
+    const notifEl = notifListRef.current;
+    if (
+      notifEl &&
+      notifEl.contains(event.target as Node) &&
+      notifEl.scrollHeight > notifEl.clientHeight + 1
+    ) {
+      swipeStartRef.current = null;
+      swipeLastRef.current = null;
+      return;
+    }
     swipeStartRef.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
     swipeLastRef.current = null;
   };
@@ -546,7 +569,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
 
   const handlePointerCancel = () => finishSwipe('cancel');
 
-  const visibleNotifications: LockscreenNotificationItem[] = config.notifications.slice(0, 2);
+  const visibleNotifications: LockscreenNotificationItem[] = config.notifications;
 
   return (
     <section
@@ -599,11 +622,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
           <motion.div
             key="lockscreen"
             data-lockscreen-ui="true"
-            style={{ y: dragY, willChange: 'transform', backfaceVisibility: 'hidden' }}
-            className="relative z-10 flex flex-1 flex-col"
-          >
-          <motion.div
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            style={{ y: dragY }}
             animate={
               isScanning
                 ? {
@@ -613,14 +632,10 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                       ? { duration: 0.12 }
                       : { delay: 0.17, duration: 0.18, ease: EASE_LIFT_OFF },
                   }
-                : {
-                    opacity: 1,
-                    y: 0,
-                    transition: shouldReduceMotion ? { duration: 0.14 } : SNAP_SPRING,
-                  }
+                : undefined
             }
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            className="relative z-10 flex flex-1 flex-col justify-between px-5 pt-16 pb-6"
+            className="relative flex flex-1 flex-col justify-between px-5 pt-16 pb-6"
           >
             {/* Top: Lock glyph, date + weather line, bold iOS clock, and 3 quiet mini-widgets */}
             <div className="flex flex-col items-center text-center">
@@ -769,72 +784,71 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
               </div>
             </div>
 
-            {/* Lower-middle: Authentic dark-frosted iOS notification stack */}
+            {/* Lower-middle: Translucent frosted iOS notification stack (scrollable when overflowing) */}
             <div className="mt-auto flex flex-col gap-5">
               {visibleNotifications.length > 0 ? (
                 <div
                   aria-label="Thông báo màn hình khóa"
                   className="flex flex-col"
                 >
-                  <div className="flex flex-col gap-2.5">
-                    {visibleNotifications.map((notif, index) => (
-                      <motion.button
-                        key={notif.id}
-                        type="button"
-                        data-lockscreen-notification={notif.appId}
-                        disabled={isScanning}
-                        onClick={() => handleRequestUnlock(notif.appId)}
-                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: shouldReduceMotion ? 0.14 : 0.26,
-                          delay: shouldReduceMotion ? 0 : 0.08 + index * 0.06,
-                          ease: EASE_OUT_IOS,
-                        }}
-                        whileTap={shouldReduceMotion || isScanning ? undefined : { scale: 0.98 }}
-                        className="glass-elevated touch-target-min w-full rounded-2xl px-4 py-3.5 text-left flex items-center gap-3.5 transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70"
-                      >
-                        {notif.iconAsset ? (
-                          <span className="w-11 h-11 rounded-xl overflow-hidden shrink-0">
-                            <img
-                              src={notif.iconAsset}
-                              alt={notif.appName}
-                              className="h-full w-full object-cover"
-                            />
-                          </span>
-                        ) : (
-                          <span
-                            className={`w-11 h-11 rounded-xl overflow-hidden border flex items-center justify-center shrink-0 ${
-                              notif.themeGradient
-                                ? `bg-gradient-to-br ${notif.themeGradient} border-white/20`
-                                : getNotificationIconBgClass(notif.appId)
-                            }`}
-                          >
-                            {renderNotificationIcon(notif.appId)}
-                          </span>
-                        )}
-                        <span className="flex-1 min-w-0">
-                          <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-ios-subheadline font-semibold text-white truncate">
-                              {notif.appName}
-                            </span>
-                            <span className="text-ios-caption-1 text-white/60 shrink-0 tabular-nums">
-                              {notif.timeLabel}
-                            </span>
-                          </span>
-                          <span className="mt-0.5 block text-ios-footnote text-white/85 truncate leading-snug">
-                            {notif.maskedBody}
-                          </span>
-                        </span>
-                      </motion.button>
-                    ))}
-                  </div>
-                  {/* Subtle iOS stacked card peek under last notification */}
                   <div
-                    aria-hidden="true"
-                    data-lockscreen-notif-peek="true"
-                    className="glass-subtle border-t-0 h-2 mx-4 rounded-b-2xl"
-                  />
+                    ref={notifListRef}
+                    data-lockscreen-notifications="true"
+                    style={{ touchAction: isNotifScrollable ? 'pan-y' : 'none' }}
+                    className="flex flex-col gap-2.5 max-h-[min(220px,30dvh)] overflow-y-auto overscroll-y-contain"
+                  >
+                    {visibleNotifications.map((notif, index) => {
+                      const iconComponent = notif.icon ?? getFallbackNotificationIcon(notif.appId);
+                      return (
+                        <motion.button
+                          key={notif.id}
+                          type="button"
+                          data-lockscreen-notification={notif.appId}
+                          disabled={isScanning}
+                          onClick={() => handleRequestUnlock(notif.appId)}
+                          initial={shouldReduceMotion ? false : { y: 10 }}
+                          animate={{ y: 0 }}
+                          transition={{
+                            duration: shouldReduceMotion ? 0 : 0.24,
+                            delay: shouldReduceMotion ? 0 : 0.04 + index * 0.04,
+                            ease: EASE_OUT_IOS,
+                          }}
+                          whileTap={shouldReduceMotion || isScanning ? undefined : { scale: 0.98 }}
+                          className="glass-subtle touch-target-min w-full shrink-0 rounded-2xl px-4 py-3.5 text-left flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70"
+                        >
+                          <AppIconVisual
+                            icon={iconComponent}
+                            iconAsset={notif.iconAsset}
+                            themeGradient={notif.themeGradient}
+                            imgAlt={notif.appName}
+                            sizeClassName="w-11 h-11"
+                            iconClassName="w-6 h-6"
+                          />
+                          <span className="flex-1 min-w-0 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]">
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span className="text-ios-subheadline font-semibold text-white truncate">
+                                {notif.appName}
+                              </span>
+                              <span className="text-ios-caption-1 text-white/75 shrink-0 tabular-nums">
+                                {notif.timeLabel}
+                              </span>
+                            </span>
+                            <span className="mt-0.5 block text-ios-footnote text-white/90 truncate leading-snug">
+                              {notif.maskedBody}
+                            </span>
+                          </span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                  {/* Subtle iOS stacked card peek when multiple notifications are present */}
+                  {visibleNotifications.length > 1 ? (
+                    <div
+                      aria-hidden="true"
+                      data-lockscreen-notif-peek="true"
+                      className="glass-subtle border-t-0 h-2 mx-4 rounded-b-2xl"
+                    />
+                  ) : null}
                 </div>
               ) : null}
 
@@ -850,7 +864,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                     disabled={!onBack}
                     whileTap={shouldReduceMotion || !onBack ? undefined : { scale: 0.92 }}
                     transition={SNAP_SPRING}
-                    className="glass-subtle touch-target-min w-12 h-12 rounded-full text-white flex items-center justify-center transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40"
+                    className="glass-subtle touch-target-min w-12 h-12 rounded-full text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-40"
                   >
                     <IoChevronBack aria-hidden="true" className="w-5 h-5" />
                   </motion.button>
@@ -880,9 +894,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                         type="button"
                         data-lockscreen-unlock-btn="true"
                         onClick={() => handleRequestUnlock()}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
                         whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                         transition={{ duration: 0.16, ease: EASE_OUT_IOS }}
                         className="touch-target-min inline-flex items-center justify-center rounded-xl px-3 text-ios-footnote font-medium text-white/80 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
@@ -898,7 +909,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                     data-lockscreen-camera="true"
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
                     transition={SNAP_SPRING}
-                    className="glass-subtle touch-target-min w-12 h-12 rounded-full text-white flex items-center justify-center transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                    className="glass-subtle touch-target-min w-12 h-12 rounded-full text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
                   >
                     <IoCameraOutline aria-hidden="true" className="w-5 h-5" />
                   </motion.button>
@@ -906,7 +917,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
 
               </div>
             </div>
-          </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

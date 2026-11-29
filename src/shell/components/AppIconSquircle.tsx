@@ -10,6 +10,55 @@ interface AppIconSquircleProps {
   isOpen?: boolean;
 }
 
+export interface AppIconVisualProps {
+  icon: AppDefinition['icon'];
+  iconAsset?: string;
+  themeGradient?: string;
+  imgAlt?: string;
+  sizeClassName?: string;
+  iconClassName?: string;
+  isGrayedOut?: boolean;
+  showPressOverlay?: boolean;
+}
+
+export const AppIconVisual: React.FC<AppIconVisualProps> = ({
+  icon: IconComponent,
+  iconAsset,
+  themeGradient = 'from-slate-600 to-slate-800',
+  imgAlt = '',
+  sizeClassName = 'phone-app-icon',
+  iconClassName = 'w-8 h-8',
+  isGrayedOut = false,
+  showPressOverlay = false,
+}) => (
+  <div
+    className={`${sizeClassName} ${iconAsset ? '' : `bg-gradient-to-br ${themeGradient} shadow-md group-hover:shadow-lg`} ${isGrayedOut ? 'grayscale contrast-75 brightness-90' : ''} flex items-center justify-center text-white relative overflow-hidden shrink-0 transition-all`}
+    style={{
+      borderRadius: '22.5%',
+      ...(isGrayedOut ? { filter: 'grayscale(100%) brightness(0.85)' } : {}),
+    }}
+  >
+    {iconAsset ? (
+      <img
+        src={iconAsset}
+        alt={imgAlt}
+        aria-hidden={imgAlt ? undefined : true}
+        draggable={showPressOverlay ? false : undefined}
+        className={showPressOverlay ? 'w-full h-full drop-shadow-md group-hover:drop-shadow-lg' : 'h-full w-full object-cover'}
+      />
+    ) : (
+      <IconComponent aria-hidden="true" className={iconClassName} />
+    )}
+
+    {showPressOverlay ? (
+      <div
+        aria-hidden="true"
+        className="phone-app-icon-overlay absolute inset-0 bg-black/25 opacity-0 transition-opacity duration-75 pointer-events-none"
+      />
+    ) : null}
+  </div>
+);
+
 export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
   app,
   onClick,
@@ -23,7 +72,6 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
   const downPosRef = useRef<{ x: number; y: number; id: number } | null>(null);
   const touchActivatedRef = useRef(false);
   const timerRef = useRef<number | null>(null);
-  const IconComponent = app.icon;
   const badgeCount = overrideBadgeCount ?? 0;
 
   useEffect(() => {
@@ -111,25 +159,13 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
       aria-label={isGrayedOut ? `Ứng dụng ${app.displayName} (Tính năng đang phát triển)` : `Mở ứng dụng ${app.displayName}`}
     >
       <div className="relative">
-        <div
-          className={`phone-app-icon ${app.iconAsset ? '' : `bg-gradient-to-br ${app.themeGradient} shadow-md group-hover:shadow-lg`} ${isGrayedOut ? 'grayscale contrast-75 brightness-90' : ''} flex items-center justify-center text-white relative overflow-hidden transition-all`}
-          style={{
-            borderRadius: '22.5%',
-            ...(isGrayedOut ? { filter: 'grayscale(100%) brightness(0.85)' } : {}),
-          }}
-        >
-          {app.iconAsset ? (
-            <img src={app.iconAsset} alt="" aria-hidden="true" draggable={false} className="w-full h-full drop-shadow-md group-hover:drop-shadow-lg" />
-          ) : (
-            <IconComponent className="w-8 h-8" />
-          )}
-
-          {/* Subtle darken layer shown on touch or click */}
-          <div
-            aria-hidden="true"
-            className="phone-app-icon-overlay absolute inset-0 bg-black/25 opacity-0 transition-opacity duration-75 pointer-events-none"
-          />
-        </div>
+        <AppIconVisual
+          icon={app.icon}
+          iconAsset={app.iconAsset}
+          themeGradient={app.themeGradient}
+          isGrayedOut={isGrayedOut}
+          showPressOverlay
+        />
 
         {badgeCount > 0 && !isGrayedOut && (
           <span className="phone-app-badge absolute -top-[6px] -right-[8px] z-10 box-border flex h-[24px] min-w-[24px] items-center justify-center rounded-full bg-[#D70015] px-[6px] text-[16px] font-normal leading-none text-white tabular-nums [font-family:-apple-system,BlinkMacSystemFont,'Helvetica_Neue',sans-serif] pointer-events-none shadow-sm">

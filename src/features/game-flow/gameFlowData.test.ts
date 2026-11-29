@@ -61,6 +61,26 @@ describe('buildCaseBriefing', () => {
     expect(briefing.hookQuestion).toBe('Bạn có đủ tỉnh táo để tìm ra bằng chứng?');
     expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife']);
   });
+
+  it('builds distinct narrative dates and briefings for Level 0 vs Level 1', () => {
+    const [husband] = buildHusbandProfiles(getCaseMasters());
+    const case00 = loadCase('case_00');
+    const case01 = loadCase('case_01');
+
+    const lock00 = buildLockscreenConfig(case00);
+    const lock01 = buildLockscreenConfig(case01);
+    expect(lock00.narrativeStartIso).toBe('2026-09-12T22:15:00');
+    expect(lock00.narrativeDate).toBe('Th 7, 12 thg 9');
+    expect(lock01.narrativeStartIso).toBe('2026-10-15T23:45:00');
+    expect(lock01.narrativeDate).toBe('Th 5, 15 thg 10');
+
+    const brief00 = buildCaseBriefing(case00, 'Cà phê tối 12/09', husband);
+    const brief01 = buildCaseBriefing(case01, 'Điện thoại ngoài phòng tắm', husband);
+    expect(brief00.statedAlibi).not.toBe(brief01.statedAlibi);
+    expect(brief00.suspicionHook).not.toBe(brief01.suspicionHook);
+    expect(brief00.hookQuestion).not.toBe(brief01.hookQuestion);
+    expect(brief00.introBeats).not.toEqual(brief01.introBeats);
+  });
 });
 
 describe('buildLevelCards summaries', () => {

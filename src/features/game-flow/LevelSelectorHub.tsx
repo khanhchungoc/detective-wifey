@@ -27,6 +27,7 @@ export interface LevelSelectorHubProps {
   levels: LevelCardItem[];
   initialHusbandId?: string;
   ongoingCaseId?: string;
+  level0Played?: boolean;
   isMuted?: boolean;
   onToggleMute?: () => void;
   onSelectLevel: (level: LevelCardItem) => void;
@@ -39,6 +40,7 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
   levels,
   initialHusbandId,
   ongoingCaseId,
+  level0Played,
   isMuted = false,
   onToggleMute,
   onSelectLevel,
@@ -114,6 +116,7 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
             husband={activeHusband}
             levels={husbandLevels}
             ongoingCaseId={ongoingCaseId}
+            level0Played={level0Played}
             reduced={reduced}
             onBack={closeFolder}
             onSelectLevel={onSelectLevel}

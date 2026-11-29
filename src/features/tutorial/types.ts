@@ -1,11 +1,22 @@
 export type TutorialStepId =
   | 'goal'
   | 'open_messages'
+  | 'open_tung_thread'
   | 'pin_message'
   | 'open_phone'
+  | 'open_contacts_tab'
+  | 'open_contact_detail'
+  | 'pin_contact_note'
   | 'open_notebook'
   | 'connect_alias'
-  | 'independent_alibi'
+  | 'open_wife_messages'
+  | 'pin_alibi_message'
+  | 'open_photos'
+  | 'open_cafe_photo'
+  | 'open_photo_info'
+  | 'pin_photo_location'
+  | 'connect_alibi_pair'
+  | 'start_confrontation'
   | 'confrontation_rules'
   | 'complete';
 

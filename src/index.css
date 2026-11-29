@@ -45,8 +45,22 @@ nav.app-bottom-nav > button svg {
   animation: ios-unlock-fly-in 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--fly-delay, 0ms) backwards;
 }
 
+@keyframes ios-unlock-fly-in-glass {
+  0% {
+    transform: translate3d(var(--fly-x, 0px), var(--fly-y, 0px), 0) scale(var(--fly-scale, 1.2));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ios-unlock-fly-in-glass {
+  animation: ios-unlock-fly-in-glass 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--fly-delay, 0ms) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ios-unlock-fly-in {
+  .ios-unlock-fly-in,
+  .ios-unlock-fly-in-glass {
     animation: none;
   }
 }
@@ -331,7 +345,7 @@ body {
   max-height: 100dvh;
   container-type: inline-size;
 }
-.phone-launcher { padding: 12px 16px 0; gap: 12px; }
+.phone-launcher { padding: 12px 16px 18px; gap: 12px; }
 .phone-clock-widget {
   margin: 0 4px 18px;
   padding: 16px 20px;
@@ -360,7 +374,7 @@ body {
   .phone-app-grid { column-gap: 6px; row-gap: 12px; }
 }
 @media (max-height: 650px) {
-  .phone-launcher { padding-top: 6px; gap: 6px; }
+  .phone-launcher { padding-top: 6px; padding-bottom: 12px; gap: 6px; }
   .phone-clock-widget { padding: 10px 14px; margin-bottom: 10px; }
   .phone-app-grid { row-gap: 10px; }
   .phone-dock { padding-block: 8px; }
@@ -384,7 +398,30 @@ body {
   opacity: 1;
 }
 
-/* Tactile Game Buttons (Start Screen & Briefing CTA) */
+/* Tactile Game Buttons (Level Picker, Start Screen & Briefing CTA): sink to 95%, spring back */
+.game-btn-tactile,
+.game-btn-primary,
+.game-btn-secondary {
+  --btn-spring-ease: linear(0, 0.062, 0.219, 0.425, 0.644, 0.846, 1.012, 1.132, 1.204, 1.232, 1.226, 1.194, 1.148, 1.097, 1.048, 1.007, 0.976, 0.956, 0.947, 0.946, 0.952, 0.962, 0.974, 0.986, 1);
+  transform: scale(1);
+  transition:
+    transform 320ms var(--btn-spring-ease),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.game-btn-tactile:active:not(:disabled),
+.game-btn-primary:active:not(:disabled),
+.game-btn-secondary:active:not(:disabled) {
+  transform: scale(0.95);
+  transition:
+    transform 70ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
 .game-btn-primary {
   background-color: var(--game-crimson);
   border: 1px solid rgba(255, 255, 255, 0.16);

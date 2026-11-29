@@ -124,7 +124,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
           onAnimationComplete={() => {
             if (isShaking) onShakeDone();
           }}
-          className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 pt-[4.5rem]"
+          className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 pb-5 pt-[4.5rem]"
         >
           <div className="flex items-start justify-between gap-3">
             <span
@@ -243,7 +243,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
                   e.stopPropagation();
                   onStart();
                 }}
-                className={`${CTA_PRIMARY} w-full active:scale-[0.98]`}
+                className={`${CTA_PRIMARY} w-full`}
               >
                 {isOngoing ? "Tiếp tục điều tra" : isGuide ? "Bắt đầu hướng dẫn" : "Điều tra màn này"}
               </button>

@@ -8000,6 +8000,27 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       "unreadBadge": 0,
     },
   },
+  "briefing": {
+    "hookQuestion": "Bạn có đủ tỉnh táo để tìm ra bằng chứng?",
+    "introBeats": [
+      {
+        "beatId": "intro_l1_1",
+        "line": ""Vợ ơi, nay anh họp sprint tới tối mịt mới về. Máy còn có 8% pin anh cắm sạc ngoài này rồi đi tắm chút nha."",
+        "locationTime": "23:44 - Phòng ngủ",
+        "mood": "confident",
+        "speakerRole": "husband",
+      },
+      {
+        "beatId": "intro_l1_2",
+        "line": ""Mọi hôm giữ khư khư như báu vật, sao nay lại để sạc ngoài phòng? Lại còn hai thông báo mới sáng lên lúc gần nửa đêm..."",
+        "locationTime": "23:45 - Phòng ngủ",
+        "mood": "nervous",
+        "speakerRole": "wife",
+      },
+    ],
+    "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
+    "suspicionHook": "23:45 đêm 15/10. Chồng vào phòng tắm, lần đầu tiên để điện thoại còn 8% pin cắm sạc bên ngoài. Màn hình khóa liên tục sáng lên hai thông báo mới.",
+  },
   "caseId": "case_01",
   "confrontationScript": {
     "beats": [
@@ -8199,6 +8220,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
   "husbandId": "husband_01",
   "levelNumber": 1,
   "lockChallenges": [],
+  "narrativeDate": "2026-10-15",
   "notifications": [
     {
       "senderTitle": "Tin nhắn • 22:58",

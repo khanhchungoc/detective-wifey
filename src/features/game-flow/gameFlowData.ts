@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { CaseConfig, CaseMaster, LevelMetadata } from '../../shared/contracts/case-schema';
 import type {
   CaseBriefingData,
@@ -120,45 +121,65 @@ export function buildCaseBriefing(
   levelTitle: string,
   husband: HusbandProfile,
 ): CaseBriefingData {
+  const husbandSpeaker = `Chồng ${caseConfig.husband.shortName}`;
+  const wifeSpeaker = husband.wifeProfile
+    ? `Vợ (${husband.wifeProfile.displayName.split(' ').slice(-2).join(' ')})`
+    : 'Vợ';
+  const storyBriefing = caseConfig.briefing;
+  const narrativeTime = caseConfig.deviceMetadata.narrativeTime || '23:45';
+
+  const introBeats = storyBriefing
+    ? storyBriefing.introBeats.map((beat) => ({
+        beatId: beat.beatId,
+        speaker: beat.speaker ?? (beat.speakerRole === 'husband' ? husbandSpeaker : wifeSpeaker),
+        speakerRole: beat.speakerRole,
+        locationTime: beat.locationTime,
+        mood: beat.mood,
+        line: beat.line,
+      }))
+    : [
+        {
+          beatId: 'intro_1',
+          speaker: husbandSpeaker,
+          speakerRole: 'husband' as const,
+          locationTime: `${narrativeTime} - Ở nhà`,
+          mood: 'confident' as const,
+          line: '"Vợ ơi, anh mới về, điện thoại anh để đây chút nhé."',
+        },
+        {
+          beatId: 'intro_2',
+          speaker: wifeSpeaker,
+          speakerRole: 'wife' as const,
+          locationTime: `${narrativeTime} - Ở nhà`,
+          mood: 'nervous' as const,
+          line: '"Sao màn hình điện thoại anh lại vừa sáng lên thông báo mới thế kia..."',
+        },
+      ];
+
   return {
     caseId: caseConfig.caseId,
     levelNumber: caseConfig.levelNumber,
     levelTitle,
     husbandId: caseConfig.husbandId,
-    husbandName: `Chồng ${caseConfig.husband.shortName}`,
+    husbandName: husbandSpeaker,
     husbandFullName: husband.fullName ?? husband.displayName,
     husbandAge: husband.age,
     husbandOccupation: husband.occupation,
     husbandPortraitUrl: husband.portraitUrl,
     personaTraits: husband.personaTraits,
     wifeProfile: husband.wifeProfile,
-    hookQuestion: BRIEFING_HOOK_QUESTION,
-    statedAlibi: 'Họp phòng dự án công ty fix bug giỏ hàng tới tối muộn.',
+    hookQuestion: storyBriefing?.hookQuestion || BRIEFING_HOOK_QUESTION,
+    statedAlibi: storyBriefing?.statedAlibi || 'Anh giải quyết công việc tới tối muộn mới về.',
     suspicionHook:
-      '23:45 đêm. Chồng vừa ngủ say nhưng màn hình điện thoại liên tục sáng lên với loạt thông báo bị ẩn nội dung.',
-    introBeats: [
-      {
-        beatId: 'intro_1',
-        speaker: `Chồng ${caseConfig.husband.shortName}`,
-        speakerRole: 'husband',
-        locationTime: '23:40 - Phòng ngủ',
-        mood: 'confident',
-        line: '"Vợ ơi, tối nay anh họp fix bug ở công ty mệt quá, anh đi ngủ trước đây. Điện thoại anh để trên bàn sạc nha."',
-      },
-      {
-        beatId: 'intro_2',
-        speaker: husband.wifeProfile ? `Vợ (${husband.wifeProfile.displayName.split(' ').slice(-2).join(' ')})` : 'Vợ',
-        speakerRole: 'wife',
-        locationTime: '23:44 - Phòng ngủ',
-        mood: 'nervous',
-        line: '"Ngủ nhanh thế? Mà sao điện thoại anh vừa sáng màn hình liên tục, lại còn ẩn hết nội dung thông báo..."',
-      },
-    ],
+      storyBriefing?.suspicionHook ||
+      `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
+    introBeats,
   };
 }
 
 export interface LockscreenAppIconMeta {
   appName?: string;
+  icon?: ComponentType<{ className?: string }>;
   iconAsset?: string;
   themeGradient?: string;
 }
@@ -178,6 +199,7 @@ export function buildLockscreenConfig(
       id: `lock_${toast.toastId}`,
       appId: toast.sourceAppId,
       appName: meta?.appName ?? toast.sourceAppId,
+      icon: meta?.icon,
       iconAsset: meta?.iconAsset,
       themeGradient: meta?.themeGradient,
       maskedBody: isMessage ? 'Bạn có 1 tin nhắn mới' : 'Có 1 thông báo mới',
@@ -185,8 +207,9 @@ export function buildLockscreenConfig(
     };
   });
 
+  const narrativeDateIso = caseConfig.narrativeDate || NARRATIVE_DATE_ISO;
   const narrativeTime = caseConfig.deviceMetadata.narrativeTime || '23:45';
-  const narrativeStartIso = `${NARRATIVE_DATE_ISO}T${narrativeTime}:00`;
+  const narrativeStartIso = `${narrativeDateIso}T${narrativeTime}:00`;
   return {
     narrativeStartIso,
     narrativeDate: formatNarrativeShortDate(new Date(narrativeStartIso)),

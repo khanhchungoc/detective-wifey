@@ -7,9 +7,10 @@ import {
   resolvePagerTarget,
 } from './pagerLogic';
 
-const PAGER_DURATION_MS = 520;
-const PAGER_REDUCED_MS = 180;
-const PAGER_EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
+const PAGER_DURATION_MS = 320;
+const PAGER_REDUCED_MS = 160;
+const PAGER_EASE =
+  'linear(0, 0.062, 0.219, 0.425, 0.644, 0.846, 1.012, 1.132, 1.204, 1.232, 1.226, 1.194, 1.148, 1.097, 1.048, 1.007, 0.976, 0.956, 0.947, 0.946, 0.952, 0.962, 0.974, 0.986, 1)';
 
 /** Horizontal offset between adjacent folders as a percentage of card width. */
 const SLOT_PCT = 88;

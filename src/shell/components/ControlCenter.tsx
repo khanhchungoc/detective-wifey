@@ -16,6 +16,15 @@ export const isControlSwipe = (dx: number, dy: number, direction: 'down' | 'up')
 
 export const NOTIFICATION_HINT_KEY = 'detective_notification_swiped_down';
 
+const ACTION_TAP_FEEDBACK_MS = 95;
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 const getStorage = (): Storage | null => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
@@ -63,13 +72,17 @@ export function ControlCenter({
   open?: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const shouldReduceMotion = prefersReducedMotion();
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
 
   const [initialHint, setInitialHint] = useState(() => !isNotificationHintSeen());
   const [pendingChevron, setPendingChevron] = useState(false);
+  const [pendingActionIndex, setPendingActionIndex] = useState<number | null>(null);
+  const [instantClose, setInstantClose] = useState(false);
   const pendingChevronTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingActionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const suppressClick = useRef(false);
@@ -78,7 +91,8 @@ export function ControlCenter({
   const hadOpened = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const change = (next: boolean) => {
+  const change = (next: boolean, instant = false) => {
+    setInstantClose(instant);
     if (!isControlled) {
       setInternalOpen(next);
     }
@@ -89,12 +103,21 @@ export function ControlCenter({
     if (open) {
       hadOpened.current = true;
       setPendingChevron(false);
+      setPendingActionIndex(null);
+      setInstantClose(false);
       if (pendingChevronTimer.current) {
         clearTimeout(pendingChevronTimer.current);
         pendingChevronTimer.current = null;
       }
-    } else if (hadOpened.current) {
-      document.querySelector<HTMLElement>('[data-control-center-trigger]')?.focus({ preventScroll: true });
+    } else {
+      setPendingActionIndex(null);
+      if (pendingActionTimer.current) {
+        clearTimeout(pendingActionTimer.current);
+        pendingActionTimer.current = null;
+      }
+      if (hadOpened.current) {
+        document.querySelector<HTMLElement>('[data-control-center-trigger]')?.focus({ preventScroll: true });
+      }
     }
   }, [open]);
 
@@ -102,6 +125,9 @@ export function ControlCenter({
     return () => {
       if (pendingChevronTimer.current) {
         clearTimeout(pendingChevronTimer.current);
+      }
+      if (pendingActionTimer.current) {
+        clearTimeout(pendingActionTimer.current);
       }
     };
   }, []);
@@ -146,12 +172,33 @@ export function ControlCenter({
   };
 
   const actions = [
-    { label: isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', icon: isFullscreen ? IoContractOutline : IoExpandOutline, run: onToggleFullscreen },
-    ...(onOpenBriefing ? [{ label: 'Hồ sơ vụ án', icon: IoDocumentTextOutline, run: onOpenBriefing }] : []),
-    { label: 'Chọn màn chơi', icon: IoLayersOutline, run: onOpenLevels },
-    ...(onRestartLevel ? [{ label: 'Chơi lại', icon: IoRefreshOutline, run: onRestartLevel }] : []),
-    { label: 'Màn hình chính', icon: IoHomeOutline, run: onGoHome },
+    { label: isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', icon: isFullscreen ? IoContractOutline : IoExpandOutline, run: onToggleFullscreen, opensOverlayOrNavigates: false },
+    ...(onOpenBriefing ? [{ label: 'Hồ sơ vụ án', icon: IoDocumentTextOutline, run: onOpenBriefing, opensOverlayOrNavigates: true }] : []),
+    { label: 'Chọn màn chơi', icon: IoLayersOutline, run: onOpenLevels, opensOverlayOrNavigates: true },
+    ...(onRestartLevel ? [{ label: 'Chơi lại', icon: IoRefreshOutline, run: onRestartLevel, opensOverlayOrNavigates: true }] : []),
+    { label: 'Màn hình chính', icon: IoHomeOutline, run: onGoHome, opensOverlayOrNavigates: true },
   ];
+
+  const handleActionClick = (index: number, run: () => void, opensOverlayOrNavigates: boolean) => {
+    if (suppressActionClick.current) {
+      suppressActionClick.current = false;
+      return;
+    }
+    if (pendingActionIndex !== null) return;
+
+    if (shouldReduceMotion) {
+      change(false, opensOverlayOrNavigates);
+      run();
+      return;
+    }
+
+    setPendingActionIndex(index);
+    pendingActionTimer.current = setTimeout(() => {
+      pendingActionTimer.current = null;
+      change(false, opensOverlayOrNavigates);
+      run();
+    }, ACTION_TAP_FEEDBACK_MS);
+  };
 
   const showChevron = (!showStatusBar && pendingChevron) || (showStatusBar && initialHint);
 
@@ -201,7 +248,9 @@ export function ControlCenter({
     >
       {/* 1. Frosted iOS 27 Liquid Glass backdrop scrim */}
       <div
-        className={`glass-scrim absolute inset-0 transition-opacity duration-300 ease-out ${
+        className={`glass-scrim absolute inset-0 ease-out ${
+          instantClose ? 'transition-none' : 'transition-opacity duration-300'
+        } ${
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         style={{ touchAction: 'none' }}
@@ -211,7 +260,9 @@ export function ControlCenter({
       {/* 2. Interactive sliding panel with authentic iOS banner spring curve */}
       <div
         data-dropdown-panel
-        className={`absolute inset-0 flex flex-col justify-start transition-transform duration-300 ${
+        className={`absolute inset-0 flex flex-col justify-start ${
+          instantClose ? 'transition-none' : 'transition-transform duration-300'
+        } ${
           open ? 'translate-y-0 pointer-events-auto' : '-translate-y-full pointer-events-none'
         }`}
         style={{
@@ -270,24 +321,33 @@ export function ControlCenter({
         >
           <h2 className="mb-6 text-2xl font-semibold tracking-tight">Trung tâm điều khiển</h2>
           <div className="grid grid-cols-2 gap-3">
-            {actions.map(({ label, icon: Icon, run }, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-[filter,transform] hover:brightness-110 active:scale-95 ${index === 0 ? 'col-span-2' : ''}`}
-                onClick={() => {
-                  if (suppressActionClick.current) {
-                    suppressActionClick.current = false;
-                    return;
-                  }
-                  change(false);
-                  run();
-                }}
-              >
-                <Icon aria-hidden className="h-8 w-8" />
-                <span className="mt-3 text-sm font-semibold">{label}</span>
-              </button>
-            ))}
+            {actions.map(({ label, icon: Icon, run, opensOverlayOrNavigates }, index) => {
+              const isPending = pendingActionIndex === index;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  data-cc-action={index}
+                  data-pressed={isPending ? 'true' : undefined}
+                  aria-busy={isPending || undefined}
+                  className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-[transform,background-color] duration-150 ease-out active:scale-[0.94] data-[pressed=true]:scale-[0.94] data-[pressed=true]:bg-white/25 motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:data-[pressed=true]:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                    isPending ? 'bg-white/25' : ''
+                  } ${index === 0 ? 'col-span-2' : ''}`}
+                  onClick={() => handleActionClick(index, run, opensOverlayOrNavigates)}
+                >
+                  {isPending ? (
+                    <span
+                      aria-hidden="true"
+                      data-cc-spinner="true"
+                      className="h-8 w-8 rounded-full border-2 border-white/30 border-t-white animate-spin"
+                    />
+                  ) : (
+                    <Icon aria-hidden className="h-8 w-8" />
+                  )}
+                  <span className="mt-3 text-sm font-semibold">{label}</span>
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
@@ -299,7 +359,7 @@ export function ControlCenter({
               }
               change(false);
             }}
-            className="mt-8 flex min-h-11 items-center justify-center self-center rounded-full px-8 hover:bg-white/15"
+            className="mt-8 flex min-h-11 items-center justify-center self-center rounded-full px-8 transition-[transform,background-color] duration-150 ease-out hover:bg-white/15 active:scale-90 motion-reduce:transition-colors motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <IoChevronUp aria-hidden className="h-6 w-6" />
           </button>
