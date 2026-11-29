@@ -5,7 +5,8 @@ import { getAppBrand } from '../../shared/branding';
 import bankingLogo from './assets/banking-logo.svg';
 
 const BRAND = getAppBrand('banking');
-const LazyBankingApp = lazy(() => import('./BankingApp').then(m => ({ default: m.BankingApp })));
+const loadBankingApp = () => import('./BankingApp').then(m => ({ default: m.BankingApp }));
+const LazyBankingApp = lazy(loadBankingApp);
 
 export const appDefinition: AppDefinition = {
   dataKeys: ['banking'],
@@ -18,4 +19,5 @@ export const appDefinition: AppDefinition = {
   bottomBarColor: '#FFFFFF',
   isLocked: false,
   component: LazyBankingApp,
+  preload: loadBankingApp,
 };

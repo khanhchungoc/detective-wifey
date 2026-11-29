@@ -3,21 +3,23 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildBrowserEvidenceItem,
+  getRouteDisplayUrl,
   goBackRoute,
   goForwardRoute,
   pushBrowserRoute,
   readAppData,
   searchPages,
+  suggestHistoryPages,
   type BrowserNavState,
 } from './data';
 import { WebBrowserApp, appDefinition } from './WebBrowserApp';
 import { loadCase } from '../../features/case-runtime';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
-describe('NetSurf WebBrowserApp', () => {
-  it('exports valid appDefinition with parody Safari SVG iconAsset', () => {
+describe('Safali WebBrowserApp', () => {
+  it('exports valid appDefinition branded as Safali with parody Safari SVG iconAsset', () => {
     expect(appDefinition.appId).toBe('web-browser');
-    expect(appDefinition.displayName).toBe('NetSurf');
+    expect(appDefinition.displayName).toBe('Safali');
     expect(appDefinition.iconAsset).toBeDefined();
     expect(typeof appDefinition.iconAsset).toBe('string');
   });
@@ -68,6 +70,19 @@ describe('NetSurf WebBrowserApp', () => {
     expect(emptyMatches).toEqual([]);
   });
 
+  it('suggestHistoryPages suggests matching history pages accent-insensitively and prioritizes title/URL over content', () => {
+    const level1 = readAppData(loadCase('case_01').appsData['web-browser']);
+
+    const byTitle = suggestHistoryPages(level1.history, 'vay lua');
+    expect(byTitle.map(item => item.id)).toEqual(['hist_026']);
+
+    const byDomain = suggestHistoryPages(level1.history, 'noidung.local', 3);
+    expect(byDomain).toHaveLength(3);
+
+    expect(suggestHistoryPages(level1.history, 'safali://history')).toEqual([]);
+    expect(suggestHistoryPages(level1.history, '   ')).toEqual([]);
+  });
+
   it('buildBrowserEvidenceItem preserves source.clueRefId and source.recordId for hist_026', () => {
     const level1 = readAppData(loadCase('case_01').appsData['web-browser']);
     const targetPage = level1.history.find(item => item.id === 'hist_026')!;
@@ -79,11 +94,14 @@ describe('NetSurf WebBrowserApp', () => {
     expect(item.source?.kind).toBe('search');
   });
 
-  it('navigates stack forward and back cleanly across history, tabs, and pages', () => {
+  it('navigates stack forward and back cleanly across start, history, tabs, and pages', () => {
     const level1 = readAppData(loadCase('case_01').appsData['web-browser']);
-    let state: BrowserNavState = { entries: [{ view: 'history' }], index: 0 };
+    let state: BrowserNavState = { entries: [{ view: 'start' }], index: 0 };
+    expect(getRouteDisplayUrl(state.entries[0])).toBe('');
 
     state = pushBrowserRoute(state, { view: 'tabs' });
+    expect(getRouteDisplayUrl(state.entries[state.index])).toBe('safali://tabs');
+
     state = pushBrowserRoute(state, { view: 'page', page: level1.tabs[0] });
     expect(state.index).toBe(2);
 
@@ -94,7 +112,7 @@ describe('NetSurf WebBrowserApp', () => {
     expect(state.entries[state.index].view).toBe('page');
   });
 
-  it('renders Safari Liquid Glass bottom bar without visible Nhấn giữ hint', () => {
+  it('renders iOS 27 Safali Start Page by default (not history) with Phone OS glass classes and no Nhấn giữ hint', () => {
     const level1 = loadCase('case_01');
     const html = renderToStaticMarkup(createElement(WebBrowserApp, {
       caseData: {
@@ -110,10 +128,14 @@ describe('NetSurf WebBrowserApp', () => {
       unlockedChallenges: new Set<string>(),
     }));
 
-    expect(html).toContain('NetSurf');
-    expect(html).toContain('netsurf://history');
-    expect(html).toContain('Váy lụa dáng suông - bảng size');
-    expect(html).toContain('Tùy chọn trình duyệt');
+    expect(html).toContain('Safali');
+    expect(html).toContain('Trang bắt đầu');
+    expect(html).toContain('Truy cập nhanh');
+    expect(html).toContain('glass-subtle');
+    expect(html).toContain('glass-elevated');
+    expect(html).toContain('glass-toast-light');
+    expect(html).not.toContain('Cách bảo quản bưởi');
+    expect(html).not.toContain('safali://history');
     expect(html).not.toContain('Nhấn giữ');
   });
 });

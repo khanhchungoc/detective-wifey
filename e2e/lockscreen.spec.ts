@@ -50,9 +50,16 @@ test.describe('Lock screen @smoke', () => {
     await expect(notif).toHaveClass(/glass-subtle/);
     await expect(notif).not.toHaveClass(/glass-elevated/);
 
-    // Verify notification scroll container allows touch scrolling when content overflows
+    // Verify non-overflowing notification stack leaves overflow visible so shadows are not clipped
     const scrollBox = lock.locator('[data-lockscreen-notifications]');
     await expect(scrollBox).toBeVisible();
+    const initialOverflow = await scrollBox.evaluate((el) => {
+      const style = window.getComputedStyle(el);
+      return { overflowX: style.overflowX, overflowY: style.overflowY };
+    });
+    expect(initialOverflow).toEqual({ overflowX: 'visible', overflowY: 'visible' });
+
+    // Verify notification scroll container allows touch scrolling when content overflows
     const scrolled = await scrollBox.evaluate((el) => {
       // Simulate overflow with extra cloned items to verify scroll container behavior on touch/wheel
       const clone1 = el.firstElementChild?.cloneNode(true) as HTMLElement | undefined;

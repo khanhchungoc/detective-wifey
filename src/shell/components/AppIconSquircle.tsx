@@ -32,7 +32,7 @@ export const AppIconVisual: React.FC<AppIconVisualProps> = ({
   showPressOverlay = false,
 }) => (
   <div
-    className={`${sizeClassName} ${iconAsset ? '' : `bg-gradient-to-br ${themeGradient} shadow-md group-hover:shadow-lg`} ${isGrayedOut ? 'grayscale contrast-75 brightness-90' : ''} flex items-center justify-center text-white relative overflow-hidden shrink-0 transition-all`}
+    className={`${sizeClassName} ${iconAsset ? '' : `bg-gradient-to-br ${themeGradient}`} shadow-md group-hover:shadow-lg ${isGrayedOut ? 'grayscale contrast-75 brightness-90' : ''} flex items-center justify-center text-white relative overflow-hidden shrink-0 transition-shadow`}
     style={{
       borderRadius: '22.5%',
       ...(isGrayedOut ? { filter: 'grayscale(100%) brightness(0.85)' } : {}),
@@ -44,7 +44,12 @@ export const AppIconVisual: React.FC<AppIconVisualProps> = ({
         alt={imgAlt}
         aria-hidden={imgAlt ? undefined : true}
         draggable={showPressOverlay ? false : undefined}
-        className={showPressOverlay ? 'w-full h-full drop-shadow-md group-hover:drop-shadow-lg' : 'h-full w-full object-cover'}
+        className="h-full w-full object-cover"
+        style={{
+          borderRadius: '22.5%',
+          WebkitClipPath: 'inset(0 round 22.5%)',
+          clipPath: 'inset(0 round 22.5%)',
+        }}
       />
     ) : (
       <IconComponent aria-hidden="true" className={iconClassName} />

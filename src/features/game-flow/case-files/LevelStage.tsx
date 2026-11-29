@@ -176,7 +176,7 @@ export const LevelStage: React.FC<LevelStageProps> = ({
           <div
             ref={binder.surfaceRef}
             {...binder.handlers}
-            style={{ touchAction: 'pan-y' }}
+            style={{ touchAction: 'none' }}
             className="pointer-events-auto absolute inset-x-3 bottom-3 top-16 overflow-visible"
           >
             {levels.map((level, idx) => (
@@ -207,7 +207,6 @@ export const LevelStage: React.FC<LevelStageProps> = ({
               ref={coverRef}
               aria-hidden="true"
               style={{
-                ...paperEdgeMaskStyle(1),
                 transformOrigin: 'left center',
                 backfaceVisibility: 'hidden',
                 zIndex: 200,

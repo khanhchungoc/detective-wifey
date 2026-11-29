@@ -105,4 +105,13 @@ describe('Phone and Messages contracts', () => {
     expect(html).not.toContain('Nhấn giữ để lưu');
     expect(html).not.toContain('<small class="phone-contact-preview">0123 · Ghi chú màn chơi</small>');
   });
+  it('renders clickable avatar preview triggers for contacts with photo avatars', () => {
+    const withAvatar = {
+      ...payload,
+      calls: [{ ...payload.calls[0], avatarIndex: 15 }],
+      contacts: [{ ...payload.contacts[0], avatarIndex: 15 }],
+    };
+    const html = renderToStaticMarkup(createElement(CommsApp, props({ phone: withAvatar })));
+    expect(html).toContain('data-avatar-preview-trigger="Liên hệ"');
+  });
 });

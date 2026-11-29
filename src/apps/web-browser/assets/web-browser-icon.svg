@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <linearGradient id="netsurfSky" x1="20%" y1="10%" x2="80%" y2="90%">
+    <linearGradient id="safaliSky" x1="20%" y1="10%" x2="80%" y2="90%">
       <stop offset="0%" stop-color="#38BDF8" />
       <stop offset="52%" stop-color="#0284C7" />
       <stop offset="100%" stop-color="#1D4ED8" />
@@ -14,14 +14,14 @@
     </clipPath>
   </defs>
 
-  <!-- Full-bleed iOS squircle backing (shell applies rounded squircle mask) -->
-  <rect width="512" height="512" fill="#FFFFFF" />
+  <!-- Rounded iOS squircle backing -->
+  <rect width="512" height="512" rx="115" fill="#FFFFFF" />
 
   <!-- Subtle outer compass bezel -->
   <circle cx="256" cy="256" r="218" fill="url(#rimGlow)" />
-  <circle cx="256" cy="256" r="204" fill="url(#netsurfSky)" />
+  <circle cx="256" cy="256" r="204" fill="url(#safaliSky)" />
 
-  <!-- Playful ocean surf wave bands inside the compass dial (NetSurf parody motif) -->
+  <!-- Playful ocean surf wave bands inside the compass dial (Safali parody motif) -->
   <g clip-path="url(#dialClip)">
     <path
       d="M 40,318 C 110,278 175,356 256,316 C 336,276 402,348 474,308 L 474,475 L 40,475 Z"

@@ -1,15 +1,15 @@
 ---
 type: App Design Specification
-app_id: netsurf
-app_name: NetSurf
-real_world_parody: Apple Safari (iOS Liquid Glass)
+app_id: safali
+app_name: Safali
+real_world_parody: Apple Safari (iOS 27 Liquid Glass)
 status: approved
-description: "Branding, UI/UX visual design system, color tokens, Safari-parody SVG icon, and iOS Liquid Glass wireframe layouts for the NetSurf mobile browser app."
-tags: [app-design, netsurf, browser, safari-parody, liquid-glass, ui-ux, design-system, branding]
-timestamp: "2026-11-29T02:08:00+07:00"
+description: "Branding, Phone OS Liquid Glass design system tokens, Safari-parody SVG icon, iOS 27 Start Page, typeahead bar, and popup menu layouts for Safali."
+tags: [app-design, safali, browser, safari-parody, liquid-glass, ui-ux, design-system, branding]
+timestamp: "2026-11-29T03:55:00+07:00"
 ---
 
-# NetSurf - App Design & UI/UX Specification
+# Safali - App Design & UI/UX Specification
 
 ---
 
@@ -17,96 +17,67 @@ timestamp: "2026-11-29T02:08:00+07:00"
 
 | Attribute | Specification |
 |---|---|
-| **App Name** | **NetSurf** (Parody of iOS *Apple Safari*) |
+| **App Name** | **Safali** (Parody of iOS *Apple Safari*) |
 | **Slogan / Tagline** | *"Lướt web không dấu vết - Trừ khi vợ kiểm tra"* |
-| **Real-World Parody** | iOS Liquid Glass Safari |
-| **Trademark Defense** | Uses a bright frosted canvas (`#F2F2F7`), dark translucent floating Liquid Glass bottom address pill (`rgba(30, 41, 59, 0.78)`), Royal/Cobalt Safari Blue (`#0284C7` / `#3F51B5`), and a custom compass-and-surf-wave SVG icon (`src/apps/web-browser/assets/web-browser-icon.svg`). |
-| **Visual Persona** | Full-height mobile browser viewport with floating Liquid Glass bottom controls (`<`, floating address/search pill with `↻`, and `...`), an anchored floating glass `...` popover menu, and clean local page reading / tab cards. |
+| **Real-World Parody** | iOS 27 Liquid Glass Safari |
+| **Trademark Defense** | Built directly on the Phone OS `--sys-*` / `--ios27-glass-*` design system (`#0B1329` canvas, `.glass-subtle`, `.glass-elevated`, `.glass-toast-light`, `.glass-scrim`) with iOS Ocean Blue (`#007AFF` / `#38BDF8`) and a custom compass-and-surf-wave SVG icon (`src/apps/web-browser/assets/web-browser-icon.svg`). |
+| **Visual Persona** | Full-height iOS 27 atmospheric browser start screen (`start`) when no tab is open, transparent Liquid Glass floating bottom bar with live history typeahead suggestions, light frosted `...` popover menu, and crisp light-canvas local page reader. |
 
 ---
 
-## 2. Visual Design System & Color Tokens
+## 2. Visual Design System & Phone OS Tokens
 
-```
-+--------------------------------------------------------+
-|                   NETSURF COLOR PALETTE                |
-+--------------------------------------------------------+
-| Background Canvas:    Frosted Slate   #F2F2F7          |
-| Page / Card Surface:  Pure White      #FFFFFF          |
-| Glass Control Fill:   Frosted White   rgba(255,255,255,0.86) |
-| Glass Address Pill:   Smoked Charcoal rgba(38,42,48,0.82)    |
-| Glass Menu Surface:   Frosted Popover rgba(248,250,252,0.92) |
-| Accent Link / Brand:  Safari Blue     #0284C7 / #3F51B5|
-| Text Primary:         Jet Black       #111827          |
-| Text Secondary:       Slate Gray      #64748B (>=4.5:1)|
-| Future Incognito (R2):Midnight Dark   #1C1C1E          |
-+--------------------------------------------------------+
-```
-
-* **Typography (Universal `text-ios-*` Tokens, `font-sans` only - no `font-mono`)**:
-  * Floating Pill URL / Input: `text-ios-footnote` ($13\text{px}$ Semibold/Regular, `font-sans`).
-  * Page Reader Title: `text-ios-title-3` ($20\text{px}$ Bold) / `text-ios-headline` ($17\text{px}$ Semibold).
-  * History / Tab Card Title: `text-ios-subheadline` ($15\text{px}$ Semibold / $600$).
-  * Page Paragraph Content: `text-ios-body` ($17\text{px}$) or `text-ios-callout` ($16\text{px}$) with comfortable line height.
+* **Shared CSS Glass Classes & Tokens (`src/index.css` & `design-system/tokens.md`)**:
+  * **Atmospheric Canvas**: `#0B1329` (`--sys-canvas`) with soft radial `#38BDF8` / `#007AFF` ambient glow for `start`, `history`, `results`, and `tabs`.
+  * **Translucent Cards & Quick Tiles**: `.glass-subtle` (`--ios27-glass-blur-regular: 24px`, `oklab` gradient, top specular rim, automatic `prefers-reduced-transparency` fallback).
+  * **Sticky Headers & Dark URL Pill**: `.glass-elevated` (`--ios27-glass-blur-elevated: 28px`, dark tinted `oklab` glass).
+  * **Circular Chrome (`<`, `...`), Typeahead List & `...` Popover Menu**: `.glass-toast-light` (light frosted Liquid Glass with crisp specular rim and outer hairline).
+  * **Menu Backdrop Scrim**: `.glass-scrim`.
+  * **Dynamic Labels**: `--ios-label-dark-primary` / `--ios-label-dark-secondary` / `--ios-label-dark-tertiary` on dark glass surfaces; `--ios-label-primary` / `--ios-label-secondary` / `--ios-label-quaternary` on light glass / page reader surfaces.
+* **Typography (`text-ios-*` Tokens, `font-sans` only - no `font-mono`)**:
+  * Start Page Title: `text-ios-large-title`.
+  * Section Headings: `text-ios-headline`.
+  * Page Reader Title: `text-ios-title-3`.
+  * History / Suggestion / Tab Card Title: `text-ios-subheadline` / `text-ios-footnote`.
+  * Floating Pill URL / Input: `text-ios-footnote`.
 * **Ergonomics & Touch Targets**:
-  * Floating circular buttons (`<`, `...`), pill reload (`↻`), and popup menu rows $\ge 44 \times 44\text{px}$.
-  * History list rows and tab cards min height $\ge 56\text{px}$ with `pb-24` clearance above the floating bottom Liquid Glass bar.
-* **Iconography**: Strictly Ionicons (`react-icons/io5`: `IoChevronBack`, `IoChevronForward`, `IoDocumentTextOutline`, `IoRefresh`, `IoEllipsisHorizontal`, `IoShareOutline`, `IoBookmarkOutline`, `IoBookOutline`, `IoAdd`, `IoHandLeftOutline`, `IoCopyOutline`, `IoGlobeOutline`, `IoSearchOutline`) and the custom SVG app icon `web-browser-icon.svg`. Zero raw Unicode emojis.
+  * Circular buttons (`<`, `...`), pill reload (`↻`), typeahead rows ($\ge 48\text{px}$), and menu commands $\ge 44 \times 44\text{px}$ (`.touch-target-min`).
+* **Iconography**: Strictly Ionicons (`react-icons/io5`) and `web-browser-icon.svg`. Zero raw Unicode emojis.
 
 ---
 
-## 3. UI Wireframes & Layout Architecture (iOS Liquid Glass Safari Parody)
+## 3. UI Wireframes & Layout Architecture (iOS 27 Safali)
 
-### 3.1. Local Page Reader & Floating Liquid Glass Bottom Bar (`NetSurfPageView`)
+### 3.1. iOS 27 Start Page (`start` - Default Landing View)
 ```
 +--------------------------------------------------------+
-| [N]  shopoo.local/vay-lua-dang-suong/bang-size         |
-+--------------------------------------------------------+
-| Váy lụa dáng suông - bảng size                         |
-| 12/10/2026 08:52                                       |
+| [Safali Icon]  Safali                                  |
+|                Trang bắt đầu                           |
 |                                                        |
-| Size S: eo 64cm, hợp người 1m50-1m58, 43-48kg.         |
+| Truy cập nhanh                                         |
+| +------------------------+ +------------------------+  |
+| | (Book)                 | | (Tabs)                 |  |
+| | Lịch sử                | | Thẻ đang mở            |  |
+| | 26 trang đã xem        | | 2 thẻ                  |  |
+| +------------------------+ +------------------------+  |
 |                                                        |
-| Size M: eo 68cm, hợp người 1m55-1m63, 48-54kg.         |
+| Thẻ đang mở                                            |
+| +------------------------+ +------------------------+  |
+| | [Globe] CSS grid...    | | [Globe] Bình nóng lạnh |  |
+| +------------------------+ +------------------------+  |
 |                                                        |
+| Báo cáo quyền riêng tư                                 |
+| +----------------------------------------------------+ |
+| | (Shield) Chặn theo dõi tự động - Lưu cục bộ        | |
+| +----------------------------------------------------+ |
 |                                                        |
-|   ( < )   [ [=]  shopoo.local/...         (↻) ]  (...) |
-+--------------------------------------------------------+
-```
-* Bottom floating bar floats over the scrollable content with translucent backdrop blur (`backdrop-blur-xl`):
-  * Left circular glass button: `<` (Back in view stack; disabled state when at stack root).
-  * Center dark frosted pill: `[IoDocumentTextOutline]` page/reader icon, editable search/URL `<input>` (shows current URL or `"netsurf://history"` and allows typing keywords or exact URLs + Enter), and `[IoRefresh]` reload button.
-  * Right circular glass button: `...` (toggles the floating Liquid Glass action menu).
-
-### 3.2. Floating Liquid Glass `...` Action Menu (`NetSurfMoreMenu`)
-```
-+--------------------------------------------------------+
-|                                                        |
-|                         +----------------------------+ |
-|                         | [Share] Chia sẻ        (x) | |
-|                         | [Bkmk]  Thêm dấu trang (x) | |
-|                         | [Next]  Tiến tới           | |
-|                         |----------------------------| |
-|                         | [+]     Thẻ mới        (x) | |
-|                         | [Hand]  Thẻ ẩn danh (R2)(x)| |
-|                         |----------------------------| |
-|                         | [Book]       | [Tabs]      | |
-|                         | Lịch sử      | Tất cả thẻ  | |
-|                         |              |     (2)     | |
-|                         +----------------------------+ |
-|   ( < )   [ [=]  shopoo.local/...         (↻) ]  (...) |
+|   ( < )   [ [=]  Tìm kiếm hoặc nhập địa chỉ (↻) ] (...) |
 +--------------------------------------------------------+
 ```
-* `(x)` denotes read-only disabled controls in Release 1 (`US-007`), preserving authentic Safari trade dress without mutating state.
-* Bottom 2-column footer directly switches to `Lịch sử` (`history` view) or `Tất cả thẻ (N)` (`tabs` view).
 
-### 3.3. Browsing History (`history`), Search Results (`results`), and Tab Switcher (`tabs`)
-* `history`: Clean iOS Safari bookmarks/history list displaying each `WebPage` card (`[IoGlobeOutline]`, title, URL, `time`) without any `"Nhấn giữ"` spoiler hint.
-* `results`: Displays matching pages across `history` + `tabs` or empty-state `"Không tìm thấy trang"`.
-* `tabs`: Displays 2-column or stacked tab preview cards from `tabs` with active tab URL and title.
-* **Zero-Spoiler Forensic Pinning (`380ms`)**: Static pin buttons are prohibited. Every history row, tab card, search result card, and the opened page body is wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space`) passing `source: { caseId, recordId, clueRefId }` to `UniversalEvidenceModal`.
+### 3.2. Live History Typeahead & Floating `...` Menu
+* Typing in the bottom `.glass-elevated` URL pill opens a `.glass-toast-light` **`GỢI Ý TỪ LỊCH SỬ`** listbox above the bar matching `history` entries; tapping a suggestion opens that page immediately.
+* Tapping `...` opens the `.glass-toast-light` popover menu (`Chia sẻ`, `Thêm dấu trang`, `Tiến tới`, `Thẻ mới`, `Thẻ ẩn danh`, plus 3-column footer: **`Trang đầu`**, **`Lịch sử`**, **`Thẻ (N)`**).
 
----
-
-## 4. Release 2 Future Extensions (`US-039`)
-* Dark-themed Incognito mode (`#1C1C1E`), date section headers (*Hôm nay*, *Hôm qua*), and styled forum thread reader templates remain reserved for Release 2 (`US-039`).
+### 3.3. Zero-Spoiler Forensic Pinning (`380ms`)
+* History rows, tab cards, search result cards, and the opened page body use `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space`) passing `source: { caseId, recordId, clueRefId }`. No `"Nhấn giữ"` hint text is displayed.

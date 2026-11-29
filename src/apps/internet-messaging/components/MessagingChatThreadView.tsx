@@ -11,7 +11,7 @@ import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { StoryEvidenceTarget } from '../../../features/investigation';
 import { UniversalEvidenceItem } from '../../../features/investigation';
 import { type EvidenceSource, formatDisplayTime } from '../../../shared/contracts/evidence';
-import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
+import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
 
 interface MessagingChatThreadViewProps {
   thread: MessagingThread;
@@ -23,6 +23,8 @@ interface MessagingChatThreadViewProps {
   husbandFullName?: string;
   onSwipeProgress?: (progress: number, displacement: number) => void;
   onSwipeEnd?: (committed: boolean) => void;
+  onPreviewAvatar?: (target: AvatarPreviewTarget) => void;
+  isAvatarPreviewOpen?: boolean;
 }
 
 export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = ({
@@ -34,6 +36,8 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
   husbandFullName,
   onSwipeProgress,
   onSwipeEnd,
+  onPreviewAvatar,
+  isAvatarPreviewOpen = false,
 }) => {
   const [selectedLocation, setSelectedLocation] = useMotionState<{
     venueName: string;
@@ -87,7 +91,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
     onBack: () => {
       onBack();
     },
-    enabled: !selectedImage && !evidenceSheetItem && !selectedLocation,
+    enabled: !selectedImage && !evidenceSheetItem && !selectedLocation && !isAvatarPreviewOpen,
     onSwipeProgress,
     onSwipeEnd,
   });
@@ -119,7 +123,15 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
 
           <div className="flex items-center gap-2 min-w-0 flex-1 ml-1">
             {/* Contact Avatar */}
-            <ContactAvatar name={thread.contactName} avatarIndex={thread.avatarIndex} isGroup={thread.isGroup} size={36} className="shadow-sm" />
+            <ContactAvatarButton
+              name={thread.contactName}
+              avatarIndex={thread.avatarIndex}
+              isGroup={thread.isGroup}
+              size={36}
+              className="shadow-sm"
+              buttonClassName="-m-1 focus-visible:ring-white/80"
+              onPreview={onPreviewAvatar}
+            />
 
             <div className="min-w-0 flex-1">
               <h2 className="text-ios-headline font-bold truncate text-white leading-tight">
@@ -299,8 +311,16 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
               className={`flex ${isMe ? 'justify-end' : 'justify-start'} gap-1.5 rounded-xl transition-shadow ${highlightedId === msg.id ? 'ring-2 ring-[#0088FF]/60' : ''}`}
             >
               {isGroup && !isMe && (
-                <div className="w-7 shrink-0 self-end" aria-hidden="true">
-                  {showSender && <ContactAvatar name={senderLabel} avatarIndex={groupSenderAvatarIndex(msg, contacts)} size={28} />}
+                <div className="w-7 shrink-0 self-end" aria-hidden={!showSender || undefined}>
+                  {showSender && (
+                    <ContactAvatarButton
+                      name={senderLabel}
+                      avatarIndex={groupSenderAvatarIndex(msg, contacts)}
+                      size={28}
+                      buttonClassName="-mx-2 -my-2"
+                      onPreview={onPreviewAvatar}
+                    />
+                  )}
                 </div>
               )}
               <div className={`flex flex-col min-w-0 max-w-[80%] ${isMe ? 'items-end' : 'items-start'}`}>

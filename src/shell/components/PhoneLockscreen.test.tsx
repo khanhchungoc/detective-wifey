@@ -71,7 +71,7 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('w-14 h-14');
     expect(html).not.toContain('Im lặng');
     expect(html).toContain('Zola');
-    expect(html).toContain('<img src="/assets/icons/zola.png" alt="Zola" class="h-full w-full object-cover"/>');
+    expect(html).toContain('<img src="/assets/icons/zola.png" alt="Zola" class="h-full w-full object-cover"');
     expect(html).toContain('w-11 h-11');
     expect(html).toContain('px-4 py-3.5');
     expect(html).toContain('Bạn có 3 tin nhắn mới');
@@ -83,10 +83,12 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('border-radius:22.5%');
     expect(html).toContain('data-lockscreen-notifications="true"');
     expect(html).toContain('overflow-y-auto');
+    expect(html).toContain('overflow-y:visible');
+    expect(html).toContain('-mx-5 px-5 -mt-4 pt-4');
     expect(html).toContain('data-lockscreen-wallpaper="true"');
     expect(html).toContain('data-lockscreen-ui="true"');
     expect(html.indexOf('data-lockscreen-wallpaper="true"')).toBeLessThan(html.indexOf('data-lockscreen-ui="true"'));
-    expect(html).toContain('data-lockscreen-notif-peek="true"');
+    expect(html).not.toContain('data-lockscreen-notif-peek');
     expect(html).toContain('data-lockscreen-back="true"');
     expect(html).toContain('data-lockscreen-camera="true"');
     expect(html).not.toContain('data-lockscreen-home-bar');

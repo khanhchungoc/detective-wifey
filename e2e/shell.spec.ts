@@ -17,15 +17,9 @@ test.describe('Phone Shell @smoke', () => {
     await expect(page.locator('[data-launch-app="ecommerce"]')).toBeVisible();
     await expect(page.locator('[data-launch-app="photos"]')).toBeVisible();
 
-    // Launch Zola and return via bottom home button
+    // Launch Zola and return via bottom home button (rendered on both iOS and Android)
     await launchApp(page, 'internet-messaging');
-    // The bottom home button only exists on the Android layout; iOS layout uses the swipe gesture only.
-    if (test.info().project.name === 'android') {
-      await page.getByRole('button', { name: 'Về trang chủ' }).click();
-    } else {
-      await expect(page.getByRole('button', { name: 'Về trang chủ' })).toHaveCount(0);
-      await swipeUpHome(page);
-    }
+    await page.getByRole('button', { name: 'Về trang chủ' }).click();
     await expect(page.locator('[data-app-surface]')).toBeHidden();
 
     // Launch Photos and return via upward swipe from home bar

@@ -284,6 +284,36 @@ export function husbandFolderMaskStyle(variant = 0): React.CSSProperties {
 }
 
 /**
+ * Lightweight CSS clip-path silhouette for moving/3D-rotated husband folders (body + top-left tab).
+ * Uses GPU-native polygon clipping instead of WebkitMaskImage so CoreAnimation on iOS never
+ * re-rasterizes an alpha-mask bitmap during 3D rotateY cover-flow gestures.
+ */
+export function husbandFolderClipStyle(variant = 0): React.CSSProperties {
+  const key = `folder-clip:${variant % 4}`;
+  const cached = PAPER_MASK_CACHE.get(key);
+  if (cached) return cached;
+
+  const seed = (variant % 4) * 19 + 11;
+  const W = 360;
+  const H = 560;
+  const pathPts = buildDeckledFolderPath(W, H, 0.8, 1.5, seed)
+    .slice(1, -1)
+    .split('L')
+    .map((pair) => {
+      const [x, y] = pair.split(' ').map(Number);
+      return `${((x / W) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`;
+    })
+    .join(', ');
+
+  const style: React.CSSProperties = {
+    clipPath: `polygon(${pathPts})`,
+    WebkitClipPath: `polygon(${pathPts})`,
+  };
+  PAPER_MASK_CACHE.set(key, style);
+  return style;
+}
+
+/**
  * The ONE paper look used by folder, files, tabs and the briefing sheet: single static layer
  * with cellulose grain + aged edge wear + soft corner burnish. Zero SVG filters.
  */

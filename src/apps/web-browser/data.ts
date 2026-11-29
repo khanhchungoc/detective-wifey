@@ -17,6 +17,7 @@ export interface WebBrowserData {
 }
 
 export type BrowserRoute =
+  | { view: 'start' }
   | { view: 'history' }
   | { view: 'tabs' }
   | { view: 'results'; query: string; matches: WebPage[] }
@@ -112,6 +113,39 @@ export function searchPages(pages: readonly WebPage[], query: string): WebPage[]
   });
 }
 
+/**
+ * Returns typeahead suggestions from browsing history while typing in the URL/search box.
+ * Prioritizes title and URL matches over content-only matches.
+ */
+export function suggestHistoryPages(
+  history: readonly WebPage[],
+  query: string,
+  limit = 5,
+): WebPage[] {
+  const trimmed = query.trim();
+  if (!trimmed || /^safali:\/\//i.test(trimmed)) return [];
+
+  const needle = normalizeSearchText(trimmed);
+  if (!needle) return [];
+
+  const uniqueHistory = dedupePagesByUrl(history);
+  const primary: WebPage[] = [];
+  const secondary: WebPage[] = [];
+
+  for (const page of uniqueHistory) {
+    const titleAndUrl = normalizeSearchText(`${page.title} ${page.url}`);
+    if (titleAndUrl.includes(needle)) {
+      primary.push(page);
+      continue;
+    }
+    if (normalizeSearchText(page.content).includes(needle)) {
+      secondary.push(page);
+    }
+  }
+
+  return [...primary, ...secondary].slice(0, limit);
+}
+
 export function splitParagraphs(content: string): string[] {
   return content
     .split(/\r?\n\s*\r?\n/)
@@ -154,12 +188,14 @@ export function getRouteDisplayUrl(route: BrowserRoute): string {
     case 'page':
       return route.page.url;
     case 'tabs':
-      return 'netsurf://tabs';
+      return 'safali://tabs';
+    case 'history':
+      return 'safali://history';
     case 'results':
       return route.query;
-    case 'history':
+    case 'start':
     default:
-      return 'netsurf://history';
+      return '';
   }
 }
 
@@ -168,7 +204,8 @@ export function pushBrowserRoute(state: BrowserNavState, route: BrowserRoute): B
   if (
     current &&
     current.view === route.view &&
-    (route.view === 'history' ||
+    (route.view === 'start' ||
+      route.view === 'history' ||
       route.view === 'tabs' ||
       (route.view === 'page' && current.view === 'page' && current.page.id === route.page.id && current.page.url === route.page.url) ||
       (route.view === 'results' && current.view === 'results' && current.query === route.query))

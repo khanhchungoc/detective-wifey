@@ -1,5 +1,4 @@
 import React from "react";
-import { motion } from "motion/react";
 import {
   IoAlertCircleOutline,
   IoLockClosedOutline,
@@ -83,10 +82,9 @@ export const LevelFile: React.FC<LevelFileProps> = ({
         zIndex: restPose.zIndex,
         bottom: 0,
         transformOrigin: "center bottom",
-        contain: "layout paint",
         backfaceVisibility: "hidden",
       }}
-      className="absolute inset-x-0 -top-12 will-change-transform select-none"
+      className="absolute inset-x-0 -top-12 select-none"
     >
       {/* Sheet and tab are ONE deckled piece: one paper colour, cellulose grain, warm worn rim. */}
       <div
@@ -116,15 +114,13 @@ export const LevelFile: React.FC<LevelFileProps> = ({
         {index % 2 === 1 && (
           <CoffeeRing className="absolute -right-4 bottom-16 h-24 w-24 -rotate-12" />
         )}
-        <motion.div
-          animate={isShaking ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
-          transition={
-            isShaking ? { duration: 0.32, ease: "easeInOut" } : { duration: 0 }
-          }
-          onAnimationComplete={() => {
+        <div
+          onAnimationEnd={() => {
             if (isShaking) onShakeDone();
           }}
-          className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 pb-5 pt-[4.5rem]"
+          className={`relative flex min-h-0 flex-1 flex-col gap-3 p-4 pb-5 pt-[4.5rem] ${
+            isShaking ? "animate-shake" : ""
+          }`}
         >
           <div className="flex items-start justify-between gap-3">
             <span
@@ -249,7 +245,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
               </button>
             )}
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

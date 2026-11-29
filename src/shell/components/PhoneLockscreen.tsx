@@ -794,8 +794,12 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                   <div
                     ref={notifListRef}
                     data-lockscreen-notifications="true"
-                    style={{ touchAction: isNotifScrollable ? 'pan-y' : 'none' }}
-                    className="flex flex-col gap-2.5 max-h-[min(220px,30dvh)] overflow-y-auto overscroll-y-contain"
+                    style={{
+                      touchAction: isNotifScrollable ? 'pan-y' : 'none',
+                      overflowY: isNotifScrollable ? 'auto' : 'visible',
+                      WebkitOverflowScrolling: 'touch',
+                    }}
+                    className="relative z-10 flex flex-col gap-2.5 -mx-5 px-5 -mt-4 pt-4 max-h-[calc(min(248px,34dvh)+1rem)] overflow-y-auto overscroll-y-contain"
                   >
                     {visibleNotifications.map((notif, index) => {
                       const iconComponent = notif.icon ?? getFallbackNotificationIcon(notif.appId);
@@ -813,8 +817,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                             delay: shouldReduceMotion ? 0 : 0.04 + index * 0.04,
                             ease: EASE_OUT_IOS,
                           }}
-                          whileTap={shouldReduceMotion || isScanning ? undefined : { scale: 0.98 }}
-                          className="glass-subtle touch-target-min w-full shrink-0 rounded-2xl px-4 py-3.5 text-left flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70"
+                          className="glass-subtle touch-target-min w-full shrink-0 rounded-2xl px-4 py-3.5 text-left flex items-center gap-3.5 transition-transform duration-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 disabled:opacity-70"
                         >
                           <AppIconVisual
                             icon={iconComponent}
@@ -841,14 +844,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                       );
                     })}
                   </div>
-                  {/* Subtle iOS stacked card peek when multiple notifications are present */}
-                  {visibleNotifications.length > 1 ? (
-                    <div
-                      aria-hidden="true"
-                      data-lockscreen-notif-peek="true"
-                      className="glass-subtle border-t-0 h-2 mx-4 rounded-b-2xl"
-                    />
-                  ) : null}
                 </div>
               ) : null}
 

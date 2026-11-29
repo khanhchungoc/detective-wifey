@@ -56,14 +56,14 @@ describe('app surface and stationary system chrome', () => {
     expect(html).toContain('touch-action:none');
   });
 
-  it('uses native iOS safe areas without rendering duplicate system indicators', () => {
+  it('uses native iOS top safe area while keeping the Phone OS home bar visible', () => {
     vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 });
     const html = renderToStaticMarkup(<PhoneShell {...props} />);
     expect(html).toContain('--phone-system-top:env(safe-area-inset-top, 0px)');
-    expect(html).toContain('--phone-system-bottom:env(safe-area-inset-bottom, 0px)');
+    expect(html).toContain('--phone-system-bottom:calc(44px + env(safe-area-inset-bottom, 0px))');
     expect(html).toContain('data-app-surface');
     expect(html).not.toContain('phone-system-status');
-    expect(html).not.toContain('phone-system-home');
+    expect(html).toContain('phone-system-home');
   });
 
   it('renders phone-system-home with accessible home label on non-iOS', () => {
