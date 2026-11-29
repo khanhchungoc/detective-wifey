@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import type { ConfrontationMood } from './case-schema';
 
 /**
@@ -87,6 +88,8 @@ export interface LockscreenNotificationItem {
   id: string;
   appId: string;
   appName: string;
+  /** Real parody app icon component from APP_REGISTRY. */
+  icon?: ComponentType<{ className?: string }>;
   /** Real parody app icon asset URL from APP_REGISTRY. */
   iconAsset?: string;
   themeGradient?: string;

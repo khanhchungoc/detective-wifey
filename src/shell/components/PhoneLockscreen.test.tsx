@@ -78,8 +78,11 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('Techcornbank');
     expect(html).toContain('from-rose-600 to-red-700');
     expect(html).toContain('Thông báo biến động số dư');
-    expect(html).toContain('glass-elevated');
+    expect(html).not.toContain('glass-elevated');
     expect(html).toContain('glass-subtle');
+    expect(html).toContain('border-radius:22.5%');
+    expect(html).toContain('data-lockscreen-notifications="true"');
+    expect(html).toContain('overflow-y-auto');
     expect(html).toContain('data-lockscreen-wallpaper="true"');
     expect(html).toContain('data-lockscreen-ui="true"');
     expect(html.indexOf('data-lockscreen-wallpaper="true"')).toBeLessThan(html.indexOf('data-lockscreen-ui="true"'));
@@ -96,6 +99,54 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).not.toContain('Viettel');
     expect(html).not.toContain('VNPT');
     expect(html).not.toContain('5G');
+  });
+
+  it('renders all notifications beyond 2 inside the scrollable container and reuses provided homescreen icon component', () => {
+    const CustomIcon = () => <svg data-testid="homescreen-icon" />;
+    const multiConfig: PhoneLockscreenConfig = {
+      ...level1Config,
+      notifications: [
+        {
+          id: 'n1',
+          appId: 'messages',
+          appName: 'Tin nhắn',
+          icon: CustomIcon,
+          themeGradient: 'from-green-400 to-green-600',
+          maskedBody: 'Bạn có 1 tin nhắn mới',
+          timeLabel: '22:10',
+        },
+        {
+          id: 'n2',
+          appId: 'banking',
+          appName: 'Techcornbank',
+          themeGradient: 'from-rose-600 to-red-700',
+          maskedBody: 'Có 1 thông báo mới',
+          timeLabel: '22:12',
+        },
+        {
+          id: 'n3',
+          appId: 'ecommerce',
+          appName: 'Shopoo',
+          themeGradient: 'from-orange-500 to-amber-600',
+          maskedBody: 'Có 1 thông báo mới',
+          timeLabel: '22:15',
+        },
+      ],
+    };
+
+    const html = renderToStaticMarkup(
+      <PhoneLockscreen
+        config={multiConfig}
+        currentStrikes={0}
+        maxStrikes={3}
+        onUnlock={vi.fn()}
+        onPasscodeFailStrike={vi.fn()}
+      />,
+    );
+
+    expect(html).toContain('data-testid="homescreen-icon"');
+    expect(html).toContain('Shopoo');
+    expect(html).toContain('22:15');
   });
 
   it('triggers FaceID scan on Level 0-1 unlock and notification tap preserves targetAppId without strikes', () => {

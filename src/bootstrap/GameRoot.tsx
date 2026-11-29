@@ -107,10 +107,16 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     () => buildCaseBriefing(caseConfig, caseTitle, activeHusband),
     [caseConfig, caseTitle, activeHusband],
   );
+  const startupPreloadAssets = useMemo(
+    () => [husbands[0].portraitUrl, husbandWallpaperUrl],
+    [husbands],
+  );
   const lockscreenConfig = useMemo(
     () => buildLockscreenConfig(caseConfig, husbandWallpaperUrl, (appId) => {
       const def = APP_REGISTRY[appId];
-      return def ? { appName: def.displayName, iconAsset: def.iconAsset, themeGradient: def.themeGradient } : undefined;
+      return def
+        ? { appName: def.displayName, icon: def.icon, iconAsset: def.iconAsset, themeGradient: def.themeGradient }
+        : undefined;
     }),
     [caseConfig],
   );
@@ -222,18 +228,16 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   return (
     <MotionConfig reducedMotion="user">
     <div className="w-full h-[100dvh] flex justify-center items-center overflow-hidden bg-game-backdrop">
-      <AnimatePresence mode="wait">
         {flowStage === 'startup' ? (
           <motion.div
             key="startup"
             className="w-full h-full flex justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={stageTransition}
           >
             <GameStartupScreen
-              preloadAssets={[husbands[0].portraitUrl, husbandWallpaperUrl]}
+              preloadAssets={startupPreloadAssets}
               hasOngoingGame={Boolean(state.ongoingSession)}
               ongoingLevelNumber={state.ongoingSession?.levelNumber}
               isMuted={isMuted}
@@ -254,7 +258,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={stageTransition}
           >
             <LevelSelectorHub
@@ -273,7 +276,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={stageTransition}
           >
             <LevelContextBriefing
@@ -290,9 +292,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
           <motion.div
             key={stageKey}
             className="w-full h-full flex justify-center"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
+            initial={prefersReducedMotion ? false : { scale: 0.99 }}
+            animate={{ scale: 1 }}
             transition={stageTransition}
           >
             <PhoneShell
@@ -331,6 +332,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onLockscreenPasscodeFail={game.failChallenge}
               onOpenBriefing={() => setBriefingRecallOpen(true)}
               onRequestLevelSelector={() => setSwitchLevelConfirmOpen(true)}
+              hasBlockingOverlay={briefingRecallOpen || switchLevelConfirmOpen}
               renderLevelSelector={onClose => <LevelSelectorSheet levels={game.availableLevels()}
                 activeLevelNumber={caseConfig.levelNumber} unlockedMaxLevel={state.playerProgress.unlockedLevel}
                 starRatings={state.playerProgress.bestStarRatings}
@@ -402,13 +404,16 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     setTutorialState(createInitialTutorialState());
                   }}
                 />
-                {briefingRecallOpen && (
-                  <LevelContextBriefing
-                    briefing={activeBriefing}
-                    mode="recall"
-                    onClose={() => setBriefingRecallOpen(false)}
-                  />
-                )}
+                <AnimatePresence>
+                  {briefingRecallOpen && (
+                    <LevelContextBriefing
+                      key="recall-briefing"
+                      briefing={activeBriefing}
+                      mode="recall"
+                      onClose={() => setBriefingRecallOpen(false)}
+                    />
+                  )}
+                </AnimatePresence>
                 <LevelSwitchConfirmModal
                   isOpen={switchLevelConfirmOpen}
                   onStay={() => setSwitchLevelConfirmOpen(false)}
@@ -444,7 +449,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             </PhoneShell>
           </motion.div>
         )}
-      </AnimatePresence>
     </div>
     </MotionConfig>
   );

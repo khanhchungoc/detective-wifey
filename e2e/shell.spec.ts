@@ -65,4 +65,30 @@ test.describe('Phone Shell @smoke', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('opens case file cleanly above NotebookTab and returns to start screen without errors', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+
+    const controlCenter = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
+    await swipeDownControlCenter(page);
+    if (!(await controlCenter.isVisible())) {
+      await swipeDownControlCenter(page);
+    }
+
+    await controlCenter.getByRole('button', { name: 'Hồ sơ vụ án' }).click();
+    const caseDialog = page.locator('[data-briefing-phase="recall"]');
+    await expect(caseDialog).toBeVisible();
+    await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-hidden', 'true');
+    await caseDialog.getByRole('button', { name: 'Đóng' }).click();
+    await expect(caseDialog).toBeHidden();
+
+    await swipeDownControlCenter(page);
+    if (!(await controlCenter.isVisible())) {
+      await swipeDownControlCenter(page);
+    }
+    await controlCenter.getByRole('button', { name: 'Màn hình chính' }).click();
+    await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
 });

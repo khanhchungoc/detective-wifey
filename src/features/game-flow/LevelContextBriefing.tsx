@@ -127,9 +127,9 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   const briefingContent = (
     <motion.article
       data-briefing-sheet="true"
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+      initial={prefersReducedMotion || mode === 'recall' ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT_CINEMATIC }}
+      transition={prefersReducedMotion || mode === 'recall' ? { duration: 0 } : { duration: 0.22, ease: EASE_OUT_CINEMATIC }}
       className="relative mx-auto mt-3 flex w-full max-w-2xl flex-col gap-6 isolate overflow-hidden rounded-md border border-game-paper-border bg-game-paper px-5 pb-7 pt-6 text-game-ink shadow-xl"
     >
       <InkFilterDefs />
@@ -255,7 +255,7 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
     </motion.article>
   );
 
-  // Recall mode: read-only modal overlay
+  // Recall mode: read-only modal overlay (steady non-blur scrim avoids Blink backdrop-filter flicker)
   if (mode === 'recall') {
     return (
       <motion.div
@@ -266,8 +266,8 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         initial={prefersReducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: 'easeOut' }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-game-backdrop/85 p-4 backdrop-blur-sm md:p-6"
+        transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: 'easeOut' }}
+        className="fixed inset-0 z-[90] flex items-center justify-center bg-game-backdrop/90 p-4 md:p-6"
       >
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
