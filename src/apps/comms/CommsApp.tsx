@@ -1,5 +1,6 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import {
   IoCall,
   IoCallOutline,
@@ -15,7 +16,17 @@ import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-
 import { BottomSheet } from '../../shared/ui/BottomSheet';
 import { readCommunicationData, findContact, matchThread, type Contact } from './data';
 import { CommunicationHeader, EmptyState, useCommunicationEvidence } from './components/CommunicationChrome';
-import { ContactAvatar } from '../../shared/ui/ContactAvatar';
+import {
+  ContactAvatarButton,
+  ContactAvatarPhotoPreview,
+  hasContactAvatarPhoto,
+  type AvatarPreviewTarget,
+} from '../../shared/ui/ContactAvatar';
+import {
+  FullscreenImageViewer,
+  measureImageOriginDelta,
+  type ImageOriginDelta,
+} from '../../shared/ui/FullscreenImageViewer';
 import './communications.css';
 
 const callLabels: Record<string, string> = { incoming: 'Cuộc gọi đến', outgoing: 'Cuộc gọi đi', missed: 'Cuộc gọi nhỡ' };
@@ -32,19 +43,35 @@ function contactEvidenceSnippet(contact: Contact): string {
 export function CommsApp(props: VirtualAppProps) {
   const { onViewChange } = props;
   const data = readCommunicationData(props.caseData);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<'calls' | 'contacts'>('calls');
   const [missedOnly, setMissedOnly] = useState(false);
   const [contact, setContact] = useMotionState<Contact | null>(null, 'sheet');
   const [notesOpen, setNotesOpen] = useState(true);
   const [feedback, setFeedback] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState<{
+    name: string;
+    avatarIndex?: number;
+    isGroup?: boolean;
+    originDelta: ImageOriginDelta | null;
+  } | null>(null);
   const evidence = useCommunicationEvidence(props.caseData.caseId, props.onTagSuspect, 'phone');
   const calls = data.calls.filter(call => !missedOnly || call.direction === 'missed');
   const openContact = (next: Contact) => { setContact(next); setFeedback(''); setNotesOpen(true); };
 
+  const openAvatarPreview = useCallback((target: AvatarPreviewTarget) => {
+    setAvatarPreview({
+      name: target.name,
+      avatarIndex: target.avatarIndex,
+      isGroup: target.isGroup,
+      originDelta: measureImageOriginDelta(rootRef.current, target.originElement),
+    });
+  }, []);
+
   useEffect(() => {
     onViewChange?.({ tab, detailId: contact?.id ?? null });
   }, [onViewChange, tab, contact?.id]);
-  return <div className="min-h-[44px] communication-app phone-app">
+  return <div ref={rootRef} className="min-h-[44px] communication-app phone-app">
     <CommunicationHeader title="Điện thoại" />
     <main className="communication-scroll">
       <h2 className="communication-large-title">{tab === 'calls' ? 'Gần đây' : 'Danh bạ'}</h2>
@@ -67,7 +94,13 @@ export function CommsApp(props: VirtualAppProps) {
                   <span className={`phone-direction ${call.direction === 'missed' ? 'is-missed' : ''}`}>
                     {call.direction === 'outgoing' ? <IoArrowUpOutline /> : <IoArrowDownOutline />}
                   </span>
-                  <ContactAvatar name={call.name || call.phone} avatarIndex={call.avatarIndex} size={40} />
+                  <ContactAvatarButton
+                    name={call.name || call.phone}
+                    avatarIndex={call.avatarIndex}
+                    size={40}
+                    buttonClassName="-m-0.5"
+                    onPreview={openAvatarPreview}
+                  />
                   <div className="communication-flex-copy">
                     <strong className={call.direction === 'missed' ? 'is-missed' : ''}>{call.name || call.phone}</strong>
                     <small>{callLabels[call.direction] || ''}{call.direction !== 'missed' && call.duration ? ` · ${call.duration}` : ''}</small>
@@ -88,7 +121,11 @@ export function CommsApp(props: VirtualAppProps) {
               c.name,
               contactEvidenceSnippet(c),
               <div className="phone-contact-narrative" onClick={() => openContact(c)}>
-                <ContactAvatar name={c.name} avatarIndex={c.avatarIndex} />
+                <ContactAvatarButton
+                  name={c.name}
+                  avatarIndex={c.avatarIndex}
+                  onPreview={openAvatarPreview}
+                />
                 <div className="communication-flex-copy">
                   <strong>{c.name}</strong>
                   {c.phone && <small className="phone-contact-preview">{c.phone}</small>}
@@ -111,8 +148,18 @@ export function CommsApp(props: VirtualAppProps) {
       <button type="button" aria-current={tab === 'calls' ? 'page' : undefined} onClick={() => setTab('calls')}><IoTimeOutline />Gần đây</button>
       <button type="button" aria-current={tab === 'contacts' ? 'page' : undefined} onClick={() => setTab('contacts')}><IoPeopleOutline />Danh bạ</button>
     </nav>
-    {contact && <BottomSheet title="Chi tiết liên hệ" onClose={() => setContact(null)} suspended={evidence.active}>
-      <div className="phone-contact-profile"><ContactAvatar name={contact.name} avatarIndex={contact.avatarIndex} size={84} className="mb-3" /><h3>{contact.name}</h3></div>
+    {contact && <BottomSheet title="Chi tiết liên hệ" onClose={() => setContact(null)} suspended={evidence.active || Boolean(avatarPreview)}>
+      <div className="phone-contact-profile">
+        <ContactAvatarButton
+          name={contact.name}
+          avatarIndex={contact.avatarIndex}
+          size={84}
+          className={hasContactAvatarPhoto(contact.name, contact.avatarIndex) ? '' : 'mb-3'}
+          buttonClassName="mx-auto mb-3"
+          onPreview={openAvatarPreview}
+        />
+        <h3>{contact.name}</h3>
+      </div>
       <div className="phone-contact-actions"><button type="button" onClick={() => {
         const thread = matchThread(contact, data.threads);
         if (!thread || !props.onOpenMessages?.(thread.id)) setFeedback('Không có cuộc trò chuyện');
@@ -149,6 +196,27 @@ export function CommsApp(props: VirtualAppProps) {
           : <p className="phone-notes-empty">Chưa có ghi chú</p>)}
       </section>
     </BottomSheet>}
+    <AnimatePresence>
+      {avatarPreview && (
+        <FullscreenImageViewer
+          key={`avatar-${avatarPreview.name}-${avatarPreview.avatarIndex ?? 'auto'}`}
+          contentKey={`avatar-${avatarPreview.name}-${avatarPreview.avatarIndex ?? 'auto'}`}
+          title={avatarPreview.name}
+          backLabel="Quay lại"
+          backAriaLabel="Đóng ảnh đại diện"
+          onBack={() => setAvatarPreview(null)}
+          originDelta={avatarPreview.originDelta}
+          zIndexClassName="z-50"
+        >
+          <ContactAvatarPhotoPreview
+            name={avatarPreview.name}
+            avatarIndex={avatarPreview.avatarIndex}
+            isGroup={avatarPreview.isGroup}
+            className="w-full h-full"
+          />
+        </FullscreenImageViewer>
+      )}
+    </AnimatePresence>
     {evidence.modal}
   </div>;
 }

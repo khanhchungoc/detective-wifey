@@ -3,6 +3,7 @@ import {
   launchApp,
   longPressAndPin,
   startCleanPhone,
+  touchSwipe,
 } from './helpers/phone';
 
 test.describe('Comms (Phone & SMS) Apps', () => {
@@ -31,6 +32,36 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await expect(sheetEvidenceTarget).toBeVisible();
     await longPressAndPin(page, sheetEvidenceTarget);
 
+    expect(errors).toEqual([]);
+  });
+
+  test('opens contact profile pic fullscreen on tap and closes on swipe down', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+
+    await launchApp(page, 'phone');
+    await page.getByRole('button', { name: 'Danh bạ' }).click();
+    await page.locator('.phone-contact-row .phone-info').first().click();
+
+    const contactSheet = page.getByRole('dialog', { name: 'Chi tiết liên hệ' });
+    await expect(contactSheet).toBeVisible();
+
+    const avatarTrigger = contactSheet.locator('[data-avatar-preview-trigger]').first();
+    await expect(avatarTrigger).toBeVisible();
+    const triggerBox = await avatarTrigger.boundingBox();
+    expect(triggerBox && triggerBox.width >= 44 && triggerBox.height >= 44).toBe(true);
+    await avatarTrigger.click();
+
+    const lightbox = page.locator('[data-photo-lightbox]');
+    await expect(lightbox).toBeVisible();
+
+    const stageBox = await lightbox.locator('[data-photo-stage]').boundingBox();
+    if (!stageBox) throw new Error('Missing lightbox stage');
+    const cx = stageBox.x + stageBox.width / 2;
+    const cy = stageBox.y + stageBox.height / 2;
+    await touchSwipe(page, { x: cx, y: cy }, { x: cx, y: cy + 160 });
+
+    await expect(lightbox).toHaveCount(0);
+    await expect(contactSheet).toBeVisible();
     expect(errors).toEqual([]);
   });
 

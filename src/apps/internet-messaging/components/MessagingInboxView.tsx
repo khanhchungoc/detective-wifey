@@ -6,7 +6,7 @@ import { contactEvidence } from '../contactEvidence';
 import { threadPreview } from '../groupChat';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
 import { StoryEvidenceTarget } from '../../../features/investigation';
-import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
+import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
 
 import type { EvidenceSource } from '../../../shared/contracts/evidence';
 
@@ -20,6 +20,7 @@ interface MessagingInboxViewProps {
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
   onOpenMyDocuments?: () => void;
+  onPreviewAvatar?: (target: AvatarPreviewTarget) => void;
 }
 
 export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
@@ -32,6 +33,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   onTagSuspect,
   onReturnHome: _onReturnHome,
   onOpenMyDocuments,
+  onPreviewAvatar,
 }) => {
   const [activeTab, setActiveTab] = useState<'priority' | 'other'>('priority');
   const [searchQuery, setSearchQuery] = useState('');
@@ -187,7 +189,14 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                 className="flex items-center gap-3 px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100 transition-all cursor-pointer min-h-[72px]"
               >
                 {/* Avatar (52px) */}
-                <ContactAvatar name={thread.contactName} avatarIndex={thread.avatarIndex} isGroup={thread.isGroup} size={52} className="shadow-sm" />
+                <ContactAvatarButton
+                  name={thread.contactName}
+                  avatarIndex={thread.avatarIndex}
+                  isGroup={thread.isGroup}
+                  size={52}
+                  className="shadow-sm"
+                  onPreview={onPreviewAvatar}
+                />
 
                 {/* Chat Content */}
                 <div className="flex-1 min-w-0">

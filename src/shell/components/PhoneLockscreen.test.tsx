@@ -83,6 +83,8 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html).toContain('border-radius:22.5%');
     expect(html).toContain('data-lockscreen-notifications="true"');
     expect(html).toContain('overflow-y-auto');
+    expect(html).toContain('overflow-y:visible');
+    expect(html).toContain('-mx-5 px-5 -mt-4 pt-4');
     expect(html).toContain('data-lockscreen-wallpaper="true"');
     expect(html).toContain('data-lockscreen-ui="true"');
     expect(html.indexOf('data-lockscreen-wallpaper="true"')).toBeLessThan(html.indexOf('data-lockscreen-ui="true"'));
