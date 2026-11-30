@@ -1,5 +1,5 @@
 import React from 'react';
-import type { LockChallenge, Suspect } from './case-schema';
+import type { HusbandMaster, LockChallenge, Suspect } from './case-schema';
 import type { EvidenceSource } from './evidence';
 export type { EvidenceSource } from './evidence';
 
@@ -27,8 +27,9 @@ export type AppId =
 /** Public narrative context. App payloads are unknown until their local adapter parses them. */
 export interface AppCaseContext {
   caseId: string;
-  husbandName: string;
-  levelNumber: 1 | 2 | 3;
+  /** Phone owner identity. Apps read names from here, never hard-code them. */
+  husband: HusbandMaster;
+  levelNumber: 0 | 1 | 2 | 3;
   suspectPool: Suspect[];
   lockChallenges: Array<Omit<LockChallenge, 'expectedAnswer'>>;
   appsData: Record<string, unknown>;
@@ -42,6 +43,7 @@ export interface VirtualAppProps {
   unlockedChallenges: ReadonlySet<string>;
   initialThreadId?: string;
   onOpenMessages?: (threadId: string) => boolean;
+  onViewChange?: (view: { tab?: string; detailId?: string | null }) => void;
 }
 
 /**
@@ -58,9 +60,9 @@ export interface AppDefinition {
   themeColor: string;
   /** Surface adjoining the shell home gesture area (independent of the header). */
   bottomBarColor?: string;
-  notificationBadgeCount?: number;
   isLocked: boolean;
   lockChallengeId?: string;
   component: React.ComponentType<VirtualAppProps>;
+  preload?: () => Promise<unknown>;
 }
 

@@ -1,76 +1,38 @@
-﻿---
+---
 type: App Features Specification
-app_id: netsurf
-app_name: NetSurf
+app_id: safali
+app_name: Safali
 status: approved
-description: "Comprehensive functional features, clue integrations, mundane clutter, and declarative schemas for NetSurf."
-tags: [app-features, netsurf, clues, schema, functional-spec]
-timestamp: "2026-10-13T14:35:00+07:00"
+description: "Comprehensive functional features, clue integrations, mundane clutter, and declarative schemas for Safali."
+tags: [app-features, safali, clues, schema, functional-spec]
+timestamp: "2026-11-29T03:55:00+07:00"
 ---
 
-# NetSurf - Functional Features & Clue Integration Specification
+# Safali - Functional Features & Clue Integration Specification
 
 ---
 
 ## 1. Functional Overview
 
-NetSurf reveals digital intent and research footprints. It uncovers guilt through search queries on how to hide tracking, open incognito hotel reservation tabs, sugar dating guide threads, and waifu girlfriend inquiries.
+Safali reveals digital intent and pre-purchase or late-night research footprints entirely within the active level's local page dataset (no live internet or external iframes). In Release 1 (Level 1 / `US-007`), Safali opens to an iOS 27 Start Page (`start`) when no tab is opened yet, offers live typeahead suggestions from browsing history while typing in the floating bottom URL box, renders local pages, searches across local pages, exposes open tabs, and pins clue records. Release 2 (`US-039`) extends Safali with incognito tabs, date grouping, and forum/waifu search clues (`CLUE-BROW-01` to `04`).
 
 ---
 
 ## 2. In-App Features & User Interactions
 
-### 2.1. Chronological History Log
-* Groups visited pages and search engine queries by date (*Hôm nay, Hôm qua*).
-* Highlights queries with a search icon and visited sites with a domain icon.
+### 2.1. Release 1 (MVP - US-007)
+* **iOS 27 Start Page Homescreen (`start`)**: Default landing screen when Safali opens (history is not shown by default). Renders quick-access tiles (`Lịch sử`, `Thẻ đang mở`), active `tabs` cards, and a Privacy Report card using Phone OS Liquid Glass surfaces.
+* **Live History Typeahead Suggestions**: Typing in the floating bottom URL/search input opens a frosted-glass suggestion list above the address pill matching entries from `history` (accent-insensitive; prioritizing title and URL over content). Tapping a suggestion opens that page immediately.
+* **Browsing History List (`history`)**: Opened via the Start Page `Lịch sử` tile or `...` menu (`Lịch sử`). Lists visited pages from `history` with title, fictional `.local` or `.invalid` URL, and timestamp (`time`). Tapping a row opens its page reader view.
+* **Local Page Reader (`page`)**: Displays page title, URL in the floating bottom address pill, and plain-text paragraph `content` (split on blank lines).
+* **Working Floating Address Bar & Local Search (`results`)**: Pressing Enter without picking a suggestion searches `history` + `tabs` (deduplicated by URL) across title, URL, and content (Vietnamese accent-insensitive). Typing an exact known URL or getting a single match opens that page directly; multiple matches open a clickable results list; zero matches render `"Không tìm thấy trang"`.
+* **In-App Navigation & Liquid Glass `...` Menu**:
+  * Left circular `<` button navigates backward through the in-app view stack (`start` / `history` / `page` / `results` / `tabs`).
+  * Right circular `...` button opens a `.glass-toast-light` floating popup menu containing read-only/decorative Safari-parody actions (`Chia sẻ`, `Thêm dấu trang`, `Tiến tới`, `+ Thẻ mới`, `Thẻ ẩn danh` disabled in Release 1) and a 3-column footer for **`Trang đầu`**, **`Lịch sử`**, and **`Thẻ (N)`**.
+* **Open Tab Switcher (`tabs`)**: Lists active open `tabs` cards from level data; tapping any tab card opens its page view.
+* **Zero-Spoiler Evidence Pinning**: History rows, tab cards, search result cards, and the opened page body are `StoryEvidenceTarget` elements (`380ms` hold or keyboard `Enter`/`Space`) passing `source: { caseId, recordId, clueRefId }`. Visible `"Nhấn giữ"` hint labels are prohibited.
 
-### 2.2. Incognito Tab Switcher
-* Allows switching between standard open tabs and dark-themed incognito tabs.
-* Exposes active private tabs the husband forgot to close.
-
-### 2.3. Simulated Mock Web Reader
-* Tapping a forum or news link renders a simulated web article / forum thread reader view.
-
----
-
-## 3. Clue Mapping & Interactive Evidence
-
-| Clue ID | Feature Component | User Action & Forensic Reveal | Truth Twist | Difficulty |
-|---|---|---|---|---|
-| `CLUE-BROW-01` | `NetSurfHistoryView` • Search Queries | Review history -> Late-night queries: *"cách tắt định vị iphone mà vợ không biết"*, *"xoá lịch sử zalo có khôi phục được không"*. | Cheating | Easy |
-| `CLUE-BROW-02` | `NetSurfTabSwitcherView` • Incognito Tab | Open incognito tabs -> Open booking confirmation page at *"Khách sạn tình yêu Phố Cổ"*. | Cheating or Innocent | Medium |
-| `CLUE-BROW-03` | `NetSurfMockPageView` • Sugar Dating Forum | Open forum link -> Article: *"Kinh nghiệm chu cấp cho sinh viên đại học từ A-Z"*. | Sugar Relationship | Medium |
-| `CLUE-BROW-04` | `NetSurfHistoryView` • Waifu Search | Review history -> Queries: *"cách tỏ tình với nhân vật anime"*, *"top game bạn gái ảo hay nhất 2026"*. | Cheating (Non-Human) | Easy |
-
----
-
-## 4. Benign Mundane Clutter (Filler Content)
-
-* **Premier League News**: *"Lịch thi đấu và kết quả bóng đá Ngoại Hạng Anh"*.
-* **Gold Prices**: *"Giá vàng hôm nay 13/10: Vàng miếng SJC chạm mốc kỷ lục"*.
-* **Weather Forecast**: *"Thời tiết Hà Nội cuối tuần có mưa rét không"*.
-
----
-
-## 5. Declarative Data Contract
-
-```typescript
-export interface NetSurfData {
-  searchHistory: Array<{
-    historyId: string;
-    timestamp: string;
-    queryOrTitle: string;
-    url: string;
-    isSearchQuery: boolean;
-    clueRefId?: string;
-  }>;
-  openTabs: Array<{
-    tabId: string;
-    isIncognito: boolean;
-    title: string;
-    url: string;
-    mockContentPreview?: string;
-    clueRefId?: string;
-  }>;
-}
-```
+### 2.2. Release 2 Deferred Features (US-039)
+* **Date-Grouped History & Search Query Differentiation**: Groups visited pages by date (*Hôm nay, Hôm qua*) and distinguishes search engine queries from visited URLs.
+* **Incognito Tab Mode**: Dark-themed private tab view exposing unclosed incognito bookings (`CLUE-BROW-02`).
+* **Rich Forum / Article Formatting**: Styled forum threads and article headers for sugar-dating and waifu clues.

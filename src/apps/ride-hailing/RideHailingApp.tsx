@@ -13,22 +13,13 @@ import { UniversalEvidenceModal, UniversalEvidenceItem } from '../../features/in
 export const RideHailingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
-  onReturnHome,
 }) => {
   const rideData = readAppData(caseData.appsData?.['ride-hailing'] || {});
   const trips = rideData.trips || [];
   const [selectedTrip, setSelectedTrip] = useMotionState<(typeof trips)[number] | null>(null, 'sheet');
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
 
-  const handleBack = () => {
-    if (selectedTrip) {
-      setSelectedTrip(null);
-    } else {
-      onReturnHome();
-    }
-  };
-
-  const swipeHandlers = useSwipeBack({ onBack: handleBack });
+  const swipeHandlers = useSwipeBack({ onBack: () => setSelectedTrip(null), enabled: Boolean(selectedTrip) });
 
   return (
     <div
@@ -36,15 +27,19 @@ export const RideHailingApp: React.FC<VirtualAppProps> = ({
       className="flex flex-col h-full w-full bg-[#F3F4F6] text-[#1F2937] select-none font-sans"
     >
       <header className="flex items-center justify-between px-3 h-14 bg-[#00B14F] text-white shadow-md shrink-0">
-        <button
-          type="button"
-          onClick={selectedTrip ? () => setSelectedTrip(null) : onReturnHome}
-          className="flex items-center gap-1 min-w-[44px] min-h-[44px] px-2 text-ios-subheadline font-semibold rounded-lg hover:bg-white/10 active:scale-95 transition-all"
-          aria-label={selectedTrip ? 'Quay lại' : 'Trang chủ'}
-        >
-          <IoChevronBack className="w-5 h-5" />
-          <span>{selectedTrip ? 'Hoạt động' : 'Trang chủ'}</span>
-        </button>
+        {selectedTrip ? (
+          <button
+            type="button"
+            onClick={() => setSelectedTrip(null)}
+            className="flex items-center gap-1 min-w-[44px] min-h-[44px] px-2 text-ios-subheadline font-semibold rounded-lg hover:bg-white/10 active:scale-95 transition-all"
+            aria-label="Quay lại"
+          >
+            <IoChevronBack className="w-5 h-5" />
+            <span>Hoạt động</span>
+          </button>
+        ) : (
+          <div className="w-11" />
+        )}
         <div className="flex items-center gap-2">
           <IoCarOutline className="w-5 h-5 text-white" />
           <h1 className="text-ios-headline font-bold tracking-tight">{BRAND.brandName}</h1>
@@ -122,7 +117,6 @@ export const appDefinition: AppDefinition = {
   icon: IoCar,
   themeGradient: 'from-emerald-500 to-green-600',
   themeColor: '#00B14F', bottomBarColor: '#F3F4F6',
-  notificationBadgeCount: 0,
   isLocked: false,
   component: RideHailingApp,
 };

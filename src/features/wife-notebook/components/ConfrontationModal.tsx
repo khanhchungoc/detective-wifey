@@ -11,7 +11,8 @@ import {
   IoLockOpenOutline,
   IoCloseOutline,
 } from 'react-icons/io5';
-import type { VerdictType } from '../../../shared/contracts/case-schema';
+import type { EpilogueNotification, VerdictType } from '../../../shared/contracts/case-schema';
+import { NotificationBanner } from '../../../shared/ui/NotificationBanner';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import '../notebook.css';
 import {
@@ -35,6 +36,8 @@ export interface ConfrontationModalProps {
   isOpen: boolean;
   session?: ScriptedConfrontationState | null;
   evaluation?: ConfrontationEvaluationResult | null;
+  /** Hook into the next level, shown once as a banner after the ending resolves. */
+  epilogueNotification?: EpilogueNotification;
   maxStrikes: number;
   onSelectChoice?: (choiceId: string) => void;
   onContinueInvestigation: () => void;
@@ -57,9 +60,9 @@ const VERDICT_STAMP_LABELS: Record<VerdictType, string> = {
   innocent: 'MINH OAN CHỒNG VÔ TỘI',
 };
 
-function getAdvanceLabel(verdict: VerdictType, endingChoiceId: string | null): string {
+function getAdvanceLabel(verdict: VerdictType, endingOutcome: 'divorce' | 'forgive' | null): string {
   if (verdict === 'innocent') return 'Làm lành & Qua màn';
-  if (endingChoiceId?.includes('divorce')) return 'Chốt hồ sơ & Qua màn';
+  if (endingOutcome === 'divorce') return 'Chốt hồ sơ & Qua màn';
   return 'Tha thứ & Qua màn';
 }
 
@@ -67,6 +70,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
   isOpen,
   session,
   evaluation,
+  epilogueNotification,
   maxStrikes,
   onSelectChoice,
   onContinueInvestigation,
@@ -76,6 +80,13 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const [isEpilogueDismissed, setIsEpilogueDismissed] = useState(false);
+  useEffect(() => {
+    if (!isOpen || session?.phase !== 'resolved') setIsEpilogueDismissed(false);
+  }, [isOpen, session?.phase]);
+  const epilogueToast = epilogueNotification && isOpen && session?.phase === 'resolved' && !isEpilogueDismissed
+    ? { toastId: 'epilogue', ...epilogueNotification }
+    : null;
 
   const dialogueKey = session
     ? `${session.phase}-${session.beatIndex}-${session.selectedEndingChoiceId ?? 'none'}-${session.husbandLine ?? ''}`
@@ -326,7 +337,12 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
             paddingBottom: 'max(10px, var(--phone-system-bottom, 14px))',
           }}
         >
-          {/* TOP STAGE: Screen-Wide Spotlight + Unframed Large Comic Hoang + Character-Anchored Subtitle */}
+          <NotificationBanner
+            toast={epilogueToast}
+            onClose={() => setIsEpilogueDismissed(true)}
+            onClick={() => setIsEpilogueDismissed(true)}
+          />
+          {/* TOP STAGE: Screen-Wide Spotlight + Unframed Large Comic Husband + Character-Anchored Subtitle */}
           <section className="isolate relative flex-1 min-h-0 flex flex-col justify-between overflow-hidden bg-darkroom-bg">
             {/* Synced Overhead Lamp Wash, Conical Beam, Bulb Glow & Inverse Room Dimming Veil */}
             <OverheadLampHighlight
@@ -447,6 +463,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                 <HusbandCharacterImage
                   variant="stage"
                   mood={session.husbandMood}
+                  husbandName={session.husbandName}
                   hitTrigger={session.hitSeq}
                   className={
                     session.phase === 'resolved'
@@ -589,22 +606,28 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                         <div className="flex items-center justify-between gap-2 font-sans text-ios-footnote font-semibold text-amber-300">
                           <span className="flex items-center gap-1.5">
                             <IoWarningOutline className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                            <span>Cảnh báo: Mất 1 lượt nghi ngờ khi rút lui</span>
+                            <span>
+                              {session.isSafePractice
+                                ? 'Màn hướng dẫn: Chưa mất lượt nghi ngờ, quay lại nối thêm chứng cứ'
+                                : 'Cảnh báo: Mất 1 lượt nghi ngờ khi rút lui'}
+                            </span>
                           </span>
-                          <span className="tabular-nums">{usedStrikes}/{maxStrikes}</span>
+                          {!session.isSafePractice && <span className="tabular-nums">{usedStrikes}/{maxStrikes}</span>}
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          {Array.from({ length: maxStrikes }).map((_, idx) => (
-                            <div
-                              key={idx}
-                              className={`h-2 flex-1 rounded-sm ${
-                                idx < usedStrikes
-                                  ? 'bg-rose-500'
-                                  : 'bg-white/10 border border-white/15'
-                              }`}
-                            />
-                          ))}
-                        </div>
+                        {!session.isSafePractice && (
+                          <div className="flex items-center gap-1.5">
+                            {Array.from({ length: maxStrikes }).map((_, idx) => (
+                              <div
+                                key={idx}
+                                className={`h-2 flex-1 rounded-sm ${
+                                  idx < usedStrikes
+                                    ? 'bg-rose-500'
+                                    : 'bg-white/10 border border-white/15'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       <button
@@ -686,7 +709,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                         className="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.97] active:opacity-75 transition-[transform,opacity] duration-[85ms] text-white font-sans text-ios-subheadline font-semibold flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                       >
                         <IoLockOpenOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{getAdvanceLabel(session.verdict, session.selectedEndingChoiceId)}</span>
+                        <span>{getAdvanceLabel(session.verdict, session.selectedEndingOutcome)}</span>
                       </button>
                     </motion.div>
                   )}
@@ -762,7 +785,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
 
         <div className="flex-1 flex flex-col items-center justify-center py-5 space-y-4">
           <div className="flex flex-col items-center gap-2">
-            <HusbandCharacterImage mood={husbandMood} size={140} />
+            <HusbandCharacterImage mood={husbandMood} husbandName={husbandName} size={140} />
             <span className="inline-block px-3 py-1 rounded-full bg-white/10 font-sans text-ios-caption-1 text-slate-300 border border-white/10 shadow-sm">
               ({currentMoodText})
             </span>

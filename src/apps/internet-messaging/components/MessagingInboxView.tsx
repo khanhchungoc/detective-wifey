@@ -1,11 +1,12 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React, { useState } from 'react';
-import { IoAdd, IoChevronBack, IoCloudOutline, IoNotificationsOffOutline, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAdd, IoCloudOutline, IoNotificationsOffOutline, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
 import { MessagingThread, MessagingCloudDocument, MessagingContact } from '../types';
 import { contactEvidence } from '../contactEvidence';
+import { threadPreview } from '../groupChat';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
 import { StoryEvidenceTarget } from '../../../features/investigation';
-import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
+import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
 
 import type { EvidenceSource } from '../../../shared/contracts/evidence';
 
@@ -19,6 +20,7 @@ interface MessagingInboxViewProps {
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
   onOpenMyDocuments?: () => void;
+  onPreviewAvatar?: (target: AvatarPreviewTarget) => void;
 }
 
 export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
@@ -29,10 +31,11 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   cloudDocuments = [],
   onSelectThread,
   onTagSuspect,
-  onReturnHome,
+  onReturnHome: _onReturnHome,
   onOpenMyDocuments,
+  onPreviewAvatar,
 }) => {
-  const [activeTab, setActiveTab] = useMotionState<'priority' | 'other'>('priority', 'fade');
+  const [activeTab, setActiveTab] = useState<'priority' | 'other'>('priority');
   const [searchQuery, setSearchQuery] = useState('');
   const [evidenceSheetThread, setEvidenceSheetThread] = useMotionState<MessagingThread | null>(null, 'sheet');
 
@@ -68,22 +71,14 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
     <div className="flex flex-col h-full w-full bg-[#FFFFFF] text-[#0F172A] select-none font-sans overflow-hidden">
       {/* 1. Header (Electric Blue #0088FF) */}
       <header className="h-14 px-3 bg-[#0088FF] text-white flex items-center gap-2 shrink-0 shadow-sm z-10">
-        <button
-          type="button"
-          onClick={onReturnHome}
-          className="w-11 h-11 -ml-2 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
-          aria-label="Quay lại màn hình chính"
-        >
-          <IoChevronBack className="w-6 h-6" />
-        </button>
-        <div className="flex-1 h-9 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
-          <IoSearchOutline className="w-4 h-4 text-white/80 shrink-0" />
+        <div className="flex-1 h-11 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
+          <IoSearchOutline className="w-4 h-4 text-white/85 shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm kiếm"
-            className="w-full bg-transparent text-ios-subheadline text-white placeholder-white/80 outline-hidden"
+            className="w-full h-full bg-transparent text-ios-subheadline text-white placeholder-white/85 outline-hidden"
           />
         </div>
         <button
@@ -194,7 +189,14 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                 className="flex items-center gap-3 px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100 transition-all cursor-pointer min-h-[72px]"
               >
                 {/* Avatar (52px) */}
-                <ContactAvatar name={thread.contactName} size={52} className="shadow-sm" />
+                <ContactAvatarButton
+                  name={thread.contactName}
+                  avatarIndex={thread.avatarIndex}
+                  isGroup={thread.isGroup}
+                  size={52}
+                  className="shadow-sm"
+                  onPreview={onPreviewAvatar}
+                />
 
                 {/* Chat Content */}
                 <div className="flex-1 min-w-0">
@@ -210,13 +212,22 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <p className="text-ios-subheadline text-[#6B7280] truncate pr-2">
-                      {thread.lastMessage}
+                    <p className={`text-ios-subheadline truncate pr-2 ${thread.unreadCount ? 'font-semibold text-[#0F172A]' : 'text-[#6B7280]'}`}>
+                      {threadPreview(thread, contacts)}
                     </p>
 
                     <div className="shrink-0 flex items-center gap-1">
                       {thread.isMuted && (
                         <IoNotificationsOffOutline className="w-3.5 h-3.5 text-[#64748B]" />
+                      )}
+                      {!!thread.unreadCount && (
+                        <span
+                          data-thread-unread={thread.unreadCount}
+                          aria-label={`${thread.unreadCount} tin chưa đọc`}
+                          className={`min-w-[20px] h-5 px-1.5 rounded-full text-white text-ios-caption-2 font-bold flex items-center justify-center ${thread.isMuted ? 'bg-[#94A3B8]' : 'bg-[#D70015]'}`}
+                        >
+                          {thread.unreadCount}
+                        </span>
                       )}
                     </div>
                   </div>

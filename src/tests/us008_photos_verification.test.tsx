@@ -6,10 +6,11 @@ import { readPhotosData } from '../apps/photos/data';
 import { PhotoLightboxView } from '../apps/photos/components/PhotoLightboxView';
 import { PhotoInfoDrawer } from '../apps/photos/components/PhotoInfoDrawer';
 import type { AppCaseContext } from '../shared/contracts/app-contracts';
+import { husbandFixture } from './helpers/husbandFixture';
 
 const mockCaseContext: AppCaseContext = {
   caseId: 'case_test_01',
-  husbandName: 'Nguyễn Huy Hoàng',
+  husband: husbandFixture,
   levelNumber: 1,
   suspectPool: [],
   lockChallenges: [],
@@ -93,13 +94,19 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
     expect(html).toContain('Bên trong xe ô tô');
     expect(html).toContain('Mèo ngủ trên yên xe máy');
 
+    // Date separators in album grid view
+    expect(html).toContain('data-photo-date-group="13/10/2026"');
+    expect(html).toContain('13 thg 10, 2026');
+    expect(html).toContain('data-photo-date-group="14/10/2026"');
+    expect(html).toContain('14 thg 10, 2026');
+
     // Video duration overlay badge
     expect(html).toContain('0:26');
 
     // Smart Collections section
     expect(html).toContain('BỘ SƯU TẬP THÔNG MINH');
     expect(html).toContain('Gương mặt &amp; Đối tượng');
-    expect(html).toContain('Chuyến đi đáng ngờ');
+    expect(html).not.toContain('Chuyến đi đáng ngờ');
     expect(html).toContain('Ngày kỷ niệm &amp; Sự kiện');
     expect(html).toContain('Mục bị ẩn');
   });
@@ -126,7 +133,7 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
       createElement(PhotoLightboxView, {
         photo: winePhoto,
         caseId: mockCaseContext.caseId,
-        husbandName: mockCaseContext.husbandName,
+        husbandName: mockCaseContext.husband.shortName,
         onBack: vi.fn(),
         onToggleInfo: vi.fn(),
         isInfoOpen: false,
@@ -139,9 +146,17 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
     expect(html).toContain('Thư viện');
     expect(html).toContain('13/10/2026 21:30');
     expect(html).toContain('aria-label="Thông tin ảnh"');
+    expect(html).toContain('min-w-[52px] min-h-[52px]');
+    expect(html).toContain('after:-inset-2');
 
-    // Forensic Magnifier tool for reflection clue
-    expect(html).toContain('Bật kính lúp');
+    // Lightbox fits full image preserving original aspect ratio instead of cropping
+    expect(html).not.toContain('object-cover');
+    expect(html).not.toContain('xMidYMid slice');
+    expect(html).toMatch(/object-contain|xMidYMid meet/);
+
+    // Zero-spoiler lightbox: no magnifier button or forensic callout box
+    expect(html).not.toContain('Bật kính lúp');
+    expect(html).not.toContain('Phát hiện chi tiết pháp y');
 
     // Unnecessary bottom toolbar features removed
     expect(html).not.toContain('aria-label="Chia sẻ"');
@@ -158,7 +173,7 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
       createElement(PhotoInfoDrawer, {
         photo: winePhoto,
         caseId: mockCaseContext.caseId,
-        husbandName: mockCaseContext.husbandName,
+        husbandName: mockCaseContext.husband.shortName,
         isOpen: true,
         onClose: vi.fn(),
         onNavigateToGrid: vi.fn(),
@@ -168,7 +183,7 @@ describe('US-008: Photos Gallery & Media Forensics App Module', () => {
     );
 
     // Formatted Vietnamese date and time
-    expect(html).toContain('Lúc 21:30 Thứ Năm, ngày 13 tháng 10, 2026');
+    expect(html).toContain('Lúc 21:30 Thứ Ba, ngày 13 tháng 10, 2026');
     expect(html).not.toContain('Điều chỉnh');
 
     // Original filename

@@ -15,6 +15,8 @@ import type { CaseConfig } from '../shared/contracts/case-schema';
 import type { GameStateRepository, ActiveSessionState, PlayerProgress } from '../features/session';
 import { MessagingEvidenceSheet } from '../apps/internet-messaging/components/MessagingEvidenceSheet';
 import { ContactAvatar } from '../shared/ui/ContactAvatar';
+import { husbandFixture } from './helpers/husbandFixture';
+import '../data/cases/husband_01/level_01'; // registers contact photo names
 
 describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
   const mockEvidenceItem: UniversalEvidenceItem = {
@@ -24,8 +26,8 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     suspectToTag: 'Anh Tuấn Thợ Điện',
     source: {
       caseId: 'case_01',
-      recordId: 'thread_tuan_m4',
-      conversationId: 'thread_tuan',
+      recordId: 'thread_004_m4',
+      conversationId: 'thread_004',
       title: 'Anh Tuấn Thợ Điện',
       snippet: 'Tối nay 20h48 anh qua kiểm tra đường điện cho em nhé!',
       eventDate: '15/10',
@@ -55,8 +57,9 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     // Evidence Quotation Block
     expect(html).toContain('Tối nay 20h48 anh qua kiểm tra đường điện cho em nhé!');
 
-    // Overlay width
-    expect(html).toContain('max-w-[340px]');
+    // Overlay width & Game Design System surface
+    expect(html).toContain('max-w-[342px]');
+    expect(html).toContain('bg-game-dossier');
 
     // Primary and Secondary Buttons
     expect(html).toContain('Ghim');
@@ -65,7 +68,7 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     expect(html).not.toContain('shadow-rose-500/25');
   });
 
-  it('AC 4: UniversalEvidenceModal renders centered over blurred, dimmed backdrop (bg-black/60 backdrop-blur-md)', () => {
+  it('AC 4: UniversalEvidenceModal renders centered over clean dimmed backdrop (bg-black/45) with Game Design System card', () => {
     const html = renderToStaticMarkup(
       <UniversalEvidenceModal
         isOpen={true}
@@ -75,8 +78,9 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
       />,
     );
 
-    expect(html).toContain('bg-black/60');
-    expect(html).toContain('backdrop-blur-md');
+    expect(html).toContain('bg-black/45');
+    expect(html).toContain('bg-game-dossier');
+    expect(html).not.toContain('backdrop-blur');
   });
 
   it('shows structured event time in the shared subtitle without changing narrative text', () => {
@@ -104,7 +108,7 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     const html = renderToStaticMarkup(<UniversalEvidenceModal isOpen item={{
       title: 'Tin nhắn', snippet: 'Nội dung', visibleAlias: 'Anh Tuấn Thợ Điện', suspectToTag: 'Tên khác',
     }} onPinEvidence={vi.fn()} onClose={vi.fn()} />);
-    expect(html).toContain(renderToStaticMarkup(<ContactAvatar name="Anh Tuấn Thợ Điện" size={44} />));
+    expect(html).toContain(renderToStaticMarkup(<ContactAvatar name="Anh Tuấn Thợ Điện" size={40} />));
   });
 
   it.each(['transaction', 'order', 'note', 'photo', 'search', 'notification', 'generic'] as const)(
@@ -188,8 +192,8 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     // Tag first message
     const tag1 = tagSuspect(suspects, 'Anh Tuấn Thợ Điện', 'internet-messaging', 1000, {
       caseId: 'case_01',
-      recordId: 'thread_tuan_m1',
-      conversationId: 'thread_tuan',
+      recordId: 'thread_004_m1',
+      conversationId: 'thread_004',
       title: 'Anh Tuấn Thợ Điện',
       snippet: 'Tối nay 20h48 anh qua kiểm tra đường điện cho em nhé!',
       eventDate: '15/10',
@@ -202,8 +206,8 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     // Tag second message in the same conversation
     const tag2 = tagSuspect(tag1.suspects, 'Anh Tuấn Thợ Điện', 'internet-messaging', 2000, {
       caseId: 'case_01',
-      recordId: 'thread_tuan_m2',
-      conversationId: 'thread_tuan',
+      recordId: 'thread_004_m2',
+      conversationId: 'thread_004',
       title: 'Anh Tuấn Thợ Điện',
       snippet: 'Xong việc nhớ gọi lại cho em số này...',
       eventDate: '15/10',
@@ -224,11 +228,46 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     expect(bullet2).toBe('• 15/10 · 21:05: "Xong việc nhớ gọi lại cho em số này..."');
   });
 
+  it('Group-chat messages pinned by message id fold into one thread card with their sender kept', () => {
+    const pin = (id: string, snippet: string, sender: string, t: number, prev: TaggedSuspect[]) =>
+      tagSuspect(prev, 'Technosoft - Toàn công ty', 'internet-messaging', t, {
+        caseId: 'case_01', recordId: id, conversationId: 'thread_012', kind: 'message',
+        title: 'Technosoft - Toàn công ty', snippet, sender,
+      });
+    const first = pin('msg_012_0001', 'Nguyễn Thị Thu Hương - Marketing Executive', 'HR', 1, []);
+    const second = pin('msg_012_0004', 'Team MKT nhờ cả nhà share...', 'Khoa BE', 2, first.suspects);
+    expect(second.suspects).toHaveLength(1);
+    expect(second.suspects[0].conversationId).toBe('thread_012');
+    expect(second.suspects[0].messages?.map(m => [m.recordId, m.sender])).toEqual([
+      ['msg_012_0001', 'HR'], ['msg_012_0004', 'Khoa BE'],
+    ]);
+    // Re-pinning the same message adds nothing.
+    expect(pin('msg_012_0001', 'Nguyễn Thị Thu Hương - Marketing Executive', 'HR', 3, second.suspects).added).toBe(false);
+  });
+
+  it('Khoa BE gets an ordinary landscape photo like other contacts, never the real person\'s portrait', () => {
+    const alias = renderToStaticMarkup(<ContactAvatar name="Khoa BE" size={44} />);
+    const portrait = renderToStaticMarkup(<ContactAvatar name="Nguyễn Thị Thu Hương" size={44} />);
+    const landscape = renderToStaticMarkup(<ContactAvatar name="Đức Nghĩa" avatarIndex={12} size={44} />);
+    expect(alias).toContain('background-image');
+    expect(alias).toBe(landscape);
+    expect(alias).not.toBe(portrait);
+  });
+
+  it('a name without an assigned photo gets an initial, not another persona\'s photo', () => {
+    const unknown = renderToStaticMarkup(<ContactAvatar name="Bách" size={44} />);
+    expect(unknown).not.toContain('background-image');
+    expect(unknown).toContain('>B<');
+    expect(renderToStaticMarkup(<ContactAvatar name="Bách Chut" size={44} />)).not.toBe(renderToStaticMarkup(<ContactAvatar name="Mai Lễ Tân" size={44} />));
+    expect(renderToStaticMarkup(<ContactAvatar name="Nguyễn Thị Thu Hương" size={44} />)).toContain('background-image');
+    expect(renderToStaticMarkup(<ContactAvatar name="Anh Tuấn Thợ Điện" size={44} />)).toContain('background-image');
+  });
+
   it('AC 7: Tagging evidence triggers a 2-second confirmation toast in Dynamic Island area', () => {
     let sessionState: ActiveSessionState | null = null;
     let progressState: PlayerProgress = {
       schemaVersion: 1,
-      unlockedHusbandId: 'husband_hoang',
+      unlockedHusbandId: 'husband_01',
       unlockedLevel: 1,
       bestStarRatings: {},
       earnedWifeTitles: [],
@@ -245,13 +284,13 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
 
     const mockCase: CaseConfig = {
       caseId: 'case_01',
-      husbandId: 'husband_hoang',
-      husbandName: 'Hoàng',
+      husbandId: 'husband_01',
+      husband: husbandFixture,
       levelNumber: 1,
       allowedStrikes: 5,
       groundTruth: {
         verdict: 'cheating',
-        culpritSuspectId: 'suspect_huong',
+        culpritSuspectId: 'suspect_01',
         narrativeRoast: 'Roast',
       },
       suspectPool: [],

@@ -6,6 +6,7 @@ import { CommsApp } from './CommsApp';
 import { MessagesApp } from './MessagesApp';
 import type { VirtualAppProps } from '../../shared/contracts/app-contracts';
 import type { UniversalEvidenceItem } from '../../shared/contracts/evidence';
+import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
 vi.mock('../../features/investigation', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../features/investigation')>(),
@@ -22,7 +23,7 @@ const payload = {
   ] }],
 };
 function props(appsData: Record<string, unknown>): VirtualAppProps {
-  return { caseData: { caseId: 'case', husbandName: '', levelNumber: 1, suspectPool: [], lockChallenges: [], appsData },
+  return { caseData: { caseId: 'case', husband: husbandFixture, levelNumber: 1, suspectPool: [], lockChallenges: [], appsData },
     onReturnHome: vi.fn(), onTagSuspect: vi.fn(), unlockedChallenges: new Set() };
 }
 
@@ -60,6 +61,13 @@ describe('Phone and Messages contracts', () => {
     expect(searchThreads(data.threads, '  ĐẶT PHÒNG ')).toHaveLength(1);
     expect(searchThreads(data.threads, 'missing')).toHaveLength(0);
   });
+  it('allows a saved contact with no SMS thread (blank history)', () => {
+    const blank = { ...payload, threads: [] };
+    const data = readAppData(blank);
+    expect(data.contacts).toHaveLength(1);
+    expect(matchThread(data.contacts[0], data.threads)).toBeUndefined();
+    expect(() => renderToStaticMarkup(createElement(CommsApp, props({ phone: blank })))).not.toThrow();
+  });
   it('handles malformed optional payloads without throwing', () => {
     expect(readAppData(null)).toEqual({ calls: [], contacts: [], threads: [] });
     expect(readAppData({ calls: [null, 3], threads: 'invalid' }).calls).toEqual([]);
@@ -74,12 +82,36 @@ describe('Phone and Messages contracts', () => {
     expect(html).not.toContain('Ghim');
     expect(html).not.toContain('Yêu thích');
   });
-  it('opens the requested thread with reaction and draft inspection but no composer', () => {
+  it('opens the requested thread with reaction, draft inspection, and read-only composer over a mounted inbox', () => {
     const html = renderToStaticMarkup(createElement(MessagesApp, { ...props({ messages: payload }), initialThreadId: 'thread' }));
-    expect(html).toContain('Xác nhận đặt phòng');
-    expect(html).toContain('Xem thời gian phản ứng');
-    expect(html).toContain('Xem bản nháp hẹn giờ đã hủy');
-    expect(html).not.toContain('<input');
+    const detailIdx = html.indexOf('data-detail-layer');
+    expect(detailIdx).toBeGreaterThan(0);
+    const baseHtml = html.slice(0, detailIdx);
+    const detailHtml = html.slice(detailIdx);
+    expect(baseHtml).toContain('inert=""');
+    expect(detailHtml).toContain('Xác nhận đặt phòng');
+    expect(detailHtml).toContain('Xem thời gian phản ứng');
+    expect(detailHtml).toContain('Xem bản nháp hẹn giờ đã hủy');
+    expect(detailHtml).toContain('Khung soạn tin nhắn');
+    expect(detailHtml).not.toContain('<input');
     expect(html).not.toContain('Ghim');
+  });
+  it('exposes combined phone and note evidence payloads on contacts without revealing notes on the list or adding pin hints', () => {
+    const data = readAppData(payload);
+    expect(data.contacts[0].phone).toBe('0123');
+    expect(data.contacts[0].notes).toBe('Ghi chú màn chơi');
+    const html = renderToStaticMarkup(createElement(CommsApp, props({ phone: { ...payload, calls: [] } })));
+    expect(html).not.toContain('Ghim');
+    expect(html).not.toContain('Nhấn giữ để lưu');
+    expect(html).not.toContain('<small class="phone-contact-preview">0123 · Ghi chú màn chơi</small>');
+  });
+  it('renders clickable avatar preview triggers for contacts with photo avatars', () => {
+    const withAvatar = {
+      ...payload,
+      calls: [{ ...payload.calls[0], avatarIndex: 15 }],
+      contacts: [{ ...payload.contacts[0], avatarIndex: 15 }],
+    };
+    const html = renderToStaticMarkup(createElement(CommsApp, props({ phone: withAvatar })));
+    expect(html).toContain('data-avatar-preview-trigger="Liên hệ"');
   });
 });

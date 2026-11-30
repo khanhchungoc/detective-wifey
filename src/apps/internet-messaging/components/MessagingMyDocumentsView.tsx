@@ -8,25 +8,31 @@ import { StoryEvidenceTarget } from '../../../features/investigation';
 
 interface MessagingMyDocumentsViewProps {
   documents: MessagingCloudDocument[];
+  husbandFullName?: string;
   onBack: () => void;
   onTagSuspect: (suspectName: string) => void;
+  onSwipeProgress?: (progress: number, displacement: number) => void;
+  onSwipeEnd?: (committed: boolean) => void;
 }
 
 type CategoryTab = 'all' | 'photos' | 'files' | 'links' | 'notes' | 'collections';
 
 export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> = ({
   documents,
+  husbandFullName,
   onBack,
   onTagSuspect,
+  onSwipeProgress,
+  onSwipeEnd,
 }) => {
-  const [activeCategory, setActiveCategory] = useMotionState<CategoryTab>('all', 'fade');
+  const [activeCategory, setActiveCategory] = useState<CategoryTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showSearch, setShowSearch] = useMotionState(false, 'fade');
+  const [showSearch, setShowSearch] = useState(false);
   const [likedDocIds, setLikedDocIds] = useState<Record<string, boolean>>({});
   const [evidenceSheetDoc, setEvidenceSheetDoc] = useMotionState<MessagingCloudDocument | null>(null, 'sheet');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const swipeHandlers = useSwipeBack({ onBack });
+  const swipeHandlers = useSwipeBack({ onBack, onSwipeProgress, onSwipeEnd });
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -95,7 +101,8 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
     <div
       {...swipeHandlers}
       data-detail-layer
-      className="absolute inset-0 z-20 flex flex-col h-full w-full bg-[#E5ECEF] text-[#0F172A] select-none font-sans overflow-hidden shadow-2xl"
+      style={{ touchAction: 'pan-y', backfaceVisibility: 'hidden' }}
+      className="absolute inset-0 z-20 flex flex-col h-full w-full bg-[#E5ECEF] text-[#0F172A] select-none font-sans overflow-hidden shadow-2xl transform-gpu will-change-transform"
     >
       {/* 1. Header (Electric Blue #0088FF) */}
       <header className="h-14 bg-[#0088FF] text-white flex items-center justify-between px-2 shrink-0 shadow-xs z-10">
@@ -157,7 +164,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-slate-600"
+              className="w-11 h-11 flex items-center justify-center text-[#52525B] hover:text-slate-800"
               aria-label="Xoá tìm kiếm"
             >
               <IoClose className="w-4 h-4" />
@@ -193,7 +200,6 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
           }`}
         >
           <span>Ảnh</span>
-          <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
         </button>
 
         <button
@@ -301,7 +307,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                 ? 'Chưa có liên kết web nào được lưu vào Cloud'
                 : 'Không tìm thấy tài liệu phù hợp'}
             </p>
-            <p className="text-ios-footnote text-slate-400">
+            <p className="text-ios-footnote text-[#64748B]">
               Các tài liệu và tin nhắn bí mật sẽ hiển thị tại đây
             </p>
           </div>
@@ -311,7 +317,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
             <div key={dateLabel} className="space-y-3">
               {/* Date separator pill */}
               <div className="flex justify-center my-2">
-                <span className="px-3 py-0.5 rounded-full bg-slate-400/60 text-white text-ios-caption-2 font-medium shadow-xs">
+                <span className="px-3 py-0.5 rounded-full bg-slate-700/90 text-white text-ios-caption-2 font-medium shadow-xs">
                   {dateLabel}
                 </span>
               </div>
@@ -377,11 +383,13 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                                 <div className="text-ios-subheadline font-extrabold text-rose-600 font-sans">
                                   5.000.000 VNĐ
                                 </div>
-                                <div className="text-ios-caption-2 text-slate-500">
-                                  Người nộp: Nguyễn Huy Hoàng
-                                </div>
+                                {husbandFullName && (
+                                  <div className="text-ios-caption-2 text-slate-500">
+                                    Người nộp: {husbandFullName}
+                                  </div>
+                                )}
                               </div>
-                              <div className="text-ios-caption-2 text-slate-400 flex justify-between">
+                              <div className="text-ios-caption-2 text-[#52525B] flex justify-between">
                                 <span>Ban Quản Lý Toà Nhà</span>
                                 <span>P.402 Chùa Láng</span>
                               </div>
@@ -409,14 +417,14 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
 
                       {/* Photo Bottom Bar: Timestamp and Heart Reaction */}
                       <div className="flex items-center gap-2 pl-1">
-                        <span className="px-2 py-0.5 rounded-full bg-slate-400/50 text-white text-ios-caption-2 font-medium">
+                        <span className="px-2 py-0.5 rounded-full bg-slate-700/90 text-white text-ios-caption-2 font-medium">
                           {doc.time || '10:46'}
                         </span>
                         <button
                           type="button"
                           onClick={(e) => toggleHeart(doc.id, e)}
-                          className={`w-7 h-7 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center transition-all active:scale-90 ${
-                            isHearted ? 'text-rose-500 fill-rose-500' : 'text-slate-400 hover:text-slate-600'
+                          className={`w-11 h-11 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center transition-all active:scale-90 ${
+                            isHearted ? 'text-rose-600 fill-rose-600' : 'text-[#52525B] hover:text-slate-800'
                           }`}
                           aria-label="Thích"
                         >
@@ -471,7 +479,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                           </div>
 
                           {/* Timestamp */}
-                          <div className="text-ios-caption-1 text-slate-400 text-right mt-1 font-medium">
+                          <div className="text-ios-caption-1 text-[#52525B] text-right mt-1 font-medium">
                             {doc.time || '16:17'}
                           </div>
                         </div>

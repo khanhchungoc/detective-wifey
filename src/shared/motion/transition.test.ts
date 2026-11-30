@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { appTransition, handoffSwipe, launcherFlight, navigationMotion, transition } from './transition';
+import { appTransition, handoffLift, handoffSwipe, launcherFlight, navigationMotion, transition } from './transition';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -33,6 +33,55 @@ describe('motion navigation safety', () => {
     expect(Number(properties.get('--app-scale-y'))).toBeCloseTo(60 / 844);
     expect(properties.get('--app-origin-x')).toBe('12.82%');
     expect(properties.get('--app-origin-y')).toBe('24.88%');
+    expect(properties.get('--app-close-dx')).toBe('-145px');
+    expect(properties.get('--app-close-dy')).toBe('-212px');
+    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo(60 / 390);
+    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo(60 / 844);
+    expect(properties.get('--icon-close-start-dx')).toBe('145px');
+    expect(properties.get('--icon-close-start-dy')).toBe('212px');
+    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(390 / 60);
+    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(844 / 60);
+    expect(properties.has('--app-x0')).toBe(false);
+    expect(properties.has('--icon-x0')).toBe(false);
+    commit();
+    finish();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(properties.has('--app-close-dx')).toBe(false);
+    expect(properties.has('--icon-close-sx')).toBe(false);
+  });
+
+  it('computes lift-compensated relative close variables so lifted card and icon stay locked', async () => {
+    const properties = new Map<string, string>();
+    const bounds = { x: 0, y: 56, width: 390, height: 844 };
+    const icon = { getBoundingClientRect: () => ({ x: 120, y: 780, width: 60, height: 60 }) };
+    let commit = () => {};
+    let finish = () => {};
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal('document', {
+      documentElement: { dataset: {}, style: {
+        setProperty: (name: string, value: string) => properties.set(name, value),
+        removeProperty: (name: string) => properties.delete(name),
+      } },
+      querySelector: (selector: string) => selector === '[data-app-transition-bounds]' ? { getBoundingClientRect: () => bounds } : null,
+      querySelectorAll: (selector: string) => selector === '[data-launch-app]'
+        ? [{ dataset: { launchApp: 'internet-messaging' }, querySelector: () => icon }] : [],
+      startViewTransition: (callback: () => void) => {
+        commit = callback;
+        return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
+      },
+    });
+    handoffLift({ x: 10, y: -120, scale: 0.75 }, vi.fn(), () => appTransition('close', 'internet-messaging', () => {}));
+    await Promise.resolve();
+    // dx = (120 + 30) - (0 + 195) = -45, dy = (780 + 30) - (56 + 422) = 332
+    expect(Number.parseFloat(properties.get('--app-close-dx') ?? '')).toBeCloseTo((-45 - 10) / 0.75);
+    expect(Number.parseFloat(properties.get('--app-close-dy') ?? '')).toBeCloseTo((332 - -120) / 0.75);
+    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo((60 / 390) / 0.75);
+    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo((60 / 844) / 0.75);
+    expect(Number.parseFloat(properties.get('--icon-close-start-dx') ?? '')).toBeCloseTo(10 - -45);
+    expect(Number.parseFloat(properties.get('--icon-close-start-dy') ?? '')).toBeCloseTo(-120 - 332);
+    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(0.75 / (60 / 390));
+    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(0.75 / (60 / 844));
     commit();
     finish();
     await Promise.resolve();
@@ -167,6 +216,41 @@ describe('motion navigation safety', () => {
     await Promise.resolve();
   });
 
+  it('keeps a swipe-home lift in the capture, replays its pose as sling variables, then restores', async () => {
+    let commit = () => {};
+    let finish = () => {};
+    const vars = new Map<string, string>();
+    const dataset: Record<string, string> = {};
+    const style = { setProperty: (k: string, v: string) => vars.set(k, v), removeProperty: (k: string) => vars.delete(k) };
+    const restore = vi.fn();
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal('document', { documentElement: { dataset, style }, startViewTransition: (callback: () => void) => {
+      expect(restore).not.toHaveBeenCalled();
+      expect(vars.get('--lift-tx')).toBe('12px');
+      expect(vars.get('--lift-ty')).toBe('-140px');
+      expect(vars.get('--lift-scale')).toBe('0.8');
+      expect(dataset.lift).toBe('');
+      commit = callback;
+      return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
+    } });
+    handoffLift({ x: 12, y: -140, scale: 0.8 }, restore, () => transition('close', () => {}));
+    await Promise.resolve();
+    expect(restore).not.toHaveBeenCalled();
+    commit();
+    expect(restore).toHaveBeenCalledOnce();
+    finish();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(vars.has('--lift-tx')).toBe(false);
+    expect(dataset.lift).toBeUndefined();
+  });
+
+  it('restores a lift immediately when navigation starts no transition', () => {
+    const restore = vi.fn();
+    handoffLift({ x: 0, y: -60, scale: 0.9 }, restore, () => {});
+    expect(restore).toHaveBeenCalledOnce();
+  });
+
   it('captures only app content for a fade and restores names after capture', async () => {
     const oldRegion = { style: { viewTransitionName: '' } };
     const newRegion = { style: { viewTransitionName: '' } };
@@ -249,5 +333,46 @@ describe('motion navigation safety', () => {
     expect(update).toHaveBeenCalledOnce();
     expect(region.style.viewTransitionName).toBe('');
     expect(root.dataset.motion).toBeUndefined();
+  });
+
+  it('mounts a detached phone-app-icon ghost during close commit and removes it on cleanup', async () => {
+    const bounds = { x: 0, y: 0, width: 390, height: 844 };
+    const cloneStyle: Record<string, string> = {};
+    const remove = vi.fn();
+    const appendChild = vi.fn();
+    const clone = { style: cloneStyle, remove };
+    const icon = {
+      getBoundingClientRect: () => ({ left: 20, top: 180, x: 20, y: 180, width: 60, height: 60 }),
+      cloneNode: () => clone,
+    };
+    const root = {
+      dataset: {} as Record<string, string>,
+      style: { setProperty: vi.fn(), removeProperty: vi.fn() },
+    };
+    let commit = () => {};
+    let finish = () => {};
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+    vi.stubGlobal('document', {
+      documentElement: root,
+      body: { appendChild },
+      querySelector: (selector: string) => selector === '[data-app-transition-bounds]' ? { getBoundingClientRect: () => bounds } : null,
+      querySelectorAll: (selector: string) => selector === '[data-launch-app]'
+        ? [{ dataset: { launchApp: 'banking' }, querySelector: () => icon }] : [],
+      startViewTransition: (callback: () => void) => {
+        commit = callback;
+        return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
+      },
+    });
+    appTransition('close', 'banking', () => {});
+    await Promise.resolve();
+    expect(appendChild).not.toHaveBeenCalled();
+    commit();
+    expect(appendChild).toHaveBeenCalledWith(clone);
+    expect(cloneStyle.viewTransitionName).toBe('phone-app-icon');
+    expect(cloneStyle.left).toBe('20px');
+    expect(cloneStyle.top).toBe('180px');
+    finish();
+    await Promise.resolve();
+    expect(remove).toHaveBeenCalledOnce();
   });
 });

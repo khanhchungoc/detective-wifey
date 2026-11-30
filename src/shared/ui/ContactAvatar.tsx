@@ -1,56 +1,33 @@
-import type { CSSProperties } from 'react';
+import { useId, type CSSProperties } from 'react';
 import {
   IoBusinessOutline,
   IoFlowerOutline,
   IoPeopleOutline,
   IoStorefrontOutline,
 } from 'react-icons/io5';
-import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.jpg';
-import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.jpg';
-
-const AVATAR_PROFILES: Array<{ index: number; names: string[] }> = [
-  { index: 0, names: ['Anh Tuấn Thợ Điện'] }, // Anonymous electrician tools preserve the alias mystery.
-  { index: 1, names: ['Lan Anh Kế Toán'] }, // Ordinary workplace group photo.
-  { index: 2, names: ['Thảo PT California', 'Thảo PT Gym'] }, // Full-body gym mirror photo.
-  { index: 3, names: ['Bé Ngọc KTX'] }, // Anime student avatar.
-  { index: 4, names: ['Mai Lễ Tân'] }, // Casual side-angle lobby selfie.
-  { index: 5, names: ['Mẹ Ở Quê', 'Mẹ'] }, // Her garden and vegetables.
-  { index: 6, names: ['Vợ'] }, // Candid adult couple photo.
-  { index: 7, names: ['Tuấn Đụt'] }, // Amateur football team photo from a distance.
-  { index: 8, names: ['Nam Dev'] }, // Cat photo beside a laptop.
-  { index: 9, names: ['Bách Dev'] }, // Anime developer avatar.
-  { index: 10, names: ['Anh Bách QLDA - Ban Quản Lý Toà Nhà'] }, // Distant team gathering photo.
-  { index: 11, names: ['Bác Bảo Vệ Chung Cư'] }, // Everyday security-booth photo.
-  { index: 12, names: ['Đức Nghĩa'] }, // Landscape photo.
-  { index: 13, names: ['Bé Mèo Dễ Thương'] }, // Cat profile photo.
-  { index: 14, names: ['Bé Trang SV (0904***888)', 'Bé Trang SV'] }, // Off-center cafe selfie.
-  { index: 15, names: ['Nguyễn Thị Thu Hương', 'Thu Hương', 'Nguyễn Thị Thu Hương · Marketing', 'Thu Huong'] }, // Marketing specialist persona.
-];
-
-const normalize = (name: string) =>
-  name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLocaleLowerCase('vi')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-const avatarIndexByName = new Map<string, number>();
-for (const profile of AVATAR_PROFILES) {
-  for (const name of profile.names) avatarIndexByName.set(normalize(name), profile.index);
-}
+import contactAvatarCommunitySheet from '../assets/contact-avatar-community-sheet.webp';
+import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
+import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
+import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
 
 const groupNames = new Set([
   'Alpha Team BA & Dev',
   'Team Dev Technosoft',
   'Gia Đình Ngoại',
   'Cư dân tầng 8',
+  'Cư dân tầng 12 CT2',
+  'Technosoft - Toàn công ty',
 ]);
 
 const flowerShopNames = new Set(['Tiệm Hoa Tươi Mimosa']);
-const propertyOfficeNames = new Set(['Ban Quản Lý']);
+const propertyOfficeNames = new Set([
+  'Ban Quản Lý',
+  'BQL CT2 An Bình',
+  'Anh Bách QLDA - Ban Quản Lý Toà Nhà',
+  'Bác Bảo Vệ Chung Cư',
+]);
 const serviceNames = new Set([
+  'California Fitness',
   'Chăm sóc thuê bao',
   'EVN_HANOI',
   'Giao Hàng',
@@ -62,6 +39,7 @@ const serviceNames = new Set([
   'Shipper Mua sắm (0971***333)',
   'SPX_EXPRESS',
   'Thông tin gói cước',
+  'Tổng đài nhà mạng',
   'VIETCOMBANK',
   'VIETTEL_QC',
   'Viettel CSKH',
@@ -73,62 +51,122 @@ for (const names of [groupNames, flowerShopNames, propertyOfficeNames, serviceNa
   normalized.forEach((name) => names.add(name));
 }
 
-function hashName(name: string) {
-  let hash = 0;
-  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return hash;
+export type ResolvedContactAvatar =
+  | { kind: 'photo'; src: string }
+  | { kind: 'sprite'; src: string; column: number; row: number; index: number }
+  | { kind: 'icon'; icon: 'group' | 'flower' | 'property' | 'service' }
+  | { kind: 'initial'; initial: string };
+
+export function resolveContactAvatar(
+  name: string,
+  avatarIndex?: number,
+  isGroup = false,
+): ResolvedContactAvatar {
+  const normalizedName = normalize(name);
+
+  if (normalizedName === normalize('Lớp Mầm Non Tuổi Thơ')) {
+    return { kind: 'photo', src: kindergartenChildAvatar };
+  }
+
+  if (isGroup || groupNames.has(normalizedName)) {
+    return { kind: 'icon', icon: 'group' };
+  }
+
+  if (flowerShopNames.has(normalizedName)) {
+    return { kind: 'icon', icon: 'flower' };
+  }
+
+  if (propertyOfficeNames.has(normalizedName)) {
+    return { kind: 'icon', icon: 'property' };
+  }
+
+  if (serviceNames.has(normalizedName)) {
+    return { kind: 'icon', icon: 'service' };
+  }
+
+  const index = avatarIndex ?? avatarIndexForName(name);
+  if (index === undefined) {
+    return { kind: 'initial', initial: name.trim().charAt(0).toLocaleUpperCase('vi') };
+  }
+
+  const sheet = index >= 16 ? contactAvatarCommunitySheet : contactAvatarSheet;
+  const slot = index >= 16 ? index - 16 : index;
+  return {
+    kind: 'sprite',
+    src: sheet,
+    column: slot % 4,
+    row: Math.floor(slot / 4),
+    index,
+  };
+}
+
+export function hasContactAvatarPhoto(
+  name: string,
+  avatarIndex?: number,
+  isGroup = false,
+): boolean {
+  const resolved = resolveContactAvatar(name, avatarIndex, isGroup);
+  return resolved.kind === 'photo' || resolved.kind === 'sprite';
+}
+
+export interface AvatarPreviewTarget {
+  name: string;
+  avatarIndex?: number;
+  isGroup?: boolean;
+  originElement?: HTMLElement | null;
 }
 
 type ContactAvatarProps = {
   name: string;
+  /** Photo slot in the avatar sheet. Falls back to the name directory for name-only callers. */
+  avatarIndex?: number;
+  /** From data (thread.isGroup); shows the group icon whatever the group is named. */
+  isGroup?: boolean;
   size?: number;
   shape?: 'circle' | 'square';
   fluid?: boolean;
   className?: string;
 };
 
-export function ContactAvatar({ name, size = 44, shape = 'circle', fluid = false, className = '' }: ContactAvatarProps) {
-  const normalizedName = normalize(name);
+export function ContactAvatar({ name, avatarIndex, isGroup = false, size = 44, shape = 'circle', fluid = false, className = '' }: ContactAvatarProps) {
+  const resolved = resolveContactAvatar(name, avatarIndex, isGroup);
   const dimensions: CSSProperties = fluid ? { width: '100%', height: '100%' } : { width: size, height: size, flexShrink: 0 };
   const displayClass = fluid ? 'flex' : 'inline-flex';
   const radiusClass = shape === 'square' ? 'rounded-[1px]' : 'rounded-full';
   const classes = `${displayClass} items-center justify-center overflow-hidden ${radiusClass} border border-black/5 ${className}`;
 
-  if (normalizedName === normalize('Lớp Mầm Non Tuổi Thơ')) {
+  if (resolved.kind === 'photo') {
     return (
       <span
         aria-hidden="true"
         className={classes}
-        style={{ ...dimensions, backgroundImage: `url(${kindergartenChildAvatar})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+        style={{ ...dimensions, backgroundImage: `url(${resolved.src})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
       />
     );
   }
 
-  if (groupNames.has(normalizedName)) {
-    return (
-      <span aria-hidden="true" className={`${classes} bg-[#EAF2FF] text-[#2563EB]`} style={dimensions}>
-        <IoPeopleOutline className="h-[48%] w-[48%]" />
-      </span>
-    );
-  }
-
-  if (flowerShopNames.has(normalizedName)) {
-    return (
-      <span aria-hidden="true" className={`${classes} bg-[#FCEFF5] text-[#C44779]`} style={dimensions}>
-        <IoFlowerOutline className="h-[48%] w-[48%]" />
-      </span>
-    );
-  }
-
-  if (propertyOfficeNames.has(normalizedName)) {
-    return (
-      <span aria-hidden="true" className={`${classes} bg-[#EDF2F7] text-[#526477]`} style={dimensions}>
-        <IoBusinessOutline className="h-[48%] w-[48%]" />
-      </span>
-    );
-  }
-
-  if (serviceNames.has(normalizedName)) {
+  if (resolved.kind === 'icon') {
+    if (resolved.icon === 'group') {
+      return (
+        <span aria-hidden="true" className={`${classes} bg-[#EAF2FF] text-[#2563EB]`} style={dimensions}>
+          <IoPeopleOutline className="h-[48%] w-[48%]" />
+        </span>
+      );
+    }
+    if (resolved.icon === 'flower') {
+      return (
+        <span aria-hidden="true" className={`${classes} bg-[#FCEFF5] text-[#C44779]`} style={dimensions}>
+          <IoFlowerOutline className="h-[48%] w-[48%]" />
+        </span>
+      );
+    }
+    if (resolved.icon === 'property') {
+      return (
+        <span aria-hidden="true" className={`${classes} bg-[#EDF2F7] text-[#526477]`} style={dimensions}>
+          <IoBusinessOutline className="h-[48%] w-[48%]" />
+        </span>
+      );
+    }
     return (
       <span aria-hidden="true" className={`${classes} bg-[#FFF4E5] text-[#A35B12]`} style={dimensions}>
         <IoStorefrontOutline className="h-[48%] w-[48%]" />
@@ -136,17 +174,143 @@ export function ContactAvatar({ name, size = 44, shape = 'circle', fluid = false
     );
   }
 
-  const index = avatarIndexByName.get(normalizedName) ?? hashName(normalizedName || 'unknown') % 16;
-  const column = index % 4;
-  const row = Math.floor(index / 4);
+  // Names without an assigned photo get an initial: borrowing another persona's photo would
+  // show the wrong person (e.g. a colleague wearing the receptionist's face).
+  if (resolved.kind === 'initial') {
+    return (
+      <span aria-hidden="true" className={`${classes} bg-[#D1D5DB] font-semibold text-[#4B5563]`} style={{ ...dimensions, fontSize: fluid ? undefined : size * 0.42 }}>
+        {resolved.initial}
+      </span>
+    );
+  }
+
   const style: CSSProperties = {
     ...dimensions,
     backgroundColor: '#E5E5EA',
-    backgroundImage: `url(${contactAvatarSheet})`,
+    backgroundImage: `url(${resolved.src})`,
     backgroundRepeat: 'no-repeat',
     backgroundSize: '400% 400%',
-    backgroundPosition: `${(column / 3) * 100}% ${(row / 3) * 100}%`,
+    backgroundPosition: `${(resolved.column / 3) * 100}% ${(resolved.row / 3) * 100}%`,
   };
 
   return <span aria-hidden="true" className={classes} style={style} />;
+}
+
+interface ContactAvatarPhotoPreviewProps {
+  name: string;
+  avatarIndex?: number;
+  isGroup?: boolean;
+  className?: string;
+}
+
+/** High-resolution aspect-preserving portrait renderer for FullscreenImageViewer. */
+export function ContactAvatarPhotoPreview({
+  name,
+  avatarIndex,
+  isGroup = false,
+  className = '',
+}: ContactAvatarPhotoPreviewProps) {
+  const clipId = useId();
+  const resolved = resolveContactAvatar(name, avatarIndex, isGroup);
+
+  if (resolved.kind === 'photo') {
+    return (
+      <div className={`relative flex items-center justify-center overflow-hidden bg-transparent ${className}`}>
+        <img
+          src={resolved.src}
+          alt={name}
+          draggable={false}
+          className="w-full h-full object-contain select-none"
+        />
+      </div>
+    );
+  }
+
+  if (resolved.kind === 'sprite') {
+    const tileSize = 300;
+    return (
+      <div className={`relative flex items-center justify-center overflow-hidden bg-transparent ${className}`}>
+        <svg
+          viewBox={`0 0 ${tileSize} ${tileSize}`}
+          preserveAspectRatio="xMidYMid meet"
+          className="w-full h-full max-w-full max-h-full pointer-events-none"
+          role="img"
+          aria-label={name}
+        >
+          <defs>
+            <clipPath id={clipId}>
+              <rect x="0" y="0" width={tileSize} height={tileSize} />
+            </clipPath>
+          </defs>
+          <image
+            href={resolved.src}
+            xlinkHref={resolved.src}
+            x={-resolved.column * tileSize}
+            y={-resolved.row * tileSize}
+            width={tileSize * 4}
+            height={tileSize * 4}
+            preserveAspectRatio="none"
+            clipPath={`url(#${clipId})`}
+          />
+        </svg>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+interface ContactAvatarButtonProps extends ContactAvatarProps {
+  onPreview?: (target: AvatarPreviewTarget) => void;
+  buttonClassName?: string;
+}
+
+/** Renders a >=44x44px clickable button around ContactAvatar when the contact has a real photo. */
+export function ContactAvatarButton({
+  name,
+  avatarIndex,
+  isGroup = false,
+  size = 44,
+  shape = 'circle',
+  fluid = false,
+  className = '',
+  onPreview,
+  buttonClassName = '',
+}: ContactAvatarButtonProps) {
+  const canPreview = Boolean(onPreview) && hasContactAvatarPhoto(name, avatarIndex, isGroup);
+  const avatar = (
+    <ContactAvatar
+      name={name}
+      avatarIndex={avatarIndex}
+      isGroup={isGroup}
+      size={size}
+      shape={shape}
+      fluid={fluid}
+      className={className}
+    />
+  );
+
+  if (!canPreview || !onPreview) {
+    return avatar;
+  }
+
+  return (
+    <button
+      type="button"
+      data-avatar-preview-trigger={name}
+      aria-label={`Xem ảnh đại diện ${name}`}
+      onClick={(event) => {
+        event.stopPropagation();
+        onPreview({ name, avatarIndex, isGroup, originElement: event.currentTarget });
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.stopPropagation();
+        }
+      }}
+      className={`inline-flex min-w-[44px] min-h-[44px] items-center justify-center rounded-full shrink-0 cursor-pointer touch-manipulation transition-transform duration-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${buttonClassName}`}
+    >
+      {avatar}
+    </button>
+  );
 }

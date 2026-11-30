@@ -3,8 +3,7 @@ import { useMotionState } from '../../shared/motion/useMotionState';
 import { readAppData } from './data';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
-import { IoChevronBack, IoRibbonOutline, IoBriefcase } from 'react-icons/io5';
-import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
+import { IoRibbonOutline, IoBriefcase } from 'react-icons/io5';
 import { StoryEvidenceTarget, UniversalEvidenceModal, UniversalEvidenceItem } from '../../features/investigation';
 
 const BRAND = getAppBrand('professional-network');
@@ -12,29 +11,17 @@ const BRAND = getAppBrand('professional-network');
 export const ProfessionalNetworkApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
-  onReturnHome,
 }) => {
   const networkData = readAppData(caseData.appsData?.['professional-network'] || {});
   const posts = networkData.posts || [];
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
 
-  const swipeHandlers = useSwipeBack({ onBack: onReturnHome });
-
   return (
     <div
-      {...swipeHandlers}
       className="flex flex-col h-full w-full bg-[#F3F2F0] text-[#191919] select-none font-sans"
     >
       <header className="flex items-center justify-between px-3 h-14 bg-[#0A66C2] text-white shadow-md shrink-0">
-        <button
-          type="button"
-          onClick={onReturnHome}
-          className="flex items-center gap-1 min-w-[44px] min-h-[44px] px-2 text-sm font-semibold rounded-lg hover:bg-white/10 active:scale-95 transition-all"
-          aria-label="Trang chủ"
-        >
-          <IoChevronBack className="w-5 h-5" />
-          <span>Trang chủ</span>
-        </button>
+        <div className="w-11" />
         <div className="flex items-center gap-2">
           <IoRibbonOutline className="w-5 h-5 text-white" />
           <h1 className="text-ios-headline font-bold tracking-tight">{BRAND.brandName}</h1>
@@ -105,7 +92,6 @@ export const appDefinition: AppDefinition = {
   icon: IoBriefcase,
   themeGradient: 'from-blue-700 to-indigo-800',
   themeColor: '#0A66C2', bottomBarColor: '#F3F2F0',
-  notificationBadgeCount: 1,
   isLocked: false,
   component: ProfessionalNetworkApp,
 };

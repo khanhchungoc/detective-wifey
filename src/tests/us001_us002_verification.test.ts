@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, it } from 'vitest';
+import { registerCaseFixtures, unregisterCaseFixtures } from './helpers/caseFixtures';
 import {
   loadCase,
   loadCaseByLevel,
@@ -15,6 +16,8 @@ import { readAppData as readBrowser } from '../apps/web-browser/data';
 import { readPhotosData } from '../apps/photos/data';
 
 describe('US-001 & US-002 acceptance suite', () => {
+  beforeAll(registerCaseFixtures);
+  afterAll(unregisterCaseFixtures);
   it('runs declarative schema, shell, and persistence gates', async () => {
 
 // -------------------------------------------------------------
@@ -24,12 +27,12 @@ describe('US-001 & US-002 acceptance suite', () => {
 console.log('[US-001 - AC 1] Level 1 Case Schema Ingestion and Initialization');
 const c1 = loadCase('case_01');
 assert.equal(c1.caseId, 'case_01');
-assert.equal(c1.husbandId, 'husband_hoang');
+assert.equal(c1.husbandId, 'husband_01');
 assert.equal(c1.levelNumber, 1);
 assert.equal(c1.allowedStrikes, 5, 'Level 1 must allow exactly 5 strikes');
 assert.ok(c1.suspectPool.length >= 1, 'Must have at least 1 initial suspect');
 assert.equal(c1.deviceMetadata.narrativeTime, '23:45');
-assert.equal(c1.deviceMetadata.batteryPercent, '42%');
+assert.equal(c1.deviceMetadata.batteryPercent, '8%');
 assert.equal(c1.deviceMetadata.carrierTag, '5G');
 assert.equal(c1.deviceMetadata.pwaThemeColor, '#0f172a');
 console.log('  -> PASS: Level 1 case initialized with correct strikes and telemetry.\n');
@@ -81,14 +84,16 @@ assert.throws(
 console.log('  -> PASS: Missing or corrupt case triggers expected fallback errors.\n');
 
 console.log('[US-001 - AC 5] Level Catalog Manifest Exposure for Level Selector');
-const levels = getAvailableLevels('husband_hoang');
-assert.equal(levels.length, 3, 'Catalog must return 3 levels');
-assert.equal(levels[0].levelNumber, 1);
+const levels = getAvailableLevels('husband_01');
+assert.equal(levels.length, 4, 'Catalog must return 4 levels (Level 0 tutorial + Levels 1-3)');
+assert.equal(levels[0].levelNumber, 0);
 assert.equal(levels[0].allowedStrikes, 5);
-assert.equal(levels[1].levelNumber, 2);
-assert.equal(levels[1].allowedStrikes, 4);
-assert.equal(levels[2].levelNumber, 3);
-assert.equal(levels[2].allowedStrikes, 3);
+assert.equal(levels[1].levelNumber, 1);
+assert.equal(levels[1].allowedStrikes, 5);
+assert.equal(levels[2].levelNumber, 2);
+assert.equal(levels[2].allowedStrikes, 4);
+assert.equal(levels[3].levelNumber, 3);
+assert.equal(levels[3].allowedStrikes, 3);
 console.log('  -> PASS: Catalog manifest returns ordered level metadata list.\n');
 
 console.log('[US-001 - AC 6] Ordinary Daily Activity in Supplied Apps');
@@ -140,7 +145,7 @@ globalThis.localStorage = {
 
 const store = new LocalStorageAdapter();
 await store.saveActiveSession({
-  schemaVersion: 1,
+  schemaVersion: 2,
   gameId: 'jealous_wife',
   caseId: 'case_01',
   levelNumber: 1,

@@ -83,11 +83,11 @@ export const APP_BRANDS: Record<AppId, AppBrand> = {
   },
   'web-browser': {
     appId: 'web-browser',
-    brandName: 'NetSurf',
+    brandName: 'Safali',
     genericName: 'Trình duyệt',
     tagline: 'Lướt web không dấu vết - Trừ khi vợ kiểm tra',
     searchPlaceholder: 'Tìm kiếm hoặc nhập địa chỉ web',
-    notificationTitle: 'NetSurf • Tin nhanh',
+    notificationTitle: 'Safali • Tin nhanh',
     emptyStateMessage: 'Chưa có lịch sử duyệt web.',
   },
   'email': {

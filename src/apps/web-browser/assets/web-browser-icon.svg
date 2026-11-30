@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="safaliSky" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="52%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="rimGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+    <clipPath id="dialClip">
+      <circle cx="256" cy="256" r="204" />
+    </clipPath>
+  </defs>
+
+  <!-- Rounded iOS squircle backing -->
+  <rect width="512" height="512" rx="115" fill="#FFFFFF" />
+
+  <!-- Subtle outer compass bezel -->
+  <circle cx="256" cy="256" r="218" fill="url(#rimGlow)" />
+  <circle cx="256" cy="256" r="204" fill="url(#safaliSky)" />
+
+  <!-- Playful ocean surf wave bands inside the compass dial (Safali parody motif) -->
+  <g clip-path="url(#dialClip)">
+    <path
+      d="M 40,318 C 110,278 175,356 256,316 C 336,276 402,348 474,308 L 474,475 L 40,475 Z"
+      fill="#1E40AF"
+      fill-opacity="0.32"
+    />
+    <path
+      d="M 40,352 C 122,318 192,386 276,348 C 350,316 416,372 474,344 L 474,475 L 40,475 Z"
+      fill="#0F172A"
+      fill-opacity="0.22"
+    />
+  </g>
+
+  <!-- Degree tick marks around dial perimeter -->
+  <g transform="translate(256, 256)" stroke="#FFFFFF" stroke-linecap="round">
+    <!-- Major ticks (every 30 deg) -->
+    <g stroke-width="6" stroke-opacity="0.95">
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(0)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(30)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(60)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(90)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(120)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(150)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(180)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(210)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(240)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(270)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(300)" />
+      <line x1="0" y1="-194" x2="0" y2="-172" transform="rotate(330)" />
+    </g>
+    <!-- Minor ticks (offset 15 deg) -->
+    <g stroke-width="3.5" stroke-opacity="0.72">
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(15)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(45)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(75)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(105)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(135)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(165)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(195)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(225)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(255)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(285)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(315)" />
+      <line x1="0" y1="-194" x2="0" y2="-181" transform="rotate(345)" />
+    </g>
+
+    <!-- Drop shadow under compass needle -->
+    <g transform="translate(4, 8) rotate(45)" opacity="0.22">
+      <polygon points="0,-168 34,0 0,168 -34,0" fill="#0F172A" />
+    </g>
+
+    <!-- Diagonal Surfboard Compass Needle (45 deg NE) -->
+    <g transform="rotate(45)">
+      <!-- North / Surf-Red Tip (two-tone 3D bevel) -->
+      <path d="M 0,-166 C 22,-112 34,-46 34,0 L 0,0 Z" fill="#EF4444" />
+      <path d="M 0,-166 C -22,-112 -34,-46 -34,0 L 0,0 Z" fill="#DC2626" />
+      <!-- South / White Tail (two-tone 3D bevel) -->
+      <path d="M 0,166 C 22,112 34,46 34,0 L 0,0 Z" fill="#E2E8F0" />
+      <path d="M 0,166 C -22,112 -34,46 -34,0 L 0,0 Z" fill="#FFFFFF" />
+      <!-- Center Pivot Ring -->
+      <circle cx="0" cy="0" r="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3" />
+      <circle cx="0" cy="0" r="6" fill="#1E3A8A" />
+    </g>
+  </g>
+</svg>

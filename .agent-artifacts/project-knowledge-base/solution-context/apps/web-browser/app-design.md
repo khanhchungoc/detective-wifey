@@ -1,15 +1,15 @@
 ---
 type: App Design Specification
-app_id: netsurf
-app_name: NetSurf
-real_world_parody: Safari / Google Chrome
+app_id: safali
+app_name: Safali
+real_world_parody: Apple Safari (iOS 27 Liquid Glass)
 status: approved
-description: "Branding, UI/UX visual design system, color tokens, typography, and wireframe layouts for the NetSurf mobile browser app."
-tags: [app-design, netsurf, browser, search, ui-ux, design-system, branding]
-timestamp: "2026-10-13T14:35:00+07:00"
+description: "Branding, Phone OS Liquid Glass design system tokens, Safari-parody SVG icon, iOS 27 Start Page, typeahead bar, and popup menu layouts for Safali."
+tags: [app-design, safali, browser, safari-parody, liquid-glass, ui-ux, design-system, branding]
+timestamp: "2026-11-29T03:55:00+07:00"
 ---
 
-# NetSurf - App Design & UI/UX Specification
+# Safali - App Design & UI/UX Specification
 
 ---
 
@@ -17,80 +17,67 @@ timestamp: "2026-10-13T14:35:00+07:00"
 
 | Attribute | Specification |
 |---|---|
-| **App Name** | **NetSurf** (Parody of mobile *Safari* and *Google Chrome*) |
+| **App Name** | **Safali** (Parody of iOS *Apple Safari*) |
 | **Slogan / Tagline** | *"Lướt web không dấu vết - Trừ khi vợ kiểm tra"* |
-| **Real-World Parody** | Safari / Chrome |
-| **Trademark Defense** | Uses a frosted minimalist slate and neutral light gray palette (`#F2F2F7`) with a stylized compass-and-keyhole icon. |
-| **Visual Persona** | Sleek, modern mobile browser with tab cards, incognito mode styling, and simulated web reader views. |
+| **Real-World Parody** | iOS 27 Liquid Glass Safari |
+| **Trademark Defense** | Built directly on the Phone OS `--sys-*` / `--ios27-glass-*` design system (`#0B1329` canvas, `.glass-subtle`, `.glass-elevated`, `.glass-toast-light`, `.glass-scrim`) with iOS Ocean Blue (`#007AFF` / `#38BDF8`) and a custom compass-and-surf-wave SVG icon (`src/apps/web-browser/assets/web-browser-icon.svg`). |
+| **Visual Persona** | Full-height iOS 27 atmospheric browser start screen (`start`) when no tab is open, transparent Liquid Glass floating bottom bar with live history typeahead suggestions, light frosted `...` popover menu, and crisp light-canvas local page reader. |
 
 ---
 
-## 2. Visual Design System & Color Tokens
+## 2. Visual Design System & Phone OS Tokens
 
-```
-┌────────────────────────────────────────────────────────┐
-│                   NETSURF COLOR PALETTE                │
-├────────────────────────────────────────────────────────┤
-│ Background Canvas:    Frosted Slate   #F2F2F7          │
-│ Card / Address Bar:   Pure White      #FFFFFF          │
-│ Incognito Canvas:     Midnight Dark   #1C1C1E          │
-│ Accent Link:          Royal Indigo    #3F51B5          │
-│ Search Query Icon:    Accessible Slate  #52525B (≥4.5:1)│
-│ Text Primary:         Jet Black         #111827        │
-│ Incognito Text:       Ghost White       #F9FAFB        │
-│ Incognito Subtext:    Light Slate       #94A3B8 (≥4.5:1)│
-└────────────────────────────────────────────────────────┘
-```
-
-* **Typography (Universal `text-ios-*` Tokens)**:
-  * Address Bar URL: `text-ios-footnote` ($13\text{px}$ Regular, `font-sans`).
-  * Visited Page Title: `text-ios-subheadline` ($15\text{px}$ Semibold / $600$).
-  * Search Query String: `text-ios-subheadline` ($15\text{px}$ Regular italic).
+* **Shared CSS Glass Classes & Tokens (`src/index.css` & `design-system/tokens.md`)**:
+  * **Atmospheric Canvas**: `#0B1329` (`--sys-canvas`) with soft radial `#38BDF8` / `#007AFF` ambient glow for `start`, `history`, `results`, and `tabs`.
+  * **Translucent Cards & Quick Tiles**: `.glass-subtle` (`--ios27-glass-blur-regular: 24px`, `oklab` gradient, top specular rim, automatic `prefers-reduced-transparency` fallback).
+  * **Sticky Headers & Dark URL Pill**: `.glass-elevated` (`--ios27-glass-blur-elevated: 28px`, dark tinted `oklab` glass).
+  * **Circular Chrome (`<`, `...`), Typeahead List & `...` Popover Menu**: `.glass-toast-light` (light frosted Liquid Glass with crisp specular rim and outer hairline).
+  * **Menu Backdrop Scrim**: `.glass-scrim`.
+  * **Dynamic Labels**: `--ios-label-dark-primary` / `--ios-label-dark-secondary` / `--ios-label-dark-tertiary` on dark glass surfaces; `--ios-label-primary` / `--ios-label-secondary` / `--ios-label-quaternary` on light glass / page reader surfaces.
+* **Typography (`text-ios-*` Tokens, `font-sans` only - no `font-mono`)**:
+  * Start Page Title: `text-ios-large-title`.
+  * Section Headings: `text-ios-headline`.
+  * Page Reader Title: `text-ios-title-3`.
+  * History / Suggestion / Tab Card Title: `text-ios-subheadline` / `text-ios-footnote`.
+  * Floating Pill URL / Input: `text-ios-footnote`.
 * **Ergonomics & Touch Targets**:
-  * Bottom toolbar actions $\ge 48 \times 48\text{px}$ (`.touch-target-min`).
-  * History list item touch target height $\ge 56\text{px}$ with `pb-24` scroll clearance.
+  * Circular buttons (`<`, `...`), pill reload (`↻`), typeahead rows ($\ge 48\text{px}$), and menu commands $\ge 44 \times 44\text{px}$ (`.touch-target-min`).
+* **Iconography**: Strictly Ionicons (`react-icons/io5`) and `web-browser-icon.svg`. Zero raw Unicode emojis.
 
 ---
 
-## 3. UI Wireframes & Layout Architecture
+## 3. UI Wireframes & Layout Architecture (iOS 27 Safali)
 
-### 3.1. Browsing History Screen (`NetSurfHistoryView`)
+### 3.1. iOS 27 Start Page (`start` - Default Landing View)
 ```
-┌────────────────────────────────────────────────────────┐
-│ [< Trang chủ]  [ [Lock] netsurf://history/today ] [↻]  │
-├────────────────────────────────────────────────────────┤
-│ [ Lịch sử tìm kiếm ]                [ Thẻ đang mở (3) ]│
-├────────────────────────────────────────────────────────┤
-│ HÔM NAY - 13/10/2026                                   │
-├────────────────────────────────────────────────────────┤
-│ [Search] "cách tắt định vị iphone mà vợ không biết"23:15│
-│    netsurf.search/q=tat-dinh-vi-iphone                 │
-├────────────────────────────────────────────────────────┤
-│ [Search] "xoá lịch sử zalo có khôi phục được không"22:40│
-│    netsurf.search/q=xoa-tin-nhan-zalo                  │
-├────────────────────────────────────────────────────────┤
-│ [Globe] Diễn đàn Trải Nghiệm Sugar Baby & Daddy   21:05│
-│    diendan-tamsu.vn/topic-kinh-nghiem-chu-cap-sv       │
-├────────────────────────────────────────────────────────┤
-│ [News] VnExpress - Giá vàng SJC hôm nay tăng      14:30│
-│    vnexpress.net/kinh-doanh/gia-vang-sjc               │
-├────────────────────────────────────────────────────────┤
-│ [ Back ]    [ Next ]    [ [Book] Lịch sử ] [Incognito] │
-└────────────────────────────────────────────────────────┘
++--------------------------------------------------------+
+| [Safali Icon]  Safali                                  |
+|                Trang bắt đầu                           |
+|                                                        |
+| Truy cập nhanh                                         |
+| +------------------------+ +------------------------+  |
+| | (Book)                 | | (Tabs)                 |  |
+| | Lịch sử                | | Thẻ đang mở            |  |
+| | 26 trang đã xem        | | 2 thẻ                  |  |
+| +------------------------+ +------------------------+  |
+|                                                        |
+| Thẻ đang mở                                            |
+| +------------------------+ +------------------------+  |
+| | [Globe] CSS grid...    | | [Globe] Bình nóng lạnh |  |
+| +------------------------+ +------------------------+  |
+|                                                        |
+| Báo cáo quyền riêng tư                                 |
+| +----------------------------------------------------+ |
+| | (Shield) Chặn theo dõi tự động - Lưu cục bộ        | |
+| +----------------------------------------------------+ |
+|                                                        |
+|   ( < )   [ [=]  Tìm kiếm hoặc nhập địa chỉ (↻) ] (...) |
++--------------------------------------------------------+
 ```
 
-### 3.2. Incognito Tab Switcher & Web Reader Sub-View (`NetSurfTabSwitcherView` / `NetSurfReaderModal`)
-```
-┌────────────────────────────────────────────────────────┐
-│ [ Đóng ✕ ]          THẺ ẨN DANH (INCOGNITO)  [Glasses] │
-├────────────────────────────────────────────────────────┤
-│ ┌────────────────────────────────────────────────────┐ │
-│ │ [Glasses] Khách Sạn Tình Yêu Phố Cổ - Đặt Phòng VIP│ │
-│ │ [Globe] lovehotel-phoco.vn/booking-confirm-12048   │ │
-│ │                                                    │ │
-│ │ Xác nhận đặt phòng: 15/10 - 2 Khách (Phòng Chủ Đề) │ │
-│ │ Người đặt: Hoàng Minh • SĐT: 0912 *** 889          │ │
-│ └────────────────────────────────────────────────────┘ │
-└────────────────────────────────────────────────────────┘
-```
-* **Zero-Spoiler Forensic Pinning (`380ms`)**: Static pin buttons are prohibited. Every search query row, visited article, and incognito tab card is wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space` on keyboard focus) to open `UniversalEvidenceModal`.
+### 3.2. Live History Typeahead & Floating `...` Menu
+* Typing in the bottom `.glass-elevated` URL pill opens a `.glass-toast-light` **`GỢI Ý TỪ LỊCH SỬ`** listbox above the bar matching `history` entries; tapping a suggestion opens that page immediately.
+* Tapping `...` opens the `.glass-toast-light` popover menu (`Chia sẻ`, `Thêm dấu trang`, `Tiến tới`, `Thẻ mới`, `Thẻ ẩn danh`, plus 3-column footer: **`Trang đầu`**, **`Lịch sử`**, **`Thẻ (N)`**).
+
+### 3.3. Zero-Spoiler Forensic Pinning (`380ms`)
+* History rows, tab cards, search result cards, and the opened page body use `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space`) passing `source: { caseId, recordId, clueRefId }`. No `"Nhấn giữ"` hint text is displayed.

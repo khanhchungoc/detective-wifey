@@ -1,0 +1,199 @@
+import { expect, test, type Page } from '@playwright/test';
+import {
+  clearStorageOnFirstLoad,
+  collectErrors,
+  launchApp,
+  openLevelToLockscreen,
+  touchSwipe,
+} from './helpers/phone';
+
+test.use({ reducedMotion: 'no-preference' });
+
+type PopupFrame = {
+  scrimOpacity: number;
+  cardOpacity: number;
+  cardTransform: string;
+  pointerEvents: string;
+};
+
+type ProbeWindow = Window & {
+  __popupFrames?: Record<string, PopupFrame[]>;
+  __popupObserver?: MutationObserver;
+};
+
+async function installPopupProbe(page: Page, step: string): Promise<void> {
+  await page.evaluate((targetStep) => {
+    const w = window as ProbeWindow;
+    w.__popupFrames ??= {};
+    w.__popupFrames[targetStep] = [];
+    w.__popupObserver?.disconnect();
+
+    let rafId = 0;
+    const sample = () => {
+      const scrim = document.querySelector<HTMLElement>(`[data-tutorial-step="${targetStep}"]`);
+      const card = scrim?.firstElementChild as HTMLElement | null;
+      if (scrim && card) {
+        const scrimStyle = getComputedStyle(scrim);
+        const cardStyle = getComputedStyle(card);
+        w.__popupFrames![targetStep].push({
+          scrimOpacity: Number(scrimStyle.opacity),
+          cardOpacity: Number(cardStyle.opacity),
+          cardTransform: cardStyle.transform,
+          pointerEvents: scrimStyle.pointerEvents,
+        });
+      }
+      rafId = requestAnimationFrame(sample);
+    };
+
+    const observer = new MutationObserver(() => {
+      if (document.querySelector(`[data-tutorial-step="${targetStep}"]`) && !rafId) {
+        rafId = requestAnimationFrame(sample);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    w.__popupObserver = observer;
+
+    if (document.querySelector(`[data-tutorial-step="${targetStep}"]`)) {
+      rafId = requestAnimationFrame(sample);
+    }
+  }, step);
+}
+
+async function readPopupFrames(page: Page, step: string): Promise<PopupFrame[]> {
+  return page.evaluate((targetStep) => {
+    const w = window as ProbeWindow;
+    w.__popupObserver?.disconnect();
+    return w.__popupFrames?.[targetStep] ?? [];
+  }, step);
+}
+
+test.describe('Level 0 tutorial popup motion', () => {
+  test('animates centered and coach popups on open and close', async ({ page }) => {
+    const errors = collectErrors(page);
+    await clearStorageOnFirstLoad(page);
+    await openLevelToLockscreen(page, 'case_00');
+
+    // Probe Step 1 (goal) before unlocking so open animation frames are captured from frame 0.
+    await installPopupProbe(page, 'goal');
+
+    const vp = page.viewportSize();
+    if (!vp) throw new Error('No viewport');
+    await touchSwipe(page, { x: vp.width / 2, y: vp.height - 20 }, { x: vp.width / 2, y: vp.height - 320 });
+    await expect(page.locator('[data-phone-lockscreen]')).toHaveCount(0);
+
+    const goalDialog = page.locator('[data-tutorial-step="goal"]');
+    await expect(goalDialog).toBeVisible();
+    await expect.poll(async () => goalDialog.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+
+    const openGoalFrames = await readPopupFrames(page, 'goal');
+    expect(
+      openGoalFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'goal popup animates opacity on open',
+    ).toBe(true);
+    expect(
+      openGoalFrames.some(frame => frame.cardTransform !== 'none'),
+      'goal popup animates transform on open',
+    ).toBe(true);
+
+    // Probe Step 1 close animation and Step 2 (open_messages) open animation.
+    await installPopupProbe(page, 'goal');
+    await goalDialog.getByRole('button', { name: 'Bắt đầu thôi' }).click();
+    await expect(goalDialog).toHaveCount(0);
+
+    const closeGoalFrames = await readPopupFrames(page, 'goal');
+    expect(
+      closeGoalFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'goal popup animates opacity on close',
+    ).toBe(true);
+    expect(
+      closeGoalFrames.some(frame => frame.pointerEvents === 'none'),
+      'goal scrim stops blocking pointer events on close',
+    ).toBe(true);
+
+    // Wait for Step 2 coach card (triggers ~1.5s after Step 1 dismissal) and verify open + close motion.
+    await installPopupProbe(page, 'open_messages');
+    const messagesCoach = page.locator('[data-tutorial-step="open_messages"]');
+    await expect(messagesCoach).toHaveCount(0);
+    await expect(messagesCoach).toBeVisible({ timeout: 4000 });
+    await expect.poll(async () => messagesCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+
+    const openCoachFrames = await readPopupFrames(page, 'open_messages');
+    expect(
+      openCoachFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'coach popup animates opacity on open',
+    ).toBe(true);
+    expect(
+      openCoachFrames.some(frame => frame.cardTransform !== 'none'),
+      'coach popup slides up on open',
+    ).toBe(true);
+
+    await installPopupProbe(page, 'open_messages');
+    await messagesCoach.getByRole('button', { name: 'Đã hiểu' }).click();
+    await expect(messagesCoach).toHaveCount(0);
+
+    const closeCoachFrames = await readPopupFrames(page, 'open_messages');
+    expect(
+      closeCoachFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'coach popup animates opacity on close',
+    ).toBe(true);
+    expect(
+      closeCoachFrames.some(frame => frame.cardTransform !== 'none'),
+      'coach popup slides down on close',
+    ).toBe(true);
+
+    // Launch Messages -> delays ~1.5s before Step 3 (open_tung_thread) appears.
+    await installPopupProbe(page, 'open_tung_thread');
+    await launchApp(page, 'messages');
+    const tungCoach = page.locator('[data-tutorial-step="open_tung_thread"]');
+    await expect(tungCoach).toHaveCount(0);
+    await expect(tungCoach).toBeVisible({ timeout: 4000 });
+    await expect.poll(async () => tungCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+
+    const openTungFrames = await readPopupFrames(page, 'open_tung_thread');
+    expect(
+      openTungFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'open_tung_thread popup animates opacity on open',
+    ).toBe(true);
+
+    await tungCoach.getByRole('button', { name: 'Đã hiểu' }).click();
+    await expect(tungCoach).toHaveCount(0);
+
+    // Open "Tùng Gara" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
+    await installPopupProbe(page, 'pin_message');
+    await page.locator('.messages-thread-row', { hasText: 'Tùng Gara' }).first().click();
+    const pinCoach = page.locator('[data-tutorial-step="pin_message"]');
+    await expect(pinCoach).toHaveCount(0);
+    await expect(pinCoach).toBeVisible({ timeout: 4000 });
+    await expect.poll(async () => pinCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
+
+    const openPinFrames = await readPopupFrames(page, 'pin_message');
+    expect(
+      openPinFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'pin_message popup animates opacity on open',
+    ).toBe(true);
+
+    await installPopupProbe(page, 'pin_message');
+    await pinCoach.getByRole('button', { name: 'Bỏ qua' }).click();
+    await expect(pinCoach).toHaveCount(0);
+
+    const closePinFrames = await readPopupFrames(page, 'pin_message');
+    expect(
+      closePinFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
+      'pin_message popup animates opacity on skip close',
+    ).toBe(true);
+
+    expect(errors).toEqual([]);
+  });
+
+  test('defaults level selector to Màn 0 when player has not played it yet', async ({ page }) => {
+    const errors = collectErrors(page);
+    await clearStorageOnFirstLoad(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Bắt đầu' }).click();
+    await page.locator('[data-husband-id="husband_01"]').click();
+
+    await expect(page.locator('[data-level-file="case_00"]')).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('[data-level-file="case_01"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(errors).toEqual([]);
+  });
+});

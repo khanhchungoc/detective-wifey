@@ -11,7 +11,7 @@ import {
   IoGlassesOutline,
   IoCallOutline,
 } from 'react-icons/io5';
-import characterSheet from '../../../shared/assets/contact-avatar-persona-sheet.jpg';
+import characterSheet from '../../../shared/assets/contact-avatar-persona-sheet.webp';
 import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
@@ -170,7 +170,7 @@ function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwipeDeckPr
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="font-sans text-ios-caption-2 uppercase tracking-[0.12em] text-slate-400">
+        <h4 className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300">
           Bằng chứng liên kết
         </h4>
         {totalItems > 1 && (
@@ -317,10 +317,8 @@ const SuspectPolaroidCard: React.FC<SuspectPolaroidCardProps> = ({
             }`}
           >
             <span
-              className={`block font-sans font-extrabold uppercase leading-none text-[#DC2626] ${
-                isSingle
-                  ? 'text-[10px] sm:text-[11px] tracking-[0.12em]'
-                  : 'text-[8.5px] sm:text-[10px] tracking-[0.1em]'
+              className={`block font-sans text-ios-caption-2 font-extrabold uppercase leading-none text-[#DC2626] ${
+                isSingle ? 'tracking-[0.12em]' : 'tracking-[0.08em]'
               }`}
             >
               {suspect.isUnmasked ? 'Đã lột mặt nạ' : 'Nghi phạm'}
@@ -338,13 +336,13 @@ const SuspectPolaroidCard: React.FC<SuspectPolaroidCardProps> = ({
             {suspect.displayName}
           </span>
           {suspect.isUnmasked && suspect.alias && suspect.alias.trim().toLowerCase() !== suspect.displayName.trim().toLowerCase() && (
-            <span className="mt-1 inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-rose-800 leading-tight">
+            <span className="mt-1 inline-flex items-center gap-1 text-ios-caption-2 font-semibold text-rose-800 leading-tight">
               <IoGlassesOutline className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>Vỏ bọc: &quot;{suspect.alias}&quot;</span>
             </span>
           )}
           {suspect.isUnmasked && suspect.unmaskedEvidenceHint && (
-            <span className="mt-0.5 inline-flex items-center gap-1 text-[9.5px] sm:text-[10px] font-medium text-slate-600 leading-tight">
+            <span className="mt-0.5 inline-flex items-center gap-1 text-ios-caption-2 font-medium text-slate-600 leading-tight">
               <IoCallOutline className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
               <span>{suspect.unmaskedEvidenceHint}</span>
             </span>
@@ -360,7 +358,8 @@ export interface ConfrontationConfirmModalProps {
   preflight: ConfrontationPreflightInfo;
   suspectsOnBoard?: SuspectOnBoard[];
   selectedSuspectId?: string | null;
-  husbandName?: string;
+  husbandName: string;
+  levelNumber?: number;
   getSourceApp?: (id: string) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'> | undefined;
   onSelectSuspect?: (suspectId: string | null) => void;
   onConfirmConfront: (suspectId?: string) => void;
@@ -373,11 +372,13 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   suspectsOnBoard = [],
   selectedSuspectId,
   getSourceApp,
-  husbandName = 'Hoàng',
+  husbandName,
+  levelNumber = 1,
   onSelectSuspect,
   onConfirmConfront,
   onCancel,
 }) => {
+  const levelCode = String(levelNumber).padStart(2, '0');
   const dialogRef = useRef<HTMLDivElement>(null);
   const confrontLabel = CONFRONTATION_LABELS[0];
 
@@ -475,13 +476,13 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 type="button"
                 onClick={handleResetSuspect}
                 aria-label="Chọn nghi phạm khác"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-slate-300 hover:bg-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-slate-300 hover:bg-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48]"
               >
-                <IoChevronBackOutline className="h-4 w-4" />
+                <IoChevronBackOutline className="h-5 w-5" />
               </button>
             )}
             <div className="min-w-0 flex-1">
-              <span className="block font-sans text-[10px] font-bold uppercase tracking-[0.14em] text-[#FB7185] truncate">
+              <span className="block font-sans text-ios-caption-2 font-bold uppercase tracking-[0.14em] text-[#FB7185] truncate">
                 {isStep1 ? 'HỒ SƠ NGHI PHẠM' : 'HỒ SƠ ĐỐI CHẤT'}
               </span>
               <h3
@@ -494,18 +495,18 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
             {!isStep1 && (
               <span
                 aria-hidden="true"
-                className="rounded-[2px] bg-[#E11D48] px-1.5 py-0.5 font-sans text-[10px] font-extrabold tracking-widest text-white shadow-sm"
+                className="rounded-[2px] bg-[#E11D48] px-1.5 py-0.5 font-sans text-ios-caption-2 font-extrabold tracking-widest text-white shadow-sm"
               >
-                #01
+                #{levelCode}
               </span>
             )}
             <button
               type="button"
               onClick={onCancel}
               aria-label="Đóng"
-              className="ml-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-slate-400 hover:bg-slate-800 hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48]"
+              className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-slate-300 hover:bg-slate-800 hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48]"
             >
-              <IoCloseOutline className="h-4 w-4" />
+              <IoCloseOutline className="h-5 w-5" />
             </button>
           </header>
 
@@ -603,7 +604,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
               <div className="flex flex-col items-center gap-1 border-y border-dashed border-slate-700 py-1.5 shrink-0">
                 <span
                   id="confrontation-success-label"
-                  className="font-sans text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400"
+                  className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300"
                 >
                   Tỉ lệ thành công
                 </span>
@@ -649,7 +650,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                       >
                         <div className="mb-1.5 flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 font-sans text-ios-caption-2 uppercase tracking-wider ${
+                            className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 font-sans text-ios-caption-2 font-bold uppercase tracking-wider ${
                               bridge.isSmokingGun
                                 ? 'border-[#E11D48]/45 bg-[#E11D48]/15 text-[#FDA4AF]'
                                 : 'border-slate-700 bg-slate-800/85 text-slate-300'
@@ -720,7 +721,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                   />
                 ) : (
                   <div className="space-y-1.5">
-                    <h4 className="font-sans text-ios-caption-2 uppercase tracking-[0.12em] text-slate-400">
+                    <h4 className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300">
                       Bằng chứng liên kết
                     </h4>
                     <p className="rounded-[6px] border border-dashed border-slate-700 bg-[#0B1119]/80 py-2.5 text-center font-sans text-ios-caption-1 text-slate-400">
@@ -736,7 +737,9 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                   className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#E11D48]/55 bg-[#E11D48]/12 px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#FDA4AF] shrink-0"
                 >
                   <IoWarningOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" />
-                  Đối chất thất bại: mất 1 lượt nghi ngờ.
+                  {levelNumber === 0
+                    ? 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt nghi ngờ.'
+                    : 'Đối chất thất bại: mất 1 lượt nghi ngờ.'}
                 </p>
               )}
 

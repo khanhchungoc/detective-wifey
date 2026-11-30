@@ -25,6 +25,7 @@ export interface CaseGraphNode {
   subtitle?: string;
   sourceAppId?: string;
   recordRefId?: string;
+  alternateRecordRefIds?: string[];
   clueRefId?: string;
   isInitialDisguise?: boolean;
   metadata?: Record<string, string>;
@@ -34,12 +35,15 @@ export interface CaseGraphNode {
   messages?: PinnedMessageEntry[];
   suspectId?: string;
   subjectSuspectId?: string; // Person attributed to this record; suspectId remains the unique pin key.
-  unmasksToSuspectId?: string; // Target real suspect profile this alias resolves to (e.g. node_suspect_huong)
+  unmasksToSuspectId?: string; // Target real suspect profile this alias resolves to (e.g. node_suspect_01)
   eventTime?: string;
   eventDate?: string;
   rawTimestamp?: string | number;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
   sender?: string;
+  imageSrc?: string;
+  imagePosition?: string;
+  imageAspect?: '3:4' | '4:3';
 }
 
 export interface CaseGraphEdge {

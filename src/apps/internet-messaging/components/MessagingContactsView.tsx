@@ -4,7 +4,7 @@ import { IoBookOutline, IoChevronForward, IoPersonAddOutline, IoPersonOutline, I
 import { MessagingContact } from '../types';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
 import { StoryEvidenceTarget } from '../../../features/investigation';
-import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
+import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
 import type { EvidenceSource } from '../../../shared/contracts/evidence';
 import { contactEvidence } from '../contactEvidence';
 
@@ -13,15 +13,17 @@ interface MessagingContactsViewProps {
   contacts: MessagingContact[];
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
+  onPreviewAvatar?: (target: AvatarPreviewTarget) => void;
 }
 
 export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
   caseId,
   contacts,
   onTagSuspect,
+  onPreviewAvatar,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFilter, setSelectedFilter] = useMotionState<'all' | 'friends' | 'oa'>('all', 'fade');
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'friends' | 'oa'>('all');
   const [evidenceSheetContact, setEvidenceSheetContact] = useMotionState<MessagingContact | null>(null, 'sheet');
 
   // Filter contacts by query
@@ -43,14 +45,14 @@ export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
     <div className="flex flex-col h-full w-full bg-[#FFFFFF] text-[#0F172A] select-none font-sans overflow-hidden">
       {/* Search Header */}
       <header className="h-14 px-3 bg-[#0088FF] flex items-center gap-2 shrink-0 shadow-sm z-10">
-        <div className="flex-1 h-9 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
-          <IoSearchOutline className="w-4 h-4 text-white/80 shrink-0" />
+        <div className="flex-1 h-11 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
+          <IoSearchOutline className="w-4 h-4 text-white/85 shrink-0" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm bạn bè, danh bạ..."
-            className="w-full bg-transparent text-ios-subheadline text-white placeholder-white/70 outline-hidden"
+            className="w-full h-full bg-transparent text-ios-subheadline text-white placeholder-white/85 outline-hidden"
           />
         </div>
         <button
@@ -75,9 +77,6 @@ export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
                 Lời mời kết bạn
               </span>
             </div>
-            <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-ios-caption-2 font-bold flex items-center justify-center">
-              1
-            </span>
           </div>
 
           <div className="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition-all cursor-pointer min-h-[44px]">
@@ -159,7 +158,13 @@ export const MessagingContactsView: React.FC<MessagingContactsViewProps> = ({
                     >
                       <div className="flex items-center justify-between px-3 py-2.5 hover:bg-slate-50 transition-all cursor-pointer min-h-[60px]">
                         <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <ContactAvatar name={contact.name} size={40} />
+                          <ContactAvatarButton
+                            name={contact.name}
+                            avatarIndex={contact.avatarIndex}
+                            size={40}
+                            buttonClassName="-m-0.5"
+                            onPreview={onPreviewAvatar}
+                          />
                           <div className="min-w-0 flex-1">
                             <h4 className="text-ios-headline font-bold text-[#0F172A] truncate">
                               {contact.name}

@@ -2,22 +2,24 @@ import { useMotionState } from '../shared/motion/useMotionState';
 import React, { useState, useEffect, useRef, type ReactNode } from 'react';
 import type { AppDefinition, AppId } from '../shared/contracts/app-contracts';
 import type { DeviceMetadata, NotificationToast } from '../shared/contracts/case-schema';
+import type { PhoneLockscreenConfig } from '../shared/contracts/game-flow';
 import { detectDeviceMode, detectFullscreen, isMobileDevice, shouldShowStatusBar } from './deviceMode';
 import { systemForeground } from './systemChrome';
 import { StatusBar } from './components/StatusBar';
 import { AppIconSquircle } from './components/AppIconSquircle';
-import { NotificationBanner } from './components/NotificationBanner';
+import { NotificationBanner } from '../shared/ui/NotificationBanner';
 import { NotebookTab } from './components/NotebookTab';
 import { ControlCenter, isControlSwipe, setNotificationHintSeen } from './components/ControlCenter';
 import { PwaGuideSheet } from './components/PwaGuideSheet';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
+import { PhoneLockscreen } from './components/PhoneLockscreen';
+import { FALLBACK_NARRATIVE_START_ISO, msUntilNextNarrativeMinute, narrativeNow } from './narrativeClock';
 import { usePwa } from './usePwa';
 import { useNavigationGuard } from './useNavigationGuard';
 import { AppErrorBoundary } from '../shared/ui/AppErrorBoundary';
 import { useDialogFocus } from '../shared/ui/useDialogFocus';
-import { useSwipeBack } from '../shared/gestures/useSwipeBack';
 import { useSwipeHome } from '../shared/gestures/useSwipeHome';
-import defaultWallpaper from './assets/hoang-technosoft-selfie-wallpaper-v3.jpg';
+import defaultWallpaper from './assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { IoCamera, IoSearchOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 
 export interface PhoneShellProps {
@@ -27,6 +29,8 @@ export interface PhoneShellProps {
   activeUpperApps: AppDefinition[];
   activeDockApps: AppDefinition[];
   grayedOutAppIds?: string[];
+  /** Home badge per app id, derived from level data by the host. */
+  appBadgeCounts?: Record<string, number>;
   systemAlertToast: string | null;
   incomingNotification?: NotificationToast | null;
   children: ReactNode;
@@ -34,6 +38,7 @@ export interface PhoneShellProps {
   renderLevelSelector: (onClose: () => void) => ReactNode;
   onLaunchApp: (appId: AppId) => void;
   onReturnHome: () => void;
+  onGoToStartScreen?: () => void;
   onRestartLevel: () => void;
   onOpenNotebook: () => void;
   onCloseNotebook?: () => void;
@@ -42,16 +47,36 @@ export interface PhoneShellProps {
   notebookCaseNumber?: number;
   onNotify: (message: string) => void;
   enableNavigationGuard?: boolean;
+  isLocked?: boolean;
+  lockscreenConfig?: PhoneLockscreenConfig;
+  currentStrikes?: number;
+  maxStrikes?: number;
+  onUnlockPhone?: (targetAppId?: string) => void;
+  onLockscreenBack?: () => void;
+  onLockscreenPasscodeFail?: () => void;
+  onOpenBriefing?: () => void;
+  onRequestLevelSelector?: () => void;
+  hasBlockingOverlay?: boolean;
 }
 
 /** Phone presentation and transient OS state. Gameplay is supplied by the host. */
 export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
-  grayedOutAppIds,
+  grayedOutAppIds, appBadgeCounts,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
-  onLaunchApp: handleLaunchApp, onReturnHome,
+  onLaunchApp: handleLaunchApp, onReturnHome, onGoToStartScreen, onRestartLevel,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
   enableNavigationGuard = true,
+  isLocked = false,
+  lockscreenConfig,
+  currentStrikes = 5,
+  maxStrikes = 5,
+  onUnlockPhone,
+  onLockscreenBack,
+  onLockscreenPasscodeFail,
+  onOpenBriefing,
+  onRequestLevelSelector,
+  hasBlockingOverlay = false,
 }) => {
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
@@ -64,7 +89,17 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const [showLevelSheet, setShowLevelSheet] = useMotionState(false, 'sheet');
   const [showPwaGuide, setShowPwaGuide] = useMotionState(false, 'sheet');
   const [controlCenterOpen, setControlCenterOpen] = useState(false);
-  const [currentDate, setCurrentDate] = useState(() => new Date());
+  const narrativeStartIso = lockscreenConfig?.narrativeStartIso ?? FALLBACK_NARRATIVE_START_ISO;
+  const [mountedAtMs] = useState(() => Date.now());
+  const [currentDate, setCurrentDate] = useState(() => narrativeNow(narrativeStartIso, mountedAtMs, mountedAtMs));
+  const prevLockedRef = useRef(isLocked);
+  const [unlockBurstKey, setUnlockBurstKey] = useState(0);
+  useEffect(() => {
+    if (prevLockedRef.current && !isLocked) {
+      setUnlockBurstKey(k => k + 1);
+    }
+    prevLockedRef.current = isLocked;
+  }, [isLocked]);
   const pwa = usePwa();
   const previousApp = useRef(activeAppId);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -115,7 +150,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const bottomTheme = activeAppDefinition?.bottomBarColor ?? appTheme;
   const systemInsets = {
     '--phone-system-top': showStatusBar ? '59px' : 'env(safe-area-inset-top, 0px)',
-    '--phone-system-bottom': isIOS ? 'env(safe-area-inset-bottom, 0px)' : 'calc(34px + env(safe-area-inset-bottom, 0px))',
+    '--phone-system-bottom': 'calc(44px + env(safe-area-inset-bottom, 0px))',
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -133,10 +168,11 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   useEffect(() => {
     let timer: number;
     const updateClock = () => {
-      const now = new Date();
-      setCurrentDate(previous => Math.floor(previous.getTime() / 60_000) === Math.floor(now.getTime() / 60_000) ? previous : now);
+      const nowMs = Date.now();
+      const next = narrativeNow(narrativeStartIso, mountedAtMs, nowMs);
+      setCurrentDate(previous => Math.floor(previous.getTime() / 60_000) === Math.floor(next.getTime() / 60_000) ? previous : next);
       window.clearTimeout(timer);
-      if (!document.hidden) timer = window.setTimeout(updateClock, 60_000 - now.getTime() % 60_000);
+      if (!document.hidden) timer = window.setTimeout(updateClock, msUntilNextNarrativeMinute(narrativeStartIso, mountedAtMs, nowMs));
     };
     updateClock();
     window.addEventListener('focus', updateClock);
@@ -146,7 +182,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       window.removeEventListener('focus', updateClock);
       document.removeEventListener('visibilitychange', updateClock);
     };
-  }, []);
+  }, [narrativeStartIso, mountedAtMs]);
 
   useEffect(() => {
     const handleFsChange = () => setIsFullscreen(detectFullscreen());
@@ -190,7 +226,6 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   }, [incomingNotification]);
 
   const shellGesturesEnabled = activeAppId !== 'home' && !notebookOpen && !controlCenterOpen && !sheetOpen;
-  const shellAppSwipeHandlers = useSwipeBack({ onBack: onReturnHome, enabled: shellGesturesEnabled });
   const shellHomeSwipeHandlers = useSwipeHome({
     onHome: onReturnHome,
     enabled: shellGesturesEnabled,
@@ -199,10 +234,16 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   });
 
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute(
-      'content', activeAppDefinition?.themeColor || deviceMetadata.pwaThemeColor || '#0f172a',
-    );
-  }, [activeAppDefinition, deviceMetadata.pwaThemeColor]);
+    const topChrome = notebookOpen
+      ? '#080b0f'
+      : activeAppDefinition?.themeColor || deviceMetadata.pwaThemeColor || '#0f172a';
+    const bottomChrome = notebookOpen
+      ? '#080b0f'
+      : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || '#090d16';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topChrome);
+    document.documentElement.style.backgroundColor = bottomChrome;
+    if (document.body) document.body.style.backgroundColor = bottomChrome;
+  }, [notebookOpen, activeAppDefinition, deviceMetadata.pwaThemeColor]);
 
   return (
     <div
@@ -225,7 +266,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
-          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)', paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
+          ...(isIOS || !showStatusBar ? { paddingTop: 'env(safe-area-inset-top, 0px)', ...(isLocked ? { paddingBottom: 'env(safe-area-inset-bottom, 0px)' } : {}), paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
         }}
       >
       {/* 1. Phone OS Status Bar */}
@@ -250,7 +291,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         <div
           role="status"
           aria-live="polite"
-          className="absolute left-1/2 -translate-x-1/2 z-[75] max-w-[90%] w-auto px-4 py-2 rounded-full bg-slate-900/90 backdrop-blur-2xl border border-white/20 text-white shadow-[0_12px_28px_rgba(0,0,0,0.4),0_2px_8px_rgba(0,0,0,0.25)] flex items-center justify-center gap-2 animate-slideDown pointer-events-none select-none"
+          className="glass-elevated absolute left-1/2 -translate-x-1/2 z-[75] max-w-[90%] w-auto px-4 py-2 rounded-full text-white flex items-center justify-center gap-2 animate-slideDown pointer-events-none select-none"
           style={{ top: 'calc(var(--phone-system-top, 59px) + 8px)' }}
         >
           <IoShieldCheckmarkOutline className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -280,7 +321,11 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
             {/* Top Section: Clock & Upper Apps */}
             <div className="flex flex-col min-h-0">
               {/* Clock Widget */}
-              <div className="phone-clock-widget">
+              <div
+                key={`clock-${unlockBurstKey}`}
+                className={`phone-clock-widget ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
+                style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '-52px', '--fly-scale': '1.22', '--fly-delay': '0ms' } as React.CSSProperties) : undefined}
+              >
                 <div className="text-4xl font-light tracking-tight text-white leading-none tabular-nums">
                   {currentDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })}
                 </div>
@@ -291,21 +336,33 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 
               {/* Upper App Grid (Level-Based Filtered) */}
               <div className="phone-app-grid grid grid-cols-4">
-                {activeUpperApps.map((app) => {
+                {activeUpperApps.map((app, index) => {
                   const isGrayedOut = Boolean(grayedOutAppIds?.includes(app.appId));
+                  const col = index % 4;
+                  const row = Math.floor(index / 4);
+                  const flyX = `${Math.round((col - 1.5) * 76)}px`;
+                  const flyY = `${Math.round((row - 0.8) * 68 - 28)}px`;
+                  const flyDelay = `${Math.round(Math.abs(col - 1.5) * 45 + row * 38)}ms`;
                   return (
-                    <AppIconSquircle
-                      key={app.appId}
-                      app={app}
-                      isGrayedOut={isGrayedOut}
-                      onClick={() => {
-                        if (isGrayedOut) {
-                          onNotify(`${app.displayName}: Tính năng đang phát triển cho các màn sau.`);
-                        } else {
-                          handleLaunchApp(app.appId);
-                        }
-                      }}
-                    />
+                    <div
+                      key={`${app.appId}-${unlockBurstKey}`}
+                      className={unlockBurstKey > 0 ? 'ios-unlock-fly-in' : undefined}
+                      style={unlockBurstKey > 0 ? ({ '--fly-x': flyX, '--fly-y': flyY, '--fly-scale': '1.65', '--fly-delay': flyDelay } as React.CSSProperties) : undefined}
+                    >
+                      <AppIconSquircle
+                        app={app}
+                        overrideBadgeCount={appBadgeCounts?.[app.appId]}
+                        isGrayedOut={isGrayedOut}
+                        isOpen={activeAppId === app.appId}
+                        onClick={() => {
+                          if (isGrayedOut) {
+                            onNotify(`${app.displayName}: Tính năng đang phát triển cho các màn sau.`);
+                          } else {
+                            handleLaunchApp(app.appId);
+                          }
+                        }}
+                      />
+                    </div>
                   );
                 })}
               </div>
@@ -315,14 +372,22 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
             <div className="flex flex-col gap-3 shrink-0">
               {/* Search Pill */}
               <div className="flex justify-center mb-0.5 tall:mb-1">
-                <div className="glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90">
+                <div
+                  key={`search-${unlockBurstKey}`}
+                  className={`glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90 ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
+                  style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '48px', '--fly-scale': '1.18', '--fly-delay': '25ms' } as React.CSSProperties) : undefined}
+                >
                   <IoSearchOutline aria-hidden="true" className="w-3.5 h-3.5 text-sky-300" />
                   <span>Tìm kiếm</span>
                 </div>
               </div>
 
               {/* Frosted Glass Dock Tray (Fast Access Apps) */}
-              <div className="glass-dock phone-dock">
+              <div
+                key={`dock-${unlockBurstKey}`}
+                className={`glass-dock phone-dock ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
+                style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '80px', '--fly-scale': '1.2', '--fly-delay': '40ms' } as React.CSSProperties) : undefined}
+              >
                 <div className="phone-dock-grid grid grid-flow-col auto-cols-fr">
                   {activeDockApps.map((app) => {
                     const isGrayedOut = Boolean(grayedOutAppIds?.includes(app.appId));
@@ -330,8 +395,10 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                       <AppIconSquircle
                         key={app.appId}
                         app={app}
+                        overrideBadgeCount={appBadgeCounts?.[app.appId]}
                         hideLabel
                         isGrayedOut={isGrayedOut}
+                        isOpen={activeAppId === app.appId}
                         onClick={() => {
                           if (isGrayedOut) {
                             onNotify(`${app.displayName}: Tính năng đang phát triển cho các màn sau.`);
@@ -370,13 +437,13 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           className="absolute inset-0 z-10 flex flex-col overflow-hidden shadow-2xl"
           style={{
             display: activeAppId === 'home' ? 'none' : undefined,
-            backgroundColor: appTheme,
+            backgroundColor: bottomTheme,
             ...(isIOS ? { paddingLeft: 'env(safe-area-inset-left, 0px)', paddingRight: 'env(safe-area-inset-right, 0px)' } : {}),
             touchAction: 'pan-y',
           }}
         >
-          <div data-app-status-background aria-hidden="true" className="shrink-0" style={{ height: 'var(--phone-system-top)' }} />
-          <div data-app-viewport tabIndex={-1} className="relative min-h-0 flex-1 flex flex-col overflow-hidden outline-none" style={{ touchAction: 'pan-y' }} {...shellAppSwipeHandlers}>
+          <div data-app-status-background aria-hidden="true" className="shrink-0" style={{ height: 'var(--phone-system-top)', backgroundColor: appTheme }} />
+          <div data-app-viewport tabIndex={-1} className="relative min-h-0 flex-1 flex flex-col overflow-hidden outline-none" style={{ touchAction: 'pan-y' }}>
             <AppErrorBoundary
               onErrorFallback={() => {
                 onReturnHome();
@@ -391,8 +458,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         </div>
       )}
 
-      {/* One gesture area keeps launcher and app geometry identical. */}
-      {!isIOS && <button
+      {/* One gesture area keeps launcher and app geometry identical across iOS and Android. */}
+      {!isLocked && <button
         type="button"
         onClick={onReturnHome}
         className="phone-system-home relative z-40 flex w-full shrink-0 items-center justify-center cursor-pointer active:opacity-75 transition-opacity"
@@ -411,14 +478,33 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 
       <ControlCenter
         open={controlCenterOpen}
-        disabled={notebookOpen || showLevelSheet || showPwaGuide}
+        disabled={isLocked || notebookOpen || showLevelSheet || showPwaGuide || hasBlockingOverlay}
         isFullscreen={isFullscreen}
         showStatusBar={showStatusBar}
         onToggleFullscreen={handleToggleFullscreen}
-        onGoHome={onReturnHome}
-        onOpenLevels={() => setShowLevelSheet(true)}
+        onGoHome={onGoToStartScreen ?? onReturnHome}
+        onOpenLevels={() => {
+          if (onRequestLevelSelector) {
+            onRequestLevelSelector();
+          } else {
+            setShowLevelSheet(true);
+          }
+        }}
+        onOpenBriefing={onOpenBriefing}
+        onRestartLevel={onRestartLevel}
         onOpenChange={setControlCenterOpen}
       />
+
+      {isLocked && lockscreenConfig && onUnlockPhone && (
+        <PhoneLockscreen
+          config={{ ...lockscreenConfig, wallpaperUrl: lockscreenConfig.wallpaperUrl ?? defaultWallpaper }}
+          currentStrikes={currentStrikes}
+          maxStrikes={maxStrikes}
+          onUnlock={onUnlockPhone}
+          onBack={onLockscreenBack}
+          onPasscodeFailStrike={onLockscreenPasscodeFail ?? (() => {})}
+        />
+      )}
 
       {overlays}
 
@@ -430,7 +516,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 
       <NotebookTab
         open={notebookOpen}
-        hidden={notebookOpen || controlCenterOpen || showLevelSheet || showPwaGuide}
+        hidden={isLocked || notebookOpen || controlCenterOpen || showLevelSheet || showPwaGuide || hasBlockingOverlay}
         evidenceCount={notebookEvidenceCount}
         caseNumber={notebookCaseNumber}
         onOpen={onOpenNotebook}

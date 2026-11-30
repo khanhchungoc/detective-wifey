@@ -23,6 +23,10 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
   const [lockedBannerMsg, setLockedBannerMsg] = useState<string | null>(null);
 
   const handleLevelClick = (level: LevelMetadata) => {
+    if (level.comingSoon) {
+      setLockedBannerMsg('Màn chơi này đang được thiết kế!');
+      return;
+    }
     if (level.levelNumber > unlockedMaxLevel) {
       // Block level launch & display gating banner (AC 6)
       setLockedBannerMsg('Bạn cần vượt qua màn chơi trước để mở khóa màn này!');
@@ -57,17 +61,14 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
             <h2 className="text-base font-bold text-white tracking-tight">
               HỒ SƠ VỤ ÁN & CHỌN MÀN CHƠI
             </h2>
-            <p className="text-xs text-slate-400">
-              Chồng: Hoàng (32 tuổi • CEO Triệu Phú)
-            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300"
+            className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 shrink-0"
             aria-label="Đóng"
           >
-            <IoClose className="w-4 h-4" />
+            <IoClose className="w-5 h-5" />
           </button>
         </div>
 
@@ -82,9 +83,10 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
         {/* Level Cards */}
         <div className="space-y-2.5 pt-1">
           {levels.map((level) => {
-            const isUnlocked = level.levelNumber <= unlockedMaxLevel;
+            const isComingSoon = Boolean(level.comingSoon);
+            const isUnlocked = !isComingSoon && level.levelNumber <= unlockedMaxLevel;
             const isActive = level.levelNumber === activeLevelNumber;
-            const stars = starRatings[level.caseId] || (level.levelNumber === 1 ? 3 : level.levelNumber === 2 ? 2 : 0);
+            const stars = starRatings[level.caseId] ?? 0;
 
             return (
               <div
@@ -128,7 +130,7 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
                     /* Padlock Icon (AC 5) */
                     <div className="flex items-center gap-1 text-slate-400 text-ios-footnote font-bold">
                       <IoLockClosedOutline className="w-3.5 h-3.5 text-amber-400" />
-                      <span>KHÓA</span>
+                      <span>{isComingSoon ? 'SẮP CÓ' : 'KHÓA'}</span>
                     </div>
                   )}
                 </div>
@@ -156,7 +158,7 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
                     </button>
                   ) : (
                     <span className="text-ios-caption-2 text-amber-400 font-medium">
-                      Mở sau Màn {level.unlockRequirementLevel - 1}
+                      {isComingSoon ? 'Đang phát triển' : `Mở sau Màn ${level.unlockRequirementLevel - 1}`}
                     </span>
                   )}
                 </div>
