@@ -1,5 +1,6 @@
 import type {
   CaseConfig,
+  ConfrontationBeatChoice,
   ConfrontationMood,
   ConfrontationSlot,
   VerdictType,
@@ -110,13 +111,46 @@ function resolveVerdictWifeTitle(verdict: VerdictType): string {
   return 'Nữ thám tử ghen tuông';
 }
 
+interface BeatChoiceDisplayContext {
+  activeEdges: readonly CaseGraphEdge[];
+  knowledgeGraph?: CaseKnowledgeGraph;
+  isWrongSuspect?: boolean;
+}
+
+/**
+ * Resolves the displayed wife question for a beat choice: shows `unverifiedWifeLine`
+ * when defined and the choice's required evidence edges are not yet satisfied.
+ */
+function resolveBeatChoiceWifeLine(
+  choice: ConfrontationBeatChoice,
+  context?: BeatChoiceDisplayContext,
+): string {
+  if (!choice.unverifiedWifeLine || !choice.requiredEdgeIds?.length || !context) {
+    return choice.wifeLine;
+  }
+  const satisfied = isBeatChoiceSatisfied({
+    choice,
+    activeEdges: context.activeEdges,
+    knowledgeGraph: context.knowledgeGraph,
+    isWrongSuspect: context.isWrongSuspect,
+  });
+  return satisfied ? choice.wifeLine : choice.unverifiedWifeLine;
+}
+
 function toActiveChoices(
-  items: ReadonlyArray<{ choiceId: string; slot: ConfrontationSlot; wifeLine: string }>,
+  items: ReadonlyArray<
+    | ConfrontationBeatChoice
+    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string }
+  >,
+  beatContext?: BeatChoiceDisplayContext,
 ): ActiveConfrontationChoice[] {
   return items.map(item => ({
     choiceId: item.choiceId,
     slot: item.slot,
-    wifeLine: item.wifeLine,
+    wifeLine:
+      'onFalse' in item
+        ? resolveBeatChoiceWifeLine(item, beatContext)
+        : item.wifeLine,
   }));
 }
 
@@ -182,6 +216,11 @@ export function advanceScriptedConfrontation(
 ): ScriptedConfrontationState {
   if (!hasConfrontationScript(caseConfig)) return state;
   const script = caseConfig.confrontationScript;
+  const beatContext: BeatChoiceDisplayContext = {
+    activeEdges,
+    knowledgeGraph,
+    isWrongSuspect: state.isWrongSuspect,
+  };
 
   if (state.phase === 'opening') {
     const choice = script.opening.find(item => item.choiceId === choiceId);
@@ -228,7 +267,7 @@ export function advanceScriptedConfrontation(
       husbandLine: choice.husbandLine,
       husbandMood: choice.husbandMood,
       topic: firstBeat.topic,
-      choices: toActiveChoices(firstBeat.choices),
+      choices: toActiveChoices(firstBeat.choices, beatContext),
       canAccuse: false,
     };
   }
@@ -245,6 +284,7 @@ export function advanceScriptedConfrontation(
       knowledgeGraph,
       isWrongSuspect: state.isWrongSuspect,
     });
+    const spokenWifeLine = resolveBeatChoiceWifeLine(choice, beatContext);
 
     if (!matched || !choice.onTrue) {
       const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
@@ -254,7 +294,7 @@ export function advanceScriptedConfrontation(
       return {
         ...state,
         phase: 'failed',
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: choice.onFalse.husbandLine,
         husbandMood: choice.onFalse.husbandMood,
         choices: [],
@@ -280,11 +320,11 @@ export function advanceScriptedConfrontation(
         currentStepIndex: 1 + nextBeatIndex,
         verifiedBeatCount,
         hitSeq,
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: reply.husbandLine,
         husbandMood: reply.husbandMood,
         topic: nextBeat.topic,
-        choices: toActiveChoices(nextBeat.choices),
+        choices: toActiveChoices(nextBeat.choices, beatContext),
         canAccuse: false,
       };
     }
@@ -297,7 +337,7 @@ export function advanceScriptedConfrontation(
         currentStepIndex: 1 + script.beats.length,
         verifiedBeatCount,
         hitSeq,
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: reply.husbandLine,
         husbandMood: reply.husbandMood,
         topic: null,
@@ -314,7 +354,7 @@ export function advanceScriptedConfrontation(
       currentStepIndex: 1 + script.beats.length,
       verifiedBeatCount,
       hitSeq,
-      lastWifeLine: choice.wifeLine,
+      lastWifeLine: spokenWifeLine,
       husbandLine: reply.husbandLine,
       husbandMood: reply.husbandMood,
       topic: null,

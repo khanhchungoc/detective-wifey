@@ -24,6 +24,7 @@
           "choiceId": "choice_003",
           "slot": "up",
           "wifeLine": "Dev backend nào mà dùng chung số 0988886677 với người nhận váy lụa size S?",
+          "unverifiedWifeLine": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
           "requiredEdgeIds": [
             "edge_order_phone"
           ],
@@ -63,7 +64,8 @@
         {
           "choiceId": "choice_006",
           "slot": "up",
-          "wifeLine": "Người nhận váy là Nguyễn Thị Thu Hương. Nhóm công ty ghim rõ: Hương - Marketing. 'Khoa' của anh mặc váy size S à? Tôi mặc size M.",
+          "wifeLine": "Người yêu Khoa nào? Nhóm công ty ghim rõ Nguyễn Thị Thu Hương - Marketing, cũng chính là 'Khoa BE'! Tôi mặc size M, còn váy size S là anh mua cho cô ta đúng không?",
+          "unverifiedWifeLine": "Đơn váy ghi người nhận Nguyễn Thị Thu Hương, kèm thiệp '15/09 - 15/10'. Bạn gái cậu Khoa thật à?",
           "requiredEdgeIds": [
             "edge_order_name"
           ],
@@ -72,7 +74,7 @@
             "husbandMood": "nervous"
           },
           "onFalse": {
-            "husbandLine": "Váy với thiệp thì sao? Shop giao nhầm, em định bắt ghen cả shipper à?",
+            "husbandLine": "Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?",
             "husbandMood": "smug"
           }
         },
@@ -104,6 +106,7 @@
           "choiceId": "choice_009",
           "slot": "up",
           "wifeLine": "20:46 anh nhắn sếp Tuấn Anh đang chốt nốt. 20:48 thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ. Mà sếp Tuấn Anh bay Đà Nẵng từ 6 giờ.",
+          "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
           "requiredEdgeIds": [
             "edge_alibi_contradiction"
           ],

@@ -81,8 +81,17 @@ interface ConfrontationChoiceBase {
 
 /** Lead: true only when every requiredEdgeIds is connected on the notebook. Red herring: no requiredEdgeIds, always onFalse. */
 export type ConfrontationBeatChoice =
-  | (ConfrontationChoiceBase & { requiredEdgeIds: string[]; onTrue: ConfrontationReply<'nervous' | 'broken'> })
-  | (ConfrontationChoiceBase & { requiredEdgeIds?: never; onTrue?: never });
+  | (ConfrontationChoiceBase & {
+      requiredEdgeIds: string[];
+      /** Fallback weaker question shown when requiredEdgeIds are not yet satisfied, avoiding spoilers. */
+      unverifiedWifeLine?: string;
+      onTrue: ConfrontationReply<'nervous' | 'broken'>;
+    })
+  | (ConfrontationChoiceBase & {
+      requiredEdgeIds?: never;
+      unverifiedWifeLine?: never;
+      onTrue?: never;
+    });
 
 export interface ConfrontationBeat {
   beatId: string;

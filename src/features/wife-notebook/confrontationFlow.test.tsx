@@ -182,7 +182,10 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       activeEdges: [],
     });
 
-    // Attempt lead choice without edge_order_phone connected
+    // Attempt lead choice without edge_order_phone connected -> shows weak non-spoiler prompt
+    const beat1Lead = case01.confrontationScript!.beats[0].choices.find(c => c.choiceId === 'choice_003')!;
+    expect(state.choices.find(c => c.choiceId === 'choice_003')?.wifeLine).toBe(beat1Lead.unverifiedWifeLine);
+
     const failedMissingEdge = advanceScriptedConfrontation(state, 'choice_003', {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -190,6 +193,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     });
 
     expect(failedMissingEdge.phase).toBe('failed');
+    expect(failedMissingEdge.lastWifeLine).toBe(beat1Lead.unverifiedWifeLine);
     expect(failedMissingEdge.husbandMood).toBe('smug');
     expect(failedMissingEdge.canAccuse).toBe(false);
     expect(failedMissingEdge.choices).toEqual([]);
@@ -249,6 +253,86 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(EM_DASH_REGEX.test(failedHtml)).toBe(false);
   });
 
+  it('False branch: Beat 2 and Beat 3 hide unverified evidence spoilers and match husband smug rebuttals', () => {
+    const phoneOnlyEdges = [VERIFIED_EDGES_ALL[0]]; // only edge_order_phone
+    let beat2State = createScriptedConfrontation({
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneOnlyEdges,
+      accusedSuspectId: 'suspect_01',
+      currentStrikes: 5,
+    })!;
+    beat2State = advanceScriptedConfrontation(beat2State, 'choice_001', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneOnlyEdges,
+    });
+    // Beat 1 passes with edge_order_phone
+    beat2State = advanceScriptedConfrontation(beat2State, 'choice_003', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneOnlyEdges,
+    });
+    expect(beat2State.phase).toBe('beat');
+    expect(beat2State.beatIndex).toBe(1);
+
+    const beat2Lead = case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!;
+    const displayedBeat2Line = beat2State.choices.find(c => c.choiceId === 'choice_006')?.wifeLine;
+    expect(displayedBeat2Line).toBe(beat2Lead.unverifiedWifeLine);
+    expect(displayedBeat2Line).not.toContain('Marketing');
+
+    const failedBeat2 = advanceScriptedConfrontation(beat2State, 'choice_006', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneOnlyEdges,
+    });
+    expect(failedBeat2.phase).toBe('failed');
+    expect(failedBeat2.lastWifeLine).toBe(beat2Lead.unverifiedWifeLine);
+    expect(failedBeat2.husbandMood).toBe('smug');
+    expect(failedBeat2.husbandLine).toContain('người yêu thằng Khoa tên Hương');
+
+    // Beat 3 without edge_alibi_contradiction shows weak alibi question instead of Cơm Niêu Phố Cổ
+    const phoneAndNameEdges = [VERIFIED_EDGES_ALL[0], VERIFIED_EDGES_ALL[1]];
+    let beat3State = createScriptedConfrontation({
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneAndNameEdges,
+      accusedSuspectId: 'suspect_01',
+      currentStrikes: 5,
+    })!;
+    beat3State = advanceScriptedConfrontation(beat3State, 'choice_001', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneAndNameEdges,
+    });
+    beat3State = advanceScriptedConfrontation(beat3State, 'choice_003', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneAndNameEdges,
+    });
+    beat3State = advanceScriptedConfrontation(beat3State, 'choice_006', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneAndNameEdges,
+    });
+    expect(beat3State.phase).toBe('beat');
+    expect(beat3State.beatIndex).toBe(2);
+
+    const beat3Lead = case01.confrontationScript!.beats[2].choices.find(c => c.choiceId === 'choice_009')!;
+    const displayedBeat3Line = beat3State.choices.find(c => c.choiceId === 'choice_009')?.wifeLine;
+    expect(displayedBeat3Line).toBe(beat3Lead.unverifiedWifeLine);
+    expect(displayedBeat3Line).not.toContain('Cơm Niêu');
+
+    const failedBeat3 = advanceScriptedConfrontation(beat3State, 'choice_009', {
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: phoneAndNameEdges,
+    });
+    expect(failedBeat3.phase).toBe('failed');
+    expect(failedBeat3.lastWifeLine).toBe(beat3Lead.unverifiedWifeLine);
+    expect(failedBeat3.husbandMood).toBe('smug');
+  });
+
   it('False branch: accusing wrong suspect forces smug failure even if culprit edges exist', () => {
     let state = createScriptedConfrontation({
       caseConfig: case01,
@@ -294,7 +378,10 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.beatIndex).toBe(0);
     expect(state.husbandMood).toBe('confident');
 
-    // Beat 2: choice_003 -> nervous
+    // Beat 2: choice_003 (shows full verified wifeLine) -> nervous
+    expect(state.choices.find(c => c.choiceId === 'choice_003')?.wifeLine).toBe(
+      case01.confrontationScript!.beats[0].choices.find(c => c.choiceId === 'choice_003')!.wifeLine,
+    );
     state = advanceScriptedConfrontation(state, 'choice_003', ctx);
     expect(state.phase).toBe('beat');
     expect(state.beatIndex).toBe(1);
@@ -303,7 +390,10 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.hitSeq).toBe(1);
     expect(state.canAccuse).toBe(false);
 
-    // Beat 3: choice_006 -> nervous
+    // Beat 3: choice_006 (shows full Marketing unmask wifeLine) -> nervous
+    expect(state.choices.find(c => c.choiceId === 'choice_006')?.wifeLine).toBe(
+      case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!.wifeLine,
+    );
     state = advanceScriptedConfrontation(state, 'choice_006', ctx);
     expect(state.phase).toBe('beat');
     expect(state.beatIndex).toBe(2);
@@ -312,7 +402,10 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.hitSeq).toBe(2);
     expect(state.canAccuse).toBe(false);
 
-    // Beat 4: choice_009 -> broken + unlocks Ending!
+    // Beat 4: choice_009 (shows full alibi contradiction wifeLine) -> broken + unlocks Ending!
+    expect(state.choices.find(c => c.choiceId === 'choice_009')?.wifeLine).toBe(
+      case01.confrontationScript!.beats[2].choices.find(c => c.choiceId === 'choice_009')!.wifeLine,
+    );
     state = advanceScriptedConfrontation(state, 'choice_009', ctx);
     expect(state.phase).toBe('ending');
     expect(state.husbandMood).toBe('broken');
