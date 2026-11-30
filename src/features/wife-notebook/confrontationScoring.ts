@@ -1,7 +1,84 @@
-import type { CaseConfig } from '../../shared/contracts/case-schema';
+import type { CaseConfig, ConfrontationBeatChoice } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
 import { DEFAULT_CULPRIT_SUSPECT_ID, getSuspectsOnBoard } from './confrontationSuspects';
+
+export function hasConfrontationScript(
+  caseConfig?: CaseConfig,
+): caseConfig is CaseConfig & { confrontationScript: NonNullable<CaseConfig['confrontationScript']> } {
+  return Boolean(
+    caseConfig?.confrontationScript &&
+    caseConfig.confrontationScript.opening.length > 0,
+  );
+}
+
+/**
+ * Evaluates whether a confrontation beat choice is backed by canonical verified edges on the notebook.
+ * Red herrings (without requiredEdgeIds) and wrong-suspect accusations always evaluate to false.
+ */
+export function isBeatChoiceSatisfied({
+  choice,
+  activeEdges,
+  knowledgeGraph,
+  isWrongSuspect = false,
+}: {
+  choice: ConfrontationBeatChoice;
+  activeEdges: readonly CaseGraphEdge[];
+  knowledgeGraph?: CaseKnowledgeGraph;
+  isWrongSuspect?: boolean;
+}): boolean {
+  if (isWrongSuspect) return false;
+  if (!choice.requiredEdgeIds || choice.requiredEdgeIds.length === 0 || !choice.onTrue) {
+    return false;
+  }
+
+  const verifiedEdgeIds = new Set<string>();
+  for (const edge of activeEdges) {
+    const isCanonical = edge.isCanonical ?? (
+      !knowledgeGraph || knowledgeGraph.edges.some(canonical => canonical.edgeId === edge.edgeId)
+    );
+    if (!isCanonical) continue;
+    verifiedEdgeIds.add(edge.edgeId);
+    if (edge.edgeId.startsWith('shared_phone_')) {
+      verifiedEdgeIds.add('edge_order_phone');
+    }
+  }
+
+  return choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId));
+}
+
+function resolveConvictionChance(successRate: number): ConvictionChance {
+  if (successRate >= 100) {
+    return {
+      level: 'very_high',
+      label: 'Rất cao',
+      genericWord: 'Very high chance',
+      displayText: 'Rất cao (Very high chance)',
+    };
+  }
+  if (successRate >= 50) {
+    return {
+      level: 'high',
+      label: 'Cao',
+      genericWord: 'High chance',
+      displayText: 'Cao (High chance)',
+    };
+  }
+  if (successRate > 0) {
+    return {
+      level: 'low',
+      label: 'Thấp',
+      genericWord: 'Low',
+      displayText: 'Thấp (Low)',
+    };
+  }
+  return {
+    level: 'very_low',
+    label: 'Rất thấp',
+    genericWord: 'Very low',
+    displayText: 'Rất thấp (Very low)',
+  };
+}
 
 export interface ClueInfo {
   id: string;
@@ -363,14 +440,30 @@ export function calculateConfrontationPreflight({
     cluesFoundPercent = 0;
     successRate = 0;
     potentialStars = 0;
-    convictionChance = {
-      level: 'very_low',
-      label: 'Rất thấp',
-      genericWord: 'Very low',
-      displayText: 'Rất thấp (Very low)',
-    };
+    convictionChance = resolveConvictionChance(0);
+  } else if (explicitCluesFound === undefined && hasConfrontationScript(caseConfig)) {
+    // Scripted interrogation requires every beat's canonical edge(s) to succeed; partial chains stay < 100%.
+    const beats = caseConfig.confrontationScript.beats;
+    const totalBeats = beats.length;
+    const satisfiedBeats = beats.filter(beat =>
+      beat.choices.some(choice =>
+        isBeatChoiceSatisfied({ choice, activeEdges, knowledgeGraph, isWrongSuspect: false }),
+      ),
+    ).length;
+    const isAllBeatsSatisfied = totalBeats === 0 || satisfiedBeats === totalBeats;
+    successRate = isAllBeatsSatisfied
+      ? 100
+      : Math.min(99, Math.round((satisfiedBeats / totalBeats) * 100));
+    potentialStars = isAllBeatsSatisfied ? 3 : 0;
+    cluesFound = isAllBeatsSatisfied
+      ? totalClues
+      : Math.max(0, Math.min(totalClues - 1, Math.round((satisfiedBeats / totalBeats) * totalClues)));
+    cluesFound = Math.max(0, Math.min(totalClues, cluesFound));
+    cluesFoundDisplay = `${cluesFound}/${totalClues} manh mối`;
+    cluesFoundPercent = Math.round((cluesFound / totalClues) * 100);
+    convictionChance = resolveConvictionChance(successRate);
   } else {
-    // Correct culprit: Clue count is based strictly on actual clues found
+    // Correct culprit (non-scripted fallback): Clue count is based strictly on actual clues found
     const verifiedSmokingGunKeys = new Set(collectVerifiedSmokingGunEdgeIds(canonicalActiveEdges, requiredEdgeIds));
     const distinctSmokingGunCount = verifiedSmokingGunKeys.size;
     const requiredKeys = new Set(requiredEdgeIds);
@@ -391,10 +484,13 @@ export function calculateConfrontationPreflight({
     if (explicitCluesFound !== undefined) {
       cluesFound = explicitCluesFound;
     } else {
-      // Without any verified smoking-gun link, ordinary clues alone cannot auto-reach 100% (2-3 stars).
-      const cappedClueCount = distinctSmokingGunCount === 0
-        ? Math.min(8, verifiedCluesList.length)
-        : verifiedCluesList.length;
+      // Without enough verified smoking-gun links, ordinary clues alone cannot auto-reach 2-3 stars or 100%.
+      const maxClueCap = isCompleteSmokingGunChain
+        ? totalClues
+        : distinctSmokingGunCount >= 2
+          ? Math.min(totalClues - 1, 9)
+          : Math.min(totalClues - 2, 8);
+      const cappedClueCount = Math.min(maxClueCap, verifiedCluesList.length);
       cluesFound = Math.max(cappedClueCount, smokingGunClueFloor);
     }
 
@@ -405,52 +501,20 @@ export function calculateConfrontationPreflight({
     if (cluesFound < 5) {
       successRate = 0;
       potentialStars = 0;
-      convictionChance = {
-        level: 'very_low',
-        label: 'Rất thấp',
-        genericWord: 'Very low',
-        displayText: 'Rất thấp (Very low)',
-      };
     } else if (cluesFound >= 5 && cluesFound <= 8) {
       // 5-8 clues: 30% to 90%
       successRate = Math.round(30 + ((cluesFound - 5) / 3) * 60);
       potentialStars = 1;
-      if (cluesFound === 5) {
-        convictionChance = {
-          level: 'low',
-          label: 'Thấp',
-          genericWord: 'Low',
-          displayText: 'Thấp (Low)',
-        };
-      } else {
-        convictionChance = {
-          level: 'high',
-          label: 'Cao',
-          genericWord: 'High chance',
-          displayText: 'Cao (High chance)',
-        };
-      }
     } else if (cluesFound === 9) {
       // 9 clues: 100% -> 2 stars
       successRate = 100;
       potentialStars = 2;
-      convictionChance = {
-        level: 'very_high',
-        label: 'Rất cao',
-        genericWord: 'Very high chance',
-        displayText: 'Rất cao (Very high chance)',
-      };
     } else {
       // 10 clues: 100% -> 3 stars
       successRate = 100;
       potentialStars = 3;
-      convictionChance = {
-        level: 'very_high',
-        label: 'Rất cao',
-        genericWord: 'Very high chance',
-        displayText: 'Rất cao (Very high chance)',
-      };
     }
+    convictionChance = resolveConvictionChance(successRate);
   }
 
   const isLowSuccessRate = successRate < 50;

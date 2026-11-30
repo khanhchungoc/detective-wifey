@@ -4,6 +4,8 @@ import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 import { calculateConfrontationPreflight } from './confrontationEngine';
 import { CONFRONTATION_LABELS, ConfrontationConfirmModal, getDeckTrackOffsetPct, resolveSwipeStep } from './components/ConfrontationConfirmModal';
+import { case01 } from '../../data/cases';
+import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
 const nodes: PlacedNode[] = [
@@ -53,7 +55,7 @@ describe('confrontation evidence review', () => {
     expect(html).not.toContain('Pinned message content');
   });
 
-  it.each([[0, 1], [20, 1], [21, 2], [45, 3], [80, 4], [100, 5]])('shows a rough five-segment estimate for rate %s', (successRate, filledSegments) => {
+  it.each([[0, 1], [20, 1], [21, 2], [45, 3], [80, 4], [90, 4], [99, 4], [100, 5]])('shows a rough five-segment estimate for rate %s', (successRate, filledSegments) => {
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
       preflight={{ ...calculateConfrontationPreflight({ placedNodes: nodes, activeEdges }), successRate }}
@@ -136,5 +138,77 @@ describe('confrontation evidence review', () => {
     });
     expect(wrongSuspectPf.isWrongSuspect).toBe(true);
     expect(wrongSuspectPf.verifiedCluesList).toEqual([]);
+  });
+
+  it('never hits 100% or 5/5 bars in scripted Level 1 until all 3 required smoking guns are connected', () => {
+    const ePhone: CaseGraphEdge = {
+      edgeId: 'edge_order_phone',
+      sourceNodeId: 'node_record_ecommerce_order',
+      targetNodeId: 'node_bridge_phone',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eAlibi: CaseGraphEdge = {
+      edgeId: 'edge_alibi_contradiction',
+      sourceNodeId: 'node_record_wife_alibi',
+      targetNodeId: 'node_record_bank_receipt',
+      relationship: 'contradicts_alibi',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eName: CaseGraphEdge = {
+      edgeId: 'edge_order_name',
+      sourceNodeId: 'node_record_ecommerce_order',
+      targetNodeId: 'node_bridge_name',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eAlias: CaseGraphEdge = {
+      edgeId: 'edge_alias_phone',
+      sourceNodeId: 'node_alias_01',
+      targetNodeId: 'node_bridge_phone',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: false,
+    };
+
+    const scenarios: Array<[CaseGraphEdge[], number, number, boolean]> = [
+      [[eAlias], 0, 1, true],
+      [[eAlias, ePhone], 33, 2, true],
+      [[eAlias, ePhone, eAlibi], 67, 4, true],
+      [[eAlias, ePhone, eAlibi, eName], 100, 5, false],
+    ];
+
+    for (const [edges, expectedRate, expectedBars, expectsWarning] of scenarios) {
+      const preflight = calculateConfrontationPreflight({
+        caseConfig: case01,
+        knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+        activeEdges: edges,
+        accusedSuspectId: 'suspect_01',
+      });
+      expect(preflight.successRate).toBe(expectedRate);
+      expect(preflight.potentialStars).toBe(expectedRate === 100 ? 3 : 0);
+
+      const html = renderToStaticMarkup(
+        <ConfrontationConfirmModal
+          isOpen
+          husbandName={case01.husband.shortName}
+          levelNumber={case01.levelNumber}
+          suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Nguyễn Thị Thu Hương' }]}
+          selectedSuspectId="suspect_01"
+          preflight={preflight}
+          onCancel={() => {}}
+          onConfirmConfront={() => {}}
+        />,
+      );
+      expect(html).toContain(`aria-valuenow="${expectedBars}"`);
+      if (expectsWarning) {
+        expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      } else {
+        expect(html).not.toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      }
+    }
   });
 });

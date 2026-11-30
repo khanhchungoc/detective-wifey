@@ -414,7 +414,10 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   } = preflight;
 
   const selectedSuspectDisplayName = selectedSuspect?.displayName || '';
-  const filledSegments = Math.max(1, Math.ceil(preflight.successRate / 20));
+  const filledSegments =
+    preflight.successRate >= 100
+      ? 5
+      : Math.min(4, Math.max(1, Math.ceil(preflight.successRate / 20)));
   const linkedBridges = verifiedStringsList.filter(item => item.isConnectedToSuspect !== false);
 
   const handleSelectSuspect = (id: string) => {

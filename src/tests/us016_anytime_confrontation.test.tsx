@@ -1100,6 +1100,34 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(preflight.successRate).toBe(90);
       expect(preflight.potentialStars).toBe(1);
+
+      const modalHtml = renderToStaticMarkup(
+        <ConfrontationConfirmModal
+          isOpen
+          husbandName="Thịnh"
+          suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Khoa BE' }]}
+          selectedSuspectId="suspect_01"
+          preflight={preflight}
+          onConfirmConfront={vi.fn()}
+          onCancel={vi.fn()}
+        />,
+      );
+      expect(modalHtml).toContain('aria-valuenow="4"');
+
+      // 1/3 smoking guns + 9 ordinary clues must also stay capped below 100% / 2-3 stars
+      const oneSmokingGunPf = calculateConfrontationPreflight({
+        caseConfig: mockCaseConfig,
+        knowledgeGraph: {
+          nodes: ordinaryNodes,
+          edges: [smokingGunEdge1, ...ordinaryEdges],
+          requiredSmokingGunEdgeIds: ['edge_order_phone', 'edge_order_name', 'edge_alibi_contradiction'],
+        },
+        placedNodes: ordinaryNodes,
+        activeEdges: [smokingGunEdge1, ...ordinaryEdges],
+        accusedSuspectId: 'suspect_01',
+      });
+      expect(oneSmokingGunPf.successRate).toBe(90);
+      expect(oneSmokingGunPf.potentialStars).toBe(1);
     });
 
     it('prunes orphan edges from stale saved corkboard state when only Vợ and Khoa BE are pinned', () => {

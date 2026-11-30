@@ -1,16 +1,21 @@
 import type {
   CaseConfig,
-  ConfrontationBeatChoice,
   ConfrontationMood,
   ConfrontationSlot,
   VerdictType,
 } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
+import {
+  hasConfrontationScript,
+  isBeatChoiceSatisfied,
+} from './confrontationScoring';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
 export type { SuspectOnBoard } from './confrontationSuspects';
 export {
+  hasConfrontationScript,
+  isBeatChoiceSatisfied,
   getVerifiedKeyEdgeIds,
   getKeyConnectionProgress,
   calculateConfrontationPreflight,
@@ -76,15 +81,6 @@ export interface ScriptedConfrontationState {
   isWrongSuspect: boolean;
 }
 
-export function hasConfrontationScript(
-  caseConfig?: CaseConfig,
-): caseConfig is CaseConfig & { confrontationScript: NonNullable<CaseConfig['confrontationScript']> } {
-  return Boolean(
-    caseConfig?.confrontationScript &&
-    caseConfig.confrontationScript.opening.length > 0,
-  );
-}
-
 function resolveIsWrongSuspect(
   caseConfig: CaseConfig,
   accusedSuspectId?: string,
@@ -122,41 +118,6 @@ function toActiveChoices(
     slot: item.slot,
     wifeLine: item.wifeLine,
   }));
-}
-
-/**
- * Evaluates whether a confrontation beat choice is backed by canonical verified edges on the notebook.
- * Red herrings (without requiredEdgeIds) and wrong-suspect accusations always evaluate to false.
- */
-export function isBeatChoiceSatisfied({
-  choice,
-  activeEdges,
-  knowledgeGraph,
-  isWrongSuspect = false,
-}: {
-  choice: ConfrontationBeatChoice;
-  activeEdges: readonly CaseGraphEdge[];
-  knowledgeGraph?: CaseKnowledgeGraph;
-  isWrongSuspect?: boolean;
-}): boolean {
-  if (isWrongSuspect) return false;
-  if (!choice.requiredEdgeIds || choice.requiredEdgeIds.length === 0 || !choice.onTrue) {
-    return false;
-  }
-
-  const verifiedEdgeIds = new Set<string>();
-  for (const edge of activeEdges) {
-    const isCanonical = edge.isCanonical ?? (
-      !knowledgeGraph || knowledgeGraph.edges.some(canonical => canonical.edgeId === edge.edgeId)
-    );
-    if (!isCanonical) continue;
-    verifiedEdgeIds.add(edge.edgeId);
-    if (edge.edgeId.startsWith('shared_phone_')) {
-      verifiedEdgeIds.add('edge_order_phone');
-    }
-  }
-
-  return choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId));
 }
 
 /**
