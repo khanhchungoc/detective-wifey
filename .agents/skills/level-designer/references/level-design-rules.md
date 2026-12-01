@@ -130,12 +130,28 @@ Tất cả các câu chuyện, tình huống và văn phong phải bám sát đ�
    - **Văn phong & Khẩu khí Chat**: Điềm đạm, kín kẽ, viết đúng chính tả, dùng câu từ lịch thiệp và từng trải (*"em đã dùng bữa chưa"*, *"cảm ơn em"*), rất ít khi viết tắt hay dùng icon nhí nhố.
    - **Thói quen Ứng dụng**: Chuyển khoản số tiền lớn chẵn chục triệu qua banking, đặt phòng khách sạn/vé máy bay qua Email, tìm kiếm bất động sản/chứng khoán, chơi golf/tennis.
 
-### 3.3. Thang Ngụy biện Của Người Chồng Khi Bị Bắt Bẻ ("Chối bay chối biến")
-*Khẩu khí của người chồng khi bị người vợ đối chất phải phản ánh đúng tính cách persona của nhân vật:*
-- **0 Thẻ (Cáo buộc non)**: Hùng hổ, gạt phăng, mắng vợ ghen tuông vô căn cứ (*"Em lại xem mấy cái clip bắt ghen TikTok xàm xí rồi đa nghi đúng không? Đưa máy đây anh đi ngủ!"*).
-- **1 Thẻ (Mới có 1 manh mối)**: Phân bua, lấy cớ công việc hoặc giúp đỡ bạn bè (*"Ơ kìa, đấy là con bé Marketing cùng phòng nó nhờ anh đặt hộ để lấy mã giảm giá chứ anh biết gì đâu!"*).
-- **2 Thẻ (Đã đối chiếu 2 app)**: Toát mồ hôi, bao biện quan hệ trong sáng (*"Anh thề với em là bọn anh chỉ đi ăn trưa với cả phòng, có anh Bách với sếp Hùng làm chứng mà!"*).
-- **3+ Thẻ (Đủ tam giác bằng chứng)**: Cúi đầu xin tha thứ (*"Anh biết anh sai rồi vợ ơi, anh thề là mới chỉ nhắn tin trêu đùa chứ chưa làm gì quá giới hạn cả..."*).
+### 3.3. Thang Ngụy biện & Quy tắc Bộ câu hỏi Đối chất (`confrontationScript`)
+*Mỗi màn chơi bắt buộc định nghĩa bộ câu hỏi đối chất theo nhịp (`confrontationScript` tại mục `3.4` của `level-XX.md`), với khẩu khí của chồng bám sát persona nhân vật và trạng thái bằng chứng thực tế trên bảng điều tra:*
+
+1. **Số nhịp động theo Smoking Guns (`beats.length`)**:
+   - Engine đối chất không khóa cứng 3 nhịp; số nhịp (`beats[]`) của mỗi màn được thiết kế **tương ứng số cụm bằng chứng cốt lõi (`requiredSmokingGunEdgeIds`)** của màn đó (ví dụ Màn 0 = 2 nhịp, Màn 1 = 3 nhịp; màn nhiều smoking gun hơn có thể 3-4+ nhịp).
+   - Trình tự nhịp đi theo mạch leo thang tự nhiên: bóc trần vỏ bọc/người liên quan -> chứng minh quan hệ/động cơ -> phá vỡ lời khai ngoại phạm (`broken`, mở khóa `ending`). Mọi cạnh trong `requiredSmokingGunEdgeIds` phải xuất hiện trong `requiredEdgeIds` của các beat.
+2. **Câu hỏi 2 trạng thái (`unverifiedWifeLine` vs `wifeLine`) cho mọi lựa chọn chính (`lead`)**:
+   - **`unverifiedWifeLine` (khi chưa nối đủ `requiredEdgeIds` hoặc sai nghi phạm)**: Bắt buộc là câu hỏi **"sơ hở"**, chỉ bám vào chi tiết bề mặt mà người chơi chắc chắn đã thấy trước nhịp đó (từ thông báo khởi phát, danh bạ vỏ bọc, hoặc kết quả beat trước). **Cấm tuyệt đối** nhắc tới thông tin hoặc kết luận từ bằng chứng/cạnh chưa được nối (ví dụ: không nhắc tên thật/chức danh `"Hương - Marketing"` khi chưa nối `edge_order_name`, không nhắc hóa đơn quán ăn khi chưa nối `edge_alibi_contradiction`).
+   - **`wifeLine` (chỉ hiển thị khi đã nối đủ `requiredEdgeIds`)**: Đòn chất vấn đanh thép chứa đầy đủ mắt xích đã nối, nối tiếp trực tiếp vào lời chống chế trước đó của chồng mà **không lặp lại** tiền đề đã bị chồng né ở beat trước (ví dụ: nếu ở beat trước chồng đã nhận *"đặt hộ cho người yêu của bạn"*, beat sau phải bóc thẳng mâu thuẫn *"người yêu nào mà là đồng nghiệp Marketing..."* thay vì hỏi lặp lại *"bạn nam của anh mặc váy size S à?"*).
+3. **Nhất quán lời cãi (`onFalse` & `onTrue`)**:
+   - **`onFalse` (`husbandMood: "smug"`)**: Phải phản bác **hợp lý và trực tiếp** vào `unverifiedWifeLine` (chỉ ra lỗ hổng vì vợ thiếu bằng chứng nối), đồng thời **nhất quán với những gì chồng vừa thừa nhận ở các beat trước** (không tự mâu thuẫn như beat trước nhận *"đặt hộ cho người yêu bạn"*, beat sau lại cãi *"Shop giao nhầm"*).
+   - **`onTrue`**: Dùng `husbandMood: "nervous"` ở các beat trung gian (tung cớ bao biện mới mở đường cho beat kế tiếp) và `husbandMood: "broken"` ở beat cuối (nhận tội để mở khóa `ending`).
+4. **Cấu trúc slot, bẫy nghi ngờ và ngôn ngữ thoại**:
+   - **`opening`**: Đúng 2 lựa chọn (`slot: "left"` và `"right"`), đều trả lời `husbandMood: "confident"`.
+   - **Trong mỗi `beat`**: Có **đúng 1** lựa chọn `lead` (chứa `requiredEdgeIds`, `unverifiedWifeLine`, `wifeLine`, `onTrue`, `onFalse`) và 1-2 lựa chọn bẫy nghi ngờ (`red herrings`: không có `requiredEdgeIds`, chỉ có `onFalse` khớp roast của bẫy tương ứng); mọi `slot` (`up`, `left`, `right`, `down`) trong cùng beat phải duy nhất.
+   - **`ending`**: Khai báo các lựa chọn phán quyết (`outcome: "divorce" | "forgive"`). Các chi tiết bí mật cá nhân của vợ (nếu có) chỉ được nói ra ở bước này.
+   - **Ngôn ngữ**: Khi vào đối chất, vợ chuyển xưng hô từ `em` sang `tôi` - `anh` (giận lạnh); dùng `{{husband.shortName}}` thay cho tên riêng chồng; **cấm em-dash / en-dash (`U+2014` / `U+2013`)** trong toàn bộ lời thoại.
+5. **Thang tâm lý ngụy biện theo tiến độ bằng chứng (tham chiếu cho chế độ fallback không dùng script & cảm giác leo thang)**:
+   - **0 Thẻ (Cáo buộc non)**: Hùng hổ, gạt phăng (*"Em lại xem clip bắt ghen trên TikTok rồi đúng không?"*).
+   - **1 Thẻ (Mới có 1 manh mối)**: Giật mình, phân bua bằng cớ công việc/giúp bạn bè.
+   - **2 Thẻ (Đã đối chiếu 2 app)**: Toát mồ hôi (`nervous`), bao biện quan hệ đồng nghiệp trong sáng.
+   - **3+ Thẻ (Đủ tam giác bằng chứng)**: Cúi đầu nhận tội (`broken`).
 
 ---
 

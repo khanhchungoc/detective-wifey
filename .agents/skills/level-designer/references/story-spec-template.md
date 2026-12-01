@@ -63,6 +63,19 @@ level: <1 | 2 | 3>
 | **2 Thẻ (Đã đối chiếu 2 app)** | Toát mồ hôi, bao biện | *"Thì... thì đúng là có quen, nhưng bọn anh chỉ là bạn bè công việc trong sáng, có cả phòng làm chứng mà!"* | Chiến thắng 2 Sao (Thuyết phục) |
 | **3+ Thẻ (Đủ tam giác bằng chứng)** | Cúi đầu nhận tội | *"Anh xin lỗi vợ ơi... Anh biết anh sai rồi, anh thề từ nay không bao giờ dám nữa, em tha cho anh lần này!"* | Chiến thắng Tuyệt đối 3 Sao |
 
+### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
+
+*Số beat bám sát số cụm smoking gun (`requiredSmokingGunEdgeIds`) của màn (2, 3, 4+ beats tùy màn). Tuân thủ đầy đủ quy tắc `unverifiedWifeLine` vs `wifeLine`, `onFalse` nhất quán và cấm em-dash tại [quy tắc thiết kế](../../../../.agents/skills/level-designer/references/level-design-rules.md#33-thang-ngụy-biện--quy-tắc-bộ-câu-hỏi-đối-chất-confrontationscript).*
+
+| Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse` - `smug`) |
+|---|---|---|---|---|
+| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_001`): *"{{husband.shortName}}, anh có gì giấu tôi không?"* / `right` (`choice_002`): *"Tôi biết hết rồi. Tôi cho anh một cơ hội nói thật."* | `confident`: *"<Câu chối ban đầu của chồng>"* | - |
+| **Nhịp 2 (`beat_001`)** | <Chủ đề bóc vỏ bọc> | `up` (`choice_003`, `['edge_<sg1>']`): Đủ EVD (`wifeLine`): *"<Lập luận có đủ dữ kiện đã nối>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở không spoil dữ kiện chưa nối>"* | `nervous`: *"<Cớ chống chế mở đường sang beat sau>"* | Thiếu cạnh: *"<Lời cãi hợp lý phản bác thẳng unverifiedWifeLine>"*. `left` (`choice_004`): *"<Bẫy nghi ngờ 1>"* -> roast bẫy 1. `right` (`choice_005`): *"<Bẫy nghi ngờ 2>"* -> roast bẫy 2 |
+| **Nhịp 3 (`beat_002`)** | <Chủ đề động cơ / đối chiếu> | `up` (`choice_006`, `['edge_<sg2>']`): Đủ EVD (`wifeLine`): *"<Lập luận đánh thẳng vào cớ ở beat trước, không lặp tiền đề>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở>"* | `nervous`: *"<Cớ bao biện tiếp theo>"* | Thiếu cạnh: *"<Lời cãi hợp lý, không mâu thuẫn điều đã nhận ở beat trước>"*. `left`/`right`: <các bẫy nghi ngờ còn lại> |
+| **Nhịp cuối (`beat_00K`)** | <Chủ đề phá ngoại phạm> | `up` (`choice_...`, `['edge_<sgK>']`): Đủ EVD (`wifeLine`): *"<Bằng chứng mâu thuẫn ngoại phạm>"* / Thiếu EVD (`unverifiedWifeLine`): *"<Câu hỏi sơ hở về lời khai ngoại phạm>"* | `broken`: *"<Nhận tội>"* -> mở khóa `ending` | Thiếu cạnh: *"<Chống chế tự tin vào ngoại phạm>"*. <bẫy nghi ngờ nếu có> |
+| **Bước `End` (`ending`)** | Phán quyết của vợ | `left` (`outcome: "divorce"`): *"<Lời chốt ly hôn>"* / `right` (`outcome: "forgive"`): *"<Lời chốt tha thứ>"* | `broken`: *"<Phản ứng cuối của chồng>"* -> Dấu kết luận, 3 Sao + Roast Card | - |
+| **Hậu kết (`epilogue`, nếu có)** | Móc nối màn sau | Không lựa chọn | `<Thông báo chuyển tiếp sang màn kế tiếp>` | - |
+
 ---
 
 ## 4. Cấu hình Ứng dụng & Mồi nhử Thông báo (Notification Hook)
@@ -138,7 +151,7 @@ level: <1 | 2 | 3>
 ## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
 
 ### 7.1. File Cấu hình Đích
-`src/data/cases/<husbandId>/level_0<N>.json`
+`src/data/cases/<husbandId>/level_0<N>/` (gồm `meta.json`, `contacts.json`, `confrontation.json`, `apps/*.json`) và `LEVEL_0<N>_KNOWLEDGE_GRAPH` tương ứng.
 
 ### 7.2. Yêu cầu Cấu trúc Mock Data & Chuẩn Gói 3 File Theo Màn (+ 1 File Hồ sơ Chồng)
 - Hồ sơ gốc của người chồng (`husband-profile.md`) cùng ảnh đại diện gốc được tạo 1 lần và tái sử dụng cho mọi màn của người chồng đó.

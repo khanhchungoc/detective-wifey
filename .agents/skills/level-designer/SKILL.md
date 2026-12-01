@@ -1,6 +1,6 @@
 ---
 name: level-designer
-description: "Design story-first game levels: establish reusable husband personas and avatars, chronological interaction storyboards with suspect demographics, timeline and clue-to-suspect Mermaid graphs, and subtle Vietnamese app traces. Use when: defining a new husband profile, authoring level storyboards and design specs under requirements/stories/, creating husband cheating scenarios, adding or updating clues in clue inventories, structuring deduction paths for the developer agent, or generating persona-matched avatars and Shopoo chat/order/product images after a level story is approved."
+description: "Design story-first game levels: establish reusable husband personas and avatars, chronological interaction storyboards with suspect demographics, timeline and clue-to-suspect Mermaid graphs, beat-by-beat confrontation question sets (confrontationScript), and subtle Vietnamese app traces. Use when: defining a new husband profile, authoring level storyboards and design specs under requirements/stories/, defining confrontation question sets per level, creating husband cheating scenarios, adding or updating clues in clue inventories, structuring deduction paths for the developer agent, or generating persona-matched avatars and Shopoo chat/order/product images after a level story is approved."
 ---
 
 # Level Designer
@@ -26,7 +26,7 @@ description: "Design story-first game levels: establish reusable husband persona
 
 Đọc phương pháp truyện trước ứng dụng trước khi thiết kế; tra các tài liệu còn lại khi cần:
 - **Phương pháp bắt buộc**: [references/story-first-design.md](references/story-first-design.md).
-- **Quy tắc Thiết kế Manh mối Gián tiếp, Chuẩn Xưng hô Tiếng Việt & Cốt truyện**: [references/level-design-rules.md](references/level-design-rules.md) - Tam giác bằng chứng gián tiếp, chuẩn xưng hô theo nhân khẩu học, phân bậc độ khó, luật cấm lộ liễu, và thang ngụy biện "chối bay chối biến".
+- **Quy tắc Thiết kế Manh mối Gián tiếp, Chuẩn Xưng hô Tiếng Việt & Bộ câu hỏi Đối chất**: [references/level-design-rules.md](references/level-design-rules.md) - Tam giác bằng chứng gián tiếp, chuẩn xưng hô theo nhân khẩu học, phân bậc độ khó, luật cấm lộ liễu, và quy tắc `confrontationScript` (`unverifiedWifeLine` vs `wifeLine`).
 - **Mẫu Hồ sơ Gốc Người Chồng (`husband-profile.md`)**: [references/husband-profile-template.md](references/husband-profile-template.md) - Khung mẫu định nghĩa persona chồng, ảnh gốc, mỏ neo người vợ và dàn nhân vật cố định.
 - **Mẫu Storyboard & Sơ đồ Mermaid (`level-XX-storyboard.md`)**: [references/storyboard-template.md](references/storyboard-template.md) - Khung mẫu nhân khẩu học nghi phạm, bảng tương tác dòng thời gian, sơ đồ Timeline và sơ đồ Clue-to-Clue / Clue-to-Suspect.
 - **Mẫu Đặc tả Pháp y Màn chơi (`level-XX.md`)**: [references/story-spec-template.md](references/story-spec-template.md) - Khung mẫu hoàn chỉnh cho tài liệu `level-XX.md`.
@@ -70,7 +70,8 @@ Thực hiện [phương pháp, mục 2-3](references/story-first-design.md#2-chu
 1. **Hoàn thiện `level-XX.md` theo [mẫu đặc tả](references/story-spec-template.md)**:
    - Liên kết trực tiếp tới `husband-profile.md` và `level-XX-storyboard.md` (không sao chép lặp lại thông tin persona chồng hay sơ đồ Mermaid).
    - Thiết lập cấu trúc `nodes[]` và `edges[]` (Scope 1C) khớp 100% với Sơ đồ Mermaid 2 trong `level-XX-storyboard.md`, tuân thủ **Strict Zero-Spoiler Alias Resolution** (bóc trần qua `bridge_id`), cạnh `contradicts_alibi` và `requiredSmokingGunEdgeIds`.
-   - Quy hoạch bố cục Bảng Điều tra Nối dây (Corkboard Canvas - US-015), thang ngụy biện, lời roasting và khóa giải đố.
+   - Thiết kế bộ câu hỏi đối chất theo nhịp (`### 3.4. confrontationScript`) tương ứng từng cụm bằng chứng chốt trong `requiredSmokingGunEdgeIds`, tuân thủ [quy tắc bộ câu hỏi đối chất](references/level-design-rules.md#33-thang-ngụy-biện--quy-tắc-bộ-câu-hỏi-đối-chất-confrontationscript) (đầy đủ câu hỏi sơ hở `unverifiedWifeLine` khi chưa nối đủ EVD, `wifeLine` khi đã nối đủ EVD, và lời cãi `onFalse`/`onTrue` nhất quán).
+   - Quy hoạch bố cục Bảng Điều tra Nối dây (Corkboard Canvas - US-015), lời roasting và khóa giải đố.
 2. **Biên soạn `level-XX-phone-data.md` (D-Day $\pm$ 2-3 ngày, $\ge 75\%$ sinh hoạt/giải oan)**:
    - **Tuân thủ Tuyệt đối Nhân khẩu học & Chuẩn Xưng hô Tiếng Việt**: Toàn bộ bong bóng chat, SMS, ghi chú, chuyển khoản ngân hàng, email phải bám sát persona, khẩu khí viết tắt (`generationTag`, `chatTone`) và **cách xưng hô tiếng Việt chuẩn (`anh`, `em`, `chị`, `cô`, `chú`, `con`, `mày`, `tao`, `sếp`)** theo đúng độ tuổi và vai vế giữa người chồng với người đối thoại (ví dụ: nếu chồng nhắn tin cho người lớn tuổi hơn mình, đại từ của chồng bắt buộc là `em` và gọi đối phương là `anh`/`chị`/`sếp`; cấm tự mâu thuẫn đại từ trong cùng câu).
 
@@ -100,7 +101,7 @@ Sau khi được duyệt, tạo ảnh cho các nhân vật mới, bí danh, nhó
 7. Lưu ảnh vào vị trí asset hiện có của dự án; ghi tên file cùng ID nhân vật/sản phẩm/đơn hàng/hội thoại và app sử dụng trong bàn giao.
 
 ### Bước 8: Bàn giao cho Lead Dev
-Bàn giao `husband-profile.md`, gói 3 file của màn chơi (`level-XX-storyboard.md`, `level-XX.md`, `level-XX-phone-data.md`) cùng các ảnh đã tạo sau duyệt tới `@frontend-game-developer` để ánh xạ vào file cấu hình `src/data/cases/<husband>/level_XX.json`. Chỉ rõ ID clue, ID bản ghi, bảng ánh xạ avatar/sản phẩm/đơn hàng/hội thoại và khoảng trống runtime chưa triển khai.
+Bàn giao `husband-profile.md`, gói 3 file của màn chơi (`level-XX-storyboard.md`, `level-XX.md`, `level-XX-phone-data.md`) cùng các ảnh đã tạo sau duyệt tới `@frontend-game-developer` để ánh xạ vào gói cấu hình `src/data/cases/<husband>/level_XX/` (`meta.json`, `contacts.json`, `confrontation.json`, `apps/*.json`). Chỉ rõ ID clue, ID bản ghi, bộ câu hỏi `confrontationScript`, bảng ánh xạ avatar/sản phẩm/đơn hàng/hội thoại và khoảng trống runtime chưa triển khai.
 
 ---
 

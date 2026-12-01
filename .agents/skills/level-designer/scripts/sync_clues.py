@@ -289,6 +289,28 @@ def cmd_verify_spec(args):
     else:
         print(" - Level number: FAIL (missing 'level: <1|2|3>' in frontmatter)")
 
+    # 3b. Check confrontation question set (section 3.4)
+    confrontation_match = re.search(r"^###\s+3\.4\b[\s\S]*?(?=^##\s|\Z)", content, re.M)
+    has_confrontation = bool(confrontation_match)
+    confrontation_text = confrontation_match.group(0) if confrontation_match else ""
+    confrontation_em_dash = bool(re.search(r"[\u2014\u2013]", confrontation_text))
+    missing_unverified = lvl >= 1 and "unverifiedWifeLine" not in confrontation_text
+    sg_match = re.search(r"requiredSmokingGunEdgeIds[^\n]*?(?:\n[ \t]*)?`?\[([^\]]+)\]`?", content)
+    required_sg_ids = re.findall(r"['\"](edge_[\w-]+)['\"]", sg_match.group(1)) if sg_match else []
+    missing_sg_in_script = [eid for eid in required_sg_ids if eid not in confrontation_text]
+
+    if not has_confrontation:
+        print(" - Confrontation Question Set (### 3.4): FAIL (missing section ### 3.4 confrontationScript)")
+    elif confrontation_em_dash:
+        print(" - Confrontation Question Set (### 3.4): FAIL (contains forbidden em-dash or en-dash)")
+    elif missing_unverified:
+        print(" - Confrontation Question Set (### 3.4): FAIL (Level >= 1 requires non-spoiler 'unverifiedWifeLine' prompts)")
+    elif missing_sg_in_script:
+        print(f" - Confrontation Question Set (### 3.4): FAIL (missing requiredSmokingGunEdgeIds in beats: {', '.join(missing_sg_in_script)})")
+    else:
+        unverified_note = "optional for Level 0" if lvl == 0 else "unverifiedWifeLine + requiredSmokingGunEdgeIds covered"
+        print(f" - Confrontation Question Set (### 3.4): PASS ({unverified_note})")
+
     # 4. Check clue formatting and extraction
     combined_spec_text = content + ("\n" + read_text(storyboard_path) if storyboard_path.exists() else "")
     spec_clues = sorted(list(set(re.findall(r"`(CLUE-[A-Z]+-\d+)`", combined_spec_text))))
@@ -299,7 +321,20 @@ def cmd_verify_spec(args):
     else:
         print(f" - Clue formatting: PASS ({len(spec_clues)} valid clue IDs detected: {', '.join(spec_clues)})")
 
-    if missing_sec or invalid_clues or spoilers_failed or not is_husband_dir or (storyboard_path.exists() and not storyboard_ok):
+    confrontation_failed = (
+        not has_confrontation
+        or confrontation_em_dash
+        or missing_unverified
+        or bool(missing_sg_in_script)
+    )
+    if (
+        missing_sec
+        or invalid_clues
+        or spoilers_failed
+        or not is_husband_dir
+        or confrontation_failed
+        or (storyboard_path.exists() and not storyboard_ok)
+    ):
         sys.exit(1)
     else:
         print("\nStory spec passed all validation checks!")
