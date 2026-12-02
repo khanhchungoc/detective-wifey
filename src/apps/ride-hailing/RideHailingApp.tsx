@@ -6,13 +6,14 @@ import { getAppBrand } from '../../shared/branding';
 import type { AppDefinition, VirtualAppProps } from '../../shared/contracts/app-contracts';
 import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
 import { useMotionState } from '../../shared/motion/useMotionState';
+import { SlideStackView } from '../../shared/ui/SlideStackView';
 import rideHailingIcon from './assets/ride-hailing-icon.svg';
 import { RideAccountView } from './components/RideAccountView';
 import { RideActivityView } from './components/RideActivityView';
 import { RideBottomNav } from './components/RideBottomNav';
-import { RideDetailSheet } from './components/RideDetailSheet';
 import { RideHomeView } from './components/RideHomeView';
 import { RideNotificationsView } from './components/RideNotificationsView';
+import { RideTripDetailView } from './components/RideTripDetailView';
 import { readAppData } from './data';
 import './rideHailing.css';
 import type { ActivityFilter, RideHailingTab, RideTrip } from './types';
@@ -23,6 +24,7 @@ const TOAST_DURATION_MS = 2400;
 export const RideHailingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
+  onReturnHome,
 }) => {
   const rideData = useMemo(
     () => readAppData(caseData.appsData?.['ride-hailing'] || {}),
@@ -32,7 +34,7 @@ export const RideHailingApp: React.FC<VirtualAppProps> = ({
   const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTrip, setSelectedTrip] = useMotionState<RideTrip | null>(null, 'sheet');
+  const [selectedTrip, setSelectedTrip] = useState<RideTrip | null>(null);
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const scrollContainerRef = useRef<HTMLElement | null>(null);
@@ -83,9 +85,11 @@ export const RideHailingApp: React.FC<VirtualAppProps> = ({
       } else if (activeTab !== 'home') {
         event.stopPropagation();
         handleSelectTab('home');
+      } else {
+        onReturnHome();
       }
     },
-    [activeTab, evidenceItem, handleSelectTab, selectedTrip, setEvidenceItem, setSelectedTrip],
+    [activeTab, evidenceItem, handleSelectTab, onReturnHome, selectedTrip, setEvidenceItem],
   );
 
   const tabSwipeHandlers = useSwipeBack({
@@ -96,10 +100,95 @@ export const RideHailingApp: React.FC<VirtualAppProps> = ({
   return (
     <MotionConfig reducedMotion="user">
       <div
-        {...(activeTab !== 'home' ? tabSwipeHandlers : {})}
+        {...(activeTab !== 'home' && !selectedTrip ? tabSwipeHandlers : {})}
         onKeyDown={handleKeyDown}
         className="app-ride-hailing relative flex h-full min-h-0 w-full flex-col overflow-hidden select-none font-sans"
       >
+        <SlideStackView
+          detailKey={selectedTrip ? selectedTrip.id : null}
+          onDismissDetail={() => setSelectedTrip(null)}
+          swipeEnabled={!evidenceItem}
+          base={
+            <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden">
+              {/* Scrollable Screen Viewport */}
+              <main
+                ref={scrollContainerRef}
+                aria-label={BRAND.brandName}
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+              >
+                {activeTab === 'home' && (
+                  <RideHomeView
+                    caseId={caseData.caseId}
+                    recentTrips={rideData.trips}
+                    onOpenSearch={handleOpenSearchFromHome}
+                    onOpenActivity={() => handleSelectTab('activity')}
+                    onOpenTrip={setSelectedTrip}
+                    onTriggerEvidence={setEvidenceItem}
+                    onUnavailableFeature={showUnavailableFeature}
+                  />
+                )}
+
+                {activeTab === 'activity' && (
+                  <RideActivityView
+                    caseId={caseData.caseId}
+                    trips={rideData.trips}
+                    filter={activityFilter}
+                    searchOpen={searchOpen}
+                    searchQuery={searchQuery}
+                    onFilterChange={setActivityFilter}
+                    onToggleSearch={() => {
+                      setSearchOpen((prev) => {
+                        if (prev) setSearchQuery('');
+                        return !prev;
+                      });
+                    }}
+                    onSearchQueryChange={setSearchQuery}
+                    onOpenTrip={setSelectedTrip}
+                    onTriggerEvidence={setEvidenceItem}
+                    onUnavailableFeature={showUnavailableFeature}
+                  />
+                )}
+
+                {activeTab === 'notifications' && (
+                  <RideNotificationsView
+                    caseId={caseData.caseId}
+                    notifications={rideData.notifications}
+                    trips={rideData.trips}
+                    onOpenTrip={setSelectedTrip}
+                    onTriggerEvidence={setEvidenceItem}
+                  />
+                )}
+
+                {activeTab === 'account' && (
+                  <RideAccountView
+                    husband={caseData.husband}
+                    tripCount={rideData.trips.length}
+                    onUnavailableFeature={showUnavailableFeature}
+                  />
+                )}
+              </main>
+
+              {/* Floating Glass 4-Tab Bottom Bar */}
+              <RideBottomNav
+                activeTab={activeTab}
+                onSelectTab={handleSelectTab}
+                unreadCount={rideData.unreadBadge}
+              />
+            </div>
+          }
+          renderDetail={(requestClose) =>
+            selectedTrip ? (
+              <RideTripDetailView
+                trip={selectedTrip}
+                caseId={caseData.caseId}
+                onBack={requestClose}
+                onRebook={() => showUnavailableFeature('Đặt lại chuyến')}
+                onTriggerEvidence={setEvidenceItem}
+              />
+            ) : null
+          }
+        />
+
         {/* In-App Floating Feature Unavailable Toast */}
         <AnimatePresence>
           {toast && (
@@ -121,83 +210,6 @@ export const RideHailingApp: React.FC<VirtualAppProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Scrollable Screen Viewport */}
-        <main
-          ref={scrollContainerRef}
-          aria-label={BRAND.brandName}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        >
-          {activeTab === 'home' && (
-            <RideHomeView
-              caseId={caseData.caseId}
-              recentTrips={rideData.trips}
-              onOpenSearch={handleOpenSearchFromHome}
-              onOpenActivity={() => handleSelectTab('activity')}
-              onOpenTrip={setSelectedTrip}
-              onTriggerEvidence={setEvidenceItem}
-              onUnavailableFeature={showUnavailableFeature}
-            />
-          )}
-
-          {activeTab === 'activity' && (
-            <RideActivityView
-              caseId={caseData.caseId}
-              trips={rideData.trips}
-              filter={activityFilter}
-              searchOpen={searchOpen}
-              searchQuery={searchQuery}
-              onFilterChange={setActivityFilter}
-              onToggleSearch={() => {
-                setSearchOpen((prev) => {
-                  if (prev) setSearchQuery('');
-                  return !prev;
-                });
-              }}
-              onSearchQueryChange={setSearchQuery}
-              onOpenTrip={setSelectedTrip}
-              onTriggerEvidence={setEvidenceItem}
-              onUnavailableFeature={showUnavailableFeature}
-            />
-          )}
-
-          {activeTab === 'notifications' && (
-            <RideNotificationsView
-              caseId={caseData.caseId}
-              notifications={rideData.notifications}
-              trips={rideData.trips}
-              onOpenTrip={setSelectedTrip}
-              onTriggerEvidence={setEvidenceItem}
-            />
-          )}
-
-          {activeTab === 'account' && (
-            <RideAccountView
-              husband={caseData.husband}
-              tripCount={rideData.trips.length}
-              onUnavailableFeature={showUnavailableFeature}
-            />
-          )}
-        </main>
-
-        {/* Floating Glass 4-Tab Bottom Bar (Gold trophy button omitted) */}
-        <RideBottomNav
-          activeTab={activeTab}
-          onSelectTab={handleSelectTab}
-          unreadCount={rideData.unreadBadge}
-        />
-
-        {/* Trip Receipt Detail Bottom Sheet */}
-        {selectedTrip && (
-          <RideDetailSheet
-            trip={selectedTrip}
-            caseId={caseData.caseId}
-            evidenceOpen={Boolean(evidenceItem)}
-            onClose={() => setSelectedTrip(null)}
-            onRebook={() => showUnavailableFeature('Đặt lại chuyến')}
-            onTriggerEvidence={setEvidenceItem}
-          />
-        )}
 
         {/* Universal Blurred Pop-up on Long Press */}
         {evidenceItem && (

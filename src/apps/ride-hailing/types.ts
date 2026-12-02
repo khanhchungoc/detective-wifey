@@ -1,3 +1,5 @@
+import type { SolvedTripRoute } from './map/types';
+
 export type RideServiceKind = 'car' | 'bike' | 'express';
 
 export type RideStatus = 'completed' | 'cancelled';
@@ -17,17 +19,24 @@ export interface RideTrip {
   cost: string;
   pickup: string;
   dropoff: string;
+  pickupLabel: string;
+  dropoffLabel: string;
+  pickupAddress: string;
+  dropoffAddress: string;
   serviceKind: RideServiceKind;
   serviceLabel: string;
   status: RideStatus;
   paymentMethod: string;
   vehiclePlate?: string;
   distance?: string;
+  duration?: string;
   driverNote?: string;
+  routeEvidenceNote?: string;
   recipientName?: string;
   packageDescription?: string;
   suspectName?: string;
   clueRefId?: string;
+  route: SolvedTripRoute;
 }
 
 export interface RideNotification {

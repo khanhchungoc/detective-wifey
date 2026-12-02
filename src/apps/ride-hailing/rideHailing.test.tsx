@@ -5,6 +5,7 @@ import { loadCase } from '../../features/case-runtime';
 import { StoryEvidenceTarget } from '../../features/investigation';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 import {
+  buildRouteStopEvidenceItem,
   buildTripEvidenceItem,
   filterTrips,
   groupTripsByDate,
@@ -15,9 +16,13 @@ import { RideHailingApp, appDefinition as componentAppDef } from './RideHailingA
 import { RideAccountView } from './components/RideAccountView';
 import { RideActivityView } from './components/RideActivityView';
 import { RideBottomNav } from './components/RideBottomNav';
+import { RideCauGiayMap } from './components/RideCauGiayMap';
 import { RideDetailSheet } from './components/RideDetailSheet';
 import { OTHER_SERVICES, RideHomeView } from './components/RideHomeView';
 import { RideNotificationsView } from './components/RideNotificationsView';
+import { RideTripDetailView } from './components/RideTripDetailView';
+import { CAU_GIAY_EDGES, CAU_GIAY_NODES } from './map/cauGiayGraph';
+import { findShortestStreetPath } from './map/routeSolver';
 
 describe('Grap (ride-hailing) data adapter & utilities', () => {
   it('exports consistent appDefinition with Grap iconAsset and light platinum theme chrome', () => {
@@ -101,7 +106,7 @@ describe('Grap (ride-hailing) data adapter & utilities', () => {
     expect(searchMatches.some((trip) => trip.id === 'trip_008')).toBe(true);
   });
 
-  it('preserves recordId and clueRefId in buildTripEvidenceItem', () => {
+  it('preserves recordId and clueRefId in buildTripEvidenceItem and includes route details', () => {
     const data = readAppData({
       trips: [
         {
@@ -111,6 +116,7 @@ describe('Grap (ride-hailing) data adapter & utilities', () => {
           pickup: 'Keangnam',
           dropoff: '45 Nguyễn Khang',
           driver: 'Tài xế Test',
+          routeEvidenceNote: 'Đón lúc 23:30 sau khi báo đang tăng ca tại công ty',
           clueRefId: 'CLUE-GRAP-01',
         },
       ],
@@ -120,6 +126,79 @@ describe('Grap (ride-hailing) data adapter & utilities', () => {
     expect(evidence.source?.recordId).toBe('trip_clue_1');
     expect(evidence.source?.clueRefId).toBe('CLUE-GRAP-01');
     expect(evidence.snippet).toContain('45 Nguyễn Khang');
+    expect(evidence.snippet).toContain('Tuyến đường:');
+    expect(evidence.snippet).toContain('Đón lúc 23:30 sau khi báo đang tăng ca tại công ty');
+  });
+});
+
+describe('Cau Giay District map graph & route solver', () => {
+  it('forms a single connected street network across Cau Giay nodes', () => {
+    const nodeIds = new Set(CAU_GIAY_NODES.map((n) => n.id));
+    expect(CAU_GIAY_NODES.length).toBeGreaterThanOrEqual(45);
+
+    for (const edge of CAU_GIAY_EDGES) {
+      expect(nodeIds.has(edge.from)).toBe(true);
+      expect(nodeIds.has(edge.to)).toBe(true);
+    }
+
+    const startId = 'an_binh';
+    for (const node of CAU_GIAY_NODES) {
+      const path = findShortestStreetPath(startId, node.id);
+      expect(path.nodeIds[0]).toBe(startId);
+      expect(path.nodeIds[path.nodeIds.length - 1]).toBe(node.id);
+      expect(path.points.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it('resolves distinct Cau Giay street routes for all Level 1 and default trips', () => {
+    const level01 = loadCase('case_01');
+    const trips = readAppData(level01.appsData['ride-hailing']).trips;
+    expect(trips.length).toBeGreaterThanOrEqual(20);
+
+    for (const trip of trips) {
+      expect(trip.route.stops).toHaveLength(2);
+      expect(trip.route.stops[0].nodeId).not.toBe(trip.route.stops[1].nodeId);
+      expect(trip.route.primaryLeg.points.length).toBeGreaterThanOrEqual(2);
+      expect(trip.route.totalDistanceKm).toBeGreaterThanOrEqual(0.4);
+      expect(trip.route.totalDurationMinutes).toBeGreaterThanOrEqual(2);
+      expect(trip.route.streetSummary.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('supports multi-leg approach routes, intermediate waypoints, and stop evidence for Level 2 clues', () => {
+    const data = readAppData({
+      activities: [
+        {
+          activityId: 'act_l2_route',
+          serviceType: 'ride',
+          vehicleType: 'GrapCar 4 chỗ',
+          status: 'completed',
+          timestamp: '16/10/2026 22:15',
+          totalFare: 72000,
+          pickupNodeId: 'dt_minhan',
+          pickupLocation: 'Tòa Minh An - 28 Duy Tân',
+          approachNodeId: 'xt_165',
+          waypoints: [{ nodeId: 'com_nieu', label: 'Cơm Niêu Phố Cổ' }],
+          dropoffNodeId: 'nk_45',
+          dropoffLocation: 'Khách sạn Sao Mai - 45 Nguyễn Khang',
+          routeEvidenceNote: 'Ghé đón thêm người tại Cơm Niêu trước khi tới 45 Nguyễn Khang',
+          clueRefId: 'CLUE-GRAP-04',
+        },
+      ],
+    });
+
+    const trip = data.trips[0];
+    expect(trip.route.approachLeg).toBeDefined();
+    expect(trip.route.approachLeg?.kind).toBe('approach');
+    expect(trip.route.stops.map((s) => s.order)).toEqual([1, 2, 3]);
+    expect(trip.route.stops[1].kind).toBe('waypoint');
+    expect(trip.route.stops[2].label).toContain('Khách sạn Sao Mai');
+
+    const stopEvidence = buildRouteStopEvidenceItem(trip, 2, 'case_02');
+    expect(stopEvidence.source?.caseId).toBe('case_02');
+    expect(stopEvidence.source?.clueRefId).toBe('CLUE-GRAP-04');
+    expect(stopEvidence.snippet).toContain('45 Nguyễn Khang');
+    expect(stopEvidence.snippet).toContain('Ghé đón thêm người');
   });
 });
 
@@ -188,7 +267,6 @@ describe('Grap (ride-hailing) UI compliance & screen rendering', () => {
     const html = renderToStaticMarkup(tree);
     expect(html).toContain('Dịch vụ khác');
 
-    // Find all service buttons inside rendered JSX tree and invoke onClick to verify wiring
     const clickButtons = (node: unknown) => {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) {
@@ -203,7 +281,6 @@ describe('Grap (ride-hailing) UI compliance & screen rendering', () => {
     };
 
     clickButtons(tree);
-    // Đặt xe + Xem tất cả dịch vụ + 8 service tiles = 10 calls to onUnavailableFeature
     expect(onUnavailable).toHaveBeenCalledTimes(10);
     expect(onUnavailable).toHaveBeenCalledWith('Đặt xe');
     expect(onUnavailable).toHaveBeenCalledWith('Xem tất cả dịch vụ');
@@ -259,6 +336,77 @@ describe('Grap (ride-hailing) UI compliance & screen rendering', () => {
       }),
     );
     expect(emptyHtml).toContain('Chưa có hoạt động nào trong danh mục này');
+  });
+
+  it('renders RideCauGiayMap and RideTripDetailView with Cau Giay streets, route pills, markers, and evidence targets', () => {
+    const data = readAppData({
+      activities: [
+        {
+          activityId: 'trip_map_1',
+          serviceType: 'ride',
+          vehicleType: 'GrapCar 4 chỗ',
+          status: 'completed',
+          timestamp: '15/10/2026 23:45',
+          totalFare: 85000,
+          pickupLocation: 'Keangnam Landmark 72',
+          dropoffLocation: '45 Nguyễn Khang',
+          approachNodeId: 'dt_minhan',
+          driverName: 'Nguyễn Văn Tài',
+          licensePlate: '29A-881.20',
+          driverNote: 'Đón ở cổng phụ',
+          routeEvidenceNote: 'Đưa đón muộn tại 45 Nguyễn Khang',
+          clueRefId: 'CLUE-GRAP-01',
+        },
+      ],
+    });
+    const trip = data.trips[0];
+
+    const mapHtml = renderToStaticMarkup(
+      createElement(RideCauGiayMap, {
+        trip,
+        caseId: 'case_02',
+        onBack: vi.fn(),
+        onTriggerEvidence: vi.fn(),
+      }),
+    );
+
+    expect(mapHtml).toContain('data-cau-giay-map="true"');
+    expect(mapHtml).toContain('Quận Cầu Giấy, Hà Nội');
+    expect(mapHtml).toContain('QUẬN CẦU GIẤY');
+    expect(mapHtml).toContain('Duy Tân');
+    expect(mapHtml).toContain('Trung Kính');
+    expect(mapHtml).toContain('Nguyễn Khang');
+    expect(mapHtml).toContain('Xuân Thủy');
+    expect(mapHtml).toContain('Phạm Hùng');
+    expect(mapHtml).toContain('Công viên Cầu Giấy');
+    expect(mapHtml).toContain('Keangnam Landmark 72');
+    expect(mapHtml).toContain('45 Nguyễn Khang');
+    expect(mapHtml).toContain('data-route-eta-pill="true"');
+    expect(mapHtml).toContain('phút');
+    expect(mapHtml).toContain('km');
+    expect(mapHtml).toContain('data-evidence-target="true"');
+    expect(mapHtml).toContain('min-h-[44px]');
+    expect(mapHtml).not.toContain('font-mono');
+    expect(mapHtml).not.toMatch(/text-\[\d+px\]/);
+
+    const detailHtml = renderToStaticMarkup(
+      createElement(RideTripDetailView, {
+        trip,
+        caseId: 'case_02',
+        onBack: vi.fn(),
+        onRebook: vi.fn(),
+        onTriggerEvidence: vi.fn(),
+      }),
+    );
+
+    expect(detailHtml).toContain('Chi tiết chuyến đi');
+    expect(detailHtml).toContain('Tuyến đường di chuyển');
+    expect(detailHtml).toContain('Lộ trình qua các tuyến phố');
+    expect(detailHtml).toContain('29A-881.20');
+    expect(detailHtml).toContain('Đón ở cổng phụ');
+    expect(detailHtml).toContain('Đưa đón muộn tại 45 Nguyễn Khang');
+    expect(detailHtml).toContain('Đặt lại chuyến này');
+    expect(detailHtml).toContain('data-evidence-target="true"');
   });
 
   it('renders RideDetailSheet with StoryEvidenceTarget and full receipt fields', () => {

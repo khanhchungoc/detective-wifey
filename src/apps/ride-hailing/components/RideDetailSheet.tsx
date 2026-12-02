@@ -30,7 +30,7 @@ export const RideDetailSheet: React.FC<RideDetailSheetProps> = ({
     ['Dịch vụ', trip.serviceLabel],
     ['Tài xế / Chi tiết', trip.driver],
     ['Biển số xe', trip.vehiclePlate],
-    ['Khoảng cách', trip.distance],
+    ['Quãng đường & Thời gian', `${trip.route.distanceText} · ${trip.route.durationText}`],
     ['Thanh toán', trip.paymentMethod],
     ['Người nhận', trip.recipientName],
     ['Kiện hàng', trip.packageDescription],

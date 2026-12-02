@@ -73,9 +73,15 @@ timestamp: "2026-12-02T16:10:00+07:00"
   * Bottom row: tabular fare + outlined `Đặt lại` button (triggers unavailable toast).
   * Entire card wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space` on keyboard focus) without static pin buttons or hint text.
 
-### 3.3. Trip Detail Bottom Sheet (`RideDetailSheet`)
-* Reuses shared `BottomSheet` (`src/shared/ui/BottomSheet.tsx`) with drag-to-dismiss, `Escape` handling, and focus trap.
-* Displays summary banner, route block, receipt metadata `<dl>`, optional driver note, and `StoryEvidenceTarget` wrapper.
+### 3.3. Interactive Cau Giay Route Map & Trip Detail (`RideTripDetailView` + `RideCauGiayMap`)
+* Pushed via `SlideStackView` (`src/shared/ui/SlideStackView.tsx`) when tapping any trip card in `Trang chủ`, `Hoạt động`, or `Thông báo`, supporting edge swipe-back (`<= 28px`) and a `44x44px` circular Back button.
+* **Simulated Hanoi - Cau Giay Map (`RideCauGiayMap`)**:
+  * Stylized Google Maps / Grab light vector cartography (`#ECEFE9` landmass, `#CDE9D2` parks such as Công viên Cầu Giấy & Nghĩa Đô, `#B5DCF6` Sông Tô Lịch, `#F5E7CE` ring highways Phạm Hùng / Hoàng Quốc Việt / Trần Duy Hưng / Đường Láng, and `#FFFFFF` inner avenues Duy Tân, Trần Thái Tông, Trung Kính, Vũ Phạm Hàm, Dương Đình Nghệ, Nguyễn Khang, Xuân Thủy).
+  * Graph pathfinding (`solveTripRoute` via Dijkstra on `CAU_GIAY_NODES`/`CAU_GIAY_EDGES`) draws `#1A73E8` primary route polylines (and `#7BB3FA` driver-approach legs when `approachNodeId` is present, or dashed slate for cancelled trips) with floating `X phút · Y.Y km` callout pills and numbered pins (`1` green pickup `#00B14F`, `2` amber waypoint or crimson dropoff `#EF4444`) with constant-scale white callouts.
+  * Smooth GPU-composited pan, wheel/pinch zoom, double-tap zoom, and `+` / `-` / recenter (`44x44px`) controls.
+  * Route ETA pill and stop callout pins wrap `StoryEvidenceTarget` (`380ms` long-press) for Level 2 route forensic clues.
+* **Docked Trip Receipt Panel (`RideTripDetailView` / `RideDetailSheet`)**:
+  * Rounded white lower sheet (`rounded-t-[24px]`) with compact/expanded height toggle (`46%` / `72%`), summary banner, street-trail route stops, receipt metadata `<dl>`, optional driver/route notes wrapped in `StoryEvidenceTarget`, and `Đặt lại chuyến này` action button.
 
 ### 3.4. Notifications, Account & Floating Bottom Navigation
 * **Floating Frosted Pill Bar (`RideBottomNav`)**: 4 centered tabs (`Trang chủ`, `Hoạt động`, `Thông báo`, `Tài khoản`) with `.grap-floating-nav` translucent backdrop and active mint halo. No corner reward/trophy button.
