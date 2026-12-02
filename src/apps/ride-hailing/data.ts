@@ -1,5 +1,7 @@
 import { number, record, records, textFields } from '../../shared/data/read';
 import type { UniversalEvidenceItem } from '../../features/investigation';
+import { resolveCauGiayPlace } from './map/placeCatalog';
+import { solveTripRoute } from './map/routeSolver';
 import type {
   ActivityFilter,
   RideHailingData,
@@ -19,6 +21,11 @@ function text(value: unknown): string {
 function optionalText(value: unknown): string | undefined {
   const normalized = text(value);
   return normalized || undefined;
+}
+
+function stringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => text(item)).filter(Boolean);
 }
 
 function stripVietnameseAccents(value: string): string {
@@ -156,6 +163,28 @@ function extractPaymentMethod(row: Record<string, unknown>, driver: string): str
   return 'Ví GrapPay';
 }
 
+function parseWaypoints(rawWaypoints: unknown): { nodeIds: string[]; labels: string[] } {
+  if (!Array.isArray(rawWaypoints)) return { nodeIds: [], labels: [] };
+  const nodeIds: string[] = [];
+  const labels: string[] = [];
+
+  for (const item of rawWaypoints) {
+    if (typeof item === 'string') {
+      const place = resolveCauGiayPlace(item, undefined, 'dropoff');
+      nodeIds.push(place.node.id);
+      labels.push(place.shortLabel);
+    } else if (item && typeof item === 'object') {
+      const rec = record(item);
+      const nodeId = optionalText(rec.nodeId);
+      const label = optionalText(rec.label) || optionalText(rec.name) || '';
+      const place = resolveCauGiayPlace(label, nodeId, 'dropoff', optionalText(rec.address));
+      nodeIds.push(place.node.id);
+      labels.push(label || place.shortLabel);
+    }
+  }
+  return { nodeIds, labels };
+}
+
 function normalizeTrip(row: Record<string, unknown>, index: number): RideTrip {
   const base = textFields(row, [
     'id',
@@ -179,6 +208,45 @@ function normalizeTrip(row: Record<string, unknown>, index: number): RideTrip {
   const serviceLabel = serviceLabelForKind(serviceKind, optionalText(row.vehicleType));
   const timeParts = extractTimeParts(rawTime, index);
 
+  const pickupPlace = resolveCauGiayPlace(
+    pickup,
+    optionalText(row.pickupNodeId),
+    'pickup',
+    optionalText(row.pickupAddress),
+  );
+  const dropoffPlace = resolveCauGiayPlace(
+    dropoff,
+    optionalText(row.dropoffNodeId),
+    'dropoff',
+    optionalText(row.dropoffAddress),
+  );
+
+  const explicitWaypointIds = stringList(row.waypointNodeIds);
+  const explicitWaypointLabels = stringList(row.waypointLabels);
+  const parsedWaypoints = parseWaypoints(row.waypoints);
+
+  const waypointNodeIds = explicitWaypointIds.length > 0 ? explicitWaypointIds : parsedWaypoints.nodeIds;
+  const waypointLabels = explicitWaypointLabels.length > 0 ? explicitWaypointLabels : parsedWaypoints.labels;
+  const explicitDistance = optionalText(row.distance);
+  const explicitDuration = optionalText(row.duration) || optionalText(row.durationText);
+
+  const route = solveTripRoute({
+    pickupNodeId: pickupPlace.node.id,
+    pickupLabel: pickupPlace.shortLabel,
+    pickupAddress: pickupPlace.address,
+    dropoffNodeId: dropoffPlace.node.id,
+    dropoffLabel: dropoffPlace.shortLabel,
+    dropoffAddress: dropoffPlace.address,
+    waypointNodeIds,
+    waypointLabels,
+    approachNodeId: optionalText(row.approachNodeId) || optionalText(row.driverStartNodeId),
+    explicitRouteNodeIds: stringList(row.routeNodeIds),
+    serviceKind,
+    status,
+    distance: explicitDistance,
+    durationText: explicitDuration,
+  });
+
   return {
     id,
     driver: explicitDriver || 'Thanh toán bằng số dư ví',
@@ -190,17 +258,24 @@ function normalizeTrip(row: Record<string, unknown>, index: number): RideTrip {
     cost,
     pickup,
     dropoff,
+    pickupLabel: pickupPlace.shortLabel,
+    dropoffLabel: dropoffPlace.shortLabel,
+    pickupAddress: pickupPlace.address,
+    dropoffAddress: dropoffPlace.address,
     serviceKind,
     serviceLabel,
     status,
     paymentMethod: extractPaymentMethod(row, explicitDriver),
     vehiclePlate,
-    distance: optionalText(row.distance),
+    distance: explicitDistance ?? route.distanceText,
+    duration: explicitDuration ?? route.durationText,
     driverNote: optionalText(row.driverNote),
+    routeEvidenceNote: optionalText(row.routeEvidenceNote) || optionalText(row.routeNote),
     recipientName: optionalText(row.recipientName),
     packageDescription: optionalText(row.packageDescription),
     suspectName: optionalText(base.suspectName),
     clueRefId: optionalText(row.clueRefId),
+    route,
   };
 }
 
@@ -264,6 +339,9 @@ export function filterTrips(
         trip.serviceLabel,
         trip.pickup,
         trip.dropoff,
+        trip.pickupAddress,
+        trip.dropoffAddress,
+        trip.route.streetSummary,
         trip.driver,
         trip.cost,
         trip.time,
@@ -303,18 +381,70 @@ export function buildTripEvidenceItem(
   caseId: string,
 ): UniversalEvidenceItem {
   const subtitle = [trip.time, trip.cost].filter(Boolean).join(' · ');
+  const waypointStops = trip.route.stops.filter((stop) => stop.kind === 'waypoint');
   const snippetLines = [
     `Dịch vụ: ${trip.serviceLabel}`,
-    `Điểm đón: ${trip.pickup}`,
-    `Điểm đến: ${trip.dropoff}`,
+    `Điểm đón: ${trip.pickup} (${trip.pickupAddress})`,
+    waypointStops.length > 0
+      ? `Điểm dừng: ${waypointStops.map((stop) => `${stop.label} (${stop.address})`).join(' -> ')}`
+      : '',
+    `Điểm đến: ${trip.dropoff} (${trip.dropoffAddress})`,
+    trip.route.streetSummary ? `Tuyến đường: ${trip.route.streetSummary}` : '',
+    `Lộ trình: ${trip.route.durationText} · ${trip.route.distanceText}`,
     `Chi tiết: ${trip.driver}`,
     `Cước phí: ${trip.cost}`,
     trip.driverNote ? `Ghi chú: ${trip.driverNote}` : '',
+    trip.routeEvidenceNote ? `Ghi nhận bản đồ: ${trip.routeEvidenceNote}` : '',
   ].filter(Boolean);
 
   const title = `${trip.serviceLabel}: ${trip.pickup} -> ${trip.dropoff}`;
   const snippet = snippetLines.join('\n');
   const suspectToTag = trip.suspectName || trip.dropoff || 'Chuyến đi Grap';
+
+  return {
+    title,
+    profileName: trip.serviceLabel,
+    subtitle,
+    snippet,
+    suspectToTag,
+    kind: 'transaction',
+    eventTime: trip.time,
+    rawTimestamp: trip.time,
+    source: {
+      caseId,
+      recordId: trip.id,
+      clueRefId: trip.clueRefId,
+      title,
+      snippet,
+      subtitle,
+      kind: 'transaction',
+      rawTimestamp: trip.time,
+    },
+  };
+}
+
+export function buildRouteStopEvidenceItem(
+  trip: RideTrip,
+  stopIndex: number,
+  caseId: string,
+): UniversalEvidenceItem {
+  const stop = trip.route.stops[stopIndex] ?? trip.route.stops[trip.route.stops.length - 1];
+  const roleLabel =
+    stop.kind === 'pickup' ? 'Điểm đón' : stop.kind === 'waypoint' ? 'Điểm dừng trung gian' : 'Điểm đến';
+  const subtitle = [trip.time, `${trip.route.durationText} · ${trip.route.distanceText}`]
+    .filter(Boolean)
+    .join(' · ');
+  const snippetLines = [
+    `${roleLabel} (#${stop.order}): ${stop.label}`,
+    `Địa chỉ: ${stop.address}`,
+    trip.route.streetSummary ? `Qua các tuyến: ${trip.route.streetSummary}` : '',
+    `Chuyến: ${trip.pickup} -> ${trip.dropoff} (${trip.cost})`,
+    trip.routeEvidenceNote ? `Ghi nhận bản đồ: ${trip.routeEvidenceNote}` : '',
+  ].filter(Boolean);
+
+  const title = `${roleLabel} Grap: ${stop.label}`;
+  const snippet = snippetLines.join('\n');
+  const suspectToTag = trip.suspectName || stop.label || trip.dropoff;
 
   return {
     title,
