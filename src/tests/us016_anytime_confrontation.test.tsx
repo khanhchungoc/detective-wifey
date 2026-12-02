@@ -694,7 +694,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   });
 
   describe('ConfrontationConfirmModal Component Rendering', () => {
-    it('Renders a rough success bar and the failure warning', () => {
+    it('Omits the success rate meter while keeping the failure warning and action buttons', () => {
       const lowPf = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         activeEdges: [],
@@ -716,16 +716,17 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(html).toContain('Xác nhận đối chất');
       expect(html).not.toContain('4/10 manh mối');
-      expect(html).toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
       expect(html).toContain('VÀO VIỆC!');
       expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
       expect(html).toContain('Điều tra thêm');
 
-      // The bar hides exact percentages
+      // Hides exact percentages
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
 
-    it('Renders high conviction chance and verified clues without aliases or red strings', () => {
+    it('Renders verified clues without aliases, success rate meter, or red strings', () => {
       const highPf = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -747,14 +748,14 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('10/10 manh mối');
-      expect(html).toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).toContain('VÀO VIỆC!');
       expect(html).toContain('Bằng chứng');
 
       // Invariant: Zero red strings in the popup as requested
       expect(html).not.toContain('Dây nối đã xác thực');
 
-      // The bar hides exact percentages
+      // Hides secret aliases and exact percentages
       expect(html).not.toContain('SECRET_ALIAS');
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
@@ -924,11 +925,12 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('Không áp dụng');
-      expect(html).toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
       expect(html).toContain('VÀO VIỆC!');
       expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
 
-      // The bar hides exact percentages
+      // Hides exact percentages
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
 
@@ -1112,7 +1114,9 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           onCancel={vi.fn()}
         />,
       );
-      expect(modalHtml).toContain('aria-valuenow="4"');
+      expect(modalHtml).not.toContain('Tỉ lệ thành công');
+      expect(modalHtml).not.toContain('role="progressbar"');
+      expect(modalHtml).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
 
       // 1/3 smoking guns + 9 ordinary clues must also stay capped below 100% / 2-3 stars
       const oneSmokingGunPf = calculateConfrontationPreflight({

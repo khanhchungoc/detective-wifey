@@ -168,14 +168,14 @@ function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwipeDeckPr
   };
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
         <h4 className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300">
           Bằng chứng liên kết
         </h4>
         {totalItems > 1 && (
           <div className="flex items-center">
-            <span className="pointer-events-none -mr-2.5 font-sans text-ios-caption-2 tabular-nums text-slate-400">
+            <span className="pointer-events-none -mr-2 font-sans text-ios-caption-2 tabular-nums text-slate-400">
               {safeIndex + 1}/{totalItems}
             </span>
             <button
@@ -231,7 +231,7 @@ function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwipeDeckPr
           {items.map(item => (
             <div
               key={getKey(item)}
-              className={totalItems > 1 ? 'w-[88%] shrink-0 px-1 flex' : 'w-full shrink-0 flex'}
+              className={totalItems > 1 ? 'w-[88%] shrink-0 px-1.5 flex' : 'w-full shrink-0 flex'}
             >
               {renderCard(item)}
             </div>
@@ -240,7 +240,7 @@ function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwipeDeckPr
       </div>
 
       {totalItems > 1 && (
-        <div aria-hidden="true" className="flex items-center justify-center gap-1.5 pt-0.5">
+        <div aria-hidden="true" className="flex items-center justify-center gap-2 pt-1">
           {items.map((item, idx) => (
             <span
               key={getKey(item)}
@@ -408,16 +408,11 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   if (!isOpen) return null;
 
   const {
-    isLowSuccessRate,
     verifiedCluesList = [],
     verifiedStringsList = [],
   } = preflight;
 
   const selectedSuspectDisplayName = selectedSuspect?.displayName || '';
-  const filledSegments =
-    preflight.successRate >= 100
-      ? 5
-      : Math.min(4, Math.max(1, Math.ceil(preflight.successRate / 20)));
   const linkedBridges = verifiedStringsList.filter(item => item.isConnectedToSuspect !== false);
 
   const handleSelectSuspect = (id: string) => {
@@ -459,21 +454,21 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-confrontation-title"
-      className="absolute inset-0 z-[75] flex items-center justify-center p-2 sm:p-3 bg-[#06080B]/88 backdrop-blur-md select-none font-sans animate-fadeIn"
-      style={{ paddingTop: 'max(8px, var(--phone-system-top, 59px))' }}
+      className="absolute inset-0 z-[75] flex items-center justify-center p-4 sm:p-5 bg-[#06080B]/88 backdrop-blur-md select-none font-sans animate-fadeIn"
+      style={{ paddingTop: 'max(16px, var(--phone-system-top, 59px))' }}
       onClick={onCancel}
       {...swipeHandlers}
     >
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative w-full max-w-[560px] max-h-[calc(100%_-_0.5rem)] flex flex-col animate-scaleUp outline-none"
+        className="relative w-full max-w-[560px] max-h-full flex flex-col animate-scaleUp outline-none"
         onClick={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
       >
         {/* Main Sealed Dark Casefile Container */}
-        <div className="dossier-folder-sheet relative flex min-h-0 flex-1 flex-col gap-2.5 sm:gap-3 overflow-y-auto overflow-x-hidden rounded-[8px] border border-[#2A3544] p-3 sm:p-4 text-[#F1F5F9]">
-          <header className="flex items-center gap-1.5 border-b border-slate-800 pb-2 shrink-0">
+        <div className="dossier-folder-sheet relative flex min-h-0 flex-1 flex-col gap-4 sm:gap-5 overflow-y-auto overflow-x-hidden rounded-[8px] border border-[#2A3544] p-5 sm:p-6 text-[#F1F5F9]">
+          <header className="flex items-center gap-2 border-b border-slate-800 pb-3 shrink-0">
             {!isStep1 && hasSuspectList && (
               <button
                 type="button"
@@ -515,8 +510,8 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
 
           {isStep1 ? (
             hasSuspectList ? (
-              <div className="suspect-cork-tray min-h-0 overflow-y-auto overflow-x-hidden rounded-[4px] border border-[#2A3544] p-4 sm:p-5">
-                <div className="flex flex-wrap items-start justify-center gap-3.5 sm:gap-5">
+              <div className="suspect-cork-tray min-h-0 overflow-y-auto overflow-x-hidden rounded-[4px] border border-[#2A3544] p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-6">
                   {suspectsOnBoard.map((suspect, index) => (
                     <SuspectPolaroidCard
                       key={suspect.id}
@@ -529,14 +524,14 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 </div>
               </div>
             ) : (
-              <div className="py-6 text-center space-y-4">
+              <div className="py-8 px-2 text-center space-y-4">
                 <p className="font-sans text-sm text-slate-400">
                   Chưa có nghi phạm. Hãy ghim một người lên bảng điều tra trước.
                 </p>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="py-1.5 px-3 font-sans text-xs font-bold uppercase tracking-wider text-[#FB7185] underline underline-offset-4"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2 font-sans text-ios-caption-1 font-bold uppercase tracking-wider text-[#FB7185] transition-colors hover:bg-[#FB7185]/10 cursor-pointer"
                 >
                   Điều tra thêm
                 </button>
@@ -545,7 +540,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
           ) : (
             <>
               {/* Polaroid Face-Off Linked by Red String */}
-              <div className="relative flex items-center justify-center gap-2 sm:gap-3 py-1 shrink-0">
+              <div className="relative flex items-center justify-center gap-2 sm:gap-3 pt-3 pb-1.5 sm:pt-3.5 sm:pb-2 shrink-0">
                 {/* Horizontal Red String connecting both Polaroids */}
                 <div
                   aria-hidden="true"
@@ -578,7 +573,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                   </figcaption>
                 </figure>
 
-                <div className="w-4 sm:w-8 shrink-0" aria-hidden="true" />
+                <div className="w-6 sm:w-9 shrink-0" aria-hidden="true" />
 
                 {/* Suspect Polaroid (minimal: avatar + name only) */}
                 <figure className="relative z-10 w-[112px] sm:w-[130px] shrink-0 rotate-[1.6deg] rounded-[2px] border border-[#B8C4D0] bg-[#EEF2F6] p-1 pb-0 shadow-[0_8px_18px_rgba(0,0,0,0.48)]">
@@ -603,41 +598,8 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 </figure>
               </div>
 
-              {/* Conviction Strength Meter */}
-              <div className="flex flex-col items-center gap-1 border-y border-dashed border-slate-700 py-1.5 shrink-0">
-                <span
-                  id="confrontation-success-label"
-                  className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300"
-                >
-                  Tỉ lệ thành công
-                </span>
-                <div
-                  role="progressbar"
-                  aria-labelledby="confrontation-success-label"
-                  aria-valuemin={0}
-                  aria-valuemax={5}
-                  aria-valuenow={filledSegments}
-                  aria-valuetext={preflight.convictionChance.label}
-                  className="flex w-48 gap-1.5"
-                >
-                  {[0, 1, 2, 3, 4].map(segment => (
-                    <span
-                      key={segment}
-                      aria-hidden="true"
-                      className={`h-2.5 flex-1 rounded-[2px] border ${
-                        segment < filledSegments
-                          ? isLowSuccessRate
-                            ? 'border-[#FB7185]/60 bg-[#E11D48]'
-                            : 'border-[#4ADE80]/60 bg-[#22C55E]'
-                          : 'border-slate-700 bg-[#0E131B]'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
               {/* Evidence Linkage Summary (compact swipeable dark-mode cards) */}
-              <section className="shrink-0">
+              <section className="shrink-0 border-t border-dashed border-slate-700/80 pt-4 sm:pt-5">
                 {linkedBridges.length > 0 ? (
                   <EvidenceSwipeDeck
                     key={`bridges-${currentSuspectId ?? 'none'}`}
@@ -645,15 +607,15 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                     getKey={bridge => bridge.id}
                     renderCard={bridge => (
                       <article
-                        className={`dossier-evidence-card w-full rounded-[6px] border p-2.5 ${
+                        className={`dossier-evidence-card w-full rounded-[6px] border p-3.5 sm:p-4 ${
                           bridge.isSmokingGun
                             ? 'border-[#E11D48]/50 border-l-[3px] border-l-[#E11D48]'
                             : 'border-slate-700/80'
                         }`}
                       >
-                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <div className="mb-2.5 flex items-center justify-between gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 font-sans text-ios-caption-2 font-bold uppercase tracking-wider ${
+                            className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-1 font-sans text-ios-caption-2 font-bold uppercase tracking-wider ${
                               bridge.isSmokingGun
                                 ? 'border-[#E11D48]/45 bg-[#E11D48]/15 text-[#FDA4AF]'
                                 : 'border-slate-700 bg-slate-800/85 text-slate-300'
@@ -664,7 +626,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                           </span>
                         </div>
 
-                        <div className="flex items-stretch gap-2">
+                        <div className="flex items-stretch gap-2.5">
                           <div aria-hidden="true" className="flex w-2.5 shrink-0 flex-col items-center py-2">
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
@@ -683,14 +645,14 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                             />
                           </div>
 
-                          <div className="min-w-0 flex-1 space-y-1.5">
-                            <div className="flex min-w-0 items-center gap-2">
+                          <div className="min-w-0 flex-1 space-y-2">
+                            <div className="flex min-w-0 items-center gap-2.5">
                               {renderAppBadge(bridge.sourceApp)}
                               <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-2 break-words">
                                 {bridge.sourceTitle}
                               </span>
                             </div>
-                            <div className="flex min-w-0 items-center gap-2">
+                            <div className="flex min-w-0 items-center gap-2.5">
                               {renderAppBadge(bridge.targetApp)}
                               <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-2 break-words">
                                 {bridge.targetTitle}
@@ -707,14 +669,14 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                     items={verifiedCluesList}
                     getKey={clue => clue.id}
                     renderCard={clue => (
-                      <article className="dossier-evidence-card flex w-full items-start gap-2 rounded-[6px] border border-slate-700/80 p-2.5">
+                      <article className="dossier-evidence-card flex w-full items-start gap-2.5 rounded-[6px] border border-slate-700/80 p-3.5 sm:p-4">
                         <span className="mt-0.5">{renderAppBadge(clue.sourceApp)}</span>
                         <div className="min-w-0 flex-1">
                           <h5 className="font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-1 break-words">
                             {clue.title}
                           </h5>
                           {clue.snippet && (
-                            <p className="mt-0.5 line-clamp-2 break-words font-sans text-ios-caption-1 text-slate-400">
+                            <p className="mt-1 line-clamp-2 break-words font-sans text-ios-caption-1 text-slate-400">
                               {clue.snippet}
                             </p>
                           )}
@@ -723,11 +685,11 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                     )}
                   />
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="space-y-3">
                     <h4 className="font-sans text-ios-caption-2 font-bold uppercase tracking-[0.12em] text-slate-300">
                       Bằng chứng liên kết
                     </h4>
-                    <p className="rounded-[6px] border border-dashed border-slate-700 bg-[#0B1119]/80 py-2.5 text-center font-sans text-ios-caption-1 text-slate-400">
+                    <p className="rounded-[6px] border border-dashed border-slate-700 bg-[#0B1119]/80 px-4 py-4 text-center font-sans text-ios-caption-1 text-slate-400">
                       Chưa có mắt xích chứng cứ nào được xác thực.
                     </p>
                   </div>
@@ -737,7 +699,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
               {preflight.successRate < 100 && (
                 <p
                   role="alert"
-                  className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#E11D48]/55 bg-[#E11D48]/12 px-2.5 py-1.5 font-sans text-[11px] font-semibold text-[#FDA4AF] shrink-0"
+                  className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-[#E11D48]/55 bg-[#E11D48]/12 px-3.5 py-2.5 font-sans text-ios-caption-2 font-semibold text-[#FDA4AF] shrink-0"
                 >
                   <IoWarningOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#FB7185]" />
                   {levelNumber === 0
@@ -746,19 +708,19 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 </p>
               )}
 
-              <footer className="flex flex-col gap-1 pt-0.5 shrink-0">
+              <footer className="flex flex-col items-center gap-2 pt-1 shrink-0">
                 <button
                   type="button"
                   data-testid="confrontation-confirm-cta"
                   onClick={handleConfirm}
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-[4px] border border-[#FB7185]/40 bg-[#E11D48] px-4 py-2 text-center font-sans text-ios-footnote font-bold uppercase tracking-wider text-white shadow-[0_4px_14px_rgba(225,29,72,0.4)] transition-transform hover:bg-[#BE123C] active:scale-[0.98] cursor-pointer"
+                  className="flex min-h-[48px] w-full items-center justify-center rounded-[4px] border border-[#FB7185]/40 bg-[#E11D48] px-5 py-3 text-center font-sans text-ios-footnote font-bold uppercase tracking-wider text-white shadow-[0_4px_14px_rgba(225,29,72,0.4)] transition-transform hover:bg-[#BE123C] active:scale-[0.98] cursor-pointer"
                 >
                   <span>{confrontLabel.toLocaleUpperCase('vi')}!</span>
                 </button>
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="py-1 font-sans text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 underline underline-offset-4 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2 font-sans text-ios-caption-2 font-bold uppercase tracking-wider text-slate-400 transition-colors hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer"
                 >
                   Điều tra thêm
                 </button>

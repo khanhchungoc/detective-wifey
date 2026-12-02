@@ -50,22 +50,19 @@ describe('confrontation evidence review', () => {
       onCancel={() => {}} onConfirmConfront={vi.fn()} />);
     expect(html).toContain('Chưa có nghi phạm');
     expect(html).toContain('Điều tra thêm');
+    expect(html).not.toContain('underline');
     expect(html).not.toContain('HIDDEN_CULPRIT');
     for (const label of CONFRONTATION_LABELS) expect(html).not.toContain(label.toLocaleUpperCase('vi') + '!');
     expect(html).not.toContain('Pinned message content');
   });
 
-  it.each([[0, 1], [20, 1], [21, 2], [45, 3], [80, 4], [90, 4], [99, 4], [100, 5]])('shows a rough five-segment estimate for rate %s', (successRate, filledSegments) => {
+  it.each([0, 45, 90, 100])('does not render the conviction progress bar for rate %s', successRate => {
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
       preflight={{ ...calculateConfrontationPreflight({ placedNodes: nodes, activeEdges }), successRate }}
       onCancel={() => {}} onConfirmConfront={() => {}} />);
-    expect(html).toContain('Tỉ lệ thành công');
-    expect(html).toContain('role="progressbar"');
-    expect(html).toContain('aria-valuemax="5"');
-    expect(html).toContain(`aria-valuenow="${filledSegments}"`);
-    expect(html.match(/h-2\.5 flex-1 rounded-\[2px\]/g)).toHaveLength(5);
-    expect(html.match(/border-\[#(?:FB7185|4ADE80)\]\/60 bg-\[#(?:E11D48|22C55E)\]/g)).toHaveLength(filledSegments);
+    expect(html).not.toContain('Tỉ lệ thành công');
+    expect(html).not.toContain('role="progressbar"');
     expect(html).not.toMatch(/>\s*\d+%\s*</);
   });
 
@@ -92,6 +89,8 @@ describe('confrontation evidence review', () => {
     expect(html).not.toContain('Bằng chứng (');
     expect(html).not.toContain('manh mối');
     expect(html).toContain('VÀO VIỆC!');
+    expect(html).toContain('Điều tra thêm');
+    expect(html).not.toContain('underline');
     expect(html).not.toContain('TÔI BIẾT HẾT RỒI');
     const ctaMatch = html.match(/data-testid="confrontation-confirm-cta"[\s\S]*?<\/button>/);
     expect(ctaMatch?.[0]).toContain('justify-center');
@@ -140,7 +139,7 @@ describe('confrontation evidence review', () => {
     expect(wrongSuspectPf.verifiedCluesList).toEqual([]);
   });
 
-  it('never hits 100% or 5/5 bars in scripted Level 1 until all 3 required smoking guns are connected', () => {
+  it('never hits 100% in scripted Level 1 until all 3 required smoking guns are connected', () => {
     const ePhone: CaseGraphEdge = {
       edgeId: 'edge_order_phone',
       sourceNodeId: 'node_record_ecommerce_order',
@@ -174,14 +173,14 @@ describe('confrontation evidence review', () => {
       isSmokingGun: false,
     };
 
-    const scenarios: Array<[CaseGraphEdge[], number, number, boolean]> = [
-      [[eAlias], 0, 1, true],
-      [[eAlias, ePhone], 33, 2, true],
-      [[eAlias, ePhone, eAlibi], 67, 4, true],
-      [[eAlias, ePhone, eAlibi, eName], 100, 5, false],
+    const scenarios: Array<[CaseGraphEdge[], number, boolean]> = [
+      [[eAlias], 0, true],
+      [[eAlias, ePhone], 33, true],
+      [[eAlias, ePhone, eAlibi], 67, true],
+      [[eAlias, ePhone, eAlibi, eName], 100, false],
     ];
 
-    for (const [edges, expectedRate, expectedBars, expectsWarning] of scenarios) {
+    for (const [edges, expectedRate, expectsWarning] of scenarios) {
       const preflight = calculateConfrontationPreflight({
         caseConfig: case01,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -203,7 +202,8 @@ describe('confrontation evidence review', () => {
           onConfirmConfront={() => {}}
         />,
       );
-      expect(html).toContain(`aria-valuenow="${expectedBars}"`);
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
       if (expectsWarning) {
         expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
       } else {
