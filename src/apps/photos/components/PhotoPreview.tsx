@@ -1,9 +1,10 @@
 import React, { useId } from 'react';
 import { IoImageOutline } from 'react-icons/io5';
-import type { PhotoItem } from '../types';
+import type { PhotoItem, PhotoVideoFrame } from '../types';
 
 interface PhotoPreviewProps {
   photo: PhotoItem;
+  frameOverride?: PhotoVideoFrame;
   className?: string;
   fit?: 'cover' | 'contain';
   zoomLevel?: number;
@@ -12,14 +13,18 @@ interface PhotoPreviewProps {
 
 export const PhotoPreview: React.FC<PhotoPreviewProps> = ({
   photo,
+  frameOverride,
   className = '',
   fit = 'cover',
   zoomLevel = 1,
   centerCoordinates,
 }) => {
   const clipId = useId();
-  const { artwork, thumbnailUrl, highResUrl, title } = photo;
-  const imageSrc = highResUrl || thumbnailUrl;
+  const { title } = photo;
+  const frameImageSrc = frameOverride?.highResUrl || frameOverride?.thumbnailUrl;
+  const fallbackImageSrc = photo.highResUrl || photo.thumbnailUrl;
+  const imageSrc = frameImageSrc || (frameOverride?.artwork ? undefined : fallbackImageSrc);
+  const artwork = frameImageSrc ? undefined : (frameOverride?.artwork ?? photo.artwork);
   const isContain = fit === 'contain';
   const containerBg = isContain ? 'bg-transparent' : 'bg-[#1C1C1E]';
 
@@ -43,9 +48,10 @@ export const PhotoPreview: React.FC<PhotoPreviewProps> = ({
           src={imageSrc}
           alt={title}
           draggable={false}
+          decoding={frameOverride ? 'sync' : 'async'}
           className={`w-full h-full ${isContain ? 'object-contain' : 'object-cover'} select-none`}
           style={transformStyle}
-          loading="lazy"
+          loading={isContain || frameOverride ? 'eager' : 'lazy'}
         />
       </div>
     );

@@ -1,6 +1,13 @@
-import { record, records, text, textFields } from '../../shared/data/read';
+import { optionalNumber, record, records, text, textFields } from '../../shared/data/read';
 import type { UniversalEvidenceItem } from '../../shared/contracts/evidence';
-import type { NormalizedPhotosState, PhotoAlbum, PhotoExif, PhotoItem } from './types';
+import type {
+  NormalizedPhotosState,
+  PhotoAlbum,
+  PhotoExif,
+  PhotoItem,
+  PhotoVideoFrame,
+  PhotoVideoSubtitle,
+} from './types';
 import photosAnniversary from './assets/photos-anniversary.webp';
 import photosDinnerClaypot from './assets/photos-dinner-claypot.webp';
 import photosLevel0Cafe from './assets/photos-level0-cafe.webp';
@@ -9,6 +16,11 @@ import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';
 import photosEveryday04 from './assets/photos-everyday-04.webp';
 import photosForensic from './assets/photos-forensic.webp';
+import demoOfficeFrame00 from './assets/demo-office-video/frame-00-desk.svg';
+import demoOfficeFrame02 from './assets/demo-office-video/frame-02-keyboard.svg';
+import demoOfficeFrame05 from './assets/demo-office-video/frame-05-server-rack.svg';
+import demoOfficeFrame08 from './assets/demo-office-video/frame-08-monitor-1812.svg';
+import demoOfficeFrame09 from './assets/demo-office-video/frame-09-pan-away.svg';
 
 export type PhotoArtwork = Readonly<{
   src: string;
@@ -84,6 +96,77 @@ const standalonePhotoUrlById: Readonly<Record<string, string>> = {
 const standalonePhotoUrlByClue: Readonly<Record<string, string>> = {
   'CLUE-PHOT-05': photosDinnerClaypot,
 };
+
+const videoFrameUrlByKey: Readonly<Record<string, string>> = {
+  demo_office_00: demoOfficeFrame00,
+  demo_office_02: demoOfficeFrame02,
+  demo_office_05: demoOfficeFrame05,
+  demo_office_08: demoOfficeFrame08,
+  demo_office_09: demoOfficeFrame09,
+};
+
+export function parseVideoDurationSec(duration?: string, explicitSec?: number): number | undefined {
+  if (typeof explicitSec === 'number' && Number.isFinite(explicitSec) && explicitSec > 0) {
+    return explicitSec;
+  }
+  if (!duration) return undefined;
+  const parts = duration.trim().split(':').map((part) => Number(part));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return undefined;
+  if (parts.length === 2) {
+    const total = parts[0] * 60 + parts[1];
+    return total > 0 ? total : undefined;
+  }
+  if (parts.length === 3) {
+    const total = parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return total > 0 ? total : undefined;
+  }
+  return undefined;
+}
+
+export function formatVideoTime(seconds: number): string {
+  const safe = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  const hours = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
+  if (hours > 0) {
+    return `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export function resolveVideoFrameAtTime(
+  photo: Pick<PhotoItem, 'frames'>,
+  timeSec: number,
+): PhotoVideoFrame | undefined {
+  const frames = photo.frames;
+  if (!frames || frames.length === 0) return undefined;
+  const safeTime = Number.isFinite(timeSec) ? Math.max(0, timeSec) : 0;
+  let current = frames[0];
+  for (let i = 0; i < frames.length; i += 1) {
+    if (frames[i].atSec <= safeTime + 1e-6) {
+      current = frames[i];
+    } else {
+      break;
+    }
+  }
+  return current;
+}
+
+export function resolveVideoSubtitleAtTime(
+  photo: Pick<PhotoItem, 'subtitles'>,
+  timeSec: number,
+): PhotoVideoSubtitle | undefined {
+  const subtitles = photo.subtitles;
+  if (!subtitles || subtitles.length === 0) return undefined;
+  const safeTime = Number.isFinite(timeSec) ? Math.max(0, timeSec) : 0;
+  for (let i = 0; i < subtitles.length; i += 1) {
+    const sub = subtitles[i];
+    if (safeTime >= sub.startSec - 1e-6 && safeTime < sub.endSec) {
+      return sub;
+    }
+  }
+  return subtitles.find((sub) => safeTime >= sub.startSec - 1e-6 && safeTime <= sub.endSec + 1e-6);
+}
 
 function getStandalonePhotoUrl(photo: Record<string, unknown>): string | undefined {
   return standalonePhotoUrlById[text(photo.id)]
@@ -217,6 +300,52 @@ function buildDefaultExif(photo: Record<string, unknown>, id: string, clueRefId?
   };
 }
 
+function normalizeVideoFrames(rawPhoto: Record<string, unknown>): PhotoVideoFrame[] | undefined {
+  const rawFrames = records(rawPhoto.frames ?? rawPhoto.keyframes);
+  if (rawFrames.length === 0) return undefined;
+
+  const frames: PhotoVideoFrame[] = rawFrames
+    .map((frame, index): PhotoVideoFrame => {
+      const id = text(frame.id) || `frame_${index}`;
+      const assetKey = text(frame.assetKey);
+      const mappedUrl = assetKey ? videoFrameUrlByKey[assetKey] : undefined;
+      const thumbnailUrl = text(frame.thumbnailUrl) || text(frame.imageUrl) || mappedUrl || undefined;
+      const highResUrl = text(frame.highResUrl) || text(frame.imageUrl) || mappedUrl || thumbnailUrl;
+      const atSecRaw = optionalNumber(frame.atSec) ?? optionalNumber(frame.timeSec) ?? index;
+      const atSec = Math.max(0, atSecRaw);
+      const artwork = !thumbnailUrl && !highResUrl ? getPhotoArtwork(frame) : undefined;
+      return {
+        id,
+        atSec,
+        thumbnailUrl,
+        highResUrl,
+        artwork,
+        caption: text(frame.caption) || text(frame.description) || undefined,
+        clueRefId: text(frame.clueRefId) || undefined,
+        evidenceRecordId: text(frame.evidenceRecordId) || undefined,
+      };
+    })
+    .sort((a, b) => a.atSec - b.atSec);
+
+  return frames;
+}
+
+function normalizeVideoSubtitles(rawPhoto: Record<string, unknown>): PhotoVideoSubtitle[] | undefined {
+  const rawSubtitles = records(rawPhoto.subtitles);
+  if (rawSubtitles.length === 0) return undefined;
+
+  const normalized: PhotoVideoSubtitle[] = [];
+  for (const sub of rawSubtitles) {
+    const line = text(sub.text).trim();
+    if (!line) continue;
+    const startSec = Math.max(0, optionalNumber(sub.startSec) ?? 0);
+    const endSec = Math.max(startSec, optionalNumber(sub.endSec) ?? startSec + 2);
+    normalized.push({ startSec, endSec, text: line });
+  }
+  if (normalized.length === 0) return undefined;
+  return normalized.sort((a, b) => a.startSec - b.startSec);
+}
+
 function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum = false): PhotoItem {
   const id = text(photo.id) || text(photo.photoId) || 'photo';
   const clueRefId = text(photo.clueRefId) || undefined;
@@ -225,10 +354,25 @@ function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum 
   const title = text(photo.title) || text(photo.caption) || 'Ảnh';
   const description = text(photo.description) || title;
   const isHiddenAlbum = photo.isHiddenAlbum === true || isFromLockedAlbum || clueDefaults?.isHiddenAlbum === true;
-  const isVideo = photo.isVideo === true || Boolean(photo.duration);
-  const duration = text(photo.duration) || (isVideo ? '0:13' : undefined);
+  const frames = normalizeVideoFrames(photo);
+  const subtitles = normalizeVideoSubtitles(photo);
+  const videoUrl = text(photo.videoUrl) || undefined;
+  const explicitDurationSec = optionalNumber(photo.durationSec);
+  const isVideo = photo.isVideo === true
+    || Boolean(photo.duration)
+    || Boolean(explicitDurationSec)
+    || Boolean(frames && frames.length > 0)
+    || Boolean(videoUrl);
+  const inferredDurationSec = parseVideoDurationSec(text(photo.duration), explicitDurationSec)
+    ?? (isVideo ? (frames && frames.length > 0 ? Math.max(1, Math.ceil(frames[frames.length - 1].atSec + 1)) : 13) : undefined);
+  const duration = text(photo.duration)
+    || (isVideo ? formatVideoTime(inferredDurationSec ?? 13) : undefined);
 
   const standaloneUrl = getStandalonePhotoUrl(photo);
+  const firstFrame = frames?.[0];
+  const artwork = getPhotoArtwork(photo) ?? (!standaloneUrl && !text(photo.thumbnailUrl) && !text(photo.highResUrl) ? firstFrame?.artwork : undefined);
+  const thumbnailUrl = text(photo.thumbnailUrl) || standaloneUrl || (!artwork ? firstFrame?.thumbnailUrl : undefined);
+  const highResUrl = text(photo.highResUrl) || standaloneUrl || (!artwork ? firstFrame?.highResUrl : undefined);
 
   return {
     id,
@@ -240,13 +384,17 @@ function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum 
     timestamp: text(photo.timestamp) || date,
     suspectName: text(photo.suspectName) || undefined,
     clueRefId,
-    artwork: getPhotoArtwork(photo),
-    thumbnailUrl: text(photo.thumbnailUrl) || standaloneUrl || undefined,
-    highResUrl: text(photo.highResUrl) || standaloneUrl || undefined,
+    artwork,
+    thumbnailUrl,
+    highResUrl,
     locationTag: text(photo.locationTag) || clueDefaults?.locationTag || undefined,
     isHiddenAlbum,
     isVideo,
     duration,
+    durationSec: inferredDurationSec,
+    frames,
+    subtitles,
+    videoUrl,
     exif: buildDefaultExif(photo, id, clueRefId),
   };
 }
@@ -313,17 +461,29 @@ export function readPhotosData(value: unknown): NormalizedPhotosState {
   };
 }
 
+export interface PhotoEvidenceOptions {
+  frame?: PhotoVideoFrame;
+  timeSec?: number;
+}
+
 export function buildPhotoEvidenceItem(
   photo: PhotoItem,
   caseId: string,
   husbandName: string,
   mode: 'grid' | 'lightbox' | 'exif' = 'lightbox',
   formattedDate?: string,
+  options?: PhotoEvidenceOptions,
 ): UniversalEvidenceItem {
-  const imageSrc = photo.highResUrl || photo.thumbnailUrl || photo.artwork?.src;
-  const imagePosition = (photo.highResUrl || photo.thumbnailUrl) ? undefined : photo.artwork?.position;
+  const activeFrame = options?.frame;
+  const frameImageUrl = activeFrame?.highResUrl || activeFrame?.thumbnailUrl;
+  const fallbackImageUrl = photo.highResUrl || photo.thumbnailUrl;
+  const imageSrc = frameImageUrl || activeFrame?.artwork?.src || fallbackImageUrl || photo.artwork?.src;
+  const resolvedArtwork = frameImageUrl
+    ? undefined
+    : activeFrame?.artwork ?? (fallbackImageUrl ? undefined : photo.artwork);
+  const imagePosition = resolvedArtwork?.position;
   const imageAspect: '3:4' | '4:3' | undefined = imagePosition
-    ? (photo.artwork?.tileWidth === 400 ? '4:3' : '3:4')
+    ? (resolvedArtwork?.tileWidth === 400 ? '4:3' : '3:4')
     : undefined;
   const location = photo.locationTag || photo.exif.locationName;
   const rawTimestamp = photo.timestamp || photo.date;
@@ -334,15 +494,25 @@ export function buildPhotoEvidenceItem(
 
   const displayDateTime = rawTimestamp || photo.date;
   let subtitle = location ? (displayDateTime ? `${displayDateTime} • ${location}` : location) : displayDateTime;
+  const baseTitle = photo.exif.filename || photo.title;
+  const title = photo.isVideo && mode === 'lightbox' && options?.timeSec !== undefined
+    ? `${baseTitle} (${formatVideoTime(options.timeSec)})`
+    : baseTitle;
+
   let snippet = '';
   if (mode === 'exif') {
     const dateLabel = formattedDate || displayDateTime;
     subtitle = `${dateLabel} • ${photo.exif.locationName}`;
     snippet = `EXIF [${photo.exif.device}] ${dateLabel} tại ${photo.exif.locationName}. Thông số: ISO ${photo.exif.iso}, tiêu cự ${photo.exif.focalLength}mm, ${photo.exif.aperture}, ${photo.exif.shutterSpeed}.`;
+  } else if (mode === 'lightbox' && activeFrame?.caption) {
+    snippet = activeFrame.caption;
   }
 
+  const clueRefId = activeFrame?.clueRefId || photo.clueRefId;
+  const recordId = activeFrame?.evidenceRecordId || photo.id;
+
   return {
-    title: photo.exif.filename || photo.title,
+    title,
     subtitle,
     snippet,
     suspectToTag: photo.suspectName || husbandName,
@@ -352,9 +522,9 @@ export function buildPhotoEvidenceItem(
     rawTimestamp,
     source: {
       caseId,
-      recordId: photo.id,
-      clueRefId: photo.clueRefId,
-      title: photo.exif.filename || photo.title,
+      recordId,
+      clueRefId,
+      title,
       subtitle,
       snippet,
       kind: 'photo',

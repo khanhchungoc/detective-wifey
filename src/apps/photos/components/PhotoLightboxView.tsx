@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   IoInformationCircleOutline,
   IoInformationCircle,
 } from 'react-icons/io5';
 import type { PhotoItem } from '../types';
-import { buildPhotoEvidenceItem } from '../data';
+import {
+  buildPhotoEvidenceItem,
+  parseVideoDurationSec,
+  resolveVideoFrameAtTime,
+  resolveVideoSubtitleAtTime,
+} from '../data';
 import { PhotoPreview } from './PhotoPreview';
+import { VideoPlayerControls } from './VideoPlayerControls';
 import { StoryEvidenceTarget, type UniversalEvidenceItem } from '../../../features/investigation';
 import { FullscreenImageViewer, type ImageOriginDelta } from '../../../shared/ui/FullscreenImageViewer';
 
@@ -29,6 +35,8 @@ interface PhotoLightboxViewProps {
   onNextPhoto?: () => void;
 }
 
+const FRAME_PLAYBACK_STEP_SEC = 0.08;
+
 export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
   photo,
   prevPhoto = null,
@@ -45,7 +53,156 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
   onPrevPhoto,
   onNextPhoto,
 }) => {
-  const evidenceItem = buildPhotoEvidenceItem(photo, caseId, husbandName, 'lightbox');
+  const [currentTimeSec, setCurrentTimeSec] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [nativeDurationSec, setNativeDurationSec] = useState<number | undefined>(undefined);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const playbackTimeRef = useRef(0);
+
+  const isVideo = photo.isVideo;
+  const frames = useMemo(() => photo.frames ?? [], [photo.frames]);
+  const hasFrames = frames.length > 0;
+  const useNativeVideo = isVideo && Boolean(photo.videoUrl) && !hasFrames;
+
+  const durationSec = useMemo(() => {
+    if (useNativeVideo && nativeDurationSec && Number.isFinite(nativeDurationSec) && nativeDurationSec > 0) {
+      return nativeDurationSec;
+    }
+    return photo.durationSec ?? parseVideoDurationSec(photo.duration) ?? 12;
+  }, [useNativeVideo, nativeDurationSec, photo.durationSec, photo.duration]);
+
+  const activeFrame = useMemo(() => {
+    if (!isVideo || !hasFrames) return undefined;
+    return resolveVideoFrameAtTime(photo, currentTimeSec);
+  }, [isVideo, hasFrames, photo, currentTimeSec]);
+
+  const activeSubtitle = useMemo(() => {
+    if (!isVideo) return undefined;
+    return resolveVideoSubtitleAtTime(photo, currentTimeSec);
+  }, [isVideo, photo, currentTimeSec]);
+
+  // Reset player state whenever switching to another media item (always start paused at 0:00).
+  useEffect(() => {
+    playbackTimeRef.current = 0;
+    setCurrentTimeSec(0);
+    setIsPlaying(false);
+    setNativeDurationSec(undefined);
+  }, [photo.id]);
+
+  // Pause playback when the EXIF info drawer covers the viewer.
+  useEffect(() => {
+    if (isInfoOpen) {
+      setIsPlaying(false);
+    }
+  }, [isInfoOpen]);
+
+  // Preload unique keyframe images so scrubbing and 1x playback have zero flicker.
+  useEffect(() => {
+    if (!isVideo || !hasFrames || typeof Image === 'undefined') return;
+    const preloaded: HTMLImageElement[] = [];
+    const seen = new Set<string>();
+    for (let i = 0; i < frames.length; i += 1) {
+      const frame = frames[i];
+      const src = frame.highResUrl || frame.thumbnailUrl || frame.artwork?.src;
+      if (!src || seen.has(src)) continue;
+      seen.add(src);
+      const img = new Image();
+      img.src = src;
+      preloaded.push(img);
+    }
+    return () => {
+      preloaded.length = 0;
+    };
+  }, [isVideo, hasFrames, frames]);
+
+  // Keyframe / simulated 1x playback loop.
+  useEffect(() => {
+    if (!isVideo || useNativeVideo || !isPlaying) return;
+    if (typeof window === 'undefined') return;
+
+    let rafId = 0;
+    let lastTickMs = performance.now();
+    let lastEmitTime = playbackTimeRef.current;
+
+    const tick = (nowMs: number) => {
+      const dtSec = Math.min(0.1, Math.max(0, (nowMs - lastTickMs) / 1000));
+      lastTickMs = nowMs;
+      const nextTime = Math.min(durationSec, playbackTimeRef.current + dtSec);
+      playbackTimeRef.current = nextTime;
+
+      if (nextTime >= durationSec) {
+        setCurrentTimeSec(durationSec);
+        setIsPlaying(false);
+        return;
+      }
+
+      if (nextTime - lastEmitTime >= FRAME_PLAYBACK_STEP_SEC) {
+        lastEmitTime = nextTime;
+        setCurrentTimeSec(nextTime);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isVideo, useNativeVideo, isPlaying, durationSec]);
+
+  // Sync native <video> element play/pause state when videoUrl mode is active.
+  useEffect(() => {
+    if (!useNativeVideo) return;
+    const el = videoRef.current;
+    if (!el) return;
+    if (isPlaying) {
+      const playPromise = el.play?.();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => setIsPlaying(false));
+      }
+    } else {
+      el.pause?.();
+    }
+  }, [useNativeVideo, isPlaying]);
+
+  const handleSeek = useCallback((nextSec: number) => {
+    const clamped = Number.isFinite(nextSec) ? Math.max(0, Math.min(durationSec, nextSec)) : 0;
+    playbackTimeRef.current = clamped;
+    setCurrentTimeSec(clamped);
+    if (useNativeVideo && videoRef.current) {
+      videoRef.current.currentTime = clamped;
+    }
+  }, [durationSec, useNativeVideo]);
+
+  const handleScrubStart = useCallback(() => {
+    setIsPlaying(false);
+  }, []);
+
+  const handleTogglePlay = useCallback(() => {
+    setIsPlaying((prev) => {
+      if (!prev && playbackTimeRef.current >= durationSec - 0.05) {
+        playbackTimeRef.current = 0;
+        setCurrentTimeSec(0);
+        if (useNativeVideo && videoRef.current) {
+          videoRef.current.currentTime = 0;
+        }
+      }
+      return !prev;
+    });
+  }, [durationSec, useNativeVideo]);
+
+  const evidenceItem = useMemo(
+    () => buildPhotoEvidenceItem(
+      photo,
+      caseId,
+      husbandName,
+      'lightbox',
+      undefined,
+      isVideo ? { frame: activeFrame, timeSec: currentTimeSec } : undefined,
+    ),
+    [photo, caseId, husbandName, isVideo, activeFrame, currentTimeSec],
+  );
 
   const infoButton = (
     <button
@@ -65,15 +222,28 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
     </button>
   );
 
+  const bottomVideoControls = isVideo ? (
+    <VideoPlayerControls
+      currentTimeSec={currentTimeSec}
+      durationSec={durationSec}
+      isPlaying={isPlaying}
+      subtitle={activeSubtitle}
+      onTogglePlay={handleTogglePlay}
+      onScrubStart={handleScrubStart}
+      onSeek={handleSeek}
+    />
+  ) : undefined;
+
   return (
     <FullscreenImageViewer
       contentKey={photo.id}
-      title={photo.date || 'Ảnh'}
+      title={photo.date || (isVideo ? 'Video' : 'Ảnh')}
       backLabel="Thư viện"
       backAriaLabel="Quay lại Thư viện"
       onBack={onBack}
       originDelta={originDelta}
       rightHeaderSlot={infoButton}
+      bottomOverlaySlot={bottomVideoControls}
       suspended={isInfoOpen}
       zIndexClassName="z-30"
       hasPrev={hasPrev}
@@ -112,12 +282,41 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
         </StoryEvidenceTarget>
       )}
     >
-      <PhotoPreview
-        photo={photo}
-        fit="contain"
-        className="w-full h-full"
-        zoomLevel={1}
-      />
+      {useNativeVideo ? (
+        <div className="relative flex items-center justify-center w-full h-full overflow-hidden bg-transparent">
+          <video
+            ref={videoRef}
+            src={photo.videoUrl}
+            poster={photo.highResUrl || photo.thumbnailUrl}
+            playsInline
+            preload="metadata"
+            aria-label={photo.title}
+            className="w-full h-full max-w-full max-h-full object-contain select-none pointer-events-none"
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) setNativeDurationSec(d);
+            }}
+            onTimeUpdate={(e) => {
+              const t = e.currentTarget.currentTime;
+              playbackTimeRef.current = t;
+              setCurrentTimeSec(t);
+            }}
+            onEnded={() => {
+              playbackTimeRef.current = durationSec;
+              setCurrentTimeSec(durationSec);
+              setIsPlaying(false);
+            }}
+          />
+        </div>
+      ) : (
+        <PhotoPreview
+          photo={photo}
+          frameOverride={activeFrame}
+          fit="contain"
+          className="w-full h-full"
+          zoomLevel={1}
+        />
+      )}
     </FullscreenImageViewer>
   );
 };

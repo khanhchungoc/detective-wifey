@@ -64,6 +64,8 @@ export interface FullscreenImageViewerProps {
   prevSlideContent?: React.ReactNode;
   nextSlideContent?: React.ReactNode;
   onSwipeUp?: () => void;
+  onZoomChange?: (isZoomed: boolean) => void;
+  bottomOverlaySlot?: React.ReactNode;
   wrapStageContent?: (content: React.ReactNode, state: { manipulating: boolean }) => React.ReactNode;
   children: React.ReactNode;
 }
@@ -100,6 +102,8 @@ export const FullscreenImageViewer: React.FC<FullscreenImageViewerProps> = ({
   prevSlideContent,
   nextSlideContent,
   onSwipeUp,
+  onZoomChange,
+  bottomOverlaySlot,
   wrapStageContent,
   children,
 }) => {
@@ -108,6 +112,10 @@ export const FullscreenImageViewer: React.FC<FullscreenImageViewerProps> = ({
   const [manipulating, setManipulating] = useState(false);
   const [dismissedBySwipe, setDismissedBySwipe] = useState(false);
   const [showAdjacentSlides, setShowAdjacentSlides] = useState(false);
+
+  useEffect(() => {
+    onZoomChange?.(isZoomed);
+  }, [isZoomed, onZoomChange]);
 
   // Compositor-only motion values (zero React re-renders per frame)
   const photoX = useMotionValue(0);
@@ -331,6 +339,12 @@ export const FullscreenImageViewer: React.FC<FullscreenImageViewerProps> = ({
       } else if (event.key === '0') {
         event.preventDefault();
         animateToView(fitImage);
+      } else if (
+        (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+        && event.target instanceof HTMLElement
+        && event.target.closest('input, textarea, select')
+      ) {
+        return;
       } else if (event.key === 'ArrowLeft' && hasPrev && onPrevSlide) {
         event.preventDefault();
         commitSlideBrowse(-1);
@@ -788,6 +802,22 @@ export const FullscreenImageViewer: React.FC<FullscreenImageViewerProps> = ({
       >
         {wrapStageContent ? wrapStageContent(animatedMedia, { manipulating }) : animatedMedia}
       </main>
+
+      {bottomOverlaySlot && (
+        <motion.div
+          data-lightbox-bottom-slot
+          style={{ opacity: chromeOpacity }}
+          className="relative shrink-0 z-20"
+          onPointerDown={(e) => e.stopPropagation()}
+          onPointerMove={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
+        >
+          {bottomOverlaySlot}
+        </motion.div>
+      )}
     </motion.div>
   );
 };
