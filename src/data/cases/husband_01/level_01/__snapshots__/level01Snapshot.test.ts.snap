@@ -8229,7 +8229,6 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     "sourceAppId": "banking",
   },
   "grayedOutAppIds": [
-    "ride-hailing",
     "personal-notes",
     "email",
     "professional-network",

@@ -2,11 +2,11 @@
 type: App Design Specification
 app_id: grap
 app_name: Grap
-real_world_parody: Grab / Be
+real_world_parody: Grab / Be / GreenSM
 status: approved
-description: "Branding, UI/UX visual design system, color tokens, typography, and wireframe layouts for the Grap ride-hailing & food delivery app."
-tags: [app-design, grap, transportation, food-delivery, ui-ux, design-system, branding]
-timestamp: "2026-10-13T14:35:00+07:00"
+description: "Branding, UI/UX visual design system, color tokens, typography, and layout architecture for the Grap ride-hailing app."
+tags: [app-design, grap, transportation, ui-ux, design-system, branding]
+timestamp: "2026-12-02T16:10:00+07:00"
 ---
 
 # Grap - App Design & UI/UX Specification
@@ -19,9 +19,9 @@ timestamp: "2026-10-13T14:35:00+07:00"
 |---|---|
 | **App Name** | **Grap** (Parody of *Grab* and *Be*) |
 | **Slogan / Tagline** | *"Đưa đón tận tình - Lộ trình giấu kín"* |
-| **Real-World Parody** | Grab / Be |
-| **Trademark Defense** | Uses a distinct forest mint green (`#00B14F`) combined with deep charcoal slate (`#1F2937`) rather than Grab's neon green. Features a custom steering-wheel pin icon. |
-| **Visual Persona** | Real-time mobility and food delivery interface with pickup/drop-off pins, vehicle badges, and delivery notes. |
+| **Real-World Parody** | Grab / Be / GreenSM (Mobility-only streamlined interface) |
+| **Trademark Defense** | Uses a distinct forest mint green (`#00B14F`) and accessible deep green (`#007A37`) combined with deep charcoal slate (`#1F2937`). Features a custom steering-wheel pin icon (`ride-hailing-icon.svg`). |
+| **Visual Persona** | Streamlined real-time mobility & express delivery interface. Omits food delivery (`Đặt đồ ăn`), promo banners, destination suggestions, and reward trophy clutter. |
 
 ---
 
@@ -32,75 +32,53 @@ timestamp: "2026-10-13T14:35:00+07:00"
 │                    GRAP COLOR PALETTE                  │
 ├────────────────────────────────────────────────────────┤
 │ Primary Brand:        Forest Mint Green #00B14F        │
+│ Accessible Brand Text:Deep Forest Green #007A37 (≥4.5:1)│
+│ Mint Soft Surface:    Soft Mint Wash    #E6F7EE        │
 │ Dark Accent:          Slate Charcoal    #1F2937        │
 │ Card Surface:         Pure White        #FFFFFF        │
 │ Background Canvas:    Light Platinum    #F3F4F6        │
 │ Route Origin Pin:     Leaf Green        #10B981        │
 │ Route Dest Pin:       Crimson Red       #EF4444        │
-│ Food Tag Pill:        Soft Orange       #FFEDD5        │
 │ Text Primary:         Slate Charcoal    #111827        │
 │ Text Secondary:       Accessible Slate  #52525B (≥4.5:1)│
 └────────────────────────────────────────────────────────┘
 ```
 
 * **Typography (Universal `text-ios-*` Tokens)**:
-  * Vehicle / Service Title: `text-ios-subheadline` ($15\text{px}$ Semibold / $600$, `#111827`).
-  * Address & Route: `text-ios-subheadline` ($15\text{px}$ Regular / $400$, `#1F2937`).
-  * Timestamps & Metadata: `text-ios-footnote` ($13\text{px}$ Regular / $400$, `tabular-nums`, `#52525B`).
-  * Fares: `text-ios-callout` ($16\text{px}$ Semibold / $600$, `tabular-nums`, `#00B14F`).
+  * Screen Large Title (`Hoạt động`, `Thông báo`, `Tài khoản`): `text-ios-title-1` (`28px` Bold, `#111827`).
+  * Hero & Section Headings: `text-ios-title-3` / `text-ios-headline` (`20px`/`17px` Bold, `#111827`).
+  * Address & Route: `text-ios-subheadline` (`15px` Medium, `#111827`).
+  * Timestamps & Metadata: `text-ios-footnote` (`13px` Regular, `tabular-nums`, `#52525B`).
+  * Fares: `text-ios-callout` (`16px` Bold, `tabular-nums`, `#111827` on cards / `#007A37` in detail sheet).
 * **Ergonomics & Touch Targets**:
-  * Service category tabs (`Di chuyển`, `Đồ ăn`, `Giao hàng`) $\ge 48\text{px}$ height (`.touch-target-min`).
-  * Activity cards expand on full-card touch ($\ge 72\text{px}$ height).
-  * Scrollable list includes `pb-24` bottom clearance for sticky HUDs.
+  * All navigation pills, filter chips, `Đặt lại` buttons, search controls, and service grid tiles meet `>= 44x44px`.
+  * Scrollable views include `pb-28` bottom clearance for the floating bottom navigation capsule and persistent OS HUDs.
 
 ---
 
-## 3. UI Wireframes & Layout Architecture
+## 3. UI Layout Architecture (4-Tab Floating Navigation)
 
-### 3.1. Activity Feed Screen (`GrapActivityListView`)
-```
-┌────────────────────────────────────────────────────────┐
-│ [< Trang chủ]           Hoạt động Grap     [Headset]   │
-├────────────────────────────────────────────────────────┤
-│ [ Di chuyển (3) ]       [ Đồ ăn (2) ]       [ Giao hàng ]│
-├────────────────────────────────────────────────────────┤
-│ [Car] GrapCar • ĐÃ HOÀN THÀNH                    23:45 │
-│    [Origin] Điểm đón: Tòa nhà Keangnam Landmark 72     │
-│    [Dest]   Điểm đến: Khách sạn Sao Mai - 45 Nguyễn Khang│
-│    Giá cước: 85.000 đ                                  │
-├────────────────────────────────────────────────────────┤
-│ [Bike] GrapBike • ĐÃ HOÀN THÀNH                  08:15 │
-│    [Origin] Điểm đón: Chung cư Imperia Garden          │
-│    [Dest]   Điểm đến: Cty BĐS Hưng Vượng - Cầu Giấy    │
-│    Giá cước: 32.000 đ                                  │
-├────────────────────────────────────────────────────────┤
-│ [Food] GrapFood • ĐÃ HOÀN THÀNH                  15:20 │
-│    Trà sữa MayCha - 2 ly Trà sữa trân châu đường đen   │
-│    [Pin] Giao đến: Tòa nhà Techcombank, 191 Bà Triệu   │
-│    [Note] "Giao tận tay bạn Mai lễ tân giúp mình nhé"  │
-└────────────────────────────────────────────────────────┘
-```
+### 3.1. Home Screen (`RideHomeView` - `Trang chủ`)
+* **Top Map & Search Pill**: Subtle stylized vector city street backdrop fading into `#F3F4F6`, paired with floating pill search entry (`Bạn muốn đi đâu?`) that routes into `Hoạt động` search.
+* **Primary Hero Card (`Đặt xe`)**: Full-width white-to-mint card (`GrapCar · GrapBike đưa đón tận nơi`) with custom `GrapCarIllustration` SVG. Tapping triggers an unavailable-feature toast (`"Đặt xe: Tính năng chưa có sẵn."`).
+* **Other Services Grid (`Dịch vụ khác` + `Xem tất cả`)**: 4-column x 2-row grid (`Xe máy`, `Liên tỉnh`, `Giao hàng`, `Đưa đón sân bay`, `Hội viên`, `Thẻ quà tặng`, `Thuê xe tự lái`, `Xe theo giờ`). Tapping any service tile or `Xem tất cả` triggers an in-app animated toast: `"<Tên dịch vụ>: Tính năng chưa có sẵn."`.
+* **Recent Trips Preview (`Chuyến đi gần đây`)**: Displays up to 2 recent trip cards with `Xem lịch sử` shortcut to `Hoạt động`.
 
-### 3.2. Activity Detail Modal (`GrapRideDetailModal` / `GrapFoodDetailModal`)
-```
-┌────────────────────────────────────────────────────────┐
-│ [ Đóng ✕ ]            CHI TIẾT CHUYẾN ĐI               │
-├────────────────────────────────────────────────────────┤
-│ Trạng thái:            Đã hoàn thành                   │
-│ Thời gian:             13/10/2026 23:45                │
-│ Loại dịch vụ:          GrapCar 4 chỗ                   │
-│ Tài xế:                Nguyễn Văn Tài • 29A-881.20     │
-├────────────────────────────────────────────────────────┤
-│ LỘ TRÌNH (StoryEvidenceTarget - Hold 380ms):           │
-│ [Origin] Điểm đón: Tòa nhà Keangnam Landmark 72        │
-│ [Dest]   Điểm đến: Khách sạn Sao Mai - 45 Nguyễn Khang │
-│ Khoảng cách: 4.8 km • Cước phí: 85.000 đ (Ví GrapPay)  │
-├────────────────────────────────────────────────────────┤
-│ GHI CHÚ CHO TÀI XẾ (StoryEvidenceTarget - Hold 380ms): │
-│ "Đỗ ở cổng phụ khu biệt thự nghỉ dưỡng nhé bác tài"   │
-└────────────────────────────────────────────────────────┘
-```
+### 3.2. Activity Feed Screen (`RideActivityView` - `Hoạt động`)
+* **Header & Search**: `Hoạt động` title + search toggle icon opening an accent-insensitive filter input.
+* **Category Filter Pills**: `Tất cả`, `Di chuyển`, `Giao hàng`, `Đã hủy` (no `Đồ ăn`).
+* **Date-Grouped Activity Cards (`RideActivityCard`)**:
+  * Service & time label (`GrapBike - 08:20`, `GrapExpress - 11:45`) + `Hoàn thành` / `Đã hủy` status pill.
+  * Origin green ring + Destination red square pin + right-side circular mint vehicle badge.
+  * Bottom row: tabular fare + outlined `Đặt lại` button (triggers unavailable toast).
+  * Entire card wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space` on keyboard focus) without static pin buttons or hint text.
 
-### 3.3. Empty State & Forensic Evidence Mapping
-* **Empty Category State**: When a tab (`Giao hàng`) has 0 records, renders a centered `IoCarOutline` vector illustration with `text-ios-subheadline text-[#52525B]` (*"Chưa có hoạt động nào trong danh mục này"*).
-* **Zero-Spoiler Forensic Pinning (`380ms`)**: Static pin buttons are prohibited. Activity rows, route destination blocks, and food delivery notes are wrapped in `StoryEvidenceTarget` (`380ms` hold or `Enter`/`Space` on keyboard focus) to trigger `UniversalEvidenceModal`.
+### 3.3. Trip Detail Bottom Sheet (`RideDetailSheet`)
+* Reuses shared `BottomSheet` (`src/shared/ui/BottomSheet.tsx`) with drag-to-dismiss, `Escape` handling, and focus trap.
+* Displays summary banner, route block, receipt metadata `<dl>`, optional driver note, and `StoryEvidenceTarget` wrapper.
+
+### 3.4. Notifications, Account & Floating Bottom Navigation
+* **Floating Frosted Pill Bar (`RideBottomNav`)**: 4 centered tabs (`Trang chủ`, `Hoạt động`, `Thông báo`, `Tài khoản`) with `.grap-floating-nav` translucent backdrop and active mint halo. No corner reward/trophy button.
+* **Notifications (`RideNotificationsView`)**: Case-supplied or trip-derived updates linking to trip receipts.
+* **Account (`RideAccountView`)**: Dynamic `caseData.husband` identity card and account utility rows triggering unavailable-feature toasts.
+* **Empty State**: Centered `IoCarOutline` vector illustration with `"Chưa có hoạt động nào trong danh mục này"`.

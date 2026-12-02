@@ -1,112 +1,215 @@
-import { useMotionState } from '../../shared/motion/useMotionState';
-import { readAppData } from './data';
-import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { IoCar, IoInformationCircleOutline } from 'react-icons/io5';
+import { UniversalEvidenceModal, type UniversalEvidenceItem } from '../../features/investigation';
 import { getAppBrand } from '../../shared/branding';
+import type { AppDefinition, VirtualAppProps } from '../../shared/contracts/app-contracts';
+import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
+import { useMotionState } from '../../shared/motion/useMotionState';
+import rideHailingIcon from './assets/ride-hailing-icon.svg';
+import { RideAccountView } from './components/RideAccountView';
+import { RideActivityView } from './components/RideActivityView';
+import { RideBottomNav } from './components/RideBottomNav';
+import { RideDetailSheet } from './components/RideDetailSheet';
+import { RideHomeView } from './components/RideHomeView';
+import { RideNotificationsView } from './components/RideNotificationsView';
+import { readAppData } from './data';
+import './rideHailing.css';
+import type { ActivityFilter, RideHailingTab, RideTrip } from './types';
 
 const BRAND = getAppBrand('ride-hailing');
-import { IoCarOutline, IoChevronBack, IoLocation } from 'react-icons/io5';
-import { IoCar } from 'react-icons/io5';
-import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
-import { StoryEvidenceTarget } from '../../features/investigation';
-import { UniversalEvidenceModal, UniversalEvidenceItem } from '../../features/investigation';
+const TOAST_DURATION_MS = 2400;
 
 export const RideHailingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
 }) => {
-  const rideData = readAppData(caseData.appsData?.['ride-hailing'] || {});
-  const trips = rideData.trips || [];
-  const [selectedTrip, setSelectedTrip] = useMotionState<(typeof trips)[number] | null>(null, 'sheet');
+  const rideData = useMemo(
+    () => readAppData(caseData.appsData?.['ride-hailing'] || {}),
+    [caseData.appsData],
+  );
+  const [activeTab, setActiveTab] = useState<RideHailingTab>('home');
+  const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTrip, setSelectedTrip] = useMotionState<RideTrip | null>(null, 'sheet');
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
+  const scrollContainerRef = useRef<HTMLElement | null>(null);
 
-  const swipeHandlers = useSwipeBack({ onBack: () => setSelectedTrip(null), enabled: Boolean(selectedTrip) });
+  const showToast = useCallback((message: string) => {
+    setToast((prev) => ({ id: (prev?.id ?? 0) + 1, message }));
+  }, []);
+
+  const showUnavailableFeature = useCallback(
+    (featureName: string) => {
+      showToast(`${featureName}: Tính năng chưa có sẵn.`);
+    },
+    [showToast],
+  );
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), TOAST_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const handleSelectTab = useCallback((tab: RideHailingTab) => {
+    setActiveTab(tab);
+    setToast(null);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, []);
+
+  const handleOpenSearchFromHome = useCallback(() => {
+    setActiveTab('activity');
+    setSearchOpen(true);
+    setToast(null);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, []);
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.key !== 'Escape') return;
+      if (evidenceItem) {
+        event.stopPropagation();
+        setEvidenceItem(null);
+      } else if (selectedTrip) {
+        event.stopPropagation();
+        setSelectedTrip(null);
+      } else if (activeTab !== 'home') {
+        event.stopPropagation();
+        handleSelectTab('home');
+      }
+    },
+    [activeTab, evidenceItem, handleSelectTab, selectedTrip, setEvidenceItem, setSelectedTrip],
+  );
+
+  const tabSwipeHandlers = useSwipeBack({
+    onBack: () => handleSelectTab('home'),
+    enabled: activeTab !== 'home' && !selectedTrip && !evidenceItem,
+  });
 
   return (
-    <div
-      {...swipeHandlers}
-      className="flex flex-col h-full w-full bg-[#F3F4F6] text-[#1F2937] select-none font-sans"
-    >
-      <header className="flex items-center justify-between px-3 h-14 bg-[#00B14F] text-white shadow-md shrink-0">
-        {selectedTrip ? (
-          <button
-            type="button"
-            onClick={() => setSelectedTrip(null)}
-            className="flex items-center gap-1 min-w-[44px] min-h-[44px] px-2 text-ios-subheadline font-semibold rounded-lg hover:bg-white/10 active:scale-95 transition-all"
-            aria-label="Quay lại"
-          >
-            <IoChevronBack className="w-5 h-5" />
-            <span>Hoạt động</span>
-          </button>
-        ) : (
-          <div className="w-11" />
-        )}
-        <div className="flex items-center gap-2">
-          <IoCarOutline className="w-5 h-5 text-white" />
-          <h1 className="text-ios-headline font-bold tracking-tight">{BRAND.brandName}</h1>
-        </div>
-        <div className="w-11" />
-      </header>
-
-      <main className="flex-1 overflow-y-auto p-3 space-y-3 pb-24">
-        <div className="flex items-center justify-between px-1 text-ios-caption-1 font-semibold text-slate-500">
-          <span>LỊCH SỬ CHUYẾN ĐI & GIAO HÀNG</span>
-        </div>
-
-        {trips.length === 0 ? (
-          <div className="p-8 text-center text-ios-subheadline text-slate-500">
-            Không có chuyến đi gần đây.
-          </div>
-        ) : (
-          trips.map((trip) => (
-            <StoryEvidenceTarget
-              key={trip.id}
-              item={{
-                title: `Chuyến đi: ${trip.driver}`,
-                profileName: trip.driver,
-                subtitle: `${trip.time} • ${trip.cost}`,
-                snippet: `Điểm đón: ${trip.pickup}\nĐiểm đến: ${trip.dropoff}\nTài xế: ${trip.driver}\nCước phí: ${trip.cost}`,
-                suspectToTag: trip.suspectName || trip.dropoff || 'Chuyến đi',
-              }}
-              onTriggerEvidence={setEvidenceItem}
+    <MotionConfig reducedMotion="user">
+      <div
+        {...(activeTab !== 'home' ? tabSwipeHandlers : {})}
+        onKeyDown={handleKeyDown}
+        className="app-ride-hailing relative flex h-full min-h-0 w-full flex-col overflow-hidden select-none font-sans"
+      >
+        {/* In-App Floating Feature Unavailable Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              key="grap-toast"
+              data-grap-toast="true"
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 10, scale: 0.95, x: '-50%' }}
+              animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
+              exit={{ opacity: 0, y: 8, scale: 0.95, x: '-50%' }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              className="glass-elevated pointer-events-none absolute bottom-[88px] left-1/2 z-50 flex max-w-[90%] w-max items-center gap-2 rounded-full px-4 py-2 text-white shadow-2xl"
             >
-              <div
-                onClick={() => setSelectedTrip(trip)}
-                className="p-3.5 bg-white rounded-xl shadow-sm border border-slate-100 hover:bg-slate-50 cursor-pointer transition-all space-y-2 min-h-[64px]"
-              >
-                <div className="flex justify-between items-center text-ios-caption-1">
-                  <span className="font-bold text-[#1F2937]">{trip.driver}</span>
-                  <span className="font-sans font-bold text-[#00B14F]">{trip.cost}</span>
-                </div>
-                <div className="space-y-1 text-ios-footnote text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <IoLocation className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span className="truncate">{trip.pickup}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <IoLocation className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                    <span className="truncate">{trip.dropoff}</span>
-                  </div>
-                </div>
-                <div className="flex justify-between items-center pt-1 border-t border-slate-100 text-ios-caption-2 text-[#64748B]">
-                  <span>{trip.time}</span>
-                  <span className="text-[#64748B]">Nhấn giữ</span>
-                </div>
-              </div>
-            </StoryEvidenceTarget>
-          ))
-        )}
-      </main>
+              <IoInformationCircleOutline aria-hidden="true" className="h-4 w-4 text-[#34D399] shrink-0" />
+              <span className="text-ios-footnote font-medium text-white/95 truncate">
+                {toast.message}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      {/* Universal Blurred Pop-up on Long Press */}
-      {evidenceItem && (
-        <UniversalEvidenceModal
-          isOpen={Boolean(evidenceItem)}
-          item={evidenceItem}
-          onPinEvidence={(suspect) => onTagSuspect(suspect, 'ride-hailing')}
-          onClose={() => setEvidenceItem(null)}
+        {/* Scrollable Screen Viewport */}
+        <main
+          ref={scrollContainerRef}
+          aria-label={BRAND.brandName}
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {activeTab === 'home' && (
+            <RideHomeView
+              caseId={caseData.caseId}
+              recentTrips={rideData.trips}
+              onOpenSearch={handleOpenSearchFromHome}
+              onOpenActivity={() => handleSelectTab('activity')}
+              onOpenTrip={setSelectedTrip}
+              onTriggerEvidence={setEvidenceItem}
+              onUnavailableFeature={showUnavailableFeature}
+            />
+          )}
+
+          {activeTab === 'activity' && (
+            <RideActivityView
+              caseId={caseData.caseId}
+              trips={rideData.trips}
+              filter={activityFilter}
+              searchOpen={searchOpen}
+              searchQuery={searchQuery}
+              onFilterChange={setActivityFilter}
+              onToggleSearch={() => {
+                setSearchOpen((prev) => {
+                  if (prev) setSearchQuery('');
+                  return !prev;
+                });
+              }}
+              onSearchQueryChange={setSearchQuery}
+              onOpenTrip={setSelectedTrip}
+              onTriggerEvidence={setEvidenceItem}
+              onUnavailableFeature={showUnavailableFeature}
+            />
+          )}
+
+          {activeTab === 'notifications' && (
+            <RideNotificationsView
+              caseId={caseData.caseId}
+              notifications={rideData.notifications}
+              trips={rideData.trips}
+              onOpenTrip={setSelectedTrip}
+              onTriggerEvidence={setEvidenceItem}
+            />
+          )}
+
+          {activeTab === 'account' && (
+            <RideAccountView
+              husband={caseData.husband}
+              tripCount={rideData.trips.length}
+              onUnavailableFeature={showUnavailableFeature}
+            />
+          )}
+        </main>
+
+        {/* Floating Glass 4-Tab Bottom Bar (Gold trophy button omitted) */}
+        <RideBottomNav
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          unreadCount={rideData.unreadBadge}
         />
-      )}
-    </div>
+
+        {/* Trip Receipt Detail Bottom Sheet */}
+        {selectedTrip && (
+          <RideDetailSheet
+            trip={selectedTrip}
+            caseId={caseData.caseId}
+            evidenceOpen={Boolean(evidenceItem)}
+            onClose={() => setSelectedTrip(null)}
+            onRebook={() => showUnavailableFeature('Đặt lại chuyến')}
+            onTriggerEvidence={setEvidenceItem}
+          />
+        )}
+
+        {/* Universal Blurred Pop-up on Long Press */}
+        {evidenceItem && (
+          <UniversalEvidenceModal
+            isOpen={Boolean(evidenceItem)}
+            item={evidenceItem}
+            onPinEvidence={(suspect) => onTagSuspect(suspect, 'ride-hailing', evidenceItem.source)}
+            onClose={() => setEvidenceItem(null)}
+          />
+        )}
+      </div>
+    </MotionConfig>
   );
 };
 
@@ -115,8 +218,10 @@ export const appDefinition: AppDefinition = {
   appId: 'ride-hailing',
   displayName: BRAND.brandName,
   icon: IoCar,
+  iconAsset: rideHailingIcon,
   themeGradient: 'from-emerald-500 to-green-600',
-  themeColor: '#00B14F', bottomBarColor: '#F3F4F6',
+  themeColor: '#F3F4F6',
+  bottomBarColor: '#F3F4F6',
   isLocked: false,
   component: RideHailingApp,
 };

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <clipPath id="grap-squircle">
+      <path d="M 180,0 H 332 C 395,0 427,0 451,13 C 473,25 487,39 499,61 C 512,85 512,117 512,180 V 332 C 512,395 512,427 499,451 C 487,473 473,487 451,499 C 427,512 395,512 332,512 H 180 C 117,512 85,512 61,499 C 39,487 25,473 13,451 C 0,427 0,395 0,332 V 180 C 0,117 0,85 13,61 C 25,39 39,25 61,13 C 85,0 117,0 180,0 Z" />
+    </clipPath>
+    <linearGradient id="grap-bg" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="55%" stop-color="#00B14F" />
+      <stop offset="100%" stop-color="#007A37" />
+    </linearGradient>
+    <linearGradient id="grap-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#grap-squircle)">
+    <rect width="512" height="512" fill="url(#grap-bg)" />
+    <path d="M 0,0 H 512 V 230 C 370,185 142,265 0,210 Z" fill="url(#grap-sheen)" />
+    <!-- Subtle route grid arcs -->
+    <path d="M -30,375 C 120,315 245,425 542,325" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="18" stroke-linecap="round" />
+    <path d="M 85,-20 C 155,140 80,295 190,530" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="14" stroke-linecap="round" />
+    <!-- Custom steering-wheel location pin emblem -->
+    <g transform="translate(256, 246)">
+      <path
+        d="M 0,-142 C -78,-142 -140,-80 -140,-2 C -140,84 -52,158 -10,192 C -4,197 4,197 10,192 C 52,158 140,84 140,-2 C 140,-80 78,-142 0,-142 Z"
+        fill="#FFFFFF"
+      />
+      <circle cx="0" cy="-6" r="82" fill="none" stroke="#008A3E" stroke-width="24" />
+      <!-- Steering spokes inside pin -->
+      <path d="M -68,-6 H 68" stroke="#008A3E" stroke-width="22" stroke-linecap="round" />
+      <path d="M 0,-6 V 64" stroke="#008A3E" stroke-width="22" stroke-linecap="round" />
+      <circle cx="0" cy="-6" r="24" fill="#1F2937" />
+      <circle cx="0" cy="-6" r="10" fill="#10B981" />
+    </g>
+  </g>
+</svg>
