@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { readFileSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -132,11 +132,12 @@ describe('interactive video player and frame forensics', () => {
   const demoState = readPhotosData(DEMO_OFFICE_PHOTOS_DATA);
   const demoVideo = demoState.photos[0];
 
-  it('normalizes keyframe video data, durations, and keyframes/subtitles lookup', () => {
+  it('normalizes embedded MP4 + keyframe video data, durations, and frame/subtitle lookup', () => {
     expect(demoVideo.isVideo).toBe(true);
     expect(demoVideo.duration).toBe('0:12');
     expect(demoVideo.durationSec).toBe(12);
-    expect(demoVideo.frames).toHaveLength(5);
+    expect(demoVideo.videoUrl).toBeTruthy();
+    expect(demoVideo.frames).toHaveLength(3);
     expect(demoVideo.subtitles).toHaveLength(2);
     expect(demoVideo.thumbnailUrl).toBeTruthy();
 
@@ -148,8 +149,7 @@ describe('interactive video player and frame forensics', () => {
     expect(formatVideoTime(12)).toBe('0:12');
 
     expect(resolveVideoFrameAtTime(demoVideo, 0)?.id).toBe('desk_00');
-    expect(resolveVideoFrameAtTime(demoVideo, 4.2)?.id).toBe('desk_02');
-    expect(resolveVideoFrameAtTime(demoVideo, 7.9)?.id).toBe('server_05');
+    expect(resolveVideoFrameAtTime(demoVideo, 7.9)?.id).toBe('desk_00');
     expect(resolveVideoFrameAtTime(demoVideo, 8.0)?.id).toBe('monitor_08');
     expect(resolveVideoFrameAtTime(demoVideo, 8.7)?.id).toBe('monitor_08');
     expect(resolveVideoFrameAtTime(demoVideo, 9.0)?.id).toBe('corridor_09');
@@ -160,7 +160,7 @@ describe('interactive video player and frame forensics', () => {
     expect(resolveVideoSubtitleAtTime(demoVideo, 8.2)?.text).toContain('trời tối om');
   });
 
-  it('supports keyframes alias and native videoUrl fallback cleanly', () => {
+  it('supports keyframes-only mode (no videoUrl) and videoUrl fallback cleanly', () => {
     const withKeyframesAlias = readPhotosData({
       photos: [
         {
@@ -168,7 +168,7 @@ describe('interactive video player and frame forensics', () => {
           title: 'Clip thử',
           keyframes: [
             { id: 'kf_2', timeSec: 5, assetKey: 'demo_office_08' },
-            { id: 'kf_1', timeSec: 0, assetKey: 'demo_office_00' },
+            { id: 'kf_1', timeSec: 0, assetKey: 'demo_office_thumb' },
           ],
         },
         {
@@ -182,8 +182,21 @@ describe('interactive video player and frame forensics', () => {
 
     const aliasItem = withKeyframesAlias.photos[0];
     expect(aliasItem.isVideo).toBe(true);
+    expect(aliasItem.videoUrl).toBeUndefined();
     expect(aliasItem.frames?.map((f) => f.id)).toEqual(['kf_1', 'kf_2']);
     expect(aliasItem.durationSec).toBe(6);
+
+    const keyframeOnlyHtml = renderToStaticMarkup(createElement(PhotoLightboxView, {
+      photo: aliasItem,
+      caseId: 'case_02_demo',
+      husbandName: husbandFixture.shortName,
+      onBack: vi.fn(),
+      onToggleInfo: vi.fn(),
+      isInfoOpen: false,
+      onTriggerEvidence: vi.fn(),
+    }));
+    expect(keyframeOnlyHtml).not.toContain('<video ');
+    expect(keyframeOnlyHtml).toContain('data-video-player-controls');
 
     const mp4Item = withKeyframesAlias.photos[1];
     expect(mp4Item.isVideo).toBe(true);
@@ -191,15 +204,19 @@ describe('interactive video player and frame forensics', () => {
     expect(mp4Item.durationSec).toBe(9);
   });
 
-  it('includes crisp 18:12 monitor lockscreen clock in the 0:08 demo SVG frame', () => {
-    const svgPath = path.resolve(__dirname, 'assets/demo-office-video/frame-08-monitor-1812.svg');
-    const svg = readFileSync(svgPath, 'utf8');
-    expect(svg).toContain('18:12');
-    expect(svg).toContain('Thứ Tư, 28 tháng 10');
-    expect(svg).not.toContain('monospace');
+  it('keeps the embedded office MP4 faststart-trimmed under 1 MB alongside WebP stills', () => {
+    const assetDir = path.resolve(__dirname, 'assets/demo-office-video');
+    const mp4Path = path.join(assetDir, 'office-server-clip.mp4');
+    const thumbPath = path.join(assetDir, 'office-thumb.webp');
+    const frame08Path = path.join(assetDir, 'office-frame-08.webp');
+
+    expect(existsSync(mp4Path)).toBe(true);
+    expect(existsSync(thumbPath)).toBe(true);
+    expect(existsSync(frame08Path)).toBe(true);
+    expect(statSync(mp4Path).size).toBeLessThan(1_000_000);
   });
 
-  it('renders VideoPlayerControls paused at 0:00 in Lightbox and keeps zero-spoiler UI', () => {
+  it('renders embedded MP4 <video> with poster and VideoPlayerControls paused at 0:00 in Lightbox', () => {
     const html = renderToStaticMarkup(createElement(PhotoLightboxView, {
       photo: demoVideo,
       caseId: 'case_02_demo',
@@ -210,6 +227,9 @@ describe('interactive video player and frame forensics', () => {
       onTriggerEvidence: vi.fn(),
     }));
 
+    expect(html).toContain('<video ');
+    expect(html).toContain('playsInline');
+    expect(html).toContain('poster=');
     expect(html).toContain('data-lightbox-bottom-slot');
     expect(html).toContain('data-video-player-controls');
     expect(html).toContain('aria-label="Phát video"');

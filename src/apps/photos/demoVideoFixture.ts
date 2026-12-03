@@ -1,7 +1,7 @@
 /**
  * Verification and Storybook fixture for the Level 2 interactive video forensics scenario:
- * 12-second office clip exported at 21:24, briefly panning past a locked secondary monitor
- * showing 18:12 at the 0:08 mark.
+ * 12-second realistic office clip (H.264/AAC MP4) exported at 21:24, briefly panning past
+ * a secondary monitor lockscreen showing 18:12 (Wed 28 Oct) around the 0:08 mark.
  * Kept isolated from case_00 and case_01 production payloads.
  */
 export const DEMO_OFFICE_VIDEO_RAW = {
@@ -18,36 +18,25 @@ export const DEMO_OFFICE_VIDEO_RAW = {
   isVideo: true,
   duration: '0:12',
   durationSec: 12,
+  videoAssetKey: 'demo_office_clip',
   frames: [
     {
       id: 'desk_00',
       atSec: 0,
-      assetKey: 'demo_office_00',
+      assetKey: 'demo_office_thumb',
       caption: 'Khung hình 0:00 - Bàn làm việc văn phòng tối muộn, cửa sổ nhìn ra ngoài trời tối.',
-    },
-    {
-      id: 'desk_02',
-      atSec: 2,
-      assetKey: 'demo_office_02',
-      caption: 'Khung hình 0:02 - Lia máy ngang qua màn hình chính và các dãy bàn trống.',
-    },
-    {
-      id: 'server_05',
-      atSec: 5,
-      assetKey: 'demo_office_05',
-      caption: 'Khung hình 0:05 - Góc tủ server với đèn trạng thái nhấp nháy.',
     },
     {
       id: 'monitor_08',
       atSec: 8,
       assetKey: 'demo_office_08',
-      caption: 'Khung hình 0:08 - Màn hình chờ monitor phụ hiển thị đồng hồ 18:12 (Thứ Tư, 28 tháng 10).',
+      caption: 'Khung hình 0:08 - Màn hình chờ monitor phụ hiển thị đồng hồ 18:12 (Wed 28 Oct).',
       clueRefId: 'CLUE-PHOT-VIDEO-08',
     },
     {
       id: 'corridor_09',
       atSec: 9,
-      assetKey: 'demo_office_09',
+      assetKey: 'demo_office_thumb',
       caption: 'Khung hình 0:09 - Camera lia qua khỏi bàn làm việc về phía hành lang tối.',
     },
   ],

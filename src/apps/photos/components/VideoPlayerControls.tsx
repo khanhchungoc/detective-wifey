@@ -92,7 +92,6 @@ export const VideoPlayerControls: React.FC<VideoPlayerControlsProps> = ({
             onMouseDown={onScrubStart}
             onTouchStart={onScrubStart}
             onChange={(e) => onSeek(Number(e.target.value))}
-            onInput={(e) => onSeek(Number((e.target as HTMLInputElement).value))}
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer touch-none"
           />
         </div>

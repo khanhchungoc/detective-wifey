@@ -56,6 +56,7 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
   const [currentTimeSec, setCurrentTimeSec] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [nativeDurationSec, setNativeDurationSec] = useState<number | undefined>(undefined);
+  const [nativeVideoError, setNativeVideoError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const playbackTimeRef = useRef(0);
@@ -63,7 +64,7 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
   const isVideo = photo.isVideo;
   const frames = useMemo(() => photo.frames ?? [], [photo.frames]);
   const hasFrames = frames.length > 0;
-  const useNativeVideo = isVideo && Boolean(photo.videoUrl) && !hasFrames;
+  const useNativeVideo = isVideo && Boolean(photo.videoUrl) && !nativeVideoError;
 
   const durationSec = useMemo(() => {
     if (useNativeVideo && nativeDurationSec && Number.isFinite(nativeDurationSec) && nativeDurationSec > 0) {
@@ -88,12 +89,14 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
     setCurrentTimeSec(0);
     setIsPlaying(false);
     setNativeDurationSec(undefined);
+    setNativeVideoError(false);
   }, [photo.id]);
 
   // Pause playback when the EXIF info drawer covers the viewer.
   useEffect(() => {
     if (isInfoOpen) {
       setIsPlaying(false);
+      videoRef.current?.pause?.();
     }
   }, [isInfoOpen]);
 
@@ -151,17 +154,12 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
     };
   }, [isVideo, useNativeVideo, isPlaying, durationSec]);
 
-  // Sync native <video> element play/pause state when videoUrl mode is active.
+  // Pause native <video> cleanly when keyframe fallback or external state pauses playback.
   useEffect(() => {
     if (!useNativeVideo) return;
     const el = videoRef.current;
     if (!el) return;
-    if (isPlaying) {
-      const playPromise = el.play?.();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => setIsPlaying(false));
-      }
-    } else {
+    if (!isPlaying && !el.paused) {
       el.pause?.();
     }
   }, [useNativeVideo, isPlaying]);
@@ -171,26 +169,59 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
     playbackTimeRef.current = clamped;
     setCurrentTimeSec(clamped);
     if (useNativeVideo && videoRef.current) {
-      videoRef.current.currentTime = clamped;
+      if (Math.abs(videoRef.current.currentTime - clamped) >= 0.04) {
+        videoRef.current.currentTime = clamped;
+      }
     }
   }, [durationSec, useNativeVideo]);
 
   const handleScrubStart = useCallback(() => {
     setIsPlaying(false);
-  }, []);
+    if (useNativeVideo) {
+      videoRef.current?.pause?.();
+    }
+  }, [useNativeVideo]);
 
   const handleTogglePlay = useCallback(() => {
+    if (useNativeVideo && videoRef.current) {
+      const el = videoRef.current;
+      if (isPlaying) {
+        el.pause?.();
+        setIsPlaying(false);
+        return;
+      }
+      if (playbackTimeRef.current >= durationSec - 0.05) {
+        playbackTimeRef.current = 0;
+        setCurrentTimeSec(0);
+        el.currentTime = 0;
+      }
+      setIsPlaying(true);
+      // Invoke play() synchronously inside the user tap handler for iOS Safari audio compatibility.
+      const playPromise = el.play?.();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (!el.muted) {
+            el.muted = true;
+            const retry = el.play?.();
+            if (retry && typeof retry.catch === 'function') {
+              retry.catch(() => setIsPlaying(false));
+            }
+          } else {
+            setIsPlaying(false);
+          }
+        });
+      }
+      return;
+    }
+
     setIsPlaying((prev) => {
       if (!prev && playbackTimeRef.current >= durationSec - 0.05) {
         playbackTimeRef.current = 0;
         setCurrentTimeSec(0);
-        if (useNativeVideo && videoRef.current) {
-          videoRef.current.currentTime = 0;
-        }
       }
       return !prev;
     });
-  }, [durationSec, useNativeVideo]);
+  }, [durationSec, isPlaying, useNativeVideo]);
 
   const evidenceItem = useMemo(
     () => buildPhotoEvidenceItem(
@@ -289,13 +320,15 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
             src={photo.videoUrl}
             poster={photo.highResUrl || photo.thumbnailUrl}
             playsInline
-            preload="metadata"
+            preload="auto"
             aria-label={photo.title}
             className="w-full h-full max-w-full max-h-full object-contain select-none pointer-events-none"
             onLoadedMetadata={(e) => {
               const d = e.currentTarget.duration;
               if (Number.isFinite(d) && d > 0) setNativeDurationSec(d);
             }}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
             onTimeUpdate={(e) => {
               const t = e.currentTarget.currentTime;
               playbackTimeRef.current = t;
@@ -304,6 +337,10 @@ export const PhotoLightboxView: React.FC<PhotoLightboxViewProps> = ({
             onEnded={() => {
               playbackTimeRef.current = durationSec;
               setCurrentTimeSec(durationSec);
+              setIsPlaying(false);
+            }}
+            onError={() => {
+              setNativeVideoError(true);
               setIsPlaying(false);
             }}
           />

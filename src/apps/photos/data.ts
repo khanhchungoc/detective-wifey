@@ -16,11 +16,9 @@ import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';
 import photosEveryday04 from './assets/photos-everyday-04.webp';
 import photosForensic from './assets/photos-forensic.webp';
-import demoOfficeFrame00 from './assets/demo-office-video/frame-00-desk.svg';
-import demoOfficeFrame02 from './assets/demo-office-video/frame-02-keyboard.svg';
-import demoOfficeFrame05 from './assets/demo-office-video/frame-05-server-rack.svg';
-import demoOfficeFrame08 from './assets/demo-office-video/frame-08-monitor-1812.svg';
-import demoOfficeFrame09 from './assets/demo-office-video/frame-09-pan-away.svg';
+import demoOfficeClip from './assets/demo-office-video/office-server-clip.mp4';
+import demoOfficeThumb from './assets/demo-office-video/office-thumb.webp';
+import demoOfficeFrame08 from './assets/demo-office-video/office-frame-08.webp';
 
 export type PhotoArtwork = Readonly<{
   src: string;
@@ -98,11 +96,12 @@ const standalonePhotoUrlByClue: Readonly<Record<string, string>> = {
 };
 
 const videoFrameUrlByKey: Readonly<Record<string, string>> = {
-  demo_office_00: demoOfficeFrame00,
-  demo_office_02: demoOfficeFrame02,
-  demo_office_05: demoOfficeFrame05,
+  demo_office_thumb: demoOfficeThumb,
   demo_office_08: demoOfficeFrame08,
-  demo_office_09: demoOfficeFrame09,
+};
+
+const videoUrlByKey: Readonly<Record<string, string>> = {
+  demo_office_clip: demoOfficeClip,
 };
 
 export function parseVideoDurationSec(duration?: string, explicitSec?: number): number | undefined {
@@ -356,7 +355,8 @@ function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum 
   const isHiddenAlbum = photo.isHiddenAlbum === true || isFromLockedAlbum || clueDefaults?.isHiddenAlbum === true;
   const frames = normalizeVideoFrames(photo);
   const subtitles = normalizeVideoSubtitles(photo);
-  const videoUrl = text(photo.videoUrl) || undefined;
+  const videoAssetKey = text(photo.videoAssetKey);
+  const videoUrl = text(photo.videoUrl) || (videoAssetKey ? videoUrlByKey[videoAssetKey] : undefined) || undefined;
   const explicitDurationSec = optionalNumber(photo.durationSec);
   const isVideo = photo.isVideo === true
     || Boolean(photo.duration)
