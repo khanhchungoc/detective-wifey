@@ -205,7 +205,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
 
                             {/* Video Duration Badge */}
                             {photo.isVideo && photo.duration && (
-                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-ios-caption-2 font-medium text-white flex items-center gap-0.5 shadow-sm">
+                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-ios-caption-2 font-sans tabular-nums font-medium text-white flex items-center gap-0.5 shadow-sm">
                                 <IoPlay className="w-2.5 h-2.5" />
                                 <span>{photo.duration}</span>
                               </span>
