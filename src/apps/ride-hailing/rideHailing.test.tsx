@@ -148,6 +148,12 @@ describe('Cau Giay District map graph & route solver', () => {
       expect(path.nodeIds[path.nodeIds.length - 1]).toBe(node.id);
       expect(path.points.length).toBeGreaterThanOrEqual(1);
     }
+
+    // Indochina Plaza · 241 Xuân Thủy sits on the Xuan Thuy corridor
+    expect(nodeIds.has('iph_241')).toBe(true);
+    const iphPath = findShortestStreetPath('dt_minhan', 'iph_241');
+    expect(iphPath.nodeIds[0]).toBe('dt_minhan');
+    expect(iphPath.nodeIds[iphPath.nodeIds.length - 1]).toBe('iph_241');
   });
 
   it('resolves distinct Cau Giay street routes for all Level 1 and default trips', () => {

@@ -29,6 +29,19 @@ export const CAU_GIAY_NODES: ReadonlyArray<CauGiayNode> = [
   // Xuan Thuy - Cau Giay Corridor
   { id: 'xt_md', name: 'Ngã tư Mai Dịch', x: 165, y: 184, lat: 21.0366, lng: 105.7815 },
   {
+    id: 'iph_241',
+    name: 'Indochina Plaza Hanoi (IPH) - 241 Xuân Thủy',
+    x: 218,
+    y: 186,
+    lat: 21.0367,
+    lng: 105.7834,
+    landmark: {
+      shortLabel: 'Indochina Plaza · 241 Xuân Thủy',
+      address: 'Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy',
+      category: 'home',
+    },
+  },
+  {
     id: 'xt_165',
     name: 'KTX An Hòa - Ngõ 165 Xuân Thủy',
     x: 294,
@@ -273,7 +286,8 @@ export const CAU_GIAY_EDGES: ReadonlyArray<CauGiayEdge> = [
   { from: 'ph_mt', to: 'ph_tdh', streetName: 'Phạm Hùng', tier: 'highway' },
 
   // Xuan Thuy - Cau Giay (Primary / Highway corridor)
-  { from: 'xt_md', to: 'xt_165', streetName: 'Xuân Thủy', tier: 'highway' },
+  { from: 'xt_md', to: 'iph_241', streetName: 'Xuân Thủy', tier: 'highway' },
+  { from: 'iph_241', to: 'xt_165', streetName: 'Xuân Thủy', tier: 'highway' },
   { from: 'xt_165', to: 'xt_nps', streetName: 'Xuân Thủy', tier: 'highway' },
   { from: 'xt_nps', to: 'cg_tdn', streetName: 'Cầu Giấy', tier: 'highway' },
   { from: 'cg_tdn', to: 'cg_nvh', streetName: 'Cầu Giấy', tier: 'highway' },

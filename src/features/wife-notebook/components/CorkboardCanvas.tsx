@@ -51,6 +51,13 @@ function getProfileName(node: PlacedNode): string | undefined {
   return undefined;
 }
 
+/** Red strings are reserved strictly for verified key smoking-gun connections matching the top-right counter. */
+function isVerifiedKeyString(edge: CaseGraphEdge, verifiedKeyEdgeIdSet: ReadonlySet<string> | null): boolean {
+  return verifiedKeyEdgeIdSet
+    ? verifiedKeyEdgeIdSet.has(edge.edgeId)
+    : Boolean(edge.isCanonical !== false && edge.isSmokingGun);
+}
+
 const FluorescentLampHighlight = memo(function FluorescentLampHighlight() {
   return (
     <>
@@ -88,6 +95,7 @@ interface CorkboardCanvasProps {
   onRemoveNode?: (nodeId: string) => void;
   onDeleteCard?: (nodeId: string) => void;
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
+  onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
   onCancelPairing: () => void;
 }
@@ -119,6 +127,7 @@ const CorkboardContents = memo(function CorkboardContents({
   onRemoveNode,
   onDeleteCard,
   onDeleteMessage,
+  onInspectNode,
   onNavigateToSource,
 }: CorkboardContentsProps) {
   // Map of node positions for drawing edges
@@ -288,15 +297,11 @@ const CorkboardContents = memo(function CorkboardContents({
                     if (!otherNode) continue;
                     const group = svgEl.querySelector<SVGGElement>(`[data-edge-id="${CSS.escape ? CSS.escape(edge.edgeId) : edge.edgeId}"]`);
                     if (!group) continue;
-                    const isContradiction = edge.relationship === 'contradicts_alibi';
-                    const isVerifiedKeyEdge = verifiedKeyEdgeIdSet
-                      ? verifiedKeyEdgeIdSet.has(edge.edgeId)
-                      : (edge.isCanonical !== false && edge.isSmokingGun);
                     connectedEdges.push({
                       isSource,
                       otherX: otherNode.x,
                       otherY: otherNode.y,
-                      isKeyString: isContradiction || isVerifiedKeyEdge,
+                      isKeyString: isVerifiedKeyString(edge, verifiedKeyEdgeIdSet),
                       paths: Array.from(group.querySelectorAll<SVGPathElement>('path')),
                     });
                   }
@@ -622,6 +627,8 @@ const CorkboardContents = memo(function CorkboardContents({
                   <ClueTimelineRail
                     entries={timelineEntries}
                     isSelected={isSelected}
+                    truncateLongEntries
+                    onInspectEntry={onInspectNode ? (entryId) => onInspectNode(node.nodeId, entryId) : undefined}
                     className="font-handwriting"
                     onDeleteItem={onDeleteMessage ? (msgId) => onDeleteMessage(node.nodeId, msgId) : undefined}
                   />
@@ -661,17 +668,13 @@ const CorkboardContents = memo(function CorkboardContents({
             const x2 = target.x + PIN_OFFSET_X;
             const y2 = target.y + PIN_OFFSET_Y;
 
-            const isContradiction = edge.relationship === 'contradicts_alibi';
-            const isVerifiedKeyEdge = verifiedKeyEdgeIdSet
-              ? verifiedKeyEdgeIdSet.has(edge.edgeId)
-              : (edge.isCanonical !== false && edge.isSmokingGun);
-            const isKeyString = isContradiction || isVerifiedKeyEdge;
+            const isKeyString = isVerifiedKeyString(edge, verifiedKeyEdgeIdSet);
             const isSelected = selectedEdgeId === edge.edgeId;
             const { pathD } = calculateYarnStringCurve(x1, y1, x2, y2, isKeyString);
 
             // Simplified 2-type yarn mapping against dark walnut cork:
-            // - Key / Smoking-gun or contradiction link: classic detective red #DC2626, solid
-            // - Neutral (supporting & speculative connections): amber gold #FBBF24, solid
+            // - Verified key / smoking-gun link (counted in top-right X/Y pill): classic detective red #DC2626, solid
+            // - Neutral (non-key supporting & speculative connections): amber gold #FBBF24, solid
             const stringStroke = isKeyString ? '#DC2626' : '#FBBF24';
 
             const strokeWidth = isSelected ? '2.75' : '2';

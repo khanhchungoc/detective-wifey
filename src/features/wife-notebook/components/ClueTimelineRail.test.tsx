@@ -1,6 +1,23 @@
 import { expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ClueTimelineRail, type TimelineEntryItem } from './ClueTimelineRail';
+import {
+  ClueTimelineRail,
+  isLongTimelineEntry,
+  type TimelineEntryItem,
+} from './ClueTimelineRail';
+import { EvidenceContextModal } from './EvidenceContextModal';
+import type { PlacedNode } from '../types';
+
+const LONG_RIDE_TEXT = [
+  'Dịch vụ: GrapCar - 4 chỗ',
+  'Điểm đón: Technosoft - 28 Duy Tân (Tòa Minh An, 28 Duy Tân, Cầu Giấy)',
+  'Điểm đến: Indochina Plaza - 241 Xuân Thủy (Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy)',
+  'Tuyến đường: Dịch Vọng Hậu -> Xuân Thủy',
+  'Lộ trình: 5 phút · 1.1 km',
+  'Chi tiết: Nguyễn Văn Hải • 29A-819.50',
+  'Cước phí: 42000',
+  'Ghi chú: Đỗ sảnh tháp Đông Indochina Plaza 241 Xuân Thủy giúp mình nhé bác tài.',
+].join('\n');
 
 it.each([false, true])('shows item delete buttons only for multiple entries (selected: %s)', isSelected => {
   const entries: TimelineEntryItem[] = [
@@ -15,4 +32,57 @@ it.each([false, true])('shows item delete buttons only for multiple entries (sel
   expect(render(entries.slice(0, 1))).not.toContain('<button ');
   expect(render(entries.slice(0, 1))).toContain('First clue');
   expect(render([])).toBe('');
+});
+
+it('detects long multi-line entries and keeps short clues untruncated', () => {
+  expect(isLongTimelineEntry('Em đang đợi ở sảnh.')).toBe(false);
+  expect(isLongTimelineEntry('Anh xem giúp em bản xuất bị lệch chữ ở trang cuối với.')).toBe(false);
+  expect(isLongTimelineEntry(LONG_RIDE_TEXT)).toBe(true);
+
+  const entries: TimelineEntryItem[] = [
+    { id: 'short', timestampText: '30/10 · 18:00', direction: 'incoming', content: 'Em đang đợi.' },
+    { id: 'long', timestampText: '30/10 · 19:00', direction: 'incoming', content: LONG_RIDE_TEXT },
+  ];
+
+  const html = renderToStaticMarkup(
+    <ClueTimelineRail
+      entries={entries}
+      truncateLongEntries
+      onInspectEntry={vi.fn()}
+    />,
+  );
+
+  expect(html.match(/line-clamp-3/g)).toHaveLength(1);
+  expect(html.match(/\.\.\. Xem thêm/g)).toHaveLength(1);
+});
+
+it('renders full untruncated evidence context in EvidenceContextModal', () => {
+  const node: PlacedNode = {
+    nodeId: 'node_ride_1',
+    type: 'record_clue',
+    label: 'GrapCar - 4 chỗ: Technosoft · 28 Duy Tân',
+    sourceAppId: 'ride-hailing',
+    recordRefId: 'ride_01',
+    x: 120,
+    y: 120,
+    messages: [
+      { recordId: 'ride_01', text: LONG_RIDE_TEXT, eventDate: '30/10', eventTime: '19:00' },
+    ],
+  };
+
+  const html = renderToStaticMarkup(
+    <EvidenceContextModal
+      node={node}
+      highlightedEntryId="ride_01"
+      onClose={vi.fn()}
+      onNavigateToSource={vi.fn()}
+    />,
+  );
+
+  expect(html).toContain('role="dialog"');
+  expect(html).toContain('GrapCar - 4 chỗ: Technosoft · 28 Duy Tân');
+  expect(html).toContain('Đỗ sảnh tháp Đông Indochina Plaza 241 Xuân Thủy giúp mình nhé bác tài.');
+  expect(html).toContain('Đi tới nguồn');
+  expect(html).not.toContain('line-clamp-3');
+  expect(html).not.toContain('... Xem thêm');
 });

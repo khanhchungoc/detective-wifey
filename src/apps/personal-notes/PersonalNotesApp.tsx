@@ -47,6 +47,13 @@ export const PersonalNotesApp: React.FC<VirtualAppProps> = ({
                 subtitle: 'Ghi chú bảo mật',
                 snippet: note.content,
                 suspectToTag: note.suspectName || note.title || 'Ghi chú bí mật',
+                source: {
+                  caseId: caseData.caseId,
+                  recordId: note.id,
+                  clueRefId: note.clueRefId || undefined,
+                  title: note.title,
+                  snippet: note.content,
+                },
               }}
               onTriggerEvidence={setEvidenceItem}
             >
@@ -73,7 +80,7 @@ export const PersonalNotesApp: React.FC<VirtualAppProps> = ({
         <UniversalEvidenceModal
           isOpen={Boolean(evidenceItem)}
           item={evidenceItem}
-          onPinEvidence={(suspect) => onTagSuspect(suspect, 'personal-notes')}
+          onPinEvidence={(suspect) => onTagSuspect(suspect, 'personal-notes', evidenceItem.source)}
           onClose={() => setEvidenceItem(null)}
         />
       )}

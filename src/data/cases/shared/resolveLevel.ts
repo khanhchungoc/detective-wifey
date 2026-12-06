@@ -85,6 +85,7 @@ function phoneApp(data: Row, ctx: Context): Row {
   return {
     ...data,
     calls: mapRows(data.calls, (call) => {
+      if (call.contactId === undefined) return call;
       const contact = ctx.contact(call.contactId);
       return defined({ ...call, contactName: contact.name, phoneNumber: contact.phone, avatarIndex: contact.avatarIndex });
     }),
@@ -143,7 +144,7 @@ function ecommerceApp(data: Row, ctx: Context): Row {
       return defined({
         ...without(order, 'recipientPersonId', 'shopOrgId'),
         shopName: ctx.org(order.shopOrgId).name,
-        recipientName: recipient.name,
+        recipientName: typeof order.recipientName === 'string' && order.recipientName ? order.recipientName : recipient.name,
         recipientPhone: recipient.phone,
         suspectName: order.suspectId ? recipient.name : undefined,
       });

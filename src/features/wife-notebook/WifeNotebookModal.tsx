@@ -27,6 +27,7 @@ import { CorkboardCanvas } from './components/CorkboardCanvas';
 import { NotebookOverlayControls } from './components/NotebookOverlayControls';
 import { ConfrontationConfirmModal } from './components/ConfrontationConfirmModal';
 import { ConfrontationModal } from './components/ConfrontationModal';
+import { EvidenceContextModal } from './components/EvidenceContextModal';
 import './notebook.css';
 import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
@@ -103,6 +104,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   const [activePairing, setActivePairing] = useState<PairingState>({ sourceNodeId: null });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+  const [inspectedEvidence, setInspectedEvidence] = useState<{ nodeId: string; entryId?: string } | null>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const hasDirtyBoardRef = useRef(false);
 
@@ -416,6 +418,15 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
 
   const handleCancelPairing = useCallback(() => setActivePairing({ sourceNodeId: null }), []);
 
+  const handleInspectNode = useCallback((nodeId: string, entryId?: string) => {
+    setInspectedEvidence({ nodeId, entryId });
+  }, []);
+
+  const inspectedNode = useMemo(
+    () => (inspectedEvidence ? placedNodes.find(n => n.nodeId === inspectedEvidence.nodeId) ?? null : null),
+    [inspectedEvidence, placedNodes],
+  );
+
   const verifiedKeyEdgeIds = useMemo(
     () => getVerifiedKeyEdgeIds(edges, knowledgeGraph),
     [edges, knowledgeGraph],
@@ -459,6 +470,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onRemoveNode={handleRemoveNode}
           onDeleteCard={handleDeleteCard}
           onDeleteMessage={handleDeleteMessage}
+          onInspectNode={handleInspectNode}
           onNavigateToSource={handleNavigateToSource}
           onCancelPairing={handleCancelPairing}
         />
@@ -477,6 +489,18 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onExecuteUndo={handleExecuteUndo}
         />
       </div>
+
+      {/* Full-Context Evidence Reader Modal */}
+      {inspectedNode && (
+        <EvidenceContextModal
+          node={inspectedNode}
+          highlightedEntryId={inspectedEvidence?.entryId ?? null}
+          isUnmasked={unmaskedSuspectIds.includes(inspectedNode.nodeId)}
+          getSourceApp={getSourceApp}
+          onClose={() => setInspectedEvidence(null)}
+          onNavigateToSource={handleNavigateToSource}
+        />
+      )}
 
       {/* Pre-confrontation Confirmation Modal */}
       {caseConfig && confrontation.isConfirmingConfrontation && confrontation.confrontationPreflight && (

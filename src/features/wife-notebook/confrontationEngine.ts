@@ -105,9 +105,10 @@ function resolveIsWrongSuspect(
   );
 }
 
-function resolveVerdictWifeTitle(verdict: VerdictType): string {
-  if (verdict === 'innocent') return 'Vợ hiền thấu tình đạt lý';
-  if (verdict === 'sugar_relationship') return 'Khắc tinh Sugar Daddy';
+function resolveVerdictWifeTitle(groundTruth: CaseConfig['groundTruth']): string {
+  if (groundTruth.wifeTitle) return groundTruth.wifeTitle;
+  if (groundTruth.verdict === 'innocent') return 'Vợ hiền thấu tình đạt lý';
+  if (groundTruth.verdict === 'sugar_relationship') return 'Khắc tinh Sugar Daddy';
   return 'Nữ thám tử ghen tuông';
 }
 
@@ -227,7 +228,7 @@ export function advanceScriptedConfrontation(
     if (!choice) return state;
 
     if (script.beats.length === 0) {
-      const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+      const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth);
       if (script.ending.length > 0) {
         return {
           ...state,
@@ -329,7 +330,7 @@ export function advanceScriptedConfrontation(
       };
     }
 
-    const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+    const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth);
     if (script.ending.length > 0) {
       return {
         ...state,
@@ -369,7 +370,7 @@ export function advanceScriptedConfrontation(
   if (state.phase === 'ending') {
     const endingChoice = script.ending.find(item => item.choiceId === choiceId);
     if (!endingChoice) return state;
-    const wifeTitle = state.wifeTitle ?? resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+    const wifeTitle = state.wifeTitle ?? resolveVerdictWifeTitle(caseConfig.groundTruth);
     return {
       ...state,
       phase: 'resolved',

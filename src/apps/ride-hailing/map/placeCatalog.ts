@@ -34,6 +34,12 @@ interface PlaceMatcher {
 
 const PLACE_MATCHERS: ReadonlyArray<PlaceMatcher> = [
   {
+    nodeId: 'iph_241',
+    shortLabel: 'Indochina Plaza · 241 Xuân Thủy',
+    address: 'Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy',
+    patterns: ['indochina plaza', 'indochina', '241 xuan thuy', 'iph'],
+  },
+  {
     nodeId: 'an_binh',
     shortLabel: 'Chung cư An Bình',
     address: '18 ngõ 68 Trung Kính, Cầu Giấy',

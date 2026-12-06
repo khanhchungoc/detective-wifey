@@ -744,5 +744,70 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2);
       expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2);
     });
+
+    it('renders non-key contradicts_alibi supporting edges in yellow so every red string matches the key counter', () => {
+      const nodes: PlacedNode[] = [
+        { nodeId: 'n1', type: 'record_clue', label: 'Zola Video 21:25', x: 100, y: 100 },
+        { nodeId: 'n2', type: 'record_clue', label: 'Photos Video 18:12', x: 400, y: 100 },
+        { nodeId: 'n3', type: 'record_clue', label: 'Grap 19:00', x: 700, y: 100 },
+      ];
+      const supportingContradiction: CaseGraphEdge = {
+        edgeId: 'edge_l2_video_time',
+        sourceNodeId: 'n1',
+        targetNodeId: 'n2',
+        relationship: 'contradicts_alibi',
+        isCanonical: true,
+        isSmokingGun: false,
+      };
+      const keyContradiction: CaseGraphEdge = {
+        edgeId: 'edge_l2_sg4_alibi',
+        sourceNodeId: 'n2',
+        targetNodeId: 'n3',
+        relationship: 'contradicts_alibi',
+        isCanonical: true,
+        isSmokingGun: true,
+      };
+
+      const withExplicitKeys = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={nodes}
+          edges={[supportingContradiction, keyContradiction]}
+          verifiedKeyEdgeIds={['edge_l2_sg4_alibi']}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+      expect(withExplicitKeys.match(/stroke="#DC2626"/g)).toHaveLength(1);
+      expect(withExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+
+      const withoutExplicitKeys = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={nodes}
+          edges={[supportingContradiction]}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+      expect(withoutExplicitKeys.match(/stroke="#DC2626"/g)).toBeNull();
+      expect(withoutExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+    });
   });
 });

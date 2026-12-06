@@ -628,7 +628,13 @@ export function evaluateConfrontation({
       husbandMood = 'broken';
       husbandDialogue =
         'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...';
-      wifeTitle = 'Nữ thám tử ghen tuông';
+      wifeTitle =
+        groundTruth.wifeTitle ||
+        (groundTruth.verdict === 'sugar_relationship'
+          ? 'Khắc tinh Sugar Daddy'
+          : groundTruth.verdict === 'innocent'
+            ? 'Vợ hiền thấu tình đạt lý'
+            : 'Nữ thám tử ghen tuông');
       narrativeRoast =
         groundTruth.narrativeRoast ||
         'Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp hủy họp! Anh fix bug hay fix luôn lời khai?';

@@ -1,6 +1,6 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React, { useState } from 'react';
-import { IoAdd, IoCloudOutline, IoNotificationsOffOutline, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAdd, IoCloudOutline, IoLockClosed, IoNotificationsOffOutline, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
 import { MessagingThread, MessagingCloudDocument, MessagingContact } from '../types';
 import { contactEvidence } from '../contactEvidence';
 import { threadPreview } from '../groupChat';
@@ -17,6 +17,7 @@ interface MessagingInboxViewProps {
   otherThreads?: MessagingThread[];
   cloudDocuments?: MessagingCloudDocument[];
   onSelectThread: (threadId: string) => void;
+  isThreadLocked?: (thread: MessagingThread) => boolean;
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
   onOpenMyDocuments?: () => void;
@@ -30,6 +31,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   otherThreads = [],
   cloudDocuments = [],
   onSelectThread,
+  isThreadLocked,
   onTagSuspect,
   onReturnHome: _onReturnHome,
   onOpenMyDocuments,
@@ -56,14 +58,15 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   };
   const selectedSource = evidenceSheetThread ? threadSource(evidenceSheetThread) : undefined;
 
-  // Filter threads by search query
+  // Filter threads by search query (never leak locked thread message previews)
   const filteredThreads = currentList.filter((t) => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
+    const locked = Boolean(isThreadLocked?.(t));
     return (
       t.contactName.toLowerCase().includes(q) ||
-      t.lastMessage.toLowerCase().includes(q) ||
-      (t.realIdentity && t.realIdentity.toLowerCase().includes(q))
+      (!locked && t.lastMessage.toLowerCase().includes(q)) ||
+      (!locked && Boolean(t.realIdentity && t.realIdentity.toLowerCase().includes(q)))
     );
   });
 
@@ -168,22 +171,9 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
             Không có cuộc trò chuyện nào trong mục này.
           </div>
         ) : (
-          filteredThreads.map((thread) => (
-            <StoryEvidenceTarget
-              key={thread.threadId}
-              item={{
-                title: thread.contactName,
-                subtitle: 'Cuộc trò chuyện Zola',
-                snippet: threadSource(thread)?.snippet || '',
-                suspectToTag: thread.contactName,
-                kind: 'conversation',
-                conversationId: thread.threadId,
-                visibleAlias: thread.contactName,
-                isExplicitConversationPin: true,
-                source: threadSource(thread),
-              }}
-              onTriggerEvidence={() => setEvidenceSheetThread(thread)}
-            >
+          filteredThreads.map((thread) => {
+            const locked = Boolean(isThreadLocked?.(thread));
+            const rowContent = (
               <div
                 onClick={() => onSelectThread(thread.threadId)}
                 className="flex items-center gap-3 px-3.5 py-3 hover:bg-slate-50 active:bg-slate-100 transition-all cursor-pointer min-h-[72px]"
@@ -195,14 +185,20 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   isGroup={thread.isGroup}
                   size={52}
                   className="shadow-sm"
-                  onPreview={onPreviewAvatar}
+                  onPreview={locked ? undefined : onPreviewAvatar}
                 />
 
                 {/* Chat Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-baseline mb-0.5">
-                    <span className="font-semibold text-ios-headline text-[#0F172A] truncate">
-                      {thread.contactName}
+                    <span className="font-semibold text-ios-headline text-[#0F172A] truncate flex items-center gap-1.5">
+                      <span className="truncate">{thread.contactName}</span>
+                      {locked && (
+                        <IoLockClosed
+                          aria-label="Trò chuyện đã khóa PIN"
+                          className="w-3.5 h-3.5 text-[#64748B] shrink-0"
+                        />
+                      )}
                     </span>
                     <div className="flex items-center gap-1 shrink-0 ml-2">
                       <span className="text-ios-footnote text-[#52525B]">
@@ -212,8 +208,16 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <p className={`text-ios-subheadline truncate pr-2 ${thread.unreadCount ? 'font-semibold text-[#0F172A]' : 'text-[#6B7280]'}`}>
-                      {threadPreview(thread, contacts)}
+                    <p
+                      className={`text-ios-subheadline truncate pr-2 ${
+                        locked
+                          ? 'italic text-[#64748B]'
+                          : thread.unreadCount
+                            ? 'font-semibold text-[#0F172A]'
+                            : 'text-[#6B7280]'
+                      }`}
+                    >
+                      {locked ? 'Nội dung đã ẩn • Nhập PIN để xem' : threadPreview(thread, contacts)}
                     </p>
 
                     <div className="shrink-0 flex items-center gap-1">
@@ -233,8 +237,32 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   </div>
                 </div>
               </div>
-            </StoryEvidenceTarget>
-          ))
+            );
+
+            if (locked) {
+              return <React.Fragment key={thread.threadId}>{rowContent}</React.Fragment>;
+            }
+
+            return (
+              <StoryEvidenceTarget
+                key={thread.threadId}
+                item={{
+                  title: thread.contactName,
+                  subtitle: 'Cuộc trò chuyện Zola',
+                  snippet: threadSource(thread)?.snippet || '',
+                  suspectToTag: thread.contactName,
+                  kind: 'conversation',
+                  conversationId: thread.threadId,
+                  visibleAlias: thread.contactName,
+                  isExplicitConversationPin: true,
+                  source: threadSource(thread),
+                }}
+                onTriggerEvidence={() => setEvidenceSheetThread(thread)}
+              >
+                {rowContent}
+              </StoryEvidenceTarget>
+            );
+          })
         )}
       </main>
 

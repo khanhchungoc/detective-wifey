@@ -150,10 +150,34 @@ export function parseNodeToTimelineEntries(
   return [];
 }
 
+const LONG_ENTRY_MAX_LINES = 3;
+const LONG_ENTRY_CHARS_PER_LINE = 24;
+const LONG_ENTRY_MAX_CHARS = 96;
+
+/**
+ * Determines whether a timeline entry is long enough to be clamped on compact corkboard cards.
+ */
+export function isLongTimelineEntry(content: string): boolean {
+  const trimmed = content.trim();
+  if (!trimmed) return false;
+  if (trimmed.length > LONG_ENTRY_MAX_CHARS) return true;
+  const lines = trimmed.split('\n');
+  if (lines.length > LONG_ENTRY_MAX_LINES) return true;
+  const estimatedVisualLines = lines.reduce(
+    (sum, line) => sum + Math.max(1, Math.ceil(line.trim().length / LONG_ENTRY_CHARS_PER_LINE)),
+    0,
+  );
+  return estimatedVisualLines > LONG_ENTRY_MAX_LINES + 1;
+}
+
 interface ClueTimelineRailProps {
   entries: TimelineEntryItem[];
   isSelected?: boolean;
   onDeleteItem?: (id: string) => void;
+  truncateLongEntries?: boolean;
+  onInspectEntry?: (entryId: string) => void;
+  highlightedEntryId?: string | null;
+  relaxed?: boolean;
   className?: string;
 }
 
@@ -166,18 +190,23 @@ interface ClueTimelineRailProps {
  * - Two-tier layout:
  *     Tier 1: timestamp + directional arrow (e.g. `24/09 · 10:05 ↗`)
  *     Tier 2: message body / narrative content
+ * - Optional clamping for long entries with a click-to-inspect trigger
  * - Item delete buttons only when more than one item remains
  */
 export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   entries,
   isSelected = false,
   onDeleteItem,
+  truncateLongEntries = false,
+  onInspectEntry,
+  highlightedEntryId = null,
+  relaxed = false,
   className = '',
 }) => {
   if (!entries || entries.length === 0) return null;
 
   return (
-    <div className={`relative pl-4 space-y-2.5 ${className}`}>
+    <div className={`relative pl-4 ${relaxed ? 'space-y-4' : 'space-y-2.5'} ${className}`}>
       {/* Vertical Timeline Axis Line */}
       <div
         className="absolute left-[4.5px] top-2 bottom-2 w-[1px] bg-slate-300 pointer-events-none rounded-full"
@@ -193,23 +222,31 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
         const arrowColorClass = isIncoming
           ? 'text-[#DC2626]'
           : 'text-slate-500';
+        const shouldTruncate = truncateLongEntries && isLongTimelineEntry(entry.content);
+        const isHighlighted = Boolean(highlightedEntryId && highlightedEntryId === entry.id);
 
         return (
-          <div key={entry.id} className="relative group text-left min-w-0 pr-5">
+          <div
+            key={entry.id}
+            data-timeline-entry-id={entry.id}
+            className={`relative group text-left min-w-0 ${onDeleteItem && entries.length > 1 ? 'pr-5' : ''} ${
+              isHighlighted ? 'rounded-[3px] bg-amber-200/45 -mx-1.5 px-1.5 py-1' : ''
+            }`}
+          >
             {/* Compact Timeline Bullet Dot */}
             <span
               aria-hidden="true"
-              className={`absolute -left-[14.5px] top-[3.5px] h-1.5 w-1.5 rounded-full transition-transform duration-150 ${dotColorClass}`}
+              className={`absolute ${isHighlighted ? '-left-[8.5px] top-[7.5px]' : '-left-[14.5px] top-[3.5px]'} h-1.5 w-1.5 rounded-full transition-transform duration-150 ${dotColorClass}`}
             />
 
             {/* Tier 1: Timestamp & Direction Arrow */}
             {entry.timestampText && (
               <div className="flex items-center gap-1 leading-none mb-0.5">
-                <span className="text-note-meta text-slate-500">
+                <span className={`${relaxed ? 'text-xs' : 'text-note-meta'} text-slate-500`}>
                   {entry.timestampText}
                 </span>
                 <span
-                  className={`text-note-arrow select-none ${arrowColorClass}`}
+                  className={`${relaxed ? 'text-xs' : 'text-note-arrow'} select-none ${arrowColorClass}`}
                   aria-label={isIncoming ? 'Tin đến' : 'Tin đi'}
                   title={isIncoming ? 'Đến' : 'Đi'}
                 >
@@ -219,9 +256,31 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
             )}
 
             {/* Tier 2: Narrative Content Text */}
-            <p className="text-note-body text-slate-800 break-words whitespace-pre-line">
-              <EvidenceSnippet text={entry.content} fieldIconsEnabled={entry.fieldIconsEnabled} />
+            <p
+              className={`${relaxed ? 'text-[13px] leading-relaxed' : 'text-note-body'} text-slate-800 break-words whitespace-pre-line ${
+                shouldTruncate && !entry.fieldIconsEnabled ? 'line-clamp-3' : ''
+              }`}
+            >
+              <EvidenceSnippet
+                text={entry.content}
+                fieldIconsEnabled={entry.fieldIconsEnabled}
+                maxLines={shouldTruncate ? LONG_ENTRY_MAX_LINES : undefined}
+              />
             </p>
+
+            {shouldTruncate && onInspectEntry && (
+              <button
+                type="button"
+                aria-label="Xem đầy đủ nội dung"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onInspectEntry(entry.id);
+                }}
+                className="relative mt-0.5 inline-flex items-center gap-0.5 rounded-[2px] px-1 py-0.5 -ml-1 text-note-meta font-medium text-[#b91c1c] hover:bg-rose-100/80 hover:text-[#991b1b] active:scale-95 transition-colors cursor-pointer before:absolute before:-inset-1.5"
+              >
+                <span>... Xem thêm</span>
+              </button>
+            )}
 
             {/* Delete button for individual item */}
             {onDeleteItem && entries.length > 1 && (
