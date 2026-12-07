@@ -15,8 +15,13 @@ import {
 import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { deriveNodesFromTaggedEvidence } from './WifeNotebookModal';
 import type { PlacedNode } from './types';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import { getKeyConnectionProgress, getSuspectsOnBoard, getVerifiedKeyEdgeIds } from './confrontationEngine';
+import type { CaseGraphEdge, CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
+import {
+  getKeyConnectionProgress,
+  getSuspectsOnBoard,
+  getVerifiedKeyEdgeIds,
+  isBeatChoiceSatisfied,
+} from './confrontationEngine';
 
 describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
   it('does not verify dinner messages against the office-dress order, including saved links', () => {
@@ -617,6 +622,123 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
         'edge_order_name',
         'edge_alibi_contradiction',
       ]);
+    });
+
+    it('supports requiredSmokingGunEdgeGroups OR-alternatives without double counting and honors choice alternativeEdgeIds', () => {
+      const groupedKg: CaseKnowledgeGraph = {
+        requiredSmokingGunEdgeIds: ['edge_primary_mask', 'edge_strict_second'],
+        requiredSmokingGunEdgeGroups: [
+          ['edge_primary_mask', 'edge_alt_shopoo', 'edge_alt_phone'],
+          ['edge_strict_second'],
+        ],
+        nodes: [],
+        edges: [
+          {
+            edgeId: 'edge_primary_mask',
+            sourceNodeId: 'a',
+            targetNodeId: 'b',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_alt_shopoo',
+            sourceNodeId: 'a',
+            targetNodeId: 'c',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_alt_phone',
+            sourceNodeId: 'd',
+            targetNodeId: 'b',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_strict_second',
+            sourceNodeId: 'b',
+            targetNodeId: 'e',
+            relationship: 'contradicts_alibi',
+            isSmokingGun: true,
+          },
+        ],
+      };
+
+      const altShopooEdge: CaseGraphEdge = {
+        edgeId: 'edge_alt_shopoo',
+        sourceNodeId: 'a',
+        targetNodeId: 'c',
+        relationship: 'bridges_identity',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+      const primaryMaskEdge: CaseGraphEdge = {
+        edgeId: 'edge_primary_mask',
+        sourceNodeId: 'a',
+        targetNodeId: 'b',
+        relationship: 'bridges_identity',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+      const strictSecondEdge: CaseGraphEdge = {
+        edgeId: 'edge_strict_second',
+        sourceNodeId: 'b',
+        targetNodeId: 'e',
+        relationship: 'contradicts_alibi',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+
+      // Satisfying an alternative counts as 1/2
+      expect(getKeyConnectionProgress([altShopooEdge], groupedKg)).toEqual({
+        verifiedCount: 1,
+        requiredCount: 2,
+      });
+
+      // Adding another edge from the same OR-group must NOT double-count to 2/2
+      expect(getKeyConnectionProgress([altShopooEdge, primaryMaskEdge], groupedKg)).toEqual({
+        verifiedCount: 1,
+        requiredCount: 2,
+      });
+      expect(getVerifiedKeyEdgeIds([altShopooEdge, primaryMaskEdge], groupedKg)).toEqual([
+        'edge_alt_shopoo',
+        'edge_primary_mask',
+      ]);
+
+      // Completing group 2 reaches 2/2
+      expect(getKeyConnectionProgress([altShopooEdge, strictSecondEdge], groupedKg)).toEqual({
+        verifiedCount: 2,
+        requiredCount: 2,
+      });
+
+      // isBeatChoiceSatisfied accepts canonical alternativeEdgeIds unless accused suspect is wrong or edge is non-canonical
+      const choice = {
+        choiceId: 'c_or',
+        slot: 'up' as const,
+        wifeLine: 'Unmasked',
+        requiredEdgeIds: ['edge_primary_mask'],
+        alternativeEdgeIds: ['edge_alt_shopoo', 'edge_alt_phone'],
+        onTrue: { husbandLine: 'Caught', husbandMood: 'nervous' as const },
+        onFalse: { husbandLine: 'No proof', husbandMood: 'smug' as const },
+      };
+
+      expect(isBeatChoiceSatisfied({ choice, activeEdges: [], knowledgeGraph: groupedKg })).toBe(false);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [{ ...altShopooEdge, isCanonical: false }],
+        knowledgeGraph: groupedKg,
+      })).toBe(false);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [altShopooEdge],
+        knowledgeGraph: groupedKg,
+      })).toBe(true);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [altShopooEdge],
+        knowledgeGraph: groupedKg,
+        isWrongSuspect: true,
+      })).toBe(false);
     });
   });
 });

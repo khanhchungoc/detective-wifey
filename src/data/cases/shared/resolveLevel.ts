@@ -153,19 +153,29 @@ function ecommerceApp(data: Row, ctx: Context): Row {
   };
 }
 
+function mapBankingTx(tx: Row, ctx: Context): Row {
+  if (tx.counterpartyPersonId !== undefined) {
+    return { ...without(tx, 'counterpartyPersonId'), beneficiary: upperAscii(personIdentity(ctx, tx.counterpartyPersonId).name) };
+  }
+  if (tx.counterpartyOrgId !== undefined) {
+    const org = ctx.org(tx.counterpartyOrgId);
+    return { ...without(tx, 'counterpartyOrgId'), beneficiary: upperAscii(org.legalName ?? org.name) };
+  }
+  return tx;
+}
+
 function bankingApp(data: Row, ctx: Context): Row {
   return {
     ...data,
-    transactions: mapRows(data.transactions, (tx) => {
-      if (tx.counterpartyPersonId !== undefined) {
-        return { ...without(tx, 'counterpartyPersonId'), beneficiary: upperAscii(personIdentity(ctx, tx.counterpartyPersonId).name) };
-      }
-      if (tx.counterpartyOrgId !== undefined) {
-        const org = ctx.org(tx.counterpartyOrgId);
-        return { ...without(tx, 'counterpartyOrgId'), beneficiary: upperAscii(org.legalName ?? org.name) };
-      }
-      return tx;
-    }),
+    transactions: mapRows(data.transactions, (tx) => mapBankingTx(tx, ctx)),
+    ...(Array.isArray(data.subAccounts)
+      ? {
+          subAccounts: mapRows(data.subAccounts, (sub) => ({
+            ...sub,
+            transactions: mapRows(sub.transactions, (tx) => mapBankingTx(tx, ctx)),
+          })),
+        }
+      : {}),
   };
 }
 

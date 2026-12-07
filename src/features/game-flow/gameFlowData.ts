@@ -92,7 +92,7 @@ export function buildLevelCards(
   const cards: LevelCardItem[] = availableLevels.map((lvl) => {
     const isGuide = lvl.levelNumber === 0;
     const unlocked = isGuide || lvl.levelNumber <= Math.max(1, unlockedMaxLevel);
-    const activeAppCount = isGuide ? 3 : lvl.levelNumber === 1 ? 7 : lvl.levelNumber === 2 ? 11 : 12;
+    const activeAppCount = isGuide ? 3 : lvl.levelNumber === 1 ? 7 : lvl.levelNumber === 2 ? 10 : 12;
     const cleanTitle = lvl.levelTitle.replace(/^MÀN\s+\d+(?:\s*\([^)]*\))?:\s*/i, '').trim();
     return {
       caseId: lvl.caseId,

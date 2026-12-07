@@ -2,9 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appDefinition } from '../apps/banking';
-import { BankingApp } from '../apps/banking/BankingApp';
-import { bankingAppChallenge, bankingVaultChallenge, filterTransactions, readBankingData } from '../apps/banking/bankingData';
-import { bankingEvidence, transactionEvidence } from '../apps/banking/bankingEvidence';
+import { BankingApp, isSubAccountLocked } from '../apps/banking/BankingApp';
+import { bankingAppChallenge, bankingSubAccountChallenge, bankingVaultChallenge, filterTransactions, readBankingData } from '../apps/banking/bankingData';
+import { bankingEvidence, subAccountEvidence, transactionEvidence } from '../apps/banking/bankingEvidence';
 import { BankingHistory } from '../apps/banking/components/BankingHistory';
 import { BankingReceipt } from '../apps/banking/components/BankingReceipt';
 import { BankingVaults, BankingVaultDetail } from '../apps/banking/components/BankingVaults';
@@ -201,6 +201,89 @@ describe('US-004 banking inspection', () => {
     expect(html).toContain('shrink-0 text-right');
     expect(html).toContain('- 150.000 đ');
     expect(html).toContain('Cà phê sáng');
+  });
+});
+
+describe('Level 2 banking sub-account gate', () => {
+  it('hides Level 2 Thẻ phụ STK, balance & luxury watch transactions until lock_banking_sub is unlocked', () => {
+    const caseData = loadCase('case_02');
+    const banking = readBankingData(caseData.appsData.banking)!;
+    const subAccount = banking.subAccounts.find((sub) => sub.id === 'sub_account_02')!;
+    expect(subAccount).toBeDefined();
+
+    // Dashboard shows sub-account link without leaking STK 1903 8866 5522, balance, or luxury purchases
+    const homeHtml = renderToStaticMarkup(createElement(BankingApp, props(caseData)));
+    expect(homeHtml).toContain('Có 1 thẻ phụ liên kết');
+    expect(homeHtml).not.toContain('1903 8866 5522');
+    expect(homeHtml).not.toContain('16.700.000');
+    expect(homeHtml).not.toContain('DONG HO HAI TRIEU');
+    expect(homeHtml).not.toContain('Đồng hồ Hải Triều');
+    expect(homeHtml).not.toContain('TRAN KIEU OANH');
+
+    // Before unlock, isSubAccountLocked fails closed and primary BankingHistory leaks nothing from sub_account_02
+    expect(isSubAccountLocked(caseData, subAccount, new Set())).toBe(true);
+    expect(bankingSubAccountChallenge(caseData, subAccount)).toMatchObject({
+      challengeId: 'lock_banking_sub',
+      targetType: 'account',
+      targetId: 'sub_account_02',
+      expectedAnswer: '3010',
+    });
+    const missingChallengeCase: CaseConfig = {
+      ...caseData,
+      lockChallenges: caseData.lockChallenges.filter((c) => c.challengeId !== 'lock_banking_sub'),
+    };
+    expect(isSubAccountLocked(missingChallengeCase, subAccount, new Set(['lock_banking_sub']))).toBe(true);
+
+    const lockedHistoryHtml = renderToStaticMarkup(
+      createElement(BankingHistory, {
+        caseData,
+        transactions: banking.transactions,
+        filter: 'all',
+        onFilter: vi.fn(),
+        onOpen: vi.fn(),
+        onEvidence: vi.fn(),
+      }),
+    );
+    expect(lockedHistoryHtml).not.toContain('1903 8866 5522');
+    expect(lockedHistoryHtml).not.toContain('16.700.000');
+    expect(lockedHistoryHtml).not.toContain('18.500.000');
+
+    // After unlocking lock_banking_sub, subAccount unlocks, evidence & transactions are revealed
+    const unlocked = new Set(['lock_banking_sub']);
+    expect(isSubAccountLocked(caseData, subAccount, unlocked)).toBe(false);
+
+    const evidence = subAccountEvidence(caseData, subAccount);
+    expect(evidence.title).toContain('1903 8866 5522');
+    expect(evidence.snippet).toContain('1903 8866 5522');
+    expect(evidence.snippet).toContain('16.700.000 đ');
+    expect(evidence.snippet).toContain('TRAN KIEU OANH');
+    expect(evidence.source).toMatchObject({
+      caseId: 'case_02',
+      recordId: 'sub_account_02',
+      clueRefId: 'CLUE-BANK-08',
+    });
+
+    const watchTx = subAccount.transactions.find((tx) => tx.id === 'tx_l2_sub_watch')!;
+    expect(watchTx).toBeDefined();
+    expect(transactionEvidence(caseData, watchTx).source).toMatchObject({
+      caseId: 'case_02',
+      recordId: 'tx_l2_sub_watch',
+      clueRefId: 'CLUE-BANK-08',
+    });
+
+    const unlockedHistoryHtml = renderToStaticMarkup(
+      createElement(BankingHistory, {
+        caseData,
+        transactions: subAccount.transactions,
+        filter: 'all',
+        onFilter: vi.fn(),
+        onOpen: vi.fn(),
+        onEvidence: vi.fn(),
+      }),
+    );
+    expect(unlockedHistoryHtml).toContain(watchTx.counterpartyName);
+    expect(unlockedHistoryHtml).toContain('18.500.000');
+    expect(unlockedHistoryHtml).toContain('20.000.000');
   });
 });
 

@@ -1,5 +1,5 @@
 import type { AppCaseContext } from '../../shared/contracts/app-contracts';
-import type { BankingData, BankingQuickAction, BankingTransaction, BankingVault, MembershipTier, TransactionFilter } from './types';
+import type { BankingData, BankingQuickAction, BankingSubAccount, BankingTransaction, BankingVault, MembershipTier, TransactionFilter } from './types';
 
 const DEFAULT_QUICK_ACTIONS: BankingQuickAction[] = ['transfer', 'qr_pay', 'vaults', 'bills'];
 const MEMBERSHIP_TIERS: MembershipTier[] = ['standard', 'inspire', 'priority', 'private'];
@@ -90,13 +90,43 @@ function vault(data: Record<string, unknown>, index: number): BankingVault {
   };
 }
 
+function readTransactions(rawRows: unknown): BankingTransaction[] {
+  const rows = (Array.isArray(rawRows) ? rawRows : []).map(record);
+  const dates = rows.map(absoluteTime).filter((value): value is number => value !== undefined);
+  const anchor = dates.length ? Math.floor(Math.max(...dates) / DAY_MS) * DAY_MS : 0;
+  return rows.map((row, index) => transaction(row, index, anchor)).sort((a, b) => b.sortTime - a.sortTime);
+}
+
+function maskAccountNumber(accountNumber: string): string {
+  const trimmed = accountNumber.trim();
+  if (!trimmed) return '••••';
+  const digits = trimmed.replace(/\s+/g, '');
+  if (digits.length <= 4) return trimmed;
+  return `${digits.slice(0, 4)}****${digits.slice(-4)}`;
+}
+
+function subAccount(data: Record<string, unknown>, index: number): BankingSubAccount {
+  const id = text(data.id) || text(data.accountId) || `sub-account-${index}`;
+  const accountNumber = text(data.accountNumber) || '-';
+  return {
+    ...narrative(data),
+    id,
+    name: text(data.name) || text(data.accountName) || 'Thẻ phụ',
+    accountNumber,
+    maskedAccountNumber: text(data.maskedAccountNumber) || maskAccountNumber(accountNumber),
+    balance: amount(data.balance) || amount(data.actualBalance) || '-',
+    maskedBalance: text(data.maskedBalance) || '•••••••• đ',
+    tier: MEMBERSHIP_TIERS.includes(data.tier as MembershipTier) ? data.tier as MembershipTier : undefined,
+    details: optionalText(data.details),
+    lockChallengeId: optionalText(data.lockChallengeId),
+    transactions: readTransactions(data.transactions),
+  };
+}
+
 /** Normalize both the existing case JSON and the approved banking data contract. */
 export function readBankingData(value: unknown): BankingData | null {
   const data = record(value);
   if (Object.keys(data).length === 0) return null;
-  const rows = (Array.isArray(data.transactions) ? data.transactions : []).map(record);
-  const dates = rows.map(absoluteTime).filter((value): value is number => value !== undefined);
-  const anchor = dates.length ? Math.floor(Math.max(...dates) / DAY_MS) * DAY_MS : 0;
   const configured: BankingQuickAction[] = Array.isArray(data.quickActions)
     ? data.quickActions.filter((value: unknown): value is BankingQuickAction => DEFAULT_QUICK_ACTIONS.includes(value as BankingQuickAction)) : [];
   return {
@@ -108,8 +138,9 @@ export function readBankingData(value: unknown): BankingData | null {
     isAppLocked: data.isAppLocked === true,
     lockChallengeId: optionalText(data.lockChallengeId),
     quickActions: [...new Set([...configured, ...DEFAULT_QUICK_ACTIONS])].slice(0, DEFAULT_QUICK_ACTIONS.length),
-    transactions: rows.map((row, index) => transaction(row, index, anchor)).sort((a, b) => b.sortTime - a.sortTime),
+    transactions: readTransactions(data.transactions),
     vaults: (Array.isArray(data.vaults) ? data.vaults : []).map((value: unknown, index: number) => vault(record(value), index)),
+    subAccounts: (Array.isArray(data.subAccounts) ? data.subAccounts : []).map((value: unknown, index: number) => subAccount(record(value), index)),
   };
 }
 
@@ -130,5 +161,13 @@ export function bankingVaultChallenge(caseData: AppCaseContext, vault: BankingVa
   return caseData.lockChallenges.find(challenge =>
     challenge.challengeId === vault.lockChallengeId ||
     ((challenge.targetType as string) === 'vault' && challenge.targetId === vault.id),
+  );
+}
+
+export function bankingSubAccountChallenge(caseData: AppCaseContext, sub: BankingSubAccount): AppCaseContext['lockChallenges'][number] | undefined {
+  if (caseData.levelNumber <= 1) return undefined;
+  return caseData.lockChallenges.find(challenge =>
+    challenge.challengeId === sub.lockChallengeId ||
+    ((challenge.targetType as string) === 'account' && challenge.targetId === sub.id),
   );
 }

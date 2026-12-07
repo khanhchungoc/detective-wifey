@@ -30,7 +30,7 @@ export const LEVEL_CATALOG: LevelMetadata[] = [
     husbandId: 'husband_01',
     levelNumber: 2,
     levelTitle: 'MÀN 2: Sugar Baby của Phú bà',
-    storySnippet: 'Độ khó: Trung bình (4 lượt nghi ngờ • 1 khóa PIN Hũ Quỹ). 23:10 tối 30/10, chồng về muộn với chiếc đồng hồ "fake 300k" và clip OT đêm đầy sơ hở...',
+    storySnippet: 'Độ khó: Trung bình (4 lượt nghi ngờ • khóa PIN bảo mật). 23:10 tối 30/10, chồng về muộn với chiếc đồng hồ "fake 300k" và clip OT đêm đầy sơ hở...',
     allowedStrikes: 4,
     unlockRequirementLevel: 2,
   },

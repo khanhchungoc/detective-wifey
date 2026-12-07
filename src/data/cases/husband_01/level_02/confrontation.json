@@ -4,14 +4,14 @@
       "choiceId": "l2_choice_001",
       "slot": "left",
       "wifeLine": "{{husband.shortName}}, tối nay anh đi đâu về mà 11 giờ mới thấy mặt?",
-      "husbandLine": "Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server với Nam Dev tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
+      "husbandLine": "Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
       "husbandMood": "confident"
     },
     {
       "choiceId": "l2_choice_002",
       "slot": "right",
       "wifeLine": "Chiếc đồng hồ trên bàn là tiền đâu anh mua? Nói thật đi.",
-      "husbandLine": "Đồng hồ này anh mua fake 300k đeo cho vui thôi mà! Tối nay anh ngồi OT server với Nam Dev tới muộn, em bắt quay clip anh gửi ngay cho xem rồi còn gì.",
+      "husbandLine": "Đồng hồ này anh mua fake 300k đeo cho vui thôi mà! Tối nay anh ngồi OT server một mình tới muộn, em bắt quay clip anh gửi ngay cho xem rồi còn gì.",
       "husbandMood": "confident"
     }
   ],
@@ -23,10 +23,15 @@
         {
           "choiceId": "l2_choice_003",
           "slot": "up",
-          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó TGĐ Trần Kiều Oanh sinh 30/10/1983 trong Bên A hợp đồng HĐ-AP-2026-8386!",
-          "unverifiedWifeLine": "Số lạ 0909 888 999 gọi cho anh rồi nhắn ở mục Khác tự xóa 24 giờ là ai thế?",
+          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó TGĐ Trần Kiều Oanh ở Indochina Plaza 241 Xuân Thủy!",
+          "unverifiedWifeLine": "Số lạ 0909 888 999 nhắn tin tự xóa 24 giờ ở mục Khác của anh là ai thế?",
           "requiredEdgeIds": [
             "edge_l2_sg1_mask"
+          ],
+          "alternativeEdgeIds": [
+            "edge_l2_sg1_mask_shopoo",
+            "edge_l2_sg1_mask_phone",
+            "edge_l2_sg1_mask_phone_shopoo"
           ],
           "onTrue": {
             "husbandLine": "À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!",
@@ -51,7 +56,7 @@
           "slot": "right",
           "wifeLine": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản 1.000đ nhắn tin cho anh à?",
           "onFalse": {
-            "husbandLine": "Tin đó từ đêm 15/10 rồi! Sáng 17/10 anh chuyển trả 1.000đ dứt khoát, mà trên Tim HR cũng báo Hương chuyển vào chi nhánh TP.HCM từ 25/10 rồi em ơi.",
+            "husbandLine": "Tin đó từ đêm 15/10 rồi! Sáng 17/10 anh chuyển trả 1.000đ dứt khoát ghi rõ đừng làm phiền gia đình tôi nữa rồi em ơi.",
             "husbandMood": "smug"
           }
         }
@@ -59,18 +64,18 @@
     },
     {
       "beatId": "l2_beat_002",
-      "topic": "Hũ Quỹ Ngoài 32 triệu từ đâu ra?",
+      "topic": "Hợp đồng bình phong & Thẻ phụ 1903 8866 5522",
       "choices": [
         {
           "choiceId": "l2_choice_006",
           "slot": "up",
-          "wifeLine": "Hợp đồng bảo trì ghi rõ 3 triệu một tháng, sao trong Hũ Quỹ Techcornbank lại có tới 32 triệu từ TRAN KIEU OANH, còn gọi anh là 'bé cưng' với cho tiền mua đồng hồ?",
-          "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng còn khoản thưởng nào khác không?",
+          "wifeLine": "Hợp đồng HĐ-AP-2026-8386 ghi phí bảo trì chỉ 3 triệu một tháng trả vào STK 1903 8866 5522, nhưng Thẻ phụ đúng số tài khoản đó lại nhận tới 42 triệu từ TRAN KIEU OANH để anh mua vest với đồng hồ! Hợp đồng kia chỉ là bình phong đúng không?",
+          "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
           "requiredEdgeIds": [
-            "edge_l2_sg2_vault"
+            "edge_l2_sg2_subaccount"
           ],
           "onTrue": {
-            "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên thưởng nóng thêm để anh xoay xở thôi mà...",
+            "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
             "husbandMood": "nervous"
           },
           "onFalse": {
@@ -100,12 +105,12 @@
     },
     {
       "beatId": "l2_beat_003",
-      "topic": "Ảnh mua đồng hồ 18,5 triệu trong Album Ẩn",
+      "topic": "Đồng hồ 18,5 triệu trong Album Ẩn & Tin nhắn 22:55",
       "choices": [
         {
           "choiceId": "l2_choice_009",
           "slot": "up",
-          "wifeLine": "Fake 300k cái gì mà trong Album Ẩn khóa bằng ngày sinh 3010 của bà Oanh còn nguyên ảnh anh mua chiếc đồng hồ tem giá 18.500.000đ tại tiệm, còn lên Safali tra cách lừa vợ là hàng fake 300k?",
+          "wifeLine": "Fake 300k cái gì mà trong Album Ẩn khóa bằng ngày sinh 3010 của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ tem giá 18.500.000đ, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi?",
           "unverifiedWifeLine": "Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake 300k à?",
           "requiredEdgeIds": [
             "edge_l2_sg3_gift"
@@ -132,13 +137,13 @@
     },
     {
       "beatId": "l2_beat_004",
-      "topic": "Video 18:12 & Bản đồ Grap tới Indochina Plaza",
+      "topic": "Video OT trên Zola & Bản đồ Grap tới Indochina Plaza",
       "choices": [
         {
           "choiceId": "l2_choice_011",
           "slot": "up",
-          "wifeLine": "Tôi bắt anh quay video lúc 21:25 mà anh gửi clip quay sẵn từ 18:12, màn hình chờ còn lù lù giờ đó! Nam Dev cho nghỉ từ 18:05, còn bản đồ Grap ghi rõ 19:00 anh từ 28 Duy Tân sang thẳng Indochina Plaza 241 Xuân Thủy mừng sinh nhật bà Oanh, 22:55 mới bắt xe về tới nhà!",
-          "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT với Nam Dev chứ?",
+          "wifeLine": "21:25 anh gửi video cho tôi thề thốt đang ngồi OT một mình tại công ty tới 11 giờ, nhưng lịch sử Grap lù lù 19:00 anh bắt xe từ 28 Duy Tân sang thẳng Indochina Plaza 241 Xuân Thủy mừng sinh nhật bà Oanh, 22:55 mới về tới nhà!",
+          "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
           "requiredEdgeIds": [
             "edge_l2_sg4_alibi"
           ],
@@ -167,8 +172,8 @@
       "choiceId": "l2_choice_013",
       "outcome": "forgive",
       "slot": "right",
-      "wifeLine": "Trả lại từng đồng trong Hũ Quỹ cho bà ta, cắt đứt hợp đồng và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con.",
-      "husbandLine": "Anh chuyển trả ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
+      "wifeLine": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con.",
+      "husbandLine": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
       "husbandMood": "broken"
     }
   ]

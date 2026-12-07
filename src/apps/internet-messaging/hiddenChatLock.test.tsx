@@ -25,7 +25,7 @@ describe('Zola hidden chat PIN lock (Level 2)', () => {
     expect(lockedHtml).toContain('0909 888 999');
     expect(lockedHtml).toContain('Nội dung đã ẩn • Nhập PIN để xem');
     expect(lockedHtml).toContain('Trò chuyện đã khóa PIN');
-    expect(lockedHtml).not.toContain('cất kỹ món chiều nay');
+    expect(lockedHtml).not.toContain('đừng để lộ giá chiếc đồng hồ');
 
     const unlockedHtml = renderToStaticMarkup(
       <MessagingInboxView
@@ -39,7 +39,7 @@ describe('Zola hidden chat PIN lock (Level 2)', () => {
       />,
     );
 
-    expect(unlockedHtml).toContain('cất kỹ món chiều nay');
+    expect(unlockedHtml).toContain('đừng để lộ giá chiếc đồng hồ');
     expect(unlockedHtml).not.toContain('Nội dung đã ẩn • Nhập PIN để xem');
   });
 });

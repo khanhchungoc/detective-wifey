@@ -513,6 +513,9 @@ export function buildPhotoEvidenceItem(
 
   const clueRefId = activeFrame?.clueRefId || photo.clueRefId;
   const recordId = activeFrame?.evidenceRecordId || photo.id;
+  const isVideo = photo.isVideo || undefined;
+  const videoDuration = isVideo ? photo.duration : undefined;
+  const videoUrl = isVideo ? photo.videoUrl : undefined;
 
   return {
     title,
@@ -523,6 +526,12 @@ export function buildPhotoEvidenceItem(
     eventDate,
     eventTime,
     rawTimestamp,
+    imageSrc,
+    imagePosition,
+    imageAspect,
+    isVideo,
+    videoDuration,
+    videoUrl,
     source: {
       caseId,
       recordId,
@@ -537,6 +546,9 @@ export function buildPhotoEvidenceItem(
       imageSrc,
       imagePosition,
       imageAspect,
+      isVideo,
+      videoDuration,
+      videoUrl,
     },
   };
 }

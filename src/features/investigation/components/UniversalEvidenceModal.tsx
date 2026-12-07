@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { IoDocumentTextOutline, IoImageOutline, IoPinOutline } from 'react-icons/io5';
+import { IoDocumentTextOutline, IoImageOutline, IoPinOutline, IoPlay } from 'react-icons/io5';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import type { UniversalEvidenceItem } from '../../../shared/contracts/evidence';
 import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
@@ -114,35 +114,53 @@ export const UniversalEvidenceModal = ({
           </div>
         </div>
 
-        {/* Photo Evidence Preview */}
-        {item.source?.imageSrc && (
-          <div className="h-36 w-full shrink-0 overflow-hidden rounded-xl border border-white/10 bg-game-canvas">
-            {item.source.imagePosition ? (
-              <svg
-                viewBox="0 0 627 627"
-                preserveAspectRatio="xMidYMid slice"
-                className="w-full h-full pointer-events-none"
-                aria-label={item.title}
-              >
-                <image
-                  href={item.source.imageSrc}
-                  xlinkHref={item.source.imageSrc}
-                  x={item.source.imagePosition.startsWith('100%') ? -627 : 0}
-                  y={item.source.imagePosition.endsWith('100%') ? -627 : 0}
-                  width="1254"
-                  height="1254"
+        {/* Photo / Video Evidence Preview */}
+        {item.source?.imageSrc && (() => {
+          const isVideo = Boolean(item.source.isVideo || item.isVideo || item.source.videoUrl || item.videoUrl);
+          const videoDuration = item.source.videoDuration || item.videoDuration;
+          return (
+            <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl border border-white/10 bg-game-canvas">
+              {item.source.imagePosition ? (
+                <svg
+                  viewBox="0 0 627 627"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="w-full h-full pointer-events-none"
+                  aria-label={item.title}
+                >
+                  <image
+                    href={item.source.imageSrc}
+                    xlinkHref={item.source.imageSrc}
+                    x={item.source.imagePosition.startsWith('100%') ? -627 : 0}
+                    y={item.source.imagePosition.endsWith('100%') ? -627 : 0}
+                    width="1254"
+                    height="1254"
+                  />
+                </svg>
+              ) : (
+                <img
+                  src={item.source.imageSrc}
+                  alt={item.title}
+                  draggable={false}
+                  className="w-full h-full object-cover select-none"
                 />
-              </svg>
-            ) : (
-              <img
-                src={item.source.imageSrc}
-                alt={item.title}
-                draggable={false}
-                className="w-full h-full object-cover select-none"
-              />
-            )}
-          </div>
-        )}
+              )}
+              {isVideo && (
+                <>
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white ring-1 ring-white/80 shadow-md">
+                      <IoPlay className="ml-0.5 h-4 w-4" />
+                    </span>
+                  </span>
+                  {videoDuration && (
+                    <span className="pointer-events-none absolute bottom-2 right-2 rounded-md bg-black/75 px-2 py-0.5 text-ios-caption-2 font-semibold text-white tabular-nums">
+                      {videoDuration}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Evidence Snippet on elevated dossier surface */}
         {item.snippet && (

@@ -123,35 +123,90 @@
   ],
   "vaults": [
     {
-      "vaultId": "vault_secret_02",
-      "vaultName": "Hũ Quỹ Ngoài (Dự án VIP)",
-      "currentAmount": "32.000.000 đ",
-      "targetAmount": "50.000.000 đ",
-      "details": "Tích lũy dự án ngoài",
-      "suspectId": "suspect_01",
-      "suspectName": "Trần Kiều Oanh",
-      "clueRefId": "CLUE-BANK-08",
+      "vaultId": "vault_l2_baby",
+      "vaultName": "Quỹ Sắm Đồ Em Bé",
+      "currentAmount": "5.000.000 đ",
+      "targetAmount": "20.000.000 đ",
+      "details": "Tích lũy cho vợ bầu & bé",
       "depositHistory": [
         {
-          "id": "vault_secret_02:deposit-0",
-          "date": "30/10/2026 15:40",
-          "amount": "10.000.000 đ",
-          "note": "TRAN KIEU OANH: Them tien mua dong ho mac sinh nhat chi",
-          "clueRefId": "CLUE-BANK-08"
+          "id": "vault_l2_baby:deposit-0",
+          "date": "12/10/2026 09:00",
+          "amount": "5.000.000 đ",
+          "note": "Trích lương tháng 10 sắm đồ em bé"
+        }
+      ]
+    }
+  ],
+  "subAccounts": [
+    {
+      "id": "sub_account_02",
+      "name": "Thẻ phụ Techcornbank",
+      "accountNumber": "1903 8866 5522",
+      "maskedAccountNumber": "1903****5522",
+      "balance": "16.700.000 đ",
+      "details": "Tổng nhận từ TRAN KIEU OANH: +42.000.000 đ · Chi tiêu thẻ phụ: -25.300.000 đ",
+      "lockChallengeId": "lock_banking_sub",
+      "clueRefId": "CLUE-BANK-08",
+      "transactions": [
+        {
+          "id": "tx_l2_sub_watch",
+          "date": "30/10/2026",
+          "time": "16:25",
+          "type": "outflow",
+          "amount": "-18.500.000 đ",
+          "counterpartyOrgId": "org_031",
+          "memo": "Thanh toan POS dong ho Thuy Si",
+          "status": "Thành công",
+          "clueRefId": "CLUE-BANK-08",
+          "timestamp": "30/10/2026 16:25"
         },
         {
-          "id": "vault_secret_02:deposit-1",
-          "date": "25/10/2026 19:40",
-          "amount": "10.000.000 đ",
-          "note": "TRAN KIEU OANH: Tien mua vest mac di an cung chi",
-          "clueRefId": "CLUE-BANK-08"
+          "id": "tx_l2_sub_oanh_03",
+          "date": "30/10/2026",
+          "time": "15:40",
+          "type": "inflow",
+          "amount": "+20.000.000 đ",
+          "counterpartyPersonId": "person_030",
+          "memo": "Gui em chuan bi toi sinh nhat chi",
+          "status": "Thành công",
+          "clueRefId": "CLUE-BANK-08",
+          "timestamp": "30/10/2026 15:40"
         },
         {
-          "id": "vault_secret_02:deposit-2",
-          "date": "20/10/2026 20:15",
-          "amount": "12.000.000 đ",
-          "note": "TRAN KIEU OANH: Thuong cho be cung code gioi",
-          "clueRefId": "CLUE-BANK-08"
+          "id": "tx_l2_sub_vest",
+          "date": "25/10/2026",
+          "time": "20:15",
+          "type": "outflow",
+          "amount": "-6.800.000 đ",
+          "counterpartyOrgId": "org_032",
+          "memo": "Thanh toan the vest nam",
+          "status": "Thành công",
+          "timestamp": "25/10/2026 20:15"
+        },
+        {
+          "id": "tx_l2_sub_oanh_02",
+          "date": "25/10/2026",
+          "time": "19:40",
+          "type": "inflow",
+          "amount": "+10.000.000 đ",
+          "counterpartyPersonId": "person_030",
+          "memo": "Mua do mac di tiec cung chi",
+          "status": "Thành công",
+          "clueRefId": "CLUE-BANK-08",
+          "timestamp": "25/10/2026 19:40"
+        },
+        {
+          "id": "tx_l2_sub_oanh_01",
+          "date": "20/10/2026",
+          "time": "20:15",
+          "type": "inflow",
+          "amount": "+12.000.000 đ",
+          "counterpartyPersonId": "person_030",
+          "memo": "Cam on em 20/10 vui ve",
+          "status": "Thành công",
+          "clueRefId": "CLUE-BANK-08",
+          "timestamp": "20/10/2026 20:15"
         }
       ]
     }

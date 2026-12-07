@@ -1,5 +1,5 @@
 import type { AppId } from '../../shared/contracts/app-contracts';
-import type { EvidenceSource, PinnedMessageEntry } from '../../shared/contracts/evidence';
+import { pickEvidenceMedia, type EvidenceSource, type PinnedMessageEntry } from '../../shared/contracts/evidence';
 import { cleanDisplayName, resolveConversationId } from '../../shared/contracts/conversationId';
 
 export { cleanDisplayName, resolveConversationId };
@@ -80,6 +80,7 @@ export function normalizeTaggedSuspects(
             clueRefId: s.evidence.clueRefId,
             direction: s.evidence.direction,
             sender: s.evidence.sender,
+            ...pickEvidenceMedia(s.evidence),
           });
         }
       }
@@ -128,6 +129,10 @@ export function normalizeTaggedSuspects(
           }
         }
 
+        const mergedEvidenceMedia = {
+          ...pickEvidenceMedia(existing.evidence),
+          ...pickEvidenceMedia(s.evidence),
+        };
         groupedMap.set(key, {
           ...existing,
           displayName: existing.displayName || cleanedName,
@@ -137,6 +142,7 @@ export function normalizeTaggedSuspects(
           evidence: (existing.evidence || s.evidence) ? {
             ...(existing.evidence || s.evidence)!,
             ...s.evidence,
+            ...mergedEvidenceMedia,
             caseId: s.evidence?.caseId || existing.evidence?.caseId || '',
             recordId: s.evidence?.recordId || existing.evidence?.recordId || convId,
             title: existing.displayName || cleanedName,
@@ -258,6 +264,7 @@ export function tagSuspect(
       clueRefId: evidence?.clueRefId,
       direction: evidence?.direction,
       sender: evidence?.sender,
+      ...pickEvidenceMedia(evidence),
     };
 
     if (existingIndex !== -1) {
@@ -266,11 +273,18 @@ export function tagSuspect(
         return { suspects: normalized, added: false };
       }
 
+      const mergedMedia = { ...pickEvidenceMedia(existing.evidence), ...pickEvidenceMedia(evidence) };
+      const updatedEvidence = existing.evidence
+        ? { ...existing.evidence, ...mergedMedia }
+        : evidence
+          ? { ...evidence, title: existing.displayName || visibleName, ...mergedMedia }
+          : undefined;
       const updatedCard: TaggedSuspect = {
         ...existing,
         displayName: existing.displayName || visibleName,
         conversationId,
         messages: [...currentMessages, messageEntry],
+        ...(updatedEvidence ? { evidence: updatedEvidence } : {}),
       };
       const updatedList = [...normalized];
       updatedList[existingIndex] = updatedCard;

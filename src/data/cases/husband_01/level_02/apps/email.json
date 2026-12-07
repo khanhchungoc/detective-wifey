@@ -32,12 +32,14 @@
         },
         "partyB": {
           "roleTitle": "BÊN B - BÊN CUNG CẤP DỊCH VỤ",
-          "representative": "Ông Nguyễn Huy Thịnh",
-          "phone": "0901 236 789",
-          "address": "Căn hộ 1206, CT2 Chung cư An Bình, 18 ngõ 68 Trung Kính, Cầu Giấy, Hà Nội"
+          "representative": "Ông {{husband.fullName}}",
+          "phone": "{{husband.phone}}",
+          "address": "{{husband.homeAddress}}",
+          "bankAccount": "1903 8866 5522",
+          "bankName": "Ngân hàng Techcornbank (TK nhận phí dự án)"
         },
         "contractValue": "3.000.000đ/tháng (Ba triệu đồng mỗi tháng)",
-        "paymentTerms": "Thanh toán chuyển khoản vào ngày 20 hàng tháng sau khi nghiệm thu định kỳ.",
+        "paymentTerms": "Thanh toán chuyển khoản vào ngày 20 hàng tháng qua STK 1903 8866 5522 tại Techcornbank của Bên B sau khi nghiệm thu định kỳ.",
         "stampLabel": "AN PHÁT HOLDINGS"
       }
     },
@@ -54,7 +56,7 @@
       "subject": "Thông báo cước điện tháng 10/2026 - CT2 An Bình",
       "sender": "cskh@evnhanoi.vn",
       "time": "25/10/2026 08:30",
-      "snippet": "Kính gửi khách hàng Nguyễn Huy Thịnh, hóa đơn tiền điện kỳ tháng 10/2026 căn hộ 1206 CT2 An Bình là 1.185.000đ. Vui lòng thanh toán trước ngày 05/11/2026."
+      "snippet": "Kính gửi khách hàng {{husband.fullName}}, hóa đơn tiền điện kỳ tháng 10/2026 căn hộ 1206 CT2 An Bình là 1.185.000đ. Vui lòng thanh toán trước ngày 05/11/2026."
     }
   ]
 }

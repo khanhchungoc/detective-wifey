@@ -172,7 +172,13 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
         const matching = allTaggedNodes.find(n => n.nodeId === placed.nodeId);
         if (!matching) return placed;
         const messagesEqual = JSON.stringify(placed.messages) === JSON.stringify(matching.messages);
-        if (placed.label === matching.label && placed.subtitle === matching.subtitle && messagesEqual) {
+        const mediaEqual = placed.imageSrc === matching.imageSrc &&
+          placed.imagePosition === matching.imagePosition &&
+          placed.imageAspect === matching.imageAspect &&
+          placed.isVideo === matching.isVideo &&
+          placed.videoDuration === matching.videoDuration &&
+          placed.videoUrl === matching.videoUrl;
+        if (placed.label === matching.label && placed.subtitle === matching.subtitle && messagesEqual && mediaEqual) {
           return placed;
         }
         changed = true;

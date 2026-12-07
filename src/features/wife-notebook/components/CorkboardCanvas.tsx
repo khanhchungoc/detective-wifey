@@ -12,6 +12,7 @@ import {
   IoCloseOutline,
   IoBookOutline,
   IoTrashOutline,
+  IoExpandOutline,
 } from 'react-icons/io5';
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
@@ -26,6 +27,7 @@ import {
   ClueTimelineRail,
   parseNodeToTimelineEntries,
 } from './ClueTimelineRail';
+import { EvidenceMediaFrame, extractPhotoMeta } from './EvidenceMediaFrame';
 
 export const CARD_WIDTH = 176;
 export const PIN_OFFSET_X = 88;
@@ -253,23 +255,12 @@ const CorkboardContents = memo(function CorkboardContents({
           const avatarName = getProfileName(node);
           const isDraggingThis = activeDragId === node.nodeId;
           const tiltDeg = getCardTiltDeg(node.nodeId);
-          const photoMeta = (() => {
-            if (!node.imageSrc) return null;
-            const rawSub = (node.subtitle || '').trim();
-            const parts = rawSub ? rawSub.split(/\s*•\s*/).filter(Boolean) : [];
-            const fallbackDateTime = [node.eventDate, node.eventTime].filter(Boolean).join(' · ')
-              || (node.rawTimestamp ? String(node.rawTimestamp) : '');
-            const dateTimeText = parts.length >= 2
-              ? parts[0]
-              : (fallbackDateTime || parts[0] || '');
-            const locationText = parts.length >= 2 ? parts.slice(1).join(' • ') : '';
-            if (!dateTimeText && !locationText) return null;
-            return { dateTimeText, locationText };
-          })();
           const timelineEntries = node.imageSrc && (!node.messages || node.messages.length === 0)
             ? []
             : parseNodeToTimelineEntries(node);
-          const hasBody = timelineEntries.length > 0 || Boolean(node.imageSrc);
+          const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
+          const photoMeta = isPureMediaCard ? extractPhotoMeta(node) : null;
+          const hasBody = timelineEntries.length > 0 || isPureMediaCard;
 
           return (
             <div
@@ -371,8 +362,8 @@ const CorkboardContents = memo(function CorkboardContents({
                 setActiveDragId(null);
               }}
               className={`corkboard-node-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
-                node.imageSrc
-                  ? 'rounded-[2px] border bg-[#f0ebe1] p-1.5 pt-2.5 pb-2'
+                isPureMediaCard
+                  ? 'rounded-[2px] border bg-[#f0ebe1] p-1.5 pt-2.5 pb-1.5'
                   : 'corkboard-paper-card rounded-[3px] border p-2 pt-[14px]'
               } ${
                 isDraggingThis
@@ -383,7 +374,7 @@ const CorkboardContents = memo(function CorkboardContents({
                   ? 'z-20 border-[#b91c3c] ring-1 ring-[#c94b5b] shadow-[0_8px_18px_rgba(0,0,0,0.55)]'
                   : hasContradiction
                   ? 'z-20 border-[#ca8a04] ring-1 ring-[#eab308]/80 shadow-[0_8px_18px_rgba(0,0,0,0.55)]'
-                  : node.imageSrc
+                  : isPureMediaCard
                   ? 'z-20 border-[#a79f91] shadow-[0_10px_24px_rgba(0,0,0,0.6),0_2px_6px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_28px_rgba(0,0,0,0.7)]'
                   : 'z-20 border-[#9a9080] shadow-[0_8px_18px_rgba(0,0,0,0.55),0_2px_4px_rgba(0,0,0,0.35)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.65)]'
               }`}
@@ -412,8 +403,8 @@ const CorkboardContents = memo(function CorkboardContents({
                 }`} />
               </div>
 
-              {node.imageSrc ? (
-                /* Polaroid Photo Pin; conversation-pinned images also include person name, avatar, and source app badge */
+              {isPureMediaCard ? (
+                /* Polaroid Photo/Video Pin in compact 4:3 frame; conversation-pinned media without messages includes header */
                 <div data-pinned-photo={node.nodeId} className="relative">
                   {node.conversationId && (
                     <div className="relative mb-1.5 -ml-2.5 flex min-w-0 items-center justify-between gap-1.5 w-[calc(100%+10px)]">
@@ -450,6 +441,20 @@ const CorkboardContents = memo(function CorkboardContents({
                     className={`absolute right-1.5 ${node.conversationId ? 'top-9' : 'top-1.5'} h-6 z-20 flex items-center gap-1 ${isSelected ? '' : 'invisible pointer-events-none'}`}
                     inert={!isSelected}
                   >
+                    {onInspectNode && (
+                      <button
+                        type="button"
+                        aria-label="Phóng to"
+                        title="Xem đầy đủ"
+                        onClick={e => {
+                          e.stopPropagation();
+                          onInspectNode(node.nodeId);
+                        }}
+                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
+                      >
+                        <IoExpandOutline className="text-xs" />
+                      </button>
+                    )}
                     {node.sourceAppId && (
                       <button
                         type="button"
@@ -459,7 +464,7 @@ const CorkboardContents = memo(function CorkboardContents({
                           e.stopPropagation();
                           onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId);
                         }}
-                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-2"
+                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
                       >
                         <IoNavigateOutline className="text-xs" />
                       </button>
@@ -473,49 +478,27 @@ const CorkboardContents = memo(function CorkboardContents({
                         if (onDeleteCard) onDeleteCard(node.nodeId);
                         else onRemoveNode?.(node.nodeId);
                       }}
-                      className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-2"
+                      className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
                     >
                       <IoTrashOutline className="text-xs" />
                     </button>
                   </div>
 
-                  <div className="w-full overflow-hidden rounded-[1px] bg-[#1C1C1E]">
-                    {node.imagePosition ? (() => {
-                      const tileW = node.imageAspect === '4:3' ? 400 : 300;
-                      const tileH = node.imageAspect === '4:3' ? 300 : 400;
-                      const clipId = `polaroid-clip-${node.nodeId}`;
-                      return (
-                        <svg
-                          viewBox={`0 0 ${tileW} ${tileH}`}
-                          preserveAspectRatio="xMidYMid meet"
-                          className="block w-full h-auto pointer-events-none"
-                          aria-label={node.label}
-                        >
-                          <defs>
-                            <clipPath id={clipId}>
-                              <rect x="0" y="0" width={tileW} height={tileH} />
-                            </clipPath>
-                          </defs>
-                          <image
-                            href={node.imageSrc}
-                            xlinkHref={node.imageSrc}
-                            x={node.imagePosition.startsWith('100%') ? -tileW : 0}
-                            y={node.imagePosition.endsWith('100%') ? -tileH : 0}
-                            width={tileW * 2}
-                            height={tileH * 2}
-                            preserveAspectRatio="none"
-                            clipPath={`url(#${clipId})`}
-                          />
-                        </svg>
-                      );
-                    })() : (
-                      <img
-                        src={node.imageSrc}
-                        alt={node.label}
-                        draggable={false}
-                        className="block w-full h-auto select-none"
-                      />
-                    )}
+                  <div
+                    data-media-aspect="4:3"
+                    className="relative aspect-[4/3] w-full overflow-hidden rounded-[1px] bg-[#1C1C1E]"
+                  >
+                    <EvidenceMediaFrame
+                      imageSrc={node.imageSrc}
+                      imagePosition={node.imagePosition}
+                      imageAspect={node.imageAspect}
+                      isVideo={node.isVideo}
+                      videoDuration={node.videoDuration}
+                      videoUrl={node.videoUrl}
+                      label={node.label}
+                      clipIdPrefix={`polaroid-${node.nodeId}`}
+                      fit="cover"
+                    />
                   </div>
 
                   {photoMeta && (
@@ -526,13 +509,13 @@ const CorkboardContents = memo(function CorkboardContents({
                       {photoMeta.dateTimeText && (
                         <div className="flex items-start gap-1">
                           <IoTimeOutline className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
-                          <span className="min-w-0 break-words">{photoMeta.dateTimeText}</span>
+                          <span className="min-w-0 truncate">{photoMeta.dateTimeText}</span>
                         </div>
                       )}
                       {photoMeta.locationText && (
                         <div className="flex items-start gap-1">
                           <IoLocationOutline className="mt-0.5 h-3 w-3 shrink-0 text-[#DC2626]" aria-hidden="true" />
-                          <span className="min-w-0 break-words">{photoMeta.locationText}</span>
+                          <span className={`min-w-0 break-words ${isSelected ? '' : 'line-clamp-2'}`}>{photoMeta.locationText}</span>
                         </div>
                       )}
                     </div>
@@ -628,6 +611,7 @@ const CorkboardContents = memo(function CorkboardContents({
                     entries={timelineEntries}
                     isSelected={isSelected}
                     truncateLongEntries
+                    hideEntryMedia={isPureMediaCard}
                     onInspectEntry={onInspectNode ? (entryId) => onInspectNode(node.nodeId, entryId) : undefined}
                     className="font-handwriting"
                     onDeleteItem={onDeleteMessage ? (msgId) => onDeleteMessage(node.nodeId, msgId) : undefined}

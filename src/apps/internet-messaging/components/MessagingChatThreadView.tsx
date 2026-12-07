@@ -231,6 +231,8 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
           const image = msg.type === 'image' ? chatImage(msg.imageAsset) : undefined;
           const videoSrc = msg.type === 'video' ? chatVideo(msg.videoAsset) : undefined;
           const videoPoster = msg.type === 'video' ? chatVideoThumb(msg.videoThumb) : undefined;
+          const isVideo = msg.type === 'video' || Boolean(videoSrc);
+          const videoDuration = isVideo ? (msg.videoDuration || '0:12') : undefined;
 
           // Interactive Location Pin Card (CLUE-ZOLA-04)
           if (msg.type === 'location' && msg.locationData) {
@@ -345,6 +347,9 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                   direction: isMe ? 'outgoing' : 'incoming',
                   sender: isMe ? 'me' : 'them',
                   imageSrc: image || videoPoster,
+                  isVideo: isVideo || undefined,
+                  videoDuration,
+                  videoUrl: videoSrc,
                   source: caseId ? {
                     caseId,
                     recordId: msg.id,
@@ -358,6 +363,9 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                     direction: isMe ? 'outgoing' : 'incoming',
                     sender: isMe ? 'me' : 'them',
                     imageSrc: image || videoPoster,
+                    isVideo: isVideo || undefined,
+                    videoDuration,
+                    videoUrl: videoSrc,
                   } : undefined,
                 }}
                 onTriggerEvidence={setEvidenceSheetItem}

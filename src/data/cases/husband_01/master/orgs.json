@@ -154,5 +154,19 @@
     "orgId": "org_030",
     "name": "Emerald Spa & Cafe",
     "kind": "venue"
+  },
+  {
+    "orgId": "org_031",
+    "name": "Đồng hồ Hải Triều",
+    "legalName": "Dong Ho Hai Trieu",
+    "kind": "shop",
+    "address": "Cầu Giấy, Hà Nội"
+  },
+  {
+    "orgId": "org_032",
+    "name": "Adam Store Cầu Giấy",
+    "legalName": "Adam Store Cau Giay",
+    "kind": "shop",
+    "address": "Cầu Giấy, Hà Nội"
   }
 ]

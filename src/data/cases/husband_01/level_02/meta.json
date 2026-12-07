@@ -4,8 +4,8 @@
   "levelNumber": 2,
   "narrativeDate": "2026-10-30",
   "briefing": {
-    "hookQuestion": "Đằng sau chiếc đồng hồ 'fake 300k' và clip OT đêm là bí mật gì?",
-    "statedAlibi": "Anh ngồi OT đêm một mình tại công ty với Nam Dev tới 11h, đã quay video văn phòng gửi cho em kiểm tra rồi.",
+    "hookQuestion": "Đằng sau chiếc đồng hồ 'fake 300k' và hợp đồng bảo trì 3 triệu là bí mật gì?",
+    "statedAlibi": "Anh ngồi OT server một mình tại công ty tới 11h, đã quay video gửi cho em kiểm tra rồi.",
     "suspicionHook": "23:10 tối Thứ Sáu 30/10, hai tuần sau vụ Thu Hương. Chồng vừa về tới nhà, tháo chiếc đồng hồ bảo là 'fake 300k' lên bàn rồi đi rửa mặt. Màn hình điện thoại sáng lên thông báo tin nhắn đã ẩn nội dung trên Zola và biến động số dư +3.500.000đ.",
     "introBeats": [
       {
@@ -13,7 +13,7 @@
         "speakerRole": "husband",
         "locationTime": "23:08 - Phòng khách",
         "mood": "confident",
-        "line": "\"Vợ bầu còn thức đợi anh à? Nay anh ngồi OT server với Nam Dev tới muộn, em bắt quay clip anh gửi ngay rồi đấy. Đồng hồ này anh mua fake 300k đeo chơi thôi, để anh vào rửa mặt chút.\""
+        "line": "\"Vợ bầu còn thức đợi anh à? Nay anh ngồi OT server một mình ở công ty tới muộn, em bắt quay clip anh gửi ngay rồi đấy. Đồng hồ này anh mua fake 300k đeo chơi thôi, để anh vào rửa mặt chút.\""
       },
       {
         "beatId": "intro_l2_2",
@@ -29,7 +29,7 @@
     "verdict": "sugar_relationship",
     "culpritSuspectId": "suspect_01",
     "wifeTitle": "Khắc tinh Sugar Baby",
-    "narrativeRoast": "Hợp đồng bảo trì 3 triệu mà số lạ 0909 888 999 - Phó TGĐ Trần Kiều Oanh chuyển hẳn 32 triệu gọi bé cưng, còn mua đồng hồ 18,5 triệu giấu trong Album Ẩn PIN 3010 rồi bảo vợ là fake 300k! Video quay từ 18:12 mà 21:25 gửi vợ, trong khi Grap chở thẳng sang Indochina Plaza 241 Xuân Thủy mừng sinh nhật phú bà. Làm Sugar Baby mà còn non lắm!",
+    "narrativeRoast": "Hợp đồng bảo trì 3 triệu/tháng qua STK 1903 8866 5522 chỉ là bình phong: đúng số tài khoản Thẻ phụ đó đã nhận tới 42 triệu từ số lạ 0909 888 999 - Phó TGĐ Trần Kiều Oanh! Mua đồng hồ 18,5 triệu giấu ảnh trong Album Ẩn PIN 3010 rồi nói dối vợ là fake 300k, trong khi Grap chở thẳng từ 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy tới 22:55 mới về. Làm Sugar Baby mà còn non lắm!",
     "overJealousRoast": "Chị Hồng Emerald trả công cài phần mềm POS quán cafe rồi tặng vợ bầu voucher gội đầu đấy! Em ghen nhầm phú bà thật rồi."
   },
   "suspectPool": [
@@ -88,6 +88,15 @@
       "expectedAnswer": "3010",
       "clueSourceApp": "email",
       "promptQuestion": "Nhập mã PIN 4 số mở Trò chuyện ẩn"
+    },
+    {
+      "challengeId": "lock_banking_sub",
+      "targetType": "account",
+      "targetId": "sub_account_02",
+      "lockType": "numeric_pin",
+      "expectedAnswer": "3010",
+      "clueSourceApp": "email",
+      "promptQuestion": "Nhập mã PIN 4 số mở Thẻ phụ Techcornbank"
     }
   ],
   "deviceMetadata": {
@@ -111,7 +120,8 @@
     "team-collaboration"
   ],
   "grayedOutAppIds": [
-    "professional-network"
+    "professional-network",
+    "team-collaboration"
   ],
   "notifications": [
     {
@@ -144,6 +154,23 @@
         "isInitialDisguise": false
       },
       {
+        "nodeId": "node_l2_zola_oanh",
+        "type": "alias",
+        "label": "Số lạ 0909 888 999 (Zola · Khác)",
+        "subtitle": "Trò chuyện ẩn (PIN 3010): hẹn tối 30/10 & 22:55 dặn đừng để lộ giá đồng hồ",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "thread_l2_oanh",
+        "alternateRecordRefIds": [
+          "msg_l2_oanh_01",
+          "msg_l2_oanh_02",
+          "msg_l2_oanh_03",
+          "msg_l2_oanh_04"
+        ],
+        "clueRefId": "CLUE-ZOLA-12",
+        "unmasksToSuspectId": "node_suspect_01",
+        "isInitialDisguise": true
+      },
+      {
         "nodeId": "node_l2_phone_unknown",
         "type": "alias",
         "label": "Số lạ 0909 888 999",
@@ -158,43 +185,37 @@
         "isInitialDisguise": true
       },
       {
-        "nodeId": "node_l2_zola_oanh",
-        "type": "alias",
-        "label": "Số lạ 0909 888 999 (Zola · Khác)",
-        "subtitle": "Trò chuyện ẩn (PIN 3010) ở tab Khác: hẹn tối 30/10 mừng sinh nhật",
-        "sourceAppId": "internet-messaging",
-        "recordRefId": "thread_l2_oanh",
-        "alternateRecordRefIds": [
-          "msg_l2_oanh_01",
-          "msg_l2_oanh_02",
-          "msg_l2_oanh_03",
-          "msg_l2_oanh_04"
-        ],
-        "clueRefId": "CLUE-ZOLA-12",
-        "unmasksToSuspectId": "node_suspect_01",
-        "isInitialDisguise": true
-      },
-      {
         "nodeId": "node_l2_email_contract",
         "type": "bridge_id",
-        "label": "HĐ-AP-2026-8386 · Trần Kiều Oanh (0909 888 999)",
-        "subtitle": "GeeMail Bên A: Sinh 30/10/1983 · IPH 241 Xuân Thủy · 3.000.000đ/tháng",
+        "label": "HĐ-AP-2026-8386 · STK 1903 8866 5522",
+        "subtitle": "GeeMail Bên A: Trần Kiều Oanh (0909 888 999 · 30/10/1983) · 3.000.000đ/tháng",
         "sourceAppId": "email",
         "recordRefId": "email_l2_01",
         "clueRefId": "CLUE-MAIL-01",
         "isInitialDisguise": false
       },
       {
-        "nodeId": "node_l2_vault_secret",
+        "nodeId": "node_l2_shopoo_gift",
         "type": "record_clue",
-        "label": "Hũ Quỹ Ngoài Techcornbank: +32.000.000đ",
-        "subtitle": "TRAN KIEU OANH chuyển tiền 'bé cưng', mua đồng hồ, mua vest",
+        "label": "Shopoo: Quà 20/10 gửi Chị Oanh (0909 888 999)",
+        "subtitle": "Địa chỉ: Indochina Plaza 241 Xuân Thủy · SĐT 0909 888 999",
+        "sourceAppId": "ecommerce",
+        "recordRefId": "order_l2_01",
+        "clueRefId": "CLUE-POSH-07",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_l2_sub_account",
+        "type": "record_clue",
+        "label": "Thẻ phụ Techcornbank · STK 1903 8866 5522",
+        "subtitle": "TRAN KIEU OANH chuyển +42.000.000đ · Quẹt Hải Triều -18.500.000đ",
         "sourceAppId": "banking",
-        "recordRefId": "vault_secret_02",
+        "recordRefId": "sub_account_02",
         "alternateRecordRefIds": [
-          "vault_secret_02:deposit-0",
-          "vault_secret_02:deposit-1",
-          "vault_secret_02:deposit-2"
+          "tx_l2_sub_watch",
+          "tx_l2_sub_oanh_03",
+          "tx_l2_sub_oanh_02",
+          "tx_l2_sub_oanh_01"
         ],
         "clueRefId": "CLUE-BANK-08",
         "isInitialDisguise": false
@@ -203,51 +224,17 @@
         "nodeId": "node_l2_photo_watch",
         "type": "record_clue",
         "label": "Album Ẩn (PIN 3010): Ảnh mua đồng hồ 18.500.000đ",
-        "subtitle": "Chụp tại tiệm đồng hồ kèm tem giá 18.500.000đ bằng tiền phú bà chu cấp",
+        "subtitle": "Chụp tại tiệm đồng hồ kèm tem giá 18.500.000đ lúc 16:25",
         "sourceAppId": "photos",
         "recordRefId": "photo_l2_watch_purchase",
         "clueRefId": "CLUE-PHOT-WATCH-L2",
         "isInitialDisguise": false
       },
       {
-        "nodeId": "node_l2_browser_watch",
-        "type": "record_clue",
-        "label": "Safali: Giấu đồng hồ tưởng hàng fake 300k & Phú bà U45",
-        "subtitle": "Tìm cách nói dối vợ về đồng hồ đắt tiền mới mua",
-        "sourceAppId": "web-browser",
-        "recordRefId": "hist_l2_01",
-        "alternateRecordRefIds": [
-          "hist_l2_02",
-          "tab_l2_01"
-        ],
-        "clueRefId": "CLUE-BROW-06",
-        "isInitialDisguise": false
-      },
-      {
-        "nodeId": "node_l2_shopoo_gift",
-        "type": "record_clue",
-        "label": "Shopoo: Quà 20/10 gửi Indochina Plaza 241 Xuân Thủy",
-        "subtitle": "Người nhận: Chị Oanh · SĐT 0909 888 999",
-        "sourceAppId": "ecommerce",
-        "recordRefId": "order_l2_01",
-        "clueRefId": "CLUE-POSH-07",
-        "isInitialDisguise": false
-      },
-      {
-        "nodeId": "node_l2_photo_video",
-        "type": "record_clue",
-        "label": "Photos: Video văn phòng quay lúc 18:12",
-        "subtitle": "EXIF 18:12 & khung hình monitor phụ hiển thị 18:12",
-        "sourceAppId": "photos",
-        "recordRefId": "video_office_ot",
-        "clueRefId": "CLUE-PHOT-VIDEO-OFFICE",
-        "isInitialDisguise": false
-      },
-      {
         "nodeId": "node_l2_zola_wife_video",
         "type": "record_clue",
-        "label": "Zola Vợ 21:25: Bị vợ ép quay video OT, gửi clip quay từ 18:12",
-        "subtitle": "Lệch hơn 3 tiếng so với giờ quay gốc 18:12 tại 28 Duy Tân",
+        "label": "Zola Vợ 21:25: Gửi video bảo đang ngồi OT công ty",
+        "subtitle": "Khẳng định đang ngồi OT đêm một mình tại công ty tới 11h",
         "sourceAppId": "internet-messaging",
         "recordRefId": "thread_l2_wife",
         "alternateRecordRefIds": [
@@ -272,55 +259,91 @@
         "isInitialDisguise": false
       },
       {
-        "nodeId": "node_l2_tim_server",
+        "nodeId": "node_l2_photo_video",
         "type": "record_clue",
-        "label": "Tim #server-ops 18:05: Nam Dev cho nghỉ sớm",
-        "subtitle": "Thịnh đã xác nhận 'Ok ông', không có ca OT đêm",
-        "sourceAppId": "team-collaboration",
-        "recordRefId": "ch_server_ops",
+        "label": "Photos: Video văn phòng quay lúc 18:12",
+        "subtitle": "EXIF 18:12 & khung hình monitor phụ hiển thị 18:12",
+        "sourceAppId": "photos",
+        "recordRefId": "video_office_ot",
+        "clueRefId": "CLUE-PHOT-VIDEO-OFFICE",
+        "isVideo": true,
+        "videoDuration": "0:12",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_l2_browser_watch",
+        "type": "record_clue",
+        "label": "Safali: Giấu đồng hồ tưởng hàng fake 300k & Phú bà U45",
+        "subtitle": "Tìm cách nói dối vợ về đồng hồ đắt tiền mới mua",
+        "sourceAppId": "web-browser",
+        "recordRefId": "hist_l2_01",
         "alternateRecordRefIds": [
-          "tim_msg_01",
-          "tim_msg_02"
+          "hist_l2_02",
+          "tab_l2_01"
         ],
-        "clueRefId": "CLUE-TIM-01",
+        "clueRefId": "CLUE-BROW-06",
         "isInitialDisguise": false
       }
     ],
     "edges": [
       {
         "edgeId": "edge_l2_sg1_mask",
+        "sourceNodeId": "node_l2_zola_oanh",
+        "targetNodeId": "node_l2_email_contract",
+        "relationship": "bridges_identity",
+        "isSmokingGun": true,
+        "explanationRoastHint": "Số lạ 0909 888 999 giấu tin nhắn tự xóa trên Zola chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong Bên A hợp đồng HĐ-AP-2026-8386."
+      },
+      {
+        "edgeId": "edge_l2_sg1_mask_shopoo",
+        "sourceNodeId": "node_l2_zola_oanh",
+        "targetNodeId": "node_l2_shopoo_gift",
+        "relationship": "bridges_identity",
+        "isSmokingGun": true,
+        "explanationRoastHint": "Số lạ 0909 888 999 trên Zola trùng khớp hoàn toàn với người nhận 'Chị Oanh' trên đơn quà 20/10 Shopoo gửi Indochina Plaza."
+      },
+      {
+        "edgeId": "edge_l2_sg1_mask_phone",
         "sourceNodeId": "node_l2_phone_unknown",
         "targetNodeId": "node_l2_email_contract",
         "relationship": "bridges_identity",
         "isSmokingGun": true,
-        "explanationRoastHint": "Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong phần Bên A hợp đồng HĐ-AP-2026-8386."
+        "explanationRoastHint": "Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh trong hợp đồng HĐ-AP-2026-8386."
       },
       {
-        "edgeId": "edge_l2_sg2_vault",
-        "sourceNodeId": "node_l2_email_contract",
-        "targetNodeId": "node_l2_vault_secret",
+        "edgeId": "edge_l2_sg1_mask_phone_shopoo",
+        "sourceNodeId": "node_l2_phone_unknown",
+        "targetNodeId": "node_l2_shopoo_gift",
         "relationship": "bridges_identity",
         "isSmokingGun": true,
-        "explanationRoastHint": "Hợp đồng bảo trì chỉ 3.000.000đ/tháng nhưng Hũ Quỹ Ngoài Techcornbank nhận tới 32.000.000đ từ TRAN KIEU OANH kèm lời nhắn gọi 'bé cưng'."
+        "explanationRoastHint": "Số lạ 0909 888 999 trên nhật ký cuộc gọi trùng khớp với SĐT nhận đơn quà 20/10 của Chị Oanh trên Shopoo."
+      },
+      {
+        "edgeId": "edge_l2_sg2_subaccount",
+        "sourceNodeId": "node_l2_email_contract",
+        "targetNodeId": "node_l2_sub_account",
+        "relationship": "bridges_identity",
+        "isSmokingGun": true,
+        "explanationRoastHint": "Hợp đồng HĐ-AP-2026-8386 ghi nhận phí bảo trì chỉ 3.000.000đ/tháng qua STK 1903 8866 5522, nhưng Thẻ phụ đúng STK 1903 8866 5522 lại nhận tới 42.000.000đ từ TRAN KIEU OANH. Hợp đồng chỉ là bình phong!"
       },
       {
         "edgeId": "edge_l2_sg3_gift",
         "sourceNodeId": "node_l2_photo_watch",
-        "targetNodeId": "node_l2_browser_watch",
+        "targetNodeId": "node_l2_zola_oanh",
         "relationship": "contradicts_alibi",
         "isSmokingGun": true,
-        "explanationRoastHint": "Album Ẩn (PIN 3010) giấu ảnh chụp mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ tại tiệm, còn Safali lộ ý định lừa vợ là hàng fake 300k."
+        "explanationRoastHint": "Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn tin nhắn Zola 22:55 của bà Oanh dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi!"
       },
       {
         "edgeId": "edge_l2_sg4_alibi",
-        "sourceNodeId": "node_l2_photo_video",
+        "sourceNodeId": "node_l2_zola_wife_video",
         "targetNodeId": "node_l2_grap_trip",
         "relationship": "contradicts_alibi",
         "isSmokingGun": true,
-        "explanationRoastHint": "Video văn phòng quay sẵn lúc 18:12 (màn hình chờ 18:12), còn bản đồ Grap Cầu Giấy chứng minh 19:00 chồng đi từ 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy và 22:55 mới về tới nhà lúc 23:10."
+        "explanationRoastHint": "Zola 21:25 gửi video khẳng định đang ngồi OT ở công ty, nhưng bản đồ Grap chứng minh 19:00 chồng đã rời 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy và 22:55 mới đi thẳng về nhà."
       },
       {
-        "edgeId": "edge_l2_zola_mask",
+        "edgeId": "edge_l2_zola_phone",
         "sourceNodeId": "node_l2_zola_oanh",
         "targetNodeId": "node_l2_phone_unknown",
         "relationship": "bridges_identity",
@@ -328,20 +351,28 @@
         "explanationRoastHint": "Chat tự xóa 24h ở tab Khác với số lạ 0909 888 999 trùng khớp lịch sử cuộc gọi Điện thoại."
       },
       {
-        "edgeId": "edge_l2_watch_vault",
+        "edgeId": "edge_l2_watch_subaccount",
         "sourceNodeId": "node_l2_photo_watch",
-        "targetNodeId": "node_l2_vault_secret",
+        "targetNodeId": "node_l2_sub_account",
         "relationship": "bridges_identity",
         "isSmokingGun": false,
-        "explanationRoastHint": "Chiếc đồng hồ 18.500.000đ trong Album Ẩn được mua ngay sau khoản tiền chu cấp từ TRAN KIEU OANH trong Hũ Quỹ Techcornbank."
+        "explanationRoastHint": "Chiếc đồng hồ 18.500.000đ trong Album Ẩn khớp đúng giao dịch quẹt Thẻ phụ -18.500.000đ tại Đồng hồ Hải Triều lúc 16:25."
       },
       {
-        "edgeId": "edge_l2_shopoo_mask",
+        "edgeId": "edge_l2_watch_browser",
+        "sourceNodeId": "node_l2_photo_watch",
+        "targetNodeId": "node_l2_browser_watch",
+        "relationship": "contradicts_alibi",
+        "isSmokingGun": false,
+        "explanationRoastHint": "Safali lộ lịch sử tìm cách nói dối đồng hồ Thụy Sĩ thành hàng fake 300k."
+      },
+      {
+        "edgeId": "edge_l2_shopoo_email",
         "sourceNodeId": "node_l2_shopoo_gift",
         "targetNodeId": "node_l2_email_contract",
         "relationship": "bridges_identity",
         "isSmokingGun": false,
-        "explanationRoastHint": "Đơn quà 20/10 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 của bà Oanh."
+        "explanationRoastHint": "Đơn quà 20/10 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 và địa chỉ của bà Oanh trong hợp đồng."
       },
       {
         "edgeId": "edge_l2_video_time",
@@ -352,27 +383,36 @@
         "explanationRoastHint": "Bị vợ ép quay video lúc 21:25 nhưng gửi lại clip gốc quay từ 18:12, lệch hơn 3 tiếng."
       },
       {
-        "edgeId": "edge_l2_tim_alibi",
-        "sourceNodeId": "node_l2_tim_server",
-        "targetNodeId": "node_l2_zola_wife_video",
+        "edgeId": "edge_l2_grap_photo_video",
+        "sourceNodeId": "node_l2_photo_video",
+        "targetNodeId": "node_l2_grap_trip",
         "relationship": "contradicts_alibi",
         "isSmokingGun": false,
-        "explanationRoastHint": "Nam Dev cho cả team nghỉ từ 18:05 trên Tim, bác bỏ lời khai OT đêm."
-      },
-      {
-        "edgeId": "edge_l2_grap_zola",
-        "sourceNodeId": "node_l2_grap_trip",
-        "targetNodeId": "node_l2_zola_wife_video",
-        "relationship": "contradicts_alibi",
-        "isSmokingGun": false,
-        "explanationRoastHint": "Chuyến GrapCar 19:00 rời 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy mừng sinh nhật bà Oanh."
+        "explanationRoastHint": "Video gốc quay lúc 18:12 tại văn phòng trước khi bắt Grap lúc 19:00 sang Indochina Plaza."
       }
     ],
     "requiredSmokingGunEdgeIds": [
       "edge_l2_sg1_mask",
-      "edge_l2_sg2_vault",
+      "edge_l2_sg2_subaccount",
       "edge_l2_sg3_gift",
       "edge_l2_sg4_alibi"
+    ],
+    "requiredSmokingGunEdgeGroups": [
+      [
+        "edge_l2_sg1_mask",
+        "edge_l2_sg1_mask_shopoo",
+        "edge_l2_sg1_mask_phone",
+        "edge_l2_sg1_mask_phone_shopoo"
+      ],
+      [
+        "edge_l2_sg2_subaccount"
+      ],
+      [
+        "edge_l2_sg3_gift"
+      ],
+      [
+        "edge_l2_sg4_alibi"
+      ]
     ]
   }
 }

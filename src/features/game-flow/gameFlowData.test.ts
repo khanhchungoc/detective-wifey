@@ -41,7 +41,7 @@ describe('buildLevelCards', () => {
     expect(card03?.lockHint).toBeUndefined();
     expect(cards.find((c) => c.caseId === 'case_01')?.comingSoon).toBeFalsy();
     expect(cards.find((c) => c.caseId === 'case_02')?.comingSoon).toBeFalsy();
-    expect(cards.find((c) => c.caseId === 'case_02')?.activeAppCount).toBe(11);
+    expect(cards.find((c) => c.caseId === 'case_02')?.activeAppCount).toBe(10);
   });
 
   it('lists only case_03 as coming soon and ships bundled data for case_02', () => {

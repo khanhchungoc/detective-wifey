@@ -55,12 +55,21 @@ export function getRowColumnPositions(count: number, clusterCenterX: number): nu
  * Computes an estimated card height to prevent row overlap.
  */
 export function getEstimatedCardHeight(node: CaseGraphNode): number {
-  const photoExtra = node.imageSrc ? 104 : 0;
   const msgCount = node.messages?.length ?? 0;
-  if (msgCount > 0) {
-    return Math.max(100, 75 + Math.min(msgCount, 4) * 25) + photoExtra;
+  const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || msgCount === 0);
+  if (isPureMediaCard) {
+    const headerHeight = node.conversationId ? 34 : 0;
+    const metaHeight = node.subtitle || node.eventDate || node.eventTime ? 44 : 8;
+    const captionExtra = msgCount > 0 ? Math.min(msgCount, 2) * 32 : 0;
+    // Polaroid media frame uses a compact 4:3 crop (~122px tall inside CARD_WIDTH = 176px).
+    return 20 + headerHeight + 122 + metaHeight + captionExtra;
   }
-  return (node.subtitle ? 120 : 80) + photoExtra;
+  if (msgCount > 0) {
+    const mediaCount = node.messages!.filter(m => Boolean(m.imageSrc)).length;
+    const inlineMediaExtra = (mediaCount > 0 ? Math.min(mediaCount, 3) : (node.imageSrc ? 1 : 0)) * 56;
+    return Math.max(100, 75 + Math.min(msgCount, 4) * 28) + inlineMediaExtra;
+  }
+  return node.subtitle ? 120 : 80;
 }
 
 /**

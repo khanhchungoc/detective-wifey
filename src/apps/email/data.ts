@@ -9,6 +9,8 @@ export interface EmailContractParty {
   idNumber?: string;
   phone?: string;
   address?: string;
+  bankAccount?: string;
+  bankName?: string;
 }
 
 export interface EmailContractDocument {
@@ -51,6 +53,8 @@ function readParty(value: unknown): EmailContractParty | undefined {
     idNumber: text(raw.idNumber) || undefined,
     phone: text(raw.phone) || undefined,
     address: text(raw.address) || undefined,
+    bankAccount: text(raw.bankAccount) || undefined,
+    bankName: text(raw.bankName) || undefined,
   };
 }
 

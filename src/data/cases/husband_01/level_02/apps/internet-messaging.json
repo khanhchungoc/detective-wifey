@@ -20,7 +20,7 @@
           "videoAsset": "office-server-clip",
           "videoThumb": "office-thumb",
           "videoDuration": "0:12",
-          "text": "Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty với Nam Dev tới 11h đây này. Em cứ ăn cháo rồi nghỉ sớm đi nhé, mai anh mua yến sào bù ❤️",
+          "text": "Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty tới 11h đây này. Em cứ ăn cháo rồi nghỉ sớm đi nhé, mai anh mua yến sào bù ❤️",
           "time": "30/10 21:25",
           "isRead": true,
           "clueRefId": "CLUE-ZOLA-13"
@@ -192,7 +192,7 @@
         {
           "id": "msg_l2_oanh_01",
           "sender": "them",
-          "text": "Chị gửi thêm vào chỗ cũ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ.",
+          "text": "Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ.",
           "time": "30/10 15:45",
           "isRead": true,
           "clueRefId": "CLUE-ZOLA-12"
@@ -216,7 +216,7 @@
         {
           "id": "msg_l2_oanh_04",
           "sender": "them",
-          "text": "Em về tới nơi chưa? Nhớ cất kỹ món chiều nay không lại rắc rối.",
+          "text": "Em về tới nơi chưa? Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé, kẻo vợ em lại nghi.",
           "time": "30/10 22:55",
           "isRead": false,
           "clueRefId": "CLUE-ZOLA-12"

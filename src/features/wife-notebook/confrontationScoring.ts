@@ -44,7 +44,10 @@ export function isBeatChoiceSatisfied({
     }
   }
 
-  return choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId));
+  if (choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId))) {
+    return true;
+  }
+  return Boolean(choice.alternativeEdgeIds?.some(altId => verifiedEdgeIds.has(altId)));
 }
 
 function resolveConvictionChance(successRate: number): ConvictionChance {
@@ -205,9 +208,21 @@ function collectVerifiedSmokingGunEdgeIds(
 }
 
 function resolveRequiredSmokingGunEdgeIds(knowledgeGraph?: CaseKnowledgeGraph): string[] {
-  return knowledgeGraph?.requiredSmokingGunEdgeIds?.length
+  const grouped = knowledgeGraph?.requiredSmokingGunEdgeGroups?.flat() ?? [];
+  const base = knowledgeGraph?.requiredSmokingGunEdgeIds?.length
     ? knowledgeGraph.requiredSmokingGunEdgeIds
     : [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  return Array.from(new Set([...base, ...grouped]));
+}
+
+function resolveRequiredSmokingGunEdgeGroups(knowledgeGraph?: CaseKnowledgeGraph): string[][] {
+  if (knowledgeGraph?.requiredSmokingGunEdgeGroups?.length) {
+    return knowledgeGraph.requiredSmokingGunEdgeGroups.filter(group => group.length > 0);
+  }
+  const base = knowledgeGraph?.requiredSmokingGunEdgeIds?.length
+    ? knowledgeGraph.requiredSmokingGunEdgeIds
+    : [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  return base.map(edgeId => [edgeId]);
 }
 
 /**
@@ -232,13 +247,15 @@ export function getKeyConnectionProgress(
   activeEdges: readonly CaseGraphEdge[],
   knowledgeGraph?: CaseKnowledgeGraph,
 ): { verifiedCount: number; requiredCount: number } {
-  const requiredKeys = new Set(resolveRequiredSmokingGunEdgeIds(knowledgeGraph));
+  const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
   const verifiedKeys = new Set(getVerifiedKeyEdgeIds(activeEdges, knowledgeGraph));
-  const verifiedCount = [...requiredKeys].filter(key => verifiedKeys.has(key)).length;
+  const verifiedCount = requiredGroups.filter(group =>
+    group.some(edgeId => verifiedKeys.has(edgeId)),
+  ).length;
 
   return {
     verifiedCount,
-    requiredCount: requiredKeys.size,
+    requiredCount: requiredGroups.length,
   };
 }
 
@@ -316,7 +333,7 @@ export function calculateConfrontationPreflight({
       n.type === 'alias' && n.unmasksToSuspectId?.includes(culpritId))?.label;
   }
 
-  const requiredEdgeIds = knowledgeGraph?.requiredSmokingGunEdgeIds ?? [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  const requiredEdgeIds = resolveRequiredSmokingGunEdgeIds(knowledgeGraph);
 
   // 1. Identify canonical active edges & placed evidence reachable from this suspect
   const canonicalActiveEdges = activeEdges.filter(edge => edge.isCanonical ?? Boolean(
@@ -465,13 +482,15 @@ export function calculateConfrontationPreflight({
   } else {
     // Correct culprit (non-scripted fallback): Clue count is based strictly on actual clues found
     const verifiedSmokingGunKeys = new Set(collectVerifiedSmokingGunEdgeIds(canonicalActiveEdges, requiredEdgeIds));
-    const distinctSmokingGunCount = verifiedSmokingGunKeys.size;
-    const requiredKeys = new Set(requiredEdgeIds);
+    const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
+    const distinctSmokingGunCount = requiredGroups.filter(group =>
+      group.some(reqKey => verifiedSmokingGunKeys.has(reqKey)),
+    ).length;
 
     // US-016 AC 6: 100% of required smoking-gun chain (or >= 3 distinct verified links) yields watertight 3-star victory
-    const isCompleteSmokingGunChain = requiredKeys.size > 0
-      ? [...requiredKeys].every(reqKey => verifiedSmokingGunKeys.has(reqKey))
-      : distinctSmokingGunCount >= 3;
+    const isCompleteSmokingGunChain = requiredGroups.length > 0
+      ? distinctSmokingGunCount === requiredGroups.length
+      : verifiedSmokingGunKeys.size >= 3;
 
     const smokingGunClueFloor = isCompleteSmokingGunChain
       ? 10
@@ -558,13 +577,17 @@ export function evaluateConfrontation({
   const groundTruth = caseConfig.groundTruth;
   const culpritId = groundTruth.culpritSuspectId;
 
-  // 1. Identify canonical required smoking-gun edge IDs
-  const requiredEdgeIds = knowledgeGraph?.requiredSmokingGunEdgeIds ?? [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
-  const requiredCount = requiredEdgeIds.length;
+  // 1. Identify canonical required smoking-gun edge IDs & groups
+  const requiredEdgeIds = resolveRequiredSmokingGunEdgeIds(knowledgeGraph);
+  const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
+  const requiredCount = requiredGroups.length;
 
   // 2. Identify verified smoking-gun edges in the player's active corkboard
   const verifiedSmokingGunEdgeIds = collectVerifiedSmokingGunEdgeIds(activeEdges, requiredEdgeIds);
-  const verifiedCount = verifiedSmokingGunEdgeIds.length;
+  const verifiedSet = new Set(verifiedSmokingGunEdgeIds);
+  const verifiedCount = requiredGroups.filter(group =>
+    group.some(edgeId => verifiedSet.has(edgeId)),
+  ).length;
 
   // 3. Preflight & RNG Calculation
   const preflight = calculateConfrontationPreflight({

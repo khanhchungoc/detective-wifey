@@ -1,8 +1,8 @@
 import React from 'react';
-import { IoTrashOutline } from 'react-icons/io5';
-import { formatEventDateTime } from '../../../shared/contracts/evidence';
-import type { PinnedMessageEntry } from '../../../shared/contracts/evidence';
+import { IoExpandOutline, IoImageOutline, IoTrashOutline, IoVideocamOutline } from 'react-icons/io5';
+import { formatEventDateTime, pickEvidenceMedia, type EvidenceMediaFields, type PinnedMessageEntry } from '../../../shared/contracts/evidence';
 import { EvidenceSnippet } from '../../../shared/ui/EvidenceSnippet';
+import { EvidenceMediaFrame } from './EvidenceMediaFrame';
 
 export type ClueDirection = 'incoming' | 'outgoing';
 
@@ -12,6 +12,7 @@ export interface TimelineEntryItem {
   direction: ClueDirection;
   content: string;
   fieldIconsEnabled?: boolean;
+  media?: EvidenceMediaFields;
 }
 
 /**
@@ -87,6 +88,7 @@ export function parsePinnedMessageToTimelineEntry(
     text: msg.text,
     direction: msg.direction,
   }, sourceAppId);
+  const media = msg.imageSrc ? pickEvidenceMedia(msg) : undefined;
 
   return {
     id: msg.recordId,
@@ -94,6 +96,7 @@ export function parsePinnedMessageToTimelineEntry(
     direction,
     content: msg.text,
     fieldIconsEnabled: sourceAppId === 'ecommerce',
+    ...(media ? { media } : {}),
   };
 }
 
@@ -105,15 +108,29 @@ export function parseNodeToTimelineEntries(
     messages?: PinnedMessageEntry[];
     subtitle?: string;
     label?: string;
+    recordRefId?: string;
     eventDate?: string;
     eventTime?: string;
     rawTimestamp?: string | number;
     sourceAppId?: string;
     direction?: 'inflow' | 'outflow' | 'incoming' | 'outgoing';
-  },
+  } & EvidenceMediaFields,
 ): TimelineEntryItem[] {
   if (node.messages && node.messages.length > 0) {
-    return node.messages.map(m => parsePinnedMessageToTimelineEntry(m, node.sourceAppId));
+    const hasMessageMedia = node.messages.some(m => Boolean(m.imageSrc));
+    const fallbackMatchIndex = !hasMessageMedia && node.imageSrc
+      ? Math.max(0, node.messages.findIndex(m => m.recordId === node.recordRefId))
+      : -1;
+    return node.messages.map((m, index) => {
+      const entry = parsePinnedMessageToTimelineEntry(m, node.sourceAppId);
+      if (!hasMessageMedia && node.imageSrc && index === fallbackMatchIndex) {
+        return {
+          ...entry,
+          media: pickEvidenceMedia(node),
+        };
+      }
+      return entry;
+    });
   }
 
   if (node.subtitle) {
@@ -178,6 +195,7 @@ interface ClueTimelineRailProps {
   onInspectEntry?: (entryId: string) => void;
   highlightedEntryId?: string | null;
   relaxed?: boolean;
+  hideEntryMedia?: boolean;
   className?: string;
 }
 
@@ -201,6 +219,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   onInspectEntry,
   highlightedEntryId = null,
   relaxed = false,
+  hideEntryMedia = false,
   className = '',
 }) => {
   if (!entries || entries.length === 0) return null;
@@ -255,18 +274,92 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
               </div>
             )}
 
+            {/* Inline Media Preview (compact 4:3 thumbnail on board, full playable/uncropped media in relaxed modal) */}
+            {!hideEntryMedia && entry.media?.imageSrc && (
+              relaxed ? (
+                <div className="my-2 overflow-hidden rounded-[4px] border border-[#c2b7a3] bg-[#0B1017] p-1">
+                  <EvidenceMediaFrame
+                    {...entry.media}
+                    label={entry.content || 'Chứng cứ hình ảnh'}
+                    clipIdPrefix={`relaxed-${entry.id}`}
+                    fit="contain"
+                    interactiveVideo
+                    className="rounded-[2px]"
+                  />
+                </div>
+              ) : (() => {
+                const mediaThumbContent = (
+                  <>
+                    <div className="relative h-9 w-12 shrink-0 overflow-hidden rounded-[2px] bg-[#1C1C1E]">
+                      <EvidenceMediaFrame
+                        {...entry.media}
+                        label={entry.content || 'Tệp đính kèm'}
+                        clipIdPrefix={`inline-${entry.id}`}
+                        fit="cover"
+                        compactBadge
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="flex items-center gap-1 font-sans text-[10px] font-semibold text-slate-800">
+                        {entry.media.isVideo ? (
+                          <>
+                            <IoVideocamOutline className="h-3 w-3 shrink-0 text-[#b91c1c]" aria-hidden="true" />
+                            <span className="truncate tabular-nums">
+                              {entry.media.videoDuration || 'Video'}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <IoImageOutline className="h-3 w-3 shrink-0 text-slate-600" aria-hidden="true" />
+                            <span className="truncate">Ảnh</span>
+                          </>
+                        )}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-0.5 font-sans text-[10px] font-medium text-[#b91c1c]">
+                        <IoExpandOutline className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">Xem</span>
+                      </div>
+                    </div>
+                  </>
+                );
+                return onInspectEntry ? (
+                  <button
+                    type="button"
+                    data-inline-media={entry.id}
+                    aria-label={entry.media.isVideo ? `Xem video: ${entry.media.videoDuration || 'Video'}` : 'Xem ảnh đính kèm'}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onInspectEntry(entry.id);
+                    }}
+                    className="mt-1 mb-1 flex w-full items-center gap-1.5 rounded-[3px] border border-[#c9bfa9] bg-[#e6dfd0]/85 p-1 text-left transition-colors hover:border-[#b91c1c]/60 hover:bg-[#dfd5c1] active:scale-[0.98] cursor-pointer"
+                  >
+                    {mediaThumbContent}
+                  </button>
+                ) : (
+                  <div
+                    data-inline-media={entry.id}
+                    className="mt-1 mb-1 flex w-full items-center gap-1.5 rounded-[3px] border border-[#c9bfa9] bg-[#e6dfd0]/85 p-1 text-left"
+                  >
+                    {mediaThumbContent}
+                  </div>
+                );
+              })()
+            )}
+
             {/* Tier 2: Narrative Content Text */}
-            <p
-              className={`${relaxed ? 'text-[13px] leading-relaxed' : 'text-note-body'} text-slate-800 break-words whitespace-pre-line ${
-                shouldTruncate && !entry.fieldIconsEnabled ? 'line-clamp-3' : ''
-              }`}
-            >
-              <EvidenceSnippet
-                text={entry.content}
-                fieldIconsEnabled={entry.fieldIconsEnabled}
-                maxLines={shouldTruncate ? LONG_ENTRY_MAX_LINES : undefined}
-              />
-            </p>
+            {entry.content.trim() && (
+              <p
+                className={`${relaxed ? 'text-[13px] leading-relaxed' : 'text-note-body'} text-slate-800 break-words whitespace-pre-line ${
+                  shouldTruncate && !entry.fieldIconsEnabled ? 'line-clamp-3' : ''
+                }`}
+              >
+                <EvidenceSnippet
+                  text={entry.content}
+                  fieldIconsEnabled={entry.fieldIconsEnabled}
+                  maxLines={shouldTruncate ? LONG_ENTRY_MAX_LINES : undefined}
+                />
+              </p>
+            )}
 
             {shouldTruncate && onInspectEntry && (
               <button

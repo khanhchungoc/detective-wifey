@@ -46,6 +46,13 @@ const ContractPartyBlock: React.FC<{ party: EmailContractParty }> = ({ party }) 
         <span className="font-semibold text-slate-900">Địa chỉ cư trú:</span> {party.address}
       </p>
     )}
+    {party.bankAccount && (
+      <p className="text-ios-caption-1 text-slate-800">
+        <span className="font-semibold text-slate-900">Số tài khoản:</span>{' '}
+        <span className="font-semibold tabular-nums text-slate-950">{party.bankAccount}</span>
+        {party.bankName ? ` (${party.bankName})` : ''}
+      </p>
+    )}
   </div>
 );
 

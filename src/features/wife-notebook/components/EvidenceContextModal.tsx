@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { IoCloseOutline, IoNavigateOutline } from 'react-icons/io5';
+import { IoCloseOutline, IoLocationOutline, IoNavigateOutline, IoTimeOutline } from 'react-icons/io5';
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
 import { useDialogFocus } from '../../../shared/ui/useDialogFocus';
 import type { PlacedNode } from '../types';
 import { ClueTimelineRail, parseNodeToTimelineEntries } from './ClueTimelineRail';
+import { EvidenceMediaFrame, extractPhotoMeta } from './EvidenceMediaFrame';
 
 export interface EvidenceContextModalProps {
   node: PlacedNode;
@@ -43,7 +44,13 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
 
   const sourceApp = node.sourceAppId ? getSourceApp?.(node.sourceAppId) : undefined;
   const avatarName = getProfileName(node);
-  const timelineEntries = parseNodeToTimelineEntries(node);
+  const hasMessages = Boolean(node.messages && node.messages.length > 0);
+  const timelineEntries = node.imageSrc && !hasMessages
+    ? []
+    : parseNodeToTimelineEntries(node);
+  const showTopMedia = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
+  const photoMeta = showTopMedia ? extractPhotoMeta(node) : null;
+  const rawSubtitle = (node.subtitle || '').trim();
   const displayTitle = node.type === 'alias' && isUnmasked ? `[BÓC TRẦN] ${node.label}` : node.label;
 
   useEffect(() => {
@@ -147,18 +154,60 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
           ref={bodyRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 select-text"
         >
+          {showTopMedia && (
+            <div data-modal-media={node.nodeId} className={timelineEntries.length > 0 ? 'mb-3 space-y-2.5' : 'space-y-3'}>
+              <div className="overflow-hidden rounded-[4px] border border-[#c2b7a3] bg-[#0B1017] p-1.5">
+                <EvidenceMediaFrame
+                  imageSrc={node.imageSrc}
+                  imagePosition={node.imagePosition}
+                  imageAspect={node.imageAspect}
+                  isVideo={node.isVideo}
+                  videoDuration={node.videoDuration}
+                  videoUrl={node.videoUrl}
+                  label={displayTitle}
+                  clipIdPrefix={`modal-${node.nodeId}`}
+                  fit="contain"
+                  interactiveVideo
+                  className="rounded-[2px]"
+                />
+              </div>
+              {photoMeta && (
+                <div className="space-y-1 font-handwriting text-[13px] text-slate-700 leading-snug">
+                  {photoMeta.dateTimeText && (
+                    <div className="flex items-start gap-1.5">
+                      <IoTimeOutline className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />
+                      <span className="min-w-0 break-words">{photoMeta.dateTimeText}</span>
+                    </div>
+                  )}
+                  {photoMeta.locationText && (
+                    <div className="flex items-start gap-1.5">
+                      <IoLocationOutline className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#DC2626]" aria-hidden="true" />
+                      <span className="min-w-0 break-words">{photoMeta.locationText}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+              {rawSubtitle && !photoMeta?.locationText && rawSubtitle !== photoMeta?.dateTimeText && (
+                <p className="font-handwriting text-[13px] leading-relaxed text-slate-800 whitespace-pre-line break-words">
+                  {rawSubtitle}
+                </p>
+              )}
+            </div>
+          )}
+
           {timelineEntries.length > 0 ? (
             <ClueTimelineRail
               entries={timelineEntries}
               highlightedEntryId={highlightedEntryId}
               relaxed
+              hideEntryMedia={showTopMedia}
               className="font-handwriting"
             />
-          ) : (
+          ) : !showTopMedia ? (
             <p className="font-handwriting text-sm text-slate-600">
               Không có nội dung chi tiết bổ sung.
             </p>
-          )}
+          ) : null}
         </div>
 
         {/* Footer Actions */}

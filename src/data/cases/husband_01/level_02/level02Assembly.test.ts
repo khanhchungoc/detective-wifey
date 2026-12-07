@@ -7,21 +7,21 @@ import {
   advanceScriptedConfrontation,
   createScriptedConfrontation,
   getKeyConnectionProgress,
+  getSuspectsOnBoard,
   getVerifiedKeyEdgeIds,
 } from '../../../../features/wife-notebook/confrontationEngine';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from '../../../../features/wife-notebook/corkboardState';
-import { createEdgeBetweenNodes } from '../../../../features/wife-notebook/graphEngine';
+import { createEdgeBetweenNodes, evaluateUnmaskedSuspects } from '../../../../features/wife-notebook/graphEngine';
 import { CorkboardCanvas } from '../../../../features/wife-notebook/components/CorkboardCanvas';
 import type { TaggedEvidenceItem } from '../../../../features/wife-notebook/types';
 import { readPhotosData } from '../../../../apps/photos/data';
 import { readAppData as readRideHailingData } from '../../../../apps/ride-hailing/data';
-import { readAppData as readTimData } from '../../../../apps/team-collaboration/data';
 import { readAppData as readEmailData } from '../../../../apps/email/data';
 import { readMessagingData } from '../../../../apps/internet-messaging/data';
-import { readBankingData, bankingVaultChallenge } from '../../../../apps/banking/bankingData';
+import { readBankingData, bankingSubAccountChallenge, bankingVaultChallenge } from '../../../../apps/banking/bankingData';
 
 describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
-  it('loads and validates cleanly with 4 strikes, shared PIN (3010) on Photos Hidden Album & Zola Hidden Chat, and 11/12 active apps', () => {
+  it('loads and validates cleanly with 4 strikes, shared PIN (3010) on Photos, Zola & Banking sub-account, and 10/12 active apps', () => {
     const case02 = loadCase('case_02');
     expect(validateCaseConfig(case02).isValid).toBe(true);
     expect(case02.levelNumber).toBe(2);
@@ -30,14 +30,14 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(case02.deviceMetadata.narrativeTime).toBe('23:10');
     expect(case02.groundTruth.verdict).toBe('sugar_relationship');
     expect(case02.groundTruth.wifeTitle).toBe('Khắc tinh Sugar Baby');
-    expect(case02.grayedOutAppIds).toEqual(['professional-network']);
+    expect(case02.grayedOutAppIds).toEqual(['professional-network', 'team-collaboration']);
 
-    // Suspect 01 starts as an unsaved raw phone number until unmasked via GeeMail contract
+    // Suspect 01 starts as an unsaved raw phone number until unmasked via GeeMail contract or Shopoo
     const suspect01 = case02.suspectPool.find((s) => s.suspectId === 'suspect_01');
     expect(suspect01?.displayName).toBe('Số lạ 0909 888 999');
 
-    // Shared PIN (3010) guards Photos Hidden Album & Zola Hidden Chat, not the outer lockscreen
-    expect(case02.lockChallenges).toHaveLength(2);
+    // Shared PIN (3010) guards Photos Hidden Album, Zola Hidden Chat, and Techcornbank Thẻ phụ
+    expect(case02.lockChallenges).toHaveLength(3);
     expect(case02.lockChallenges[0]).toMatchObject({
       challengeId: 'lock_photos',
       targetType: 'album',
@@ -52,12 +52,20 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       lockType: 'numeric_pin',
       expectedAnswer: '3010',
     });
+    expect(case02.lockChallenges[2]).toMatchObject({
+      challengeId: 'lock_banking_sub',
+      targetType: 'account',
+      targetId: 'sub_account_02',
+      lockType: 'numeric_pin',
+      expectedAnswer: '3010',
+    });
+
     const lockscreen = buildLockscreenConfig(case02);
     expect(lockscreen.passcode).toBeUndefined();
     expect(lockscreen.narrativeDate).toBe('Th 6, 30 thg 10');
   });
 
-  it('keeps 0909 888 999 unsaved in Phone & Zola contacts and hides chat in Zola otherThreads', () => {
+  it('keeps 0909 888 999 unsaved in Phone & Zola contacts and hides watch-price & sub-account messages in Zola otherThreads', () => {
     const case02 = loadCase('case_02');
     const phoneData = case02.appsData.phone as {
       calls: Array<{ callId: string; contactName?: string; phoneNumber?: string }>;
@@ -75,12 +83,18 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(otherOanh?.lockChallengeId).toBe('lock_zola_chat');
     expect(otherOanh?.systemBanner).toContain('24 giờ');
 
+    const msg01 = otherOanh?.messages.find((m) => m.id === 'msg_l2_oanh_01');
+    const msg04 = otherOanh?.messages.find((m) => m.id === 'msg_l2_oanh_04');
+    expect(msg01?.text).toContain('tài khoản phụ');
+    expect(msg04?.time).toBe('30/10 22:55');
+    expect(msg04?.text).toContain('đừng để lộ giá chiếc đồng hồ');
+
     // No Hai Trieu watch SMS leak in Messages
     const smsData = case02.appsData.messages as { threads: Array<{ threadId: string }> };
     expect(smsData.threads.some((t) => t.threadId === 'thread_l2_sms_watch')).toBe(false);
   });
 
-  it('includes the official Vietnamese administrative contract in GeeMail and luxury watch photo in Hidden Album', () => {
+  it('matches GeeMail contract receiving STK 1903 8866 5522 with PIN-locked Techcornbank Thẻ phụ and replaces Hũ Quỹ Ngoài', () => {
     const case02 = loadCase('case_02');
     const emailData = readEmailData(case02.appsData.email);
     const contractMail = emailData.emails.find((m) => m.id === 'email_l2_01');
@@ -91,6 +105,33 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(contractMail?.attachmentDocument?.partyA.dob).toBe('30/10/1983');
     expect(contractMail?.attachmentDocument?.partyA.phone).toBe('0909 888 999');
     expect(contractMail?.attachmentDocument?.partyA.address).toContain('Indochina Plaza');
+    expect(contractMail?.attachmentDocument?.partyB?.bankAccount).toBe('1903 8866 5522');
+    expect(contractMail?.attachmentDocument?.partyB?.bankName).toContain('Techcornbank');
+    expect(contractMail?.attachmentDocument?.contractValue).toContain('3.000.000đ/tháng');
+    expect(contractMail?.attachmentDocument?.paymentTerms).toContain('1903 8866 5522');
+
+    const banking = readBankingData(case02.appsData.banking)!;
+    expect(banking.vaults.find((v) => v.id === 'vault_secret_02')).toBeUndefined();
+    const babyVault = banking.vaults.find((v) => v.id === 'vault_l2_baby');
+    expect(babyVault).toBeDefined();
+    expect(babyVault?.currentAmount).toBe('5.000.000 đ');
+    expect(babyVault?.lockChallengeId).toBeUndefined();
+    expect(bankingVaultChallenge(case02, babyVault!)).toBeUndefined();
+
+    const subAccount = banking.subAccounts.find((sub) => sub.id === 'sub_account_02');
+    expect(subAccount).toBeDefined();
+    expect(subAccount?.accountNumber).toBe(contractMail?.attachmentDocument?.partyB?.bankAccount);
+    expect(subAccount?.maskedAccountNumber).toBe('1903****5522');
+    expect(subAccount?.balance).toBe('16.700.000 đ');
+    expect(subAccount?.lockChallengeId).toBe('lock_banking_sub');
+    expect(subAccount?.clueRefId).toBe('CLUE-BANK-08');
+    expect(subAccount?.transactions).toHaveLength(5);
+    expect(subAccount?.transactions.filter((tx) => tx.clueRefId === 'CLUE-BANK-08')).toHaveLength(4);
+    expect(bankingSubAccountChallenge(case02, subAccount!)).toMatchObject({
+      challengeId: 'lock_banking_sub',
+      targetType: 'account',
+      targetId: 'sub_account_02',
+    });
 
     const photosState = readPhotosData(case02.appsData.photos);
     expect(photosState.hiddenAlbumLocked).toBe(true);
@@ -102,27 +143,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(watchPhoto?.title).toContain('18.500.000đ');
   });
 
-  it('exposes the 18:12 original video vs 21:25 Zola forced video contradiction', () => {
-    const case02 = loadCase('case_02');
-    const photosState = readPhotosData(case02.appsData.photos);
-    const officeVideo = photosState.photos.find((p) => p.id === 'video_office_ot');
-    expect(officeVideo).toBeDefined();
-    expect(officeVideo?.isVideo).toBe(true);
-    expect(officeVideo?.timestamp).toContain('18:12');
-    expect(officeVideo?.videoUrl).toBeTruthy();
-    expect(officeVideo?.frames?.some((f) => f.atSec === 8 && f.caption?.includes('18:12'))).toBe(true);
-
-    const zolaData = readMessagingData(case02.appsData['internet-messaging']);
-    const wifeThread = zolaData.threads?.find((t) => t.threadId === 'thread_l2_wife');
-    expect(wifeThread?.messages[0]?.text).toContain('quay cho em cái video');
-    const videoMsg = wifeThread?.messages.find((m) => m.id === 'msg_l2_wife_video');
-    expect(videoMsg).toBeDefined();
-    expect(videoMsg?.type).toBe('video');
-    expect(videoMsg?.videoAsset).toBe('office-server-clip');
-    expect(videoMsg?.time).toContain('21:25');
-  });
-
-  it('resolves Grap map routes to Indochina Plaza · 241 Xuân Thủy (19:00 & 22:55) and Tim #server-ops 18:05', () => {
+  it('exposes the 21:25 Zola OT video and Grap map routes to Indochina Plaza (19:00 & 22:55) without requiring Tim', () => {
     const case02 = loadCase('case_02');
     const grapData = readRideHailingData(case02.appsData['ride-hailing']);
     const outbound = grapData.trips.find((t) => t.id === 'trip_l2_01');
@@ -141,78 +162,61 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(inbound?.route.stops.find((s) => s.kind === 'dropoff')?.nodeId).toBe('an_binh');
     expect(inbound?.route.primaryLeg.points.length).toBeGreaterThanOrEqual(2);
 
-    const timData = readTimData(case02.appsData['team-collaboration']);
-    const serverOps = timData.channels.find((c) => c.id === 'ch_server_ops');
-    expect(serverOps?.messages.some((m) => m.sender === 'Nam Dev' && m.time.includes('18:05'))).toBe(true);
-    expect(serverOps?.messages.some((m) => m.text.includes('Ok ông'))).toBe(true);
+    const zolaData = readMessagingData(case02.appsData['internet-messaging']);
+    const wifeThread = zolaData.threads?.find((t) => t.threadId === 'thread_l2_wife');
+    const videoMsg = wifeThread?.messages.find((m) => m.id === 'msg_l2_wife_video');
+    expect(videoMsg).toBeDefined();
+    expect(videoMsg?.type).toBe('video');
+    expect(videoMsg?.videoAsset).toBe('office-server-clip');
+    expect(videoMsg?.time).toContain('21:25');
+    expect(videoMsg?.clueRefId).toBe('CLUE-ZOLA-13');
   });
 
-  it('keeps the 32.000.000 đ Techcornbank vault unlocked and completes the 4-beat confrontation with Khắc tinh Sugar Baby', () => {
+  it('solves 4/4 key connections with the 6-card minimum path, supports OR for SG1 only, enforces strict GeeMail <-> Thẻ phụ for SG2, and avoids early spoilers', () => {
     const case02 = loadCase('case_02');
-    const banking = readBankingData(case02.appsData.banking);
-    const secretVault = banking?.vaults.find((v) => v.id === 'vault_secret_02');
-    expect(secretVault?.currentAmount).toBe('32.000.000 đ');
-    expect(secretVault?.deposits).toHaveLength(3);
-    expect(secretVault?.lockChallengeId).toBeUndefined();
-    expect(bankingVaultChallenge(case02, secretVault!)).toBeUndefined();
-
     const kg = case02.knowledgeGraph!;
+
     expect(kg.requiredSmokingGunEdgeIds).toEqual([
       'edge_l2_sg1_mask',
-      'edge_l2_sg2_vault',
+      'edge_l2_sg2_subaccount',
       'edge_l2_sg3_gift',
       'edge_l2_sg4_alibi',
     ]);
+    expect(kg.requiredSmokingGunEdgeGroups).toEqual([
+      [
+        'edge_l2_sg1_mask',
+        'edge_l2_sg1_mask_shopoo',
+        'edge_l2_sg1_mask_phone',
+        'edge_l2_sg1_mask_phone_shopoo',
+      ],
+      ['edge_l2_sg2_subaccount'],
+      ['edge_l2_sg3_gift'],
+      ['edge_l2_sg4_alibi'],
+    ]);
 
-    const allSmokingGuns = kg.edges.filter((e) => e.isSmokingGun);
-    let state = createScriptedConfrontation({
-      caseConfig: case02,
-      knowledgeGraph: kg,
-      activeEdges: allSmokingGuns,
-      accusedSuspectId: 'suspect_01',
-      currentStrikes: 4,
-    })!;
-    expect(state.phase).toBe('opening');
-
-    state = advanceScriptedConfrontation(state, 'l2_choice_001', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    state = advanceScriptedConfrontation(state, 'l2_choice_003', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    state = advanceScriptedConfrontation(state, 'l2_choice_006', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    state = advanceScriptedConfrontation(state, 'l2_choice_009', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    state = advanceScriptedConfrontation(state, 'l2_choice_011', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    expect(state.phase).toBe('ending');
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
-
-    state = advanceScriptedConfrontation(state, 'l2_choice_013', { caseConfig: case02, knowledgeGraph: kg, activeEdges: allSmokingGuns });
-    expect(state.phase).toBe('resolved');
-    expect(state.stars).toBe(3);
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
-  });
-
-  it('keeps red strings strictly matched to the 0/4..4/4 key connections counter and resolves Safali tab + Grap notification pins', () => {
-    const case02 = loadCase('case_02');
-    const kg = case02.knowledgeGraph!;
-
-    const tags: TaggedEvidenceItem[] = [
+    const minimumTags: TaggedEvidenceItem[] = [
       {
-        suspectId: 'tag_phone',
+        suspectId: 'tag_zola_oanh',
         displayName: '0909 888 999',
-        sourceApp: 'phone',
+        sourceApp: 'internet-messaging',
         timestamp: 1,
-        evidence: { caseId: 'case_02', recordId: 'call_l2_01', clueRefId: 'CLUE-PHONE-02', title: '0909 888 999', snippet: '0909 888 999' },
+        conversationId: 'thread_l2_oanh',
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
       },
       {
         suspectId: 'tag_email',
         displayName: 'Hợp đồng An Phát',
         sourceApp: 'email',
         timestamp: 2,
-        evidence: { caseId: 'case_02', recordId: 'email_l2_01', clueRefId: 'CLUE-MAIL-01', title: 'HĐ-AP-2026-8386', snippet: 'Trần Kiều Oanh 0909 888 999' },
+        evidence: { caseId: 'case_02', recordId: 'email_l2_01', clueRefId: 'CLUE-MAIL-01', title: 'HĐ-AP-2026-8386', snippet: 'STK 1903 8866 5522' },
       },
       {
-        suspectId: 'tag_vault',
-        displayName: 'Hũ Quỹ Ngoài',
+        suspectId: 'tag_sub_account',
+        displayName: 'Thẻ phụ Techcornbank',
         sourceApp: 'banking',
         timestamp: 3,
-        evidence: { caseId: 'case_02', recordId: 'vault_secret_02', clueRefId: 'CLUE-BANK-08', title: 'Hũ Quỹ Ngoài', snippet: '32.000.000 đ' },
+        evidence: { caseId: 'case_02', recordId: 'sub_account_02', clueRefId: 'CLUE-BANK-08', title: 'Thẻ phụ 1903 8866 5522', snippet: '+42.000.000đ' },
       },
       {
         suspectId: 'tag_watch',
@@ -222,107 +226,113 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         evidence: { caseId: 'case_02', recordId: 'photo_l2_watch_purchase', clueRefId: 'CLUE-PHOT-WATCH-L2', title: 'Đồng hồ 18.5tr', snippet: '18.500.000đ' },
       },
       {
-        suspectId: 'tag_browser_tab',
-        displayName: 'Safali Tab',
-        sourceApp: 'web-browser',
-        timestamp: 5,
-        evidence: { caseId: 'case_02', recordId: 'tab_l2_01', clueRefId: 'CLUE-BROW-06', title: 'Cách giấu đồng hồ', snippet: 'fake 300k' },
-      },
-      {
-        suspectId: 'tag_video',
-        displayName: 'Video văn phòng',
-        sourceApp: 'photos',
-        timestamp: 6,
-        evidence: { caseId: 'case_02', recordId: 'video_office_ot', clueRefId: 'CLUE-PHOT-VIDEO-OFFICE', title: 'Video 18:12', snippet: '18:12' },
-      },
-      {
-        suspectId: 'tag_grap_notif',
-        displayName: 'Chuyến Grap',
-        sourceApp: 'ride-hailing',
-        timestamp: 7,
-        evidence: { caseId: 'case_02', recordId: 'notif-trip_l2_01', clueRefId: 'CLUE-GRAP-04', title: 'GrapCar', snippet: 'Indochina Plaza' },
-      },
-      {
         suspectId: 'tag_zola_wife',
         displayName: 'Vợ',
         sourceApp: 'internet-messaging',
-        timestamp: 8,
+        timestamp: 5,
         conversationId: 'thread_l2_wife',
         messages: [{ recordId: 'msg_l2_wife_video', text: 'Anh đang ngồi OT đêm tới 11h đây này' }],
         evidence: { caseId: 'case_02', recordId: 'msg_l2_wife_video', conversationId: 'thread_l2_wife', clueRefId: 'CLUE-ZOLA-13', title: 'Vợ', snippet: 'OT đêm' },
       },
       {
-        suspectId: 'tag_tim',
-        displayName: 'Tim #server-ops',
-        sourceApp: 'team-collaboration',
-        timestamp: 9,
-        evidence: { caseId: 'case_02', recordId: 'tim_msg_01', clueRefId: 'CLUE-TIM-01', title: '#server-ops', snippet: 'Hôm nay không cần OT đêm' },
+        suspectId: 'tag_grap_notif',
+        displayName: 'Chuyến Grap',
+        sourceApp: 'ride-hailing',
+        timestamp: 6,
+        evidence: { caseId: 'case_02', recordId: 'notif-trip_l2_01', clueRefId: 'CLUE-GRAP-04', title: 'GrapCar', snippet: 'Indochina Plaza' },
       },
     ];
 
-    const nodes = deriveNodesFromTaggedEvidence(kg, tags);
-    const { placedNodes } = restoreCorkboardState(null, nodes);
-    expect(placedNodes.map((n) => n.nodeId)).toEqual(
-      expect.arrayContaining([
-        'node_l2_phone_unknown',
-        'node_l2_email_contract',
-        'node_l2_vault_secret',
-        'node_l2_photo_watch',
-        'node_l2_browser_watch',
-        'node_l2_photo_video',
-        'node_l2_grap_trip',
-        'node_l2_zola_wife_video',
-        'node_l2_tim_server',
-      ]),
-    );
+    const extraTags: TaggedEvidenceItem[] = [
+      ...minimumTags,
+      {
+        suspectId: 'tag_shopoo',
+        displayName: 'Đơn quà Shopoo',
+        sourceApp: 'ecommerce',
+        timestamp: 7,
+        evidence: { caseId: 'case_02', recordId: 'order_l2_01', clueRefId: 'CLUE-POSH-07', title: 'Quà 20/10 Chị Oanh', snippet: '0909 888 999' },
+      },
+      {
+        suspectId: 'tag_video',
+        displayName: 'Video văn phòng',
+        sourceApp: 'photos',
+        timestamp: 8,
+        evidence: { caseId: 'case_02', recordId: 'video_office_ot', clueRefId: 'CLUE-PHOT-VIDEO-OFFICE', title: 'Video 18:12', snippet: '18:12' },
+      },
+    ];
 
+    const minNodes = deriveNodesFromTaggedEvidence(kg, minimumTags);
+    const { placedNodes: minPlaced } = restoreCorkboardState(null, minNodes);
+    expect(minPlaced.map((n) => n.nodeId)).toEqual([
+      'node_l2_zola_oanh',
+      'node_l2_email_contract',
+      'node_l2_sub_account',
+      'node_l2_photo_watch',
+      'node_l2_zola_wife_video',
+      'node_l2_grap_trip',
+    ]);
+
+    // Pinning Thẻ phụ + contract + watch + locked Zola before SG1 must NOT unmask Trần Kiều Oanh
+    expect(evaluateUnmaskedSuspects(kg, [])).toEqual([]);
+    const suspectsBeforeSg1 = getSuspectsOnBoard({
+      placedNodes: minPlaced,
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      edges: [],
+    });
+    expect(suspectsBeforeSg1.find((s) => s.id === 'suspect_01')?.isUnmasked).toBe(false);
+    expect(suspectsBeforeSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('Số lạ 0909 888 999 (Zola · Khác)');
+
+    const allNodes = deriveNodesFromTaggedEvidence(kg, extraTags);
+    const { placedNodes } = restoreCorkboardState(null, allNodes);
     const link = (a: string, b: string) =>
       createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
 
-    // Supporting contradicts_alibi links must stay 0/4 and render yellow, never red
+    // SG2 is strict: Zola/Shopoo -> Thẻ phụ cannot form a canonical bridge
+    expect(link('node_l2_zola_oanh', 'node_l2_sub_account').isCanonical).toBe(false);
+    expect(link('node_l2_shopoo_gift', 'node_l2_sub_account').isCanonical).toBe(false);
+
+    // Supporting yellow links never count toward the 4 key slots
     const supportingEdges = [
+      link('node_l2_photo_watch', 'node_l2_sub_account'),
       link('node_l2_zola_wife_video', 'node_l2_photo_video'),
-      link('node_l2_tim_server', 'node_l2_zola_wife_video'),
-      link('node_l2_grap_trip', 'node_l2_zola_wife_video'),
-    ];
-    expect(supportingEdges.map((e) => e.edgeId)).toEqual([
-      'edge_l2_video_time',
-      'edge_l2_tim_alibi',
-      'edge_l2_grap_zola',
-    ]);
-    expect(getKeyConnectionProgress(supportingEdges, kg)).toEqual({ verifiedCount: 0, requiredCount: 4 });
-
-    const supportingHtml = renderToStaticMarkup(
-      createElement(CorkboardCanvas, {
-        placedNodes,
-        edges: supportingEdges,
-        verifiedKeyEdgeIds: getVerifiedKeyEdgeIds(supportingEdges, kg),
-        viewport: { x: 0, y: 0, zoom: 1 },
-        activePairing: { sourceNodeId: null },
-        unmaskedSuspectIds: [],
-        activeContradictions: [],
-        selectedEdgeId: null,
-        onSelectNode: () => {},
-        onMoveNode: () => {},
-        onSelectEdge: () => {},
-        onSeverEdge: () => {},
-        onNavigateToSource: () => {},
-        onCancelPairing: () => {},
-      }),
-    );
-    expect(supportingHtml.match(/stroke="#DC2626"/g)).toBeNull();
-    expect(supportingHtml.match(/stroke="#FBBF24"/g)).toHaveLength(3);
-
-    // Connecting the 4 smoking-gun pairs increments 1/4 -> 2/4 -> 3/4 -> 4/4 and renders 4 red strings
-    const smokingGunEdges = [
-      link('node_l2_phone_unknown', 'node_l2_email_contract'),
-      link('node_l2_email_contract', 'node_l2_vault_secret'),
-      link('node_l2_photo_watch', 'node_l2_browser_watch'),
       link('node_l2_photo_video', 'node_l2_grap_trip'),
+    ];
+    expect(supportingEdges.every((e) => e.isCanonical && !e.isSmokingGun)).toBe(true);
+    expect(getKeyConnectionProgress(supportingEdges, kg)).toEqual({
+      verifiedCount: 0,
+      requiredCount: 4,
+    });
+
+    // OR-group SG1: Shopoo <-> Zola OR GeeMail <-> Zola counts as 1/4 without double-counting
+    const sg1ViaShopoo = link('node_l2_zola_oanh', 'node_l2_shopoo_gift');
+    const sg1ViaEmail = link('node_l2_zola_oanh', 'node_l2_email_contract');
+    expect(sg1ViaShopoo.edgeId).toBe('edge_l2_sg1_mask_shopoo');
+    expect(sg1ViaEmail.edgeId).toBe('edge_l2_sg1_mask');
+    expect(getKeyConnectionProgress([sg1ViaShopoo], kg)).toEqual({ verifiedCount: 1, requiredCount: 4 });
+    expect(getKeyConnectionProgress([sg1ViaShopoo, sg1ViaEmail], kg)).toEqual({ verifiedCount: 1, requiredCount: 4 });
+
+    // Unmasking happens once SG1 is connected (either variant)
+    expect(evaluateUnmaskedSuspects(kg, [sg1ViaShopoo])).toContain('node_suspect_01');
+    const suspectsAfterSg1 = getSuspectsOnBoard({
+      placedNodes,
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      edges: [sg1ViaShopoo],
+    });
+    expect(suspectsAfterSg1.find((s) => s.id === 'suspect_01')?.isUnmasked).toBe(true);
+    expect(suspectsAfterSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('Trần Kiều Oanh');
+
+    // Minimum 4 smoking guns via GeeMail path
+    const smokingGunEdges = [
+      sg1ViaEmail,
+      link('node_l2_email_contract', 'node_l2_sub_account'),
+      link('node_l2_photo_watch', 'node_l2_zola_oanh'),
+      link('node_l2_zola_wife_video', 'node_l2_grap_trip'),
     ];
     expect(smokingGunEdges.map((e) => e.edgeId)).toEqual([
       'edge_l2_sg1_mask',
-      'edge_l2_sg2_vault',
+      'edge_l2_sg2_subaccount',
       'edge_l2_sg3_gift',
       'edge_l2_sg4_alibi',
     ]);
@@ -333,6 +343,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       });
     }
 
+    // Visual yarn check: 4 red smoking-gun strings, 3 yellow supporting strings
     const allEdges = [...supportingEdges, ...smokingGunEdges];
     const allHtml = renderToStaticMarkup(
       createElement(CorkboardCanvas, {
@@ -354,5 +365,34 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     );
     expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(4);
     expect(allHtml.match(/stroke="#FBBF24"/g)).toHaveLength(3);
+
+    // 4-beat confrontation succeeds using the Shopoo alternative edge for Beat 1 as well
+    const shopooSolveEdges = [sg1ViaShopoo, ...smokingGunEdges.slice(1)];
+    expect(getKeyConnectionProgress(shopooSolveEdges, kg)).toEqual({
+      verifiedCount: 4,
+      requiredCount: 4,
+    });
+
+    let state = createScriptedConfrontation({
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      activeEdges: shopooSolveEdges,
+      accusedSuspectId: 'suspect_01',
+      currentStrikes: 4,
+    })!;
+    expect(state.phase).toBe('opening');
+
+    state = advanceScriptedConfrontation(state, 'l2_choice_001', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l2_choice_003', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l2_choice_006', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l2_choice_009', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l2_choice_011', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    expect(state.phase).toBe('ending');
+    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
+
+    state = advanceScriptedConfrontation(state, 'l2_choice_013', { caseConfig: case02, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    expect(state.phase).toBe('resolved');
+    expect(state.stars).toBe(3);
+    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
   });
 });
