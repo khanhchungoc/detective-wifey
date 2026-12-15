@@ -1,8 +1,6 @@
-import type { SolvedTripRoute } from './map/types';
+import type { RideServiceKind, RideStatus, SolvedTripRoute } from '../../shared/map/types';
 
-export type RideServiceKind = 'car' | 'bike' | 'express';
-
-export type RideStatus = 'completed' | 'cancelled';
+export type { RideServiceKind, RideStatus };
 
 export type ActivityFilter = 'all' | 'ride' | 'express' | 'cancelled';
 

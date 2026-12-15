@@ -131,8 +131,10 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
   it('resolves confrontationScript with husband shortName token and required smoking gun edges', () => {
     const script = level00.confrontationScript;
     expect(script).toBeDefined();
-    expect(script?.opening).toHaveLength(2);
-    expect(script?.opening[0].wifeLine).toContain('Thịnh');
+    expect(script?.opening).toHaveLength(1);
+    expect(script?.opening[0].wifeLine).toBe(
+      'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?',
+    );
     expect(script?.opening[0].wifeLine).not.toContain('{{');
 
     expect(script?.beats).toHaveLength(2);

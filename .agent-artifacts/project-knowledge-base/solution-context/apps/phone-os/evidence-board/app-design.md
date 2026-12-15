@@ -6,7 +6,7 @@ vietnamese_name: Bảng Bằng Chứng (formerly Sổ Tay Bắt Ghen)
 status: approved
 description: "UI/UX layouts for the Cold War darkroom Detective Evidence Board (corkboard), universal evidence pinning menu, and Confrontation Room, inheriting tokens from Game App Design System."
 tags: [app-design, evidence-board, wife-notebook, suspect-board, evidence-locker, verdict-hub, ui-ux, design-system, branding]
-timestamp: "2026-11-27"
+timestamp: "2026-12-15"
 ---
 
 # Bảng Bằng Chứng (Detective Evidence Board) - App Design & UI/UX Specification
@@ -152,6 +152,12 @@ timestamp: "2026-11-27"
   * **All Required Clues Collected (Unsolved Graph)**: Displays general reminder `[Book] Xem lại các mối liên hệ.` without revealing the correct card pair. Counts as a valid hint use and starts cooldown.
   * **30-Second Real-Time Cooldown**: Displays `[Time] 00:24` (`IoTimeOutline`, `tabular-nums`, persisted across notebook close/reopen and reloads). Under `prefers-reduced-motion`, shows static timer digits without spinning ring or per-second screen-reader chatter.
 * **Source Deep-Link (`[Loc]` / `IoNavigateOutline`)**: Tapping `[Loc]` on any node or drawer card jumps directly to the source app and message/record while minimizing the notebook into a top floating banner (`[Pill: QuayLaiSoTay] Quay lại Sổ tay Điều tra`, `z-70`, `#E11D48`).
+* **Full-Context Evidence Reader Modal (`EvidenceContextModal`)**:
+  * Opens when tapping `... Xem thêm` on a clamped timeline entry or tapping an inline media preview on a corkboard card.
+  * Uses `.corkboard-paper-card` with the top crimson marker pin, header (contact film-frame avatar / source app icon, `.corkboard-sticky-note` title, `Nguồn: <app>`, and top-right `×` close button with `aria-label="Đóng"`).
+  * **No footer action bar**: Omits the bottom `"Đi tới nguồn"` and `"Đóng"` buttons; players dismiss via the header `×` button, backdrop tap, or `Escape` key (source deep-linking stays on corkboard `[Loc]` and drawer cards).
+  * **Plain paper content details (`ClueTimelineRail` in `relaxed` mode)**: Renders full untruncated timeline entries and uncropped/playable `EvidenceMediaFrame` directly on the aged-paper surface with **no yellow highlight background** on entries (auto-scrolling to the tapped entry via `highlightedEntryId` without a background tint).
+  * **Compact mobile-first spacing**: Uses tighter padding and vertical density (`p-2.5 sm:p-4` overlay, `max-h-[86vh] sm:max-h-[82vh]`, `px-3 pb-2.5 pt-4 sm:px-4 sm:pb-3 sm:pt-5` header, `px-3 py-2.5 sm:px-4 sm:py-3` scrollable body, and `space-y-3` relaxed timeline spacing) to maximize visible evidence details on mobile screens.
 
 ---
 

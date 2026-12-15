@@ -23,6 +23,7 @@ import detectiveOfficeWallUrl from '../assets/detective-office-wall.webp';
 import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-desktop.webp';
 import type { CorkboardViewport, PlacedNode, PairingState } from '../types';
 import type { CaseGraphEdge } from '../../../shared/contracts/knowledge-graph';
+import type { ResolvedRideRouteCardData } from '../../../shared/map/tripRouteResolver';
 import {
   ClueTimelineRail,
   parseNodeToTimelineEntries,
@@ -84,6 +85,7 @@ interface CorkboardCanvasProps {
   placedNodes: PlacedNode[];
   edges: CaseGraphEdge[];
   verifiedKeyEdgeIds?: readonly string[];
+  rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   activePairing: PairingState;
   unmaskedSuspectIds: string[];
   activeContradictions: string[];
@@ -116,6 +118,7 @@ const CorkboardContents = memo(function CorkboardContents({
   placedNodes,
   edges,
   verifiedKeyEdgeIds,
+  rideRouteLookup,
   activePairing,
   unmaskedSuspectIds,
   activeContradictions,
@@ -257,7 +260,7 @@ const CorkboardContents = memo(function CorkboardContents({
           const tiltDeg = getCardTiltDeg(node.nodeId);
           const timelineEntries = node.imageSrc && (!node.messages || node.messages.length === 0)
             ? []
-            : parseNodeToTimelineEntries(node);
+            : parseNodeToTimelineEntries(node, rideRouteLookup);
           const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
           const photoMeta = isPureMediaCard ? extractPhotoMeta(node) : null;
           const hasBody = timelineEntries.length > 0 || isPureMediaCard;

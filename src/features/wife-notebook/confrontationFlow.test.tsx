@@ -50,7 +50,7 @@ const RAW_EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]
 const EM_DASH_REGEX = /[\u2014\u2013]/;
 
 describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
-  it('Beat 1 (opening): exposes 2 opening choices, returns distinct confident replies, and advances to Beat 2', () => {
+  it('Beat 1 (opening): exposes 1 common opening choice, returns confident reply, and advances to Beat 2', () => {
     const initial = createScriptedConfrontation({
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -62,14 +62,9 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(initial.phase).toBe('opening');
     expect(initial.husbandMood).toBe('confident');
     expect(initial.canAccuse).toBe(false);
-    expect(initial.choices.map(c => c.slot)).toEqual(['left', 'right']);
+    expect(initial.choices.map(c => c.slot)).toEqual(['left']);
 
     const afterLeft = advanceScriptedConfrontation(initial, 'choice_001', {
-      caseConfig: case01,
-      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
-      activeEdges: [],
-    });
-    const afterRight = advanceScriptedConfrontation(initial, 'choice_002', {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: [],
@@ -79,11 +74,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(afterLeft.beatIndex).toBe(0);
     expect(afterLeft.husbandMood).toBe('confident');
     expect(afterLeft.husbandLine).toBe(case01.confrontationScript!.opening[0].husbandLine);
-
-    expect(afterRight.phase).toBe('beat');
-    expect(afterRight.beatIndex).toBe(0);
-    expect(afterRight.husbandMood).toBe('confident');
-    expect(afterRight.husbandLine).toBe(case01.confrontationScript!.opening[1].husbandLine);
 
     const html = renderToStaticMarkup(
       <ConfrontationModal
@@ -96,7 +86,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(html).toContain('data-choice-slot="left"');
-    expect(html).toContain('data-choice-slot="right"');
     expect(html).toContain('confrontation-choice');
     expect(html).toContain('confrontation-keycap');
     expect(html).toContain('confrontation-stage-fade');
@@ -105,7 +94,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(html).toContain('data-lamp-layer="source"');
     expect(html).toContain('confrontation-beam-cone');
     expect(html).toContain('>1<');
-    expect(html).toContain('>2<');
+    expect(html).not.toContain('>2<');
     expect(html).not.toContain('grid-cols-[1fr_44px_1fr]');
     expect(html).toContain('role="progressbar"');
     expect(RAW_EMOJI_REGEX.test(html)).toBe(false);
@@ -217,7 +206,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       activeEdges: [],
       currentStrikes: 1,
     })!;
-    lastStrikeState = advanceScriptedConfrontation(lastStrikeState, 'choice_002', {
+    lastStrikeState = advanceScriptedConfrontation(lastStrikeState, 'choice_001', {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: [],
@@ -373,7 +362,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.husbandMood).toBe('confident');
 
     // Beat 1: Opening
-    state = advanceScriptedConfrontation(state, 'choice_002', ctx);
+    state = advanceScriptedConfrontation(state, 'choice_001', ctx);
     expect(state.phase).toBe('beat');
     expect(state.beatIndex).toBe(0);
     expect(state.husbandMood).toBe('confident');

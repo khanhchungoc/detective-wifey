@@ -3,15 +3,8 @@
     {
       "choiceId": "l2_choice_001",
       "slot": "left",
-      "wifeLine": "{{husband.shortName}}, tối nay anh đi đâu về mà 11 giờ mới thấy mặt?",
+      "wifeLine": "{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
       "husbandLine": "Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
-      "husbandMood": "confident"
-    },
-    {
-      "choiceId": "l2_choice_002",
-      "slot": "right",
-      "wifeLine": "Chiếc đồng hồ trên bàn là tiền đâu anh mua? Nói thật đi.",
-      "husbandLine": "Đồng hồ này anh mua fake 300k đeo cho vui thôi mà! Tối nay anh ngồi OT server một mình tới muộn, em bắt quay clip anh gửi ngay cho xem rồi còn gì.",
       "husbandMood": "confident"
     }
   ],

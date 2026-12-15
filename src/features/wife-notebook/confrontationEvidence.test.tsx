@@ -101,6 +101,32 @@ describe('confrontation evidence review', () => {
     expect(html).not.toContain('bg-white');
   });
 
+  it('renders Step 1 as a horizontally swipeable cover-flow suspect dossier carousel with nav controls', () => {
+    const html = renderToStaticMarkup(
+      <ConfrontationConfirmModal
+        isOpen
+        husbandName={husbandFixture.shortName}
+        suspectsOnBoard={[
+          { id: 'suspect_01', displayName: 'Trần Kiều Oanh', isUnmasked: true, alias: 'Số lạ 0909', unmaskedEvidenceHint: 'Khớp dữ liệu nhận diện' },
+          { id: 'suspect_02', displayName: 'Hồng Emerald' },
+        ]}
+        selectedSuspectId={null}
+        preflight={calculateConfrontationPreflight({ placedNodes: nodes, activeEdges })}
+        onCancel={() => {}}
+        onConfirmConfront={() => {}}
+      />,
+    );
+    expect(html).toContain('data-swipe-surface=""');
+    expect(html).toContain('aria-label="Hồ sơ nghi phạm"');
+    expect(html).toContain('aria-label="Nghi phạm trước"');
+    expect(html).toContain('aria-label="Nghi phạm tiếp theo"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('HỒ SƠ #01');
+    expect(html).toContain('HỒ SƠ #02');
+    expect(html).toContain('data-suspect-polaroid="suspect_01"');
+    expect(html).toContain('data-suspect-polaroid="suspect_02"');
+  });
+
   it('computes swipe deck offsets and swipe step thresholds cleanly across edge cases', () => {
     expect(getDeckTrackOffsetPct(0, 1)).toBe(0);
     expect(getDeckTrackOffsetPct(0, 5)).toBe(0);

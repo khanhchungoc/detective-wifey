@@ -106,6 +106,27 @@ describe('play lifecycle', () => {
     game.stop();
   });
 
+  it('sets isCaught to true on strike exhaustion, clears saved session, and resets on restart', async () => {
+    vi.useFakeTimers();
+    const { game, dependencies, repository } = setup();
+    for (let index = 0; index < 5; index++) game.failChallenge();
+    expect(game.getSnapshot().isCaught).toBe(false);
+    expect(game.getSnapshot().caughtReason).toBeNull();
+
+    await vi.runAllTimersAsync();
+    expect(dependencies.onCaught).toHaveBeenCalledTimes(1);
+    expect(game.getSnapshot().isCaught).toBe(true);
+    expect(game.getSnapshot().caughtReason).toBe('passcode');
+    expect(game.getSnapshot().strikes).toBe(0);
+    expect(repository.clearActiveSession).toHaveBeenCalled();
+
+    await game.restart();
+    expect(game.getSnapshot().isCaught).toBe(false);
+    expect(game.getSnapshot().caughtReason).toBeNull();
+    expect(game.getSnapshot().strikes).toBe(5);
+    game.stop();
+  });
+
   it('does not restore a late storage read over a newly selected case', async () => {
     vi.useFakeTimers();
     let release!: (session: ActiveSessionState | null) => void;

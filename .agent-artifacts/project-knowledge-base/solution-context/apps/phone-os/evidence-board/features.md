@@ -6,7 +6,7 @@ vietnamese_name: Sổ Tay Bắt Ghen Của Vợ
 status: approved
 description: "Comprehensive functional features, zero-spoiler long-press pinning, split-section dossier (suspects & evidence locker), suspect-evidence linkage, and final verdict accusation hub for the Wife's Detective Notebook."
 tags: [app-features, wife-notebook, suspect-board, evidence-locker, verdict-hub, schema, functional-spec]
-timestamp: "2026-10-14T13:00:00+07:00"
+timestamp: "2026-12-15"
 ---
 
 # Sổ Tay Bắt Ghen Của Vợ - Functional Features Specification
@@ -36,6 +36,9 @@ timestamp: "2026-10-14T13:00:00+07:00"
   - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn string edges (yellow solid `#FBBF24` for neutral links; red solid `#DC2626` for alibi contradictions).
   - Each card includes a `[Loc]` (`IoNavigateOutline`) deep-link button to jump back to the source app and highlight the original record while minimizing the notebook into a top `[Quay lại Sổ tay]` pill.
   - Displays the active smoking-gun objective counter (*Bằng chứng cốt lõi: X/3*).
+* **Full-Context Evidence Reader (`EvidenceContextModal`)**:
+  - Tapping `... Xem thêm` on clamped long entries or inline media thumbnails opens `EvidenceContextModal` to read complete untruncated timeline details and inspect/play attached photos or videos without leaving the board.
+  - Renders details directly on the plain aged-paper background without yellow entry highlights and omits footer action buttons (`Đi tới nguồn` / `Đóng`) with compact mobile padding to maximize readable space; closes via the header `×` button, backdrop tap, or `Escape`.
 * **"Giác Quan Thứ 6" (Sixth Sense) Hint Engine (`US-022`)**:
   - Header button (`IoSparklesOutline`) inside the Wife's Notebook, free with a **30-second real-time cooldown** across all levels (including Level 0), persisted across notebook toggles and page reloads.
   - When an uncollected required clue remains, displays `[AppIcon] Xem [Tên ứng dụng]. [Về màn hình chính]` and highlights the target app icon on the SpringBoard (max 2 pulses then static indicator; static indicator under `prefers-reduced-motion`). Clearing/pinning the target clue clears the highlight.

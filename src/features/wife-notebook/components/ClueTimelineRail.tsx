@@ -1,6 +1,18 @@
 import React from 'react';
-import { IoExpandOutline, IoImageOutline, IoTrashOutline, IoVideocamOutline } from 'react-icons/io5';
+import {
+  IoExpandOutline,
+  IoImageOutline,
+  IoLocate,
+  IoLocationSharp,
+  IoTrashOutline,
+  IoVideocamOutline,
+} from 'react-icons/io5';
 import { formatEventDateTime, pickEvidenceMedia, type EvidenceMediaFields, type PinnedMessageEntry } from '../../../shared/contracts/evidence';
+import {
+  resolveRideRouteFromEntry,
+  type ResolvedRideRouteCardData,
+} from '../../../shared/map/tripRouteResolver';
+import { CauGiayRouteMapPreview } from '../../../shared/ui/CauGiayRouteMapPreview';
 import { EvidenceSnippet } from '../../../shared/ui/EvidenceSnippet';
 import { EvidenceMediaFrame } from './EvidenceMediaFrame';
 
@@ -13,6 +25,7 @@ export interface TimelineEntryItem {
   content: string;
   fieldIconsEnabled?: boolean;
   media?: EvidenceMediaFields;
+  rideRoute?: ResolvedRideRouteCardData;
 }
 
 /**
@@ -81,6 +94,8 @@ export function resolveEntryDirection(
 export function parsePinnedMessageToTimelineEntry(
   msg: PinnedMessageEntry,
   sourceAppId?: string,
+  rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>,
+  fallbackRecordRefId?: string,
 ): TimelineEntryItem {
   const timestampText = formatEventDateTime(msg.eventDate, msg.eventTime, msg.rawTimestamp);
   const direction = resolveEntryDirection({
@@ -89,6 +104,9 @@ export function parsePinnedMessageToTimelineEntry(
     direction: msg.direction,
   }, sourceAppId);
   const media = msg.imageSrc ? pickEvidenceMedia(msg) : undefined;
+  const rideRoute = sourceAppId === 'ride-hailing'
+    ? resolveRideRouteFromEntry(msg.recordId, msg.text, rideRouteLookup, fallbackRecordRefId) ?? undefined
+    : undefined;
 
   return {
     id: msg.recordId,
@@ -97,6 +115,7 @@ export function parsePinnedMessageToTimelineEntry(
     content: msg.text,
     fieldIconsEnabled: sourceAppId === 'ecommerce',
     ...(media ? { media } : {}),
+    ...(rideRoute ? { rideRoute } : {}),
   };
 }
 
@@ -115,6 +134,7 @@ export function parseNodeToTimelineEntries(
     sourceAppId?: string;
     direction?: 'inflow' | 'outflow' | 'incoming' | 'outgoing';
   } & EvidenceMediaFields,
+  rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>,
 ): TimelineEntryItem[] {
   if (node.messages && node.messages.length > 0) {
     const hasMessageMedia = node.messages.some(m => Boolean(m.imageSrc));
@@ -122,7 +142,12 @@ export function parseNodeToTimelineEntries(
       ? Math.max(0, node.messages.findIndex(m => m.recordId === node.recordRefId))
       : -1;
     return node.messages.map((m, index) => {
-      const entry = parsePinnedMessageToTimelineEntry(m, node.sourceAppId);
+      const entry = parsePinnedMessageToTimelineEntry(
+        m,
+        node.sourceAppId,
+        rideRouteLookup,
+        node.recordRefId,
+      );
       if (!hasMessageMedia && node.imageSrc && index === fallbackMatchIndex) {
         return {
           ...entry,
@@ -153,6 +178,15 @@ export function parseNodeToTimelineEntries(
       direction = node.direction === 'outgoing' ? 'outgoing' : 'incoming';
     }
 
+    const rideRoute = node.sourceAppId === 'ride-hailing'
+      ? resolveRideRouteFromEntry(
+        node.recordRefId || 'single_entry',
+        node.subtitle,
+        rideRouteLookup,
+        node.recordRefId,
+      ) ?? undefined
+      : undefined;
+
     return [
       {
         id: 'single_entry',
@@ -160,6 +194,7 @@ export function parseNodeToTimelineEntries(
         direction,
         content: node.subtitle,
         fieldIconsEnabled: node.sourceAppId === 'ecommerce',
+        ...(rideRoute ? { rideRoute } : {}),
       },
     ];
   }
@@ -193,7 +228,6 @@ interface ClueTimelineRailProps {
   onDeleteItem?: (id: string) => void;
   truncateLongEntries?: boolean;
   onInspectEntry?: (entryId: string) => void;
-  highlightedEntryId?: string | null;
   relaxed?: boolean;
   hideEntryMedia?: boolean;
   className?: string;
@@ -217,7 +251,6 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   onDeleteItem,
   truncateLongEntries = false,
   onInspectEntry,
-  highlightedEntryId = null,
   relaxed = false,
   hideEntryMedia = false,
   className = '',
@@ -225,7 +258,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   if (!entries || entries.length === 0) return null;
 
   return (
-    <div className={`relative pl-4 ${relaxed ? 'space-y-4' : 'space-y-2.5'} ${className}`}>
+    <div className={`relative pl-4 ${relaxed ? 'space-y-3' : 'space-y-2.5'} ${className}`}>
       {/* Vertical Timeline Axis Line */}
       <div
         className="absolute left-[4.5px] top-2 bottom-2 w-[1px] bg-slate-300 pointer-events-none rounded-full"
@@ -241,21 +274,18 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
         const arrowColorClass = isIncoming
           ? 'text-[#DC2626]'
           : 'text-slate-500';
-        const shouldTruncate = truncateLongEntries && isLongTimelineEntry(entry.content);
-        const isHighlighted = Boolean(highlightedEntryId && highlightedEntryId === entry.id);
+        const shouldTruncate = !entry.rideRoute && truncateLongEntries && isLongTimelineEntry(entry.content);
 
         return (
           <div
             key={entry.id}
             data-timeline-entry-id={entry.id}
-            className={`relative group text-left min-w-0 ${onDeleteItem && entries.length > 1 ? 'pr-5' : ''} ${
-              isHighlighted ? 'rounded-[3px] bg-amber-200/45 -mx-1.5 px-1.5 py-1' : ''
-            }`}
+            className={`relative group text-left min-w-0 ${onDeleteItem && entries.length > 1 ? 'pr-5' : ''}`}
           >
             {/* Compact Timeline Bullet Dot */}
             <span
               aria-hidden="true"
-              className={`absolute ${isHighlighted ? '-left-[8.5px] top-[7.5px]' : '-left-[14.5px] top-[3.5px]'} h-1.5 w-1.5 rounded-full transition-transform duration-150 ${dotColorClass}`}
+              className={`absolute -left-[14.5px] top-[3.5px] h-1.5 w-1.5 rounded-full transition-transform duration-150 ${dotColorClass}`}
             />
 
             {/* Tier 1: Timestamp & Direction Arrow */}
@@ -346,8 +376,77 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
               })()
             )}
 
-            {/* Tier 2: Narrative Content Text */}
-            {entry.content.trim() && (
+            {/* Tier 2: Ride-Hailing Route Map + Concise 1-Line Pickup/Dropoff OR Narrative Content Text */}
+            {entry.rideRoute ? (
+              <div className={relaxed ? 'mt-1.5 space-y-1.5' : 'mt-1 space-y-1'}>
+                {relaxed ? (
+                  <div
+                    data-relaxed-ride-map={entry.id}
+                    className="overflow-hidden rounded-[4px] border border-[#c2b7a3] bg-[#ECEFE9]"
+                  >
+                    <CauGiayRouteMapPreview
+                      route={entry.rideRoute.route}
+                      pickupLabel={entry.rideRoute.pickupLabel}
+                      dropoffLabel={entry.rideRoute.dropoffLabel}
+                      variant="relaxed"
+                    />
+                  </div>
+                ) : onInspectEntry ? (
+                  <button
+                    type="button"
+                    data-inline-ride-map={entry.id}
+                    aria-label="Xem bản đồ lộ trình đầy đủ"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onInspectEntry(entry.id);
+                    }}
+                    className="block w-full overflow-hidden rounded-[3px] border border-[#c9bfa9] bg-[#ECEFE9] text-left transition-colors hover:border-[#b91c1c]/60 active:scale-[0.99] cursor-pointer"
+                  >
+                    <CauGiayRouteMapPreview
+                      route={entry.rideRoute.route}
+                      pickupLabel={entry.rideRoute.pickupLabel}
+                      dropoffLabel={entry.rideRoute.dropoffLabel}
+                      variant="compact"
+                    />
+                  </button>
+                ) : (
+                  <div
+                    data-inline-ride-map={entry.id}
+                    className="overflow-hidden rounded-[3px] border border-[#c9bfa9] bg-[#ECEFE9]"
+                  >
+                    <CauGiayRouteMapPreview
+                      route={entry.rideRoute.route}
+                      pickupLabel={entry.rideRoute.pickupLabel}
+                      dropoffLabel={entry.rideRoute.dropoffLabel}
+                      variant="compact"
+                    />
+                  </div>
+                )}
+
+                <div className={`space-y-0.5 ${relaxed ? 'text-[13px] leading-snug' : 'text-note-body'} text-slate-800`}>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <IoLocate
+                      aria-hidden="true"
+                      className={`${relaxed ? 'h-3.5 w-3.5' : 'h-3 w-3'} shrink-0 text-[#007A37]`}
+                    />
+                    <span className="sr-only">Điểm đón: </span>
+                    <span className="min-w-0 flex-1 truncate" title={entry.rideRoute.pickupLabel}>
+                      {entry.rideRoute.pickupLabel}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <IoLocationSharp
+                      aria-hidden="true"
+                      className={`${relaxed ? 'h-3.5 w-3.5' : 'h-3 w-3'} shrink-0 text-[#DC2626]`}
+                    />
+                    <span className="sr-only">Điểm đến: </span>
+                    <span className="min-w-0 flex-1 truncate" title={entry.rideRoute.dropoffLabel}>
+                      {entry.rideRoute.dropoffLabel}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : entry.content.trim() ? (
               <p
                 className={`${relaxed ? 'text-[13px] leading-relaxed' : 'text-note-body'} text-slate-800 break-words whitespace-pre-line ${
                   shouldTruncate && !entry.fieldIconsEnabled ? 'line-clamp-3' : ''
@@ -359,7 +458,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   maxLines={shouldTruncate ? LONG_ENTRY_MAX_LINES : undefined}
                 />
               </p>
-            )}
+            ) : null}
 
             {shouldTruncate && onInspectEntry && (
               <button

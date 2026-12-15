@@ -33,6 +33,7 @@ import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } 
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
 import type { CaseConfig } from '../../shared/contracts/case-schema';
+import { buildRideRouteLookup } from '../../shared/map/tripRouteResolver';
 
 export { restoreCorkboardState, deriveNodesFromTaggedEvidence } from './corkboardState';
 export type { CorkboardMode } from './corkboardState';
@@ -447,6 +448,11 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     [edges, knowledgeGraph],
   );
 
+  const rideRouteLookup = useMemo(
+    () => buildRideRouteLookup(caseConfig?.appsData?.['ride-hailing']),
+    [caseConfig?.appsData],
+  );
+
   return (
     <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
       {/* Full-bleed Corkboard Viewport */}
@@ -463,6 +469,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           placedNodes={placedNodes}
           edges={edges}
           verifiedKeyEdgeIds={verifiedKeyEdgeIds}
+          rideRouteLookup={rideRouteLookup}
           activePairing={activePairing}
           unmaskedSuspectIds={unmaskedSuspectIds}
           activeContradictions={activeContradictions}
@@ -503,8 +510,8 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           highlightedEntryId={inspectedEvidence?.entryId ?? null}
           isUnmasked={unmaskedSuspectIds.includes(inspectedNode.nodeId)}
           getSourceApp={getSourceApp}
+          rideRouteLookup={rideRouteLookup}
           onClose={() => setInspectedEvidence(null)}
-          onNavigateToSource={handleNavigateToSource}
         />
       )}
 

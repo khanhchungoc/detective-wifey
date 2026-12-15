@@ -439,7 +439,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       };
     };
 
-    it('applyConfrontationPenalty reduces strikes and triggers onCaught and restart when strikes exhaust', () => {
+    it('applyConfrontationPenalty reduces strikes and triggers onCaught with isCaught=true when strikes exhaust, then resets on restart', async () => {
       const onCaught = vi.fn();
       let scheduledCallback: (() => void) | null = null;
       const session = new PlaySession({
@@ -456,6 +456,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       }, mockCaseConfig);
 
       expect(session.getSnapshot().strikes).toBe(5);
+      expect(session.getSnapshot().isCaught).toBe(false);
 
       session.applyConfrontationPenalty();
       expect(session.getSnapshot().strikes).toBe(4);
@@ -469,10 +470,16 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(session.getSnapshot().strikes).toBe(0);
       expect(onCaught).not.toHaveBeenCalled();
 
-      // Trigger the scheduled caught & restart callback
+      // Trigger the scheduled caught callback (UI shows CaughtGameOverModal until user restarts)
       scheduledCallback?.();
       expect(onCaught).toHaveBeenCalledTimes(1);
-      expect(session.getSnapshot().strikes).toBe(5); // Reset after restart
+      expect(session.getSnapshot().isCaught).toBe(true);
+      expect(session.getSnapshot().strikes).toBe(0);
+
+      // Explicit restart clears caught state and restores strikes
+      await session.restart();
+      expect(session.getSnapshot().isCaught).toBe(false);
+      expect(session.getSnapshot().strikes).toBe(5);
     });
 
     it('recordConfrontationVerdict saves star rating, awards Wife Title, and unlocks next level', () => {
@@ -791,13 +798,19 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).toContain('Nguyễn Thị Thu Hương');
       expect(html).not.toContain('Khoa BE');
       expect(html).toContain('Lan Anh Kế Toán');
-      expect(html).toContain('bg-white');
-      expect(html).toContain('suspect-cork-tray');
+      expect(html).toContain('bg-game-manila');
+      expect(html).not.toContain('suspect-cork-tray');
+      expect(html).toContain('data-case-folder-tab="true"');
+      expect(html).toContain('HỒ SƠ #01');
+      expect(html).toContain('HỒ SƠ #02');
+      expect(html).toContain('data-swipe-surface=""');
+      expect(html).toContain('role="tablist"');
       expect(html).toContain('data-suspect-polaroid="suspect_01"');
       expect(html).toContain('data-suspect-polaroid="suspect_04"');
+      expect(html).toContain('data-testid="confrontation-select-suspect-cta"');
       expect(html).toContain('Nghi phạm');
       expect(html).toContain('contact-avatar-persona-sheet');
-      expect(html).toContain('rounded-[1px]');
+      expect(html).toContain('aspect-square');
       expect(html).not.toContain('rounded-full border border-black/5');
       expect(html).not.toContain('aria-label="Zola"');
       expect(html).not.toContain('-right-1 -top-1');
@@ -805,7 +818,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).toContain('overflow-y-auto');
     });
 
-    it('Step 1: Renders a single Polaroid suspect card centered with red pushpin and "Nghi phạm" stamp', () => {
+    it('Step 1: Renders a single suspect dossier folder centered without carousel nav controls', () => {
       const suspects = [
         { id: 'suspect_01', displayName: 'Khoa BE', avatarName: 'Khoa BE', sourceApp: 'internet-messaging', isCulprit: true },
       ];
@@ -831,14 +844,19 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(html).toContain('Chọn nghi phạm');
       expect(html).toContain('data-suspect-polaroid="suspect_01"');
+      expect(html).toContain('data-case-folder-tab="true"');
+      expect(html).toContain('HỒ SƠ #01');
+      expect(html).toContain('bg-game-manila');
       expect(html).toContain('Khoa BE');
       expect(html).toContain('Nghi phạm');
-      expect(html).toContain('w-[196px]');
       expect(html).toContain('aspect-square');
-      expect(html).toContain('rotate(1.6deg)');
+      expect(html).toContain('data-testid="confrontation-select-suspect-cta"');
+      expect(html).not.toContain('role="tablist"');
+      expect(html).not.toContain('Nghi phạm trước');
+      expect(html).not.toContain('Nghi phạm tiếp theo');
     });
 
-    it('Step 1 & Step 2: Renders unmasked suspect card with real name, disguise alias link, phone evidence hint, and "Đã lột mặt nạ" stamp', () => {
+    it('Step 1 & Step 2: Renders unmasked suspect card with real name, disguise alias link, phone evidence hint, and "Nghi phạm" stamp without "Đã lột mặt nạ"', () => {
       const suspects = [
         {
           id: 'suspect_01',
@@ -875,7 +893,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(htmlStep1).toContain('Chọn nghi phạm');
       expect(htmlStep1).toContain('Nguyễn Thị Thu Hương');
-      expect(htmlStep1).toContain('Đã lột mặt nạ');
+      expect(htmlStep1).toContain('Nghi phạm');
+      expect(htmlStep1).not.toContain('Đã lột mặt nạ');
       expect(htmlStep1).toContain('Vỏ bọc: &quot;Khoa BE&quot;');
       expect(htmlStep1).toContain('Trùng SĐT: 0988886677');
 

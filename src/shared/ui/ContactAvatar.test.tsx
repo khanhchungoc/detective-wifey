@@ -83,6 +83,12 @@ describe('ContactAvatar', () => {
     expect(childHtml).toContain('<img ');
     expect(childHtml).toContain('object-contain');
 
+    expect(resolveContactAvatar('Trần Kiều Oanh', 29)).toMatchObject({ kind: 'photo' });
+    expect(hasContactAvatarPhoto('Trần Kiều Oanh', 29)).toBe(true);
+    const oanhHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Trần Kiều Oanh" avatarIndex={29} />);
+    expect(oanhHtml).toContain('<img ');
+    expect(oanhHtml).toContain('tran-kieu-oanh-avatar.jpg');
+
     expect(renderToStaticMarkup(<ContactAvatarPhotoPreview name="Nhóm" isGroup />)).toBe('');
   });
 

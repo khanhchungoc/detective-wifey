@@ -21,8 +21,8 @@ import { RideDetailSheet } from './components/RideDetailSheet';
 import { OTHER_SERVICES, RideHomeView } from './components/RideHomeView';
 import { RideNotificationsView } from './components/RideNotificationsView';
 import { RideTripDetailView } from './components/RideTripDetailView';
-import { CAU_GIAY_EDGES, CAU_GIAY_NODES } from './map/cauGiayGraph';
-import { findShortestStreetPath } from './map/routeSolver';
+import { CAU_GIAY_EDGES, CAU_GIAY_NODES } from '../../shared/map/cauGiayGraph';
+import { findShortestStreetPath } from '../../shared/map/routeSolver';
 
 describe('Grap (ride-hailing) data adapter & utilities', () => {
   it('exports consistent appDefinition with Grap iconAsset and light platinum theme chrome', () => {

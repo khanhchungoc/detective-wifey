@@ -6,9 +6,12 @@ describe('Level 1 confrontationScript data', () => {
   const script = case01.confrontationScript!;
   const edgeIds = new Set(LEVEL_01_KNOWLEDGE_GRAPH.edges.map(edge => edge.edgeId));
 
-  it('opens with exactly one left and one right confident choice', () => {
-    expect(script.opening.map(choice => choice.slot).sort()).toEqual(['left', 'right']);
+  it('opens with a single common confident choice', () => {
+    expect(script.opening.map(choice => choice.slot)).toEqual(['left']);
     expect(script.opening.every(choice => choice.husbandMood === 'confident')).toBe(true);
+    expect(script.opening[0].wifeLine).toBe(
+      'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?',
+    );
   });
 
   it('gives every beat one lead backed by canonical edges, unique slots, non-spoiler weak prompts, and smug fallbacks', () => {

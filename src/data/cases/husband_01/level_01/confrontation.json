@@ -3,14 +3,7 @@
     {
       "choiceId": "choice_001",
       "slot": "left",
-      "wifeLine": "{{husband.shortName}}, anh có gì giấu tôi không?",
-      "husbandLine": "Giấu gì? Anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?",
-      "husbandMood": "confident"
-    },
-    {
-      "choiceId": "choice_002",
-      "slot": "right",
-      "wifeLine": "Tôi biết hết rồi. Tôi cho anh một cơ hội nói thật.",
+      "wifeLine": "{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
       "husbandLine": "Giấu gì? Anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?",
       "husbandMood": "confident"
     }
