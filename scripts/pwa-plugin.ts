@@ -47,6 +47,49 @@ self.addEventListener('fetch', event => {
       } catch { /* Offline: use the complete precached build. */ }
       return (await cache.match(new URL('index.html', self.registration.scope))) || fetch(event.request);
     }
+    // Handle HTTP Range requests on precached fingerprinted assets (required by iOS Safari <video>).
+    const rangeHeader = event.request.headers && typeof event.request.headers.get === 'function'
+      ? event.request.headers.get('range')
+      : null;
+    if (rangeHeader && /\\/assets\\/[^/]+-[\\w-]{8,}\\.[^/]+$/.test(url.pathname)) {
+      const full = (await cache.match(event.request.url)) || (await fetch(new Request(event.request.url)));
+      if (full && full.ok && typeof full.arrayBuffer === 'function' && typeof Response === 'function') {
+        const buf = await full.arrayBuffer();
+        const total = buf.byteLength;
+        const match = /^bytes=(\\d*)-(\\d*)$/i.exec(rangeHeader.trim());
+        let start = 0;
+        let end = total - 1;
+        if (match) {
+          if (match[1] === '' && match[2] !== '') {
+            const suffix = Number(match[2]);
+            start = Math.max(0, total - suffix);
+          } else {
+            start = match[1] ? Number(match[1]) : 0;
+            end = match[2] ? Math.min(total - 1, Number(match[2])) : total - 1;
+          }
+        }
+        if (start >= total || start > end) {
+          return new Response(null, {
+            status: 416,
+            statusText: 'Range Not Satisfiable',
+            headers: { 'Content-Range': 'bytes */' + total },
+          });
+        }
+        const sliced = buf.slice(start, end + 1);
+        const contentType = (full.headers && typeof full.headers.get === 'function' && full.headers.get('Content-Type'))
+          || (url.pathname.endsWith('.mp4') ? 'video/mp4' : 'application/octet-stream');
+        return new Response(sliced, {
+          status: 206,
+          statusText: 'Partial Content',
+          headers: {
+            'Content-Type': contentType,
+            'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+            'Content-Length': String(sliced.byteLength),
+            'Accept-Ranges': 'bytes',
+          },
+        });
+      }
+    }
     // Only fingerprinted assets are safe to serve cache-first across deployments.
     if (/\\/assets\\/[^/]+-[\\w-]{8,}\\.[^/]+$/.test(url.pathname)) {
       return (await cache.match(event.request)) || fetch(event.request);

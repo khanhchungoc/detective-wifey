@@ -71,6 +71,41 @@ test('production worker caches build and serves offline within a subpath', async
   handlers.fetch({ request: new Request('https://external.test/image'), respondWith() { assert.fail('external request intercepted'); } });
 });
 
+test('production worker serves 206 Partial Content for video Range requests', async () => {
+  const handlers = {};
+  const scope = 'https://example.test/game/';
+  const mp4Url = `${scope}assets/office-server-clip-12345678.mp4`;
+  const fakeBytes = new Uint8Array([10, 20, 30, 40, 50, 60]).buffer;
+  const cache = {
+    async match(request) {
+      const url = typeof request === 'string' ? request : request.url;
+      if (url !== mp4Url) return undefined;
+      return new Response(fakeBytes, { status: 200, headers: { 'Content-Type': 'video/mp4' } });
+    },
+  };
+  vm.runInNewContext(readFileSync('dist/sw.js', 'utf8'), {
+    URL, Request, Response,
+    self: {
+      registration: { scope },
+      location: { origin: 'https://example.test' },
+      addEventListener(type, handler) { handlers[type] = handler; },
+    },
+    caches: { async open() { return cache; } },
+    fetch: async () => { throw new Error('should serve from cache'); },
+  });
+  let pending;
+  handlers.fetch({
+    request: new Request(mp4Url, { headers: { Range: 'bytes=1-4' } }),
+    respondWith(promise) { pending = promise; },
+  });
+  const res = await pending;
+  assert.equal(res.status, 206);
+  assert.equal(res.headers.get('Content-Range'), 'bytes 1-4/6');
+  assert.equal(res.headers.get('Accept-Ranges'), 'bytes');
+  assert.equal(res.headers.get('Content-Type'), 'video/mp4');
+  assert.deepEqual([...new Uint8Array(await res.arrayBuffer())], [20, 30, 40, 50]);
+});
+
 test('manifest supplies install icons and stable scope', () => {
   const manifest = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
   assert.equal(manifest.display, 'standalone');
