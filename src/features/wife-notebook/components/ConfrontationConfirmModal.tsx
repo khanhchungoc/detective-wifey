@@ -6,7 +6,7 @@ import {
   IoCloseOutline,
   IoChevronBackOutline,
   IoChevronForwardOutline,
-  IoLinkOutline,
+  IoFlashOutline,
   IoHeart,
   IoGlassesOutline,
   IoCallOutline,
@@ -634,7 +634,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
         <span
           role="img"
           aria-label={app.displayName}
-          className={`flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-white/15 bg-slate-800 text-white bg-gradient-to-br ${app.themeGradient}`}
+          className={`flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-game-ink/15 bg-slate-800 text-white shadow-sm bg-gradient-to-br ${app.themeGradient}`}
         >
           {app.iconAsset ? (
             <img src={app.iconAsset} alt="" className="h-full w-full object-cover" />
@@ -644,7 +644,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
         </span>
       );
     }
-    return <IoDocumentTextOutline aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />;
+    return <IoDocumentTextOutline aria-hidden="true" className="h-5 w-5 shrink-0 text-game-ink-secondary" />;
   };
 
   return (
@@ -788,70 +788,68 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 </figure>
               </div>
 
-              {/* Evidence Linkage Summary (compact swipeable dark-mode cards) */}
+              {/* Evidence Linkage Summary (tactile archival slips in swipeable deck) */}
               <section className="shrink-0 border-t border-dashed border-slate-700/80 pt-4 sm:pt-5">
                 {linkedBridges.length > 0 ? (
                   <EvidenceSwipeDeck
                     key={`bridges-${currentSuspectId ?? 'none'}`}
                     items={linkedBridges}
                     getKey={bridge => bridge.id}
-                    renderCard={bridge => (
-                      <article
-                        className={`dossier-evidence-card w-full rounded-[6px] border p-3.5 sm:p-4 ${
-                          bridge.isSmokingGun
-                            ? 'border-[#E11D48]/50 border-l-[3px] border-l-[#E11D48]'
-                            : 'border-slate-700/80'
-                        }`}
-                      >
-                        <div className="mb-2.5 flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-[3px] border px-2 py-1 font-sans text-ios-caption-2 font-bold uppercase tracking-wider ${
-                              bridge.isSmokingGun
-                                ? 'border-[#E11D48]/45 bg-[#E11D48]/15 text-[#FDA4AF]'
-                                : 'border-slate-700 bg-slate-800/85 text-slate-300'
-                            }`}
-                          >
-                            <IoLinkOutline className="h-3 w-3 shrink-0" aria-hidden="true" />
-                            <span>{bridge.relationshipLabel || 'Mắt xích liên kết'}</span>
-                          </span>
-                        </div>
+                    renderCard={bridge => {
+                      const isRedHighlight = bridge.isSmokingGun || bridge.relationship === 'contradicts_alibi';
+                      const slipLabel =
+                        bridge.relationship === 'contradicts_alibi'
+                          ? 'Phản bác ngoại phạm'
+                          : bridge.isSmokingGun
+                            ? 'Đối chiếu then chốt'
+                            : 'Mắt xích chứng cứ';
+                      return (
+                        <article className="dossier-evidence-card relative w-full overflow-hidden rounded-[3px] border border-game-paper-border px-3.5 pb-3.5 pt-3 text-game-ink sm:px-4 sm:pb-4">
+                          <PaperSurface worn />
+                          <Staple className="pointer-events-none absolute left-3 top-2.5 h-2.5 w-7 -rotate-6 opacity-90" />
 
-                        <div className="flex items-stretch gap-2.5">
-                          <div aria-hidden="true" className="flex w-2.5 shrink-0 flex-col items-center py-2">
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                bridge.isSmokingGun ? 'bg-[#FB7185]' : 'bg-slate-400'
-                              }`}
-                            />
-                            <span
-                              className={`my-0.5 w-[1.5px] flex-1 ${
-                                bridge.isSmokingGun ? 'bg-[#E11D48]/70' : 'bg-slate-600'
-                              }`}
-                            />
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                bridge.isSmokingGun ? 'bg-[#FB7185]' : 'bg-slate-400'
-                              }`}
-                            />
+                          <div className="relative flex items-center justify-between gap-2 border-b border-game-paper-border/75 pb-2 pl-8">
+                            <span className="font-typewriter text-ios-caption-2 uppercase tracking-[0.08em] text-game-ink-secondary">
+                              {slipLabel}
+                            </span>
+                            <RubberStamp
+                              tone={isRedHighlight ? 'red' : 'slate'}
+                              className="shrink-0 -rotate-2 bg-game-paper/75 px-1.5 py-0.5 tracking-wider"
+                            >
+                              {bridge.relationshipLabel || 'Mắt xích liên kết'}
+                            </RubberStamp>
                           </div>
 
-                          <div className="min-w-0 flex-1 space-y-2">
+                          <div className="relative mt-2.5">
                             <div className="flex min-w-0 items-center gap-2.5">
                               {renderAppBadge(bridge.sourceApp)}
-                              <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-2 break-words">
+                              <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-game-ink line-clamp-2 break-words">
                                 {bridge.sourceTitle}
                               </span>
                             </div>
+
+                            <div aria-hidden="true" className="my-1 flex w-5 justify-center">
+                              {bridge.relationship === 'contradicts_alibi' ? (
+                                <IoFlashOutline className="h-3 w-3 text-game-crimson-deep" />
+                              ) : (
+                                <span
+                                  className={`h-2.5 w-[1.5px] rounded-full ${
+                                    bridge.isSmokingGun ? 'bg-game-crimson-deep/75' : 'bg-game-ink/30'
+                                  }`}
+                                />
+                              )}
+                            </div>
+
                             <div className="flex min-w-0 items-center gap-2.5">
                               {renderAppBadge(bridge.targetApp)}
-                              <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-2 break-words">
+                              <span className="min-w-0 flex-1 font-sans text-ios-footnote font-semibold text-game-ink line-clamp-2 break-words">
                                 {bridge.targetTitle}
                               </span>
                             </div>
                           </div>
-                        </div>
-                      </article>
-                    )}
+                        </article>
+                      );
+                    }}
                   />
                 ) : verifiedCluesList.length > 0 ? (
                   <EvidenceSwipeDeck
@@ -859,14 +857,16 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                     items={verifiedCluesList}
                     getKey={clue => clue.id}
                     renderCard={clue => (
-                      <article className="dossier-evidence-card flex w-full items-start gap-2.5 rounded-[6px] border border-slate-700/80 p-3.5 sm:p-4">
-                        <span className="mt-0.5">{renderAppBadge(clue.sourceApp)}</span>
-                        <div className="min-w-0 flex-1">
-                          <h5 className="font-sans text-ios-footnote font-semibold text-slate-100 line-clamp-1 break-words">
+                      <article className="dossier-evidence-card relative flex w-full items-start gap-2.5 overflow-hidden rounded-[3px] border border-game-paper-border px-3.5 pb-3.5 pt-5 text-game-ink sm:px-4 sm:pb-4">
+                        <PaperSurface worn />
+                        <Staple className="pointer-events-none absolute left-3 top-2 h-2.5 w-7 -rotate-6 opacity-90" />
+                        <span className="relative mt-0.5">{renderAppBadge(clue.sourceApp)}</span>
+                        <div className="relative min-w-0 flex-1">
+                          <h5 className="font-sans text-ios-footnote font-semibold text-game-ink line-clamp-1 break-words">
                             {clue.title}
                           </h5>
                           {clue.snippet && (
-                            <p className="mt-1 line-clamp-2 break-words font-sans text-ios-caption-1 text-slate-400">
+                            <p className="mt-1 line-clamp-2 break-words font-sans text-ios-caption-1 text-game-ink-secondary">
                               {clue.snippet}
                             </p>
                           )}

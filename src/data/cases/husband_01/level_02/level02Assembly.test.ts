@@ -5,6 +5,7 @@ import { loadCase, validateCaseConfig } from '../../../../features/case-runtime/
 import { buildLockscreenConfig } from '../../../../features/game-flow/gameFlowData';
 import {
   advanceScriptedConfrontation,
+  calculateConfrontationPreflight,
   createScriptedConfrontation,
   getKeyConnectionProgress,
   getSuspectsOnBoard,
@@ -394,5 +395,119 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(state.phase).toBe('resolved');
     expect(state.stars).toBe(3);
     expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
+  });
+
+  it('derives accurate preflight relationship labels and includes culprit alibi contradictions for Level 2 confrontation', () => {
+    const case02 = loadCase('case_02');
+    const kg = case02.knowledgeGraph!;
+
+    const fullTags: TaggedEvidenceItem[] = [
+      {
+        suspectId: 'tag_zola_oanh',
+        displayName: '0909 888 999',
+        sourceApp: 'internet-messaging',
+        timestamp: 1,
+        conversationId: 'thread_l2_oanh',
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
+      },
+      {
+        suspectId: 'tag_phone_oanh',
+        displayName: '0909 888 999',
+        sourceApp: 'phone',
+        timestamp: 2,
+        evidence: { caseId: 'case_02', recordId: 'call_l2_01', clueRefId: 'CLUE-PHONE-02', title: '0909 888 999', snippet: 'Cuộc gọi đi · 48s' },
+      },
+      {
+        suspectId: 'tag_email',
+        displayName: 'Hợp đồng An Phát',
+        sourceApp: 'email',
+        timestamp: 3,
+        evidence: { caseId: 'case_02', recordId: 'email_l2_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
+      },
+      {
+        suspectId: 'tag_sub_account',
+        displayName: 'Thẻ phụ Techcornbank',
+        sourceApp: 'banking',
+        timestamp: 4,
+        evidence: { caseId: 'case_02', recordId: 'sub_account_02', clueRefId: 'CLUE-BANK-08', title: 'Thẻ phụ Techcornbank (1903 8866 5522)', snippet: '+42.000.000đ' },
+      },
+      {
+        suspectId: 'tag_watch',
+        displayName: 'IMG_9805.HEIC',
+        sourceApp: 'photos',
+        timestamp: 5,
+        evidence: { caseId: 'case_02', recordId: 'photo_l2_watch_purchase', clueRefId: 'CLUE-PHOT-WATCH-L2', title: 'IMG_9805.HEIC', snippet: '18.500.000đ' },
+      },
+      {
+        suspectId: 'tag_zola_wife',
+        displayName: 'Vợ',
+        sourceApp: 'internet-messaging',
+        timestamp: 6,
+        conversationId: 'thread_l2_wife',
+        messages: [{ recordId: 'msg_l2_wife_video', text: 'Anh đang ngồi OT đêm tới 11h đây này' }],
+        evidence: { caseId: 'case_02', recordId: 'msg_l2_wife_video', conversationId: 'thread_l2_wife', clueRefId: 'CLUE-ZOLA-13', title: 'Vợ', snippet: 'OT đêm' },
+      },
+      {
+        suspectId: 'tag_grap_notif',
+        displayName: 'Chuyến Grap',
+        sourceApp: 'ride-hailing',
+        timestamp: 7,
+        evidence: { caseId: 'case_02', recordId: 'notif-trip_l2_01', clueRefId: 'CLUE-GRAP-04', title: 'Hoàn thành GrapCar - 4 chỗ · 42.000đ', snippet: 'Indochina Plaza' },
+      },
+    ];
+
+    const allNodes = deriveNodesFromTaggedEvidence(kg, fullTags);
+    const { placedNodes } = restoreCorkboardState(null, allNodes);
+    const link = (a: string, b: string) =>
+      createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
+
+    const watchSubaccountEdge = link('node_l2_photo_watch', 'node_l2_sub_account');
+    expect(watchSubaccountEdge.relationship).toBe('contradicts_alibi');
+
+    const activeEdges = [
+      link('node_l2_zola_oanh', 'node_l2_email_contract'),
+      link('node_l2_email_contract', 'node_l2_sub_account'),
+      link('node_l2_photo_watch', 'node_l2_zola_oanh'),
+      link('node_l2_zola_wife_video', 'node_l2_grap_trip'),
+      link('node_l2_zola_oanh', 'node_l2_phone_unknown'),
+      watchSubaccountEdge,
+    ];
+
+    const preflight = calculateConfrontationPreflight({
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      activeEdges,
+      placedNodes,
+      taggedSuspects: fullTags,
+      accusedSuspectId: 'suspect_01',
+    });
+
+    const labelById = Object.fromEntries(
+      preflight.verifiedStringsList.map(item => [item.id, item.relationshipLabel]),
+    );
+    expect(labelById).toEqual({
+      edge_l2_sg1_mask: 'Khớp danh tính',
+      edge_l2_sg2_subaccount: 'Khớp dòng tiền',
+      edge_l2_sg3_gift: 'Mâu thuẫn lời khai',
+      edge_l2_sg4_alibi: 'Mâu thuẫn lời khai',
+      edge_l2_zola_phone: 'Trùng số liên hệ',
+      edge_l2_watch_subaccount: 'Mâu thuẫn lời khai',
+    });
+
+    // All 6 verified bridges (including SG4 alibi contradiction) remain visible for Trần Kiều Oanh
+    expect(preflight.verifiedStringsList.every(item => item.isConnectedToSuspect)).toBe(true);
+
+    // Wrong suspect accusation must not expose culprit's alibi contradictions
+    const wrongPreflight = calculateConfrontationPreflight({
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      activeEdges,
+      placedNodes,
+      taggedSuspects: fullTags,
+      accusedSuspectId: 'suspect_02',
+    });
+    expect(wrongPreflight.isWrongSuspect).toBe(true);
+    expect(wrongPreflight.verifiedStringsList.some(item => item.isConnectedToSuspect)).toBe(false);
   });
 });

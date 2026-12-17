@@ -120,6 +120,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     boardModeRef,
     viewport,
     viewportRef,
+    isAnimatingRef,
     isPinching,
     planeRef,
     surfaceRef,
@@ -461,6 +462,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           getSourceApp={getSourceApp}
           viewport={viewport}
           viewportRef={viewportRef}
+          isAnimatingRef={isAnimatingRef}
           planeRef={planeRef}
           surfaceRef={surfaceRef}
           mode={boardMode}

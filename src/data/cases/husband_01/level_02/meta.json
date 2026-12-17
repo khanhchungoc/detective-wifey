@@ -354,7 +354,7 @@
         "edgeId": "edge_l2_watch_subaccount",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_sub_account",
-        "relationship": "bridges_identity",
+        "relationship": "contradicts_alibi",
         "isSmokingGun": false,
         "explanationRoastHint": "Chiếc đồng hồ 18.500.000đ trong Album Ẩn khớp đúng giao dịch quẹt Thẻ phụ -18.500.000đ tại Đồng hồ Hải Triều lúc 16:25."
       },

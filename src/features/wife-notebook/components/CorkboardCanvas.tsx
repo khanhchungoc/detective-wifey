@@ -76,6 +76,7 @@ interface CorkboardCanvasProps {
   getSourceApp?: (id: string) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'> | undefined;
   viewport: CorkboardViewport;
   viewportRef?: React.RefObject<CorkboardViewport>;
+  isAnimatingRef?: React.RefObject<boolean>;
   planeRef?: React.RefObject<HTMLDivElement | null>;
   surfaceRef?: React.RefObject<HTMLDivElement | null>;
   /** 'wall' shows the whole board on a lit wall; 'focus' zooms in and pushes the wall back. */
@@ -106,13 +107,16 @@ interface CorkboardCanvasProps {
 
 export { calculateYarnStringCurve } from '../graphEngine';
 
-type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'viewportRef' | 'planeRef' | 'surfaceRef' | 'mode' | 'isOpen'> & {
+type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'planeRef' | 'surfaceRef' | 'isOpen'> & {
   zoomRef: React.RefObject<number>;
 };
 
 // Camera changes only move the parent plane; cards and strings keep their render.
 const CorkboardContents = memo(function CorkboardContents({
   zoomRef,
+  viewportRef: externalViewportRef,
+  isAnimatingRef,
+  mode = 'focus',
   getSourceApp,
   isPinching = false,
   placedNodes,
@@ -214,23 +218,27 @@ const CorkboardContents = memo(function CorkboardContents({
     }
   };
 
+  const cancelCardDrag = () => {
+    if (dragFrameRef.current !== null) {
+      cancelAnimationFrame(dragFrameRef.current);
+      dragFrameRef.current = null;
+    }
+    if (cardDragRef.current) {
+      resetLiveCardDragVisuals(cardDragRef.current);
+    }
+    cardDragRef.current = null;
+    setActiveDragId(null);
+  };
+
   useEffect(() => () => {
     if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
   }, []);
 
   useEffect(() => {
-    if (isPinching) {
-      if (dragFrameRef.current !== null) {
-        cancelAnimationFrame(dragFrameRef.current);
-        dragFrameRef.current = null;
-      }
-      if (cardDragRef.current) {
-        resetLiveCardDragVisuals(cardDragRef.current);
-      }
-      cardDragRef.current = null;
-      setActiveDragId(null);
+    if (isPinching || mode === 'wall') {
+      cancelCardDrag();
     }
-  }, [isPinching]);
+  }, [isPinching, mode]);
 
   const stackedNodes = [...placedNodes].sort((a, b) =>
     cardStack.indexOf(a.nodeId) - cardStack.indexOf(b.nodeId));
@@ -270,7 +278,7 @@ const CorkboardContents = memo(function CorkboardContents({
               key={node.nodeId}
               data-node-id={node.nodeId}
               onPointerDown={e => {
-                if (e.button !== 0 || isPinching) return;
+                if (e.button !== 0 || isPinching || mode === 'wall' || isAnimatingRef?.current) return;
                 // Don't drag if clicking action buttons
                 if ((e.target as HTMLElement).closest('button')) return;
                 // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
@@ -278,6 +286,7 @@ const CorkboardContents = memo(function CorkboardContents({
                 const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
                 if (e.clientX - overlayLeft <= 44) return;
                 e.stopPropagation();
+                cancelCardDrag();
                 const cardEl = e.currentTarget as HTMLElement;
                 setActiveDragId(node.nodeId);
                 setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
@@ -314,17 +323,35 @@ const CorkboardContents = memo(function CorkboardContents({
                   hasMoved: false,
                   connectedEdges,
                 };
-                cardEl.setPointerCapture(e.pointerId);
+                try {
+                  cardEl.setPointerCapture(e.pointerId);
+                } catch {
+                  // Ignore if pointer capture is unavailable
+                }
               }}
               onPointerMove={e => {
                 const drag = cardDragRef.current;
-                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId || isPinching) return;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
+                  cancelCardDrag();
+                  return;
+                }
+                // Cancel any orphaned drag if the primary mouse button is no longer held (e.g. double-tap intercepted pointerup)
+                if (e.pointerType === 'mouse' && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+                  cancelCardDrag();
+                  return;
+                }
                 e.stopPropagation();
-                const dx = (e.clientX - drag.startX) / zoomRef.current;
-                const dy = (e.clientY - drag.startY) / zoomRef.current;
-                if (Math.hypot(dx, dy) > 4) {
+                const rawDx = e.clientX - drag.startX;
+                const rawDy = e.clientY - drag.startY;
+                const moveThreshold = e.pointerType === 'touch' ? 12 : 6;
+                if (!drag.hasMoved) {
+                  if (Math.hypot(rawDx, rawDy) <= moveThreshold) return;
                   drag.hasMoved = true;
                 }
+                const currentZoom = externalViewportRef?.current.zoom ?? zoomRef.current;
+                const dx = rawDx / currentZoom;
+                const dy = rawDy / currentZoom;
                 const clamped = clampCardPosition(drag.origX + dx, drag.origY + dy);
                 drag.pendingX = clamped.x;
                 drag.pendingY = clamped.y;
@@ -338,8 +365,14 @@ const CorkboardContents = memo(function CorkboardContents({
               }}
               onPointerUp={e => {
                 const drag = cardDragRef.current;
-                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId || isPinching) return;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
+                  cancelCardDrag();
+                  return;
+                }
                 flushDragMove();
+                cardDragRef.current = null;
+                setActiveDragId(null);
                 try {
                   (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
                 } catch {
@@ -350,19 +383,16 @@ const CorkboardContents = memo(function CorkboardContents({
                   onSelectCard?.(node.nodeId);
                   onSelectNode(node.nodeId);
                 }
-                cardDragRef.current = null;
-                setActiveDragId(null);
               }}
-              onPointerCancel={() => {
-                if (dragFrameRef.current !== null) {
-                  cancelAnimationFrame(dragFrameRef.current);
-                  dragFrameRef.current = null;
-                }
-                if (cardDragRef.current) {
-                  resetLiveCardDragVisuals(cardDragRef.current);
-                }
-                cardDragRef.current = null;
-                setActiveDragId(null);
+              onLostPointerCapture={e => {
+                const drag = cardDragRef.current;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                cancelCardDrag();
+              }}
+              onPointerCancel={e => {
+                const drag = cardDragRef.current;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                cancelCardDrag();
               }}
               className={`corkboard-node-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
                 isPureMediaCard
@@ -719,6 +749,7 @@ const CorkboardContents = memo(function CorkboardContents({
 export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
   viewport,
   viewportRef: externalViewportRef,
+  isAnimatingRef,
   planeRef,
   surfaceRef,
   mode = 'focus',
@@ -852,7 +883,13 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       {/* Zoomable & Pannable Virtual Plane (GPU transform during gestures, crisp CSS zoom when settled) */}
       <div ref={planeRef} className="absolute z-[12]" style={planeStyle}>
         <div className="relative" style={planeSizeStyle}>
-          <CorkboardContents {...contentsProps} zoomRef={zoomRef} />
+          <CorkboardContents
+            {...contentsProps}
+            viewportRef={externalViewportRef}
+            isAnimatingRef={isAnimatingRef}
+            mode={mode}
+            zoomRef={zoomRef}
+          />
         </div>
       </div>
 

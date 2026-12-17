@@ -237,4 +237,51 @@ describe('confrontation evidence review', () => {
       }
     }
   });
+
+  it('includes culprit alibi contradictions on ConfrontationConfirmModal without leaking to wrong suspects', () => {
+    const alibiNodes: PlacedNode[] = [
+      { nodeId: 'node_alias_01', type: 'alias', label: '0909 888 999', suspectId: 'suspect_01', x: 0, y: 0 },
+      { nodeId: 'node_wife', type: 'record_clue', label: 'Vợ', sourceAppId: 'internet-messaging', x: 100, y: 0 },
+      { nodeId: 'node_grap', type: 'record_clue', label: 'GrapCar · 42.000đ', sourceAppId: 'ride-hailing', x: 200, y: 0 },
+      { nodeId: 'node_other', type: 'suspect', label: 'Hồng Emerald', suspectId: 'suspect_02', x: 300, y: 0 },
+    ];
+    const alibiEdge: CaseGraphEdge = {
+      edgeId: 'edge_l2_sg4_alibi',
+      sourceNodeId: 'node_wife',
+      targetNodeId: 'node_grap',
+      relationship: 'contradicts_alibi',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+
+    const culpritPf = calculateConfrontationPreflight({
+      placedNodes: alibiNodes,
+      activeEdges: [alibiEdge],
+      accusedSuspectId: 'suspect_01',
+    });
+    expect(culpritPf.verifiedStringsList[0].isConnectedToSuspect).toBe(true);
+    expect(culpritPf.verifiedStringsList[0].relationshipLabel).toBe('Mâu thuẫn lời khai');
+
+    const culpritHtml = renderToStaticMarkup(
+      <ConfrontationConfirmModal
+        isOpen
+        husbandName={husbandFixture.shortName}
+        levelNumber={2}
+        suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Trần Kiều Oanh' }]}
+        selectedSuspectId="suspect_01"
+        preflight={culpritPf}
+        onCancel={() => {}}
+        onConfirmConfront={() => {}}
+      />,
+    );
+    expect(culpritHtml).toContain('Mâu thuẫn lời khai');
+    expect(culpritHtml).toContain('GrapCar · 42.000đ');
+
+    const wrongPf = calculateConfrontationPreflight({
+      placedNodes: alibiNodes,
+      activeEdges: [alibiEdge],
+      accusedSuspectId: 'suspect_02',
+    });
+    expect(wrongPf.verifiedStringsList[0].isConnectedToSuspect).toBe(false);
+  });
 });

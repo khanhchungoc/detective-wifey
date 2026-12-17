@@ -361,20 +361,60 @@ export function calculateConfrontationPreflight({
     }
   }
 
-  const getRelationshipLabel = (relationship: string, sourceTitle: string, targetTitle: string): string => {
+  const PHONE_NUMBER_PATTERN = /(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)/;
+
+  const getRelationshipLabel = (
+    relationship: string,
+    sourceTitle: string,
+    targetTitle: string,
+    sourceApp?: string,
+    targetApp?: string,
+  ): string => {
     const combined = `${sourceTitle} ${targetTitle}`.toLowerCase();
     if (relationship === 'contradicts_alibi') return 'Mâu thuẫn lời khai';
     if (relationship === 'occurred_at') return 'Trùng mốc thời gian';
     if (relationship === 'bridges_identity') {
-      if (combined.includes('0988') || combined.includes('sđt') || combined.includes('điện thoại') || combined.includes('cuộc gọi')) {
-        return 'Trùng số liên hệ';
-      }
-      if (combined.includes('160') || combined.includes('tiền') || combined.includes('hoàn') || combined.includes('ngân hàng')) {
+      const isBankingLink =
+        sourceApp === 'banking' ||
+        targetApp === 'banking' ||
+        combined.includes('160') ||
+        combined.includes('tiền') ||
+        combined.includes('hoàn') ||
+        combined.includes('ngân hàng') ||
+        combined.includes('techcornbank') ||
+        combined.includes('thẻ phụ') ||
+        combined.includes('giao dịch');
+      if (isBankingLink) {
         return 'Khớp dòng tiền';
+      }
+      const bothArePhoneTitles =
+        PHONE_NUMBER_PATTERN.test(sourceTitle) && PHONE_NUMBER_PATTERN.test(targetTitle);
+      const hasPhoneKeyword =
+        combined.includes('0988') ||
+        combined.includes('sđt') ||
+        combined.includes('điện thoại') ||
+        combined.includes('cuộc gọi');
+      if (hasPhoneKeyword || bothArePhoneTitles) {
+        return 'Trùng số liên hệ';
       }
       return 'Khớp danh tính';
     }
     return 'Mắt xích liên kết';
+  };
+
+  const isNodeForDifferentSuspect = (node: PlacedNode | CaseGraphNode | undefined): boolean => {
+    if (!node) return false;
+    const nodeSuspectId =
+      ('subjectSuspectId' in node && node.subjectSuspectId) ||
+      ('suspectId' in node && node.suspectId) ||
+      undefined;
+    if (nodeSuspectId && nodeSuspectId !== effectiveSuspectId && !nodeSuspectId.includes(effectiveSuspectId)) {
+      return Boolean(
+        caseConfig?.suspectPool?.some(s => s.suspectId === nodeSuspectId) ||
+        node.type === 'suspect',
+      );
+    }
+    return false;
   };
 
   const getConciseNodeSnippet = (node: PlacedNode | CaseGraphNode | undefined): string | undefined => {
@@ -399,7 +439,16 @@ export function calculateConfrontationPreflight({
 
     const sourceTitle = sourceNode?.label || edge.sourceNodeId;
     const targetTitle = targetNode?.label || edge.targetNodeId;
-    const isConnectedToSuspect = connectedNodeIds.has(edge.sourceNodeId) && connectedNodeIds.has(edge.targetNodeId);
+    const bothPlaced = placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId);
+    const isCulpritAlibiContradiction =
+      !isWrongSuspect &&
+      edge.relationship === 'contradicts_alibi' &&
+      bothPlaced &&
+      !isNodeForDifferentSuspect(sourceNode) &&
+      !isNodeForDifferentSuspect(targetNode);
+    const isConnectedToSuspect =
+      (connectedNodeIds.has(edge.sourceNodeId) && connectedNodeIds.has(edge.targetNodeId)) ||
+      isCulpritAlibiContradiction;
 
     verifiedStringsList.push({
       id: edge.edgeId,
@@ -410,7 +459,13 @@ export function calculateConfrontationPreflight({
       sourceSnippet: getConciseNodeSnippet(sourceNode),
       targetSnippet: getConciseNodeSnippet(targetNode),
       relationship: edge.relationship,
-      relationshipLabel: getRelationshipLabel(edge.relationship, sourceTitle, targetTitle),
+      relationshipLabel: getRelationshipLabel(
+        edge.relationship,
+        sourceTitle,
+        targetTitle,
+        sourceNode?.sourceAppId,
+        targetNode?.sourceAppId,
+      ),
       isSmokingGun,
       isConnectedToSuspect,
       hint: edge.explanationRoastHint,

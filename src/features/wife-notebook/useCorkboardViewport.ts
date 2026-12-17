@@ -87,6 +87,7 @@ export function useCorkboardViewport({
   const {
     viewport,
     viewportRef,
+    isAnimatingRef,
     isPinching,
     setViewport,
     setCenter,
@@ -220,6 +221,7 @@ export function useCorkboardViewport({
     boardModeRef,
     viewport,
     viewportRef,
+    isAnimatingRef,
     isPinching,
     planeRef,
     surfaceRef,
