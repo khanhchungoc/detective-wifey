@@ -8,6 +8,7 @@ import {
 import contactAvatarCommunitySheet from '../assets/contact-avatar-community-sheet.webp';
 import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
 import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
+import nguyenThiThuHuongAvatar from '../assets/nguyen-thi-thu-huong-avatar.jpg';
 import tranKieuOanhAvatar from '../assets/tran-kieu-oanh-avatar.jpg';
 import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
 
@@ -53,6 +54,7 @@ for (const names of [groupNames, flowerShopNames, propertyOfficeNames, serviceNa
 }
 
 const standaloneAvatarByIndex: Record<number, string> = {
+  15: nguyenThiThuHuongAvatar,
   29: tranKieuOanhAvatar,
 };
 

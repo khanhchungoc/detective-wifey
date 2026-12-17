@@ -8115,6 +8115,9 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
         "beatId": "beat_002",
         "choices": [
           {
+            "alternativeEdgeIds": [
+              "edge_alias_name",
+            ],
             "choiceId": "choice_006",
             "onFalse": {
               "husbandLine": "Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?",

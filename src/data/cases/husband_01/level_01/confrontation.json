@@ -62,6 +62,9 @@
           "requiredEdgeIds": [
             "edge_order_name"
           ],
+          "alternativeEdgeIds": [
+            "edge_alias_name"
+          ],
           "onTrue": {
             "husbandLine": "À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!",
             "husbandMood": "nervous"

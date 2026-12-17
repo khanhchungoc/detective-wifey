@@ -23,7 +23,7 @@ husband: husband_01
 - **Ảnh Đại diện Chuẩn (`husbandAvatar`)**:
   - **Đường dẫn Asset**: `src/shell/assets/husband-01-technosoft-selfie-wallpaper.jpg`
   - **Mô tả Chân dung & Bối cảnh Ảnh**: Chân dung đời thường nam 31 tuổi, phong cách IT công sở, áo polo hoặc thun tối màu, đeo kính cận gọng mảnh, biểu cảm hiền lành, chụp tự nhiên tại văn phòng Technosoft.
-  - **Cơ chế Avatar Hệ thống**: Tích hợp qua sprite sheet dùng chung `src/shared/assets/contact-avatar-persona-sheet.jpg` và component `ContactAvatar.tsx`.
+  - **Cơ chế Avatar Hệ thống**: Tích hợp qua component `ContactAvatar.tsx` sử dụng sprite sheet dùng chung `src/shared/assets/contact-avatar-persona-sheet.webp` (Index `0..15`), `src/shared/assets/contact-avatar-community-sheet.webp` (Index `16..27`) và bảng ảnh chân dung riêng `standaloneAvatarByIndex` cho nghi phạm/nhân vật chủ chốt (Index `15`: `src/shared/assets/nguyen-thi-thu-huong-avatar.jpg`, Index `29`: `src/shared/assets/tran-kieu-oanh-avatar.jpg`).
 
 ---
 
@@ -47,10 +47,10 @@ husband: husband_01
 
 | Character ID | Họ tên & Tên lưu trong máy | Tuổi & Giới tính | Quan hệ với Chồng | Khẩu khí & Văn phong | Ánh xạ Avatar (`ContactAvatar` Sprite Sheet) |
 |---|---|---|---|---|---|
-| `char_wife` (`person_001`) | Vợ (Trần Minh Thư) | 28 tuổi, Nữ | Vợ hợp pháp | Quan tâm gia đình, nhắc nhở việc nhà, xưng hô `anh - em` | `contact-avatar-persona-sheet.jpg` (Index 6) |
-| `char_mom` (`person_002`) | Mẹ Ở Quê (Nguyễn Thị Hòa, SĐT `0915220011`, sinh nhật 18/10) | 56 tuổi, Nữ | Mẹ ruột Thịnh | Mẫu mực, chu đáo, chính tả chuẩn mực, không viết tắt; chồng xưng `con` gọi `mẹ` | `contact-avatar-persona-sheet.jpg` (Index 5) |
-| `char_best_friend` (`person_009`) | Tuấn Chó (Nguyễn Tuấn, xem [friend-aliases](../friend-aliases.md)) | 29 tuổi (1997), Nam | Bạn thân chí cốt, kém 2 tuổi | Suồng sã, trẻ con, xưng hô `tôi - ông`, hẹn đá bóng sân cỏ nhân tạo | `contact-avatar-persona-sheet.jpg` (Index 7) |
-| `char_boss` (`person_010`) | Nam Dev | 30 tuổi, Nam | Đồng nghiệp / Tech Lead bạn cùng nhóm Technosoft | Lịch sự công việc, từ lóng dev, xưng hô `ông - tôi` / `anh - em` | `contact-avatar-persona-sheet.jpg` (Index 8) |
+| `char_wife` (`person_001`) | Vợ (Trần Minh Thư) | 28 tuổi, Nữ | Vợ hợp pháp | Quan tâm gia đình, nhắc nhở việc nhà, xưng hô `anh - em` | `contact-avatar-persona-sheet.webp` (Index 6) |
+| `char_mom` (`person_002`) | Mẹ Ở Quê (Nguyễn Thị Hòa, SĐT `0915220011`, sinh nhật 18/10) | 56 tuổi, Nữ | Mẹ ruột Thịnh | Mẫu mực, chu đáo, chính tả chuẩn mực, không viết tắt; chồng xưng `con` gọi `mẹ` | `contact-avatar-persona-sheet.webp` (Index 5) |
+| `char_best_friend` (`person_009`) | Tuấn Chó (Nguyễn Tuấn, xem [friend-aliases](../friend-aliases.md)) | 29 tuổi (1997), Nam | Bạn thân chí cốt, kém 2 tuổi | Suồng sã, trẻ con, xưng hô `tôi - ông`, hẹn đá bóng sân cỏ nhân tạo | `contact-avatar-persona-sheet.webp` (Index 7) |
+| `char_boss` (`person_010`) | Nam Dev | 30 tuổi, Nam | Đồng nghiệp / Tech Lead bạn cùng nhóm Technosoft | Lịch sự công việc, từ lóng dev, xưng hô `ông - tôi` / `anh - em` | `contact-avatar-persona-sheet.webp` (Index 8) |
 
 ---
 

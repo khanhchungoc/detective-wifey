@@ -6,7 +6,13 @@ import { LEVEL_01_KNOWLEDGE_GRAPH as GRAPH } from './level01Fixture';
 import { createEdgeBetweenNodes } from './graphEngine';
 import { deriveNodesFromTaggedEvidence } from './WifeNotebookModal';
 import type { TaggedEvidenceItem } from './types';
-import { calculateConfrontationPreflight, evaluateConfrontation, getSuspectsOnBoard } from './confrontationEngine';
+import {
+  calculateConfrontationPreflight,
+  evaluateConfrontation,
+  getKeyConnectionProgress,
+  getSuspectsOnBoard,
+  isBeatChoiceSatisfied,
+} from './confrontationEngine';
 
 const record = (sourceApp: AppId, recordId: string, snippet: string, suspectId?: string): TaggedEvidenceItem => ({
   suspectId: `tag_${recordId}`, displayName: recordId, sourceApp, timestamp: 1,
@@ -26,12 +32,17 @@ function link(a: TaggedEvidenceItem, b: TaggedEvidenceItem) {
 const KHOA_PHONE = 'Số điện thoại: 0988 886 677';
 
 describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
-  it('has 13 nodes, 11 edges and three required smoking guns', () => {
+  it('has 13 nodes, 12 edges and three required smoking gun groups', () => {
     expect(GRAPH.nodes).toHaveLength(13);
-    expect(GRAPH.edges).toHaveLength(11);
+    expect(GRAPH.edges).toHaveLength(12);
     expect(GRAPH.requiredSmokingGunEdgeIds).toEqual(['edge_order_phone', 'edge_order_name', 'edge_alibi_contradiction']);
+    expect(GRAPH.requiredSmokingGunEdgeGroups).toEqual([
+      ['edge_order_phone'],
+      ['edge_order_name', 'edge_alias_name'],
+      ['edge_alibi_contradiction'],
+    ]);
     expect(GRAPH.edges.filter(edge => edge.isSmokingGun).map(edge => edge.edgeId).sort())
-      .toEqual([...GRAPH.requiredSmokingGunEdgeIds].sort());
+      .toEqual(['edge_alias_name', 'edge_alibi_contradiction', 'edge_order_name', 'edge_order_phone']);
     expect(JSON.stringify(GRAPH)).not.toMatch(/tuan|thợ điện|tx_02|photo_dinner/i);
   });
 
@@ -68,11 +79,29 @@ describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
     });
   });
 
-  describe('edge_order_name pass/fail', () => {
+  describe('edge_order_name & edge_alias_name pass/fail', () => {
     const order = (id: string) => record('ecommerce', id, 'Người nhận');
     it('passes with order_005 and the HR pinned message', () => {
       expect(link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001')))
         .toMatchObject({ edgeId: 'edge_order_name', isCanonical: true, isSmokingGun: true });
+    });
+    it('passes when linking Khoa BE directly to the HR welcome message (alone or alongside the MKT post)', () => {
+      expect(link(thread('thread_003', 'Khoa BE', 'msg_003_0014'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001')))
+        .toMatchObject({ edgeId: 'edge_alias_name', isCanonical: true, isSmokingGun: true });
+      expect(link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0004', 'msg_012_0001')))
+        .toMatchObject({ edgeId: 'edge_alias_name', isCanonical: true, isSmokingGun: true });
+    });
+    it('satisfies beat_002 and key progress with either edge_alias_name or edge_order_name without double counting', () => {
+      const beat2Lead = case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!;
+      const edgeOrderPhone = link(record('ecommerce', 'order_005', KHOA_PHONE, 'suspect_01'), record('phone', 'contact_011', '0988886677'));
+      const edgeAliasName = link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
+      const edgeOrderName = link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
+      const edgeAlibi = link(thread('thread_005', 'Vợ', 'msg_005_0082'), record('banking', 'tx_003', '- 640.000 đ 20:48'));
+
+      expect(isBeatChoiceSatisfied({ choice: beat2Lead, activeEdges: [edgeAliasName], knowledgeGraph: GRAPH })).toBe(true);
+      expect(isBeatChoiceSatisfied({ choice: beat2Lead, activeEdges: [edgeOrderName], knowledgeGraph: GRAPH })).toBe(true);
+      expect(getKeyConnectionProgress([edgeOrderPhone, edgeAliasName, edgeAlibi], GRAPH)).toEqual({ verifiedCount: 3, requiredCount: 3 });
+      expect(getKeyConnectionProgress([edgeOrderPhone, edgeAliasName, edgeOrderName, edgeAlibi], GRAPH)).toEqual({ verifiedCount: 3, requiredCount: 3 });
     });
     it('fails for the other recipients (Mai, Ngọc) or an unrelated group message', () => {
       for (const id of ['order_003', 'order_006']) {
@@ -123,10 +152,17 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     }
   });
 
-  it('reveals the real name after edge_order_phone', () => {
+  it('reveals the real name after edge_order_phone or edge_alias_name', () => {
     const huong = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeOrderPhone]).find(suspect => suspect.id === 'suspect_01')!;
     expect(huong).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
     expect(huong.unmaskedEvidenceHint).toBe('Trùng SĐT: 0988886677');
+
+    const edgeAliasName: CaseGraphEdge = {
+      edgeId: 'edge_alias_name', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_name',
+      relationship: 'bridges_identity', isCanonical: true, isSmokingGun: true,
+    };
+    const huongViaZalo = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeAliasName]).find(suspect => suspect.id === 'suspect_01')!;
+    expect(huongViaZalo).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
   });
 
   it('treats Anh Tuấn Thợ Điện as a normal innocent suspect, separate from Khoa BE', () => {

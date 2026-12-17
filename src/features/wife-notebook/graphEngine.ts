@@ -222,11 +222,14 @@ export function createEdgeBetweenNodes(
   const nodeAIds = getEquivalentNodeIds(nodeAId);
   const nodeBIds = getEquivalentNodeIds(nodeBId);
 
-  // Look for canonical match in both directions (including equivalent conversation nodes)
-  let canonical = canonicalGraph.edges.find(
+  // Look for canonical match in both directions (including equivalent conversation nodes).
+  // Prefer smoking-gun edges when a thread card carries multiple canonical message refs (e.g. thread_012).
+  const canonicalMatches = canonicalGraph.edges.filter(
     e => (nodeAIds.includes(e.sourceNodeId) && nodeBIds.includes(e.targetNodeId)) ||
          (nodeBIds.includes(e.sourceNodeId) && nodeAIds.includes(e.targetNodeId)),
   );
+  let canonical: CaseGraphEdge | undefined =
+    canonicalMatches.find(e => e.isSmokingGun) ?? canonicalMatches[0];
 
   if (pinnedNodes) {
     const source = pinnedNodes.find(node => node.nodeId === nodeAId);
