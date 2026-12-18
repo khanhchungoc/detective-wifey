@@ -245,6 +245,19 @@ export class PlaySession {
     this.selectLevel(nextLevel);
   };
 
+  toggleAudioMute = (): boolean => {
+    const nextMuted = !this.state.playerProgress.audioMutePreference;
+    const updatedProgress: PlayerProgress = {
+      ...this.state.playerProgress,
+      audioMutePreference: nextMuted,
+    };
+    this.update({ playerProgress: updatedProgress });
+    void this.dependencies.repository.savePlayerProgress(updatedProgress).catch(() => {
+      this.notify('Không thể lưu tùy chọn âm thanh.');
+    });
+    return nextMuted;
+  };
+
   removeEvidence = (targetId: string, messageRecordId?: string) => {
     let result: { suspects: TaggedSuspect[]; removedMessage?: PinnedMessageItem; removedCard?: TaggedSuspect };
     if (messageRecordId) {

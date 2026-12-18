@@ -50,7 +50,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [flowStage, setFlowStage] = useState<GameFlowStage>(initialStage);
-  const [isMuted, setIsMuted] = useState(false);
   const [briefingRecallOpen, setBriefingRecallOpen] = useState(false);
   const [switchLevelConfirmOpen, setSwitchLevelConfirmOpen] = useState(false);
   const [openNotebookCase, setOpenNotebookCase] = useState<string | null>(null);
@@ -68,6 +67,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const state = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
   useEffect(() => { void game.initialize(); return game.stop; }, [game]);
   const { caseConfig, activeAppId, pendingChallenge } = state;
+  const isMuted = state.playerProgress.audioMutePreference;
+  const handleToggleMute = useCallback(() => {
+    game.toggleAudioMute();
+  }, [game]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -318,7 +321,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               hasOngoingGame={Boolean(state.ongoingSession)}
               ongoingLevelNumber={state.ongoingSession?.levelNumber}
               isMuted={isMuted}
-              onToggleMute={() => setIsMuted(prev => !prev)}
+              onToggleMute={handleToggleMute}
               earnedStars={earnedStars}
               maxStars={maxStars}
               onContinue={() => {
@@ -347,7 +350,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 (state.playerProgress.bestStarRatings.case_00 ?? 0) > 0
               }
               isMuted={isMuted}
-              onToggleMute={() => setIsMuted(prev => !prev)}
+              onToggleMute={handleToggleMute}
               onSelectLevel={handleSelectLevelCard}
             />
           </motion.div>
@@ -429,6 +432,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   knowledgeGraph={caseConfig.knowledgeGraph}
                   currentStrikes={state.strikes}
                   maxStrikes={caseConfig.allowedStrikes}
+                  isMuted={isMuted}
+                  onToggleMute={handleToggleMute}
                   getSourceApp={id => APP_REGISTRY[id]}
                   taggedSuspects={state.taggedSuspects}
                   isOpen={notebookOpen}
