@@ -1,11 +1,11 @@
 import { afterEach, beforeEach } from 'vitest';
-import { ALL_CASES, case01 } from '../../data/cases';
+import { ALL_CASES, case01, case02 } from '../../data/cases';
 import type { CaseConfig } from '../../shared/contracts/case-schema';
 
 /**
- * Test-only stand-ins for Level 2 and Level 3, which ship as "coming soon" with no bundled data.
- * Derived from case01 so apps, suspects and ground truth stay valid. They use the catalog ids
- * `case_02` / `case_03` so level lookups work; the catalog entries stay comingSoon.
+ * Test-only stand-ins for Level 2 (legacy synthetic fixture) and Level 3 ("coming soon").
+ * Derived from case01 so apps, suspects and ground truth stay valid in unit tests that
+ * expect synthetic banking app-lock or non-scripted confrontation behavior.
  */
 export const case02Fixture: CaseConfig = {
   ...case01,
@@ -43,7 +43,7 @@ export function registerCaseFixtures(): void {
 }
 
 export function unregisterCaseFixtures(): void {
-  delete ALL_CASES.case_02;
+  ALL_CASES.case_02 = case02;
   delete ALL_CASES.case_03;
 }
 

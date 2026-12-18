@@ -20,8 +20,8 @@ import {
   CAU_GIAY_WATERWAYS,
   MAP_HEIGHT,
   MAP_WIDTH,
-} from '../map/cauGiayGraph';
-import type { RoadTier, RoutePoint } from '../map/types';
+} from '../../../shared/map/cauGiayGraph';
+import type { RoadTier, RoutePoint } from '../../../shared/map/types';
 import type { RideTrip } from '../types';
 
 interface CameraState {

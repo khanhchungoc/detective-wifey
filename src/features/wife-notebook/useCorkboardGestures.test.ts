@@ -460,6 +460,43 @@ describe('corkboard mobile gesture ownership', () => {
     expect(onTapBackground).toHaveBeenCalledTimes(1);
     expect(updates[updates.length - 1]).toMatchObject({ zoom: 1.0 });
   });
+
+  it('tracks isAnimatingRef during animateTo flights and clears pending double-tap after card drag', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const onDoubleTapBackground = vi.fn();
+    const plane = { style: { transform: '', willChange: '' } } as unknown as HTMLDivElement;
+    const { containerProps: handlers, animateTo, isAnimatingRef } = useCorkboardGestures({
+      initialViewport: { x: 900, y: 900, zoom: 1.0 },
+      planeRef: { current: plane },
+      onDoubleTapBackground,
+    });
+
+    expect(isAnimatingRef.current).toBe(false);
+    animateTo({ x: 500, y: 500, zoom: 0.4 }, 300);
+    expect(isAnimatingRef.current).toBe(true);
+    flushFrame(150);
+    expect(isAnimatingRef.current).toBe(true);
+    flushFrame(300);
+    expect(isAnimatingRef.current).toBe(false);
+
+    const cardPointer = (id: number, x: number, y: number) => {
+      const ev = pointer(id, x, y);
+      ev.target = { closest: (selector: string) => selector.includes('.corkboard-node-card') ? {} : null } as unknown as EventTarget;
+      return ev;
+    };
+
+    // First tap on card, then drag another card beyond slop, then tap again -> must not trigger double-tap.
+    handlers.onPointerDownCapture(cardPointer(1, 200, 300));
+    handlers.onPointerUpCapture(cardPointer(1, 200, 300));
+    handlers.onPointerDownCapture(cardPointer(1, 200, 300));
+    handlers.onPointerMoveCapture(cardPointer(1, 230, 300));
+    handlers.onPointerUpCapture(cardPointer(1, 230, 300));
+    handlers.onPointerDownCapture(cardPointer(1, 200, 300));
+    handlers.onPointerUpCapture(cardPointer(1, 200, 300));
+
+    expect(onDoubleTapBackground).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
 });
 
 

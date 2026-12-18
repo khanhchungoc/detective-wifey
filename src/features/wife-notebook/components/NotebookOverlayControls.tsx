@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  IoChevronBack,
+  IoChevronForward,
   IoDocumentsOutline,
   IoGitBranchOutline,
   IoGridOutline,
@@ -56,31 +56,11 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
         </span>
       </button>
 
-      {/* Split Floating Bottom Bar: Back (Left) & Tactical Actions (Right) */}
+      {/* Split Floating Bottom Bar: Tactical Actions (Left) & Back (Right) */}
       <div
         className="corkboard-control-dock pointer-events-none absolute inset-x-3 z-20 flex items-center justify-between gap-2"
         style={{ bottom: 'max(14px, var(--phone-system-bottom, 18px))' }}
       >
-        <button
-          type="button"
-          onPointerDown={(e) => {
-            // Keep left-edge swipe-back and bottom swipe-home from intercepting taps on the close button.
-            e.stopPropagation();
-          }}
-          onTouchStart={(e) => {
-            e.stopPropagation();
-          }}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          aria-label="Đóng sổ tay của vợ"
-          title="Quay lại màn hình chính"
-          className="group pointer-events-auto relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
-        >
-          <IoChevronBack className="h-4 w-4 transition-transform duration-100 group-active:scale-90" aria-hidden="true" />
-        </button>
-
         <div className="pointer-events-auto flex items-center gap-1 rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)]">
           <button
             type="button"
@@ -103,6 +83,28 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
             </span>
           </button>
         </div>
+
+        <button
+          type="button"
+          onPointerDown={(e) => {
+            // Keep left-edge swipe-back and bottom swipe-home from intercepting taps on the close button.
+            e.stopPropagation();
+          }}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          aria-label="Đóng sổ tay của vợ"
+          title="Quay lại màn hình chính"
+          className="group pointer-events-auto relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
+        >
+          <span className="flex items-center justify-center transition-transform duration-100 group-active:scale-90">
+            <IoChevronForward className="h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
       </div>
 
       {/* Undo Notification Banner */}

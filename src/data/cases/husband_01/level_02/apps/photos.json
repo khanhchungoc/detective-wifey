@@ -1,0 +1,140 @@
+{
+  "hiddenAlbumLocked": true,
+  "lockChallengeId": "lock_photos",
+  "albums": [
+    {
+      "id": "album_l2_recent",
+      "title": "Gần đây",
+      "isLocked": false,
+      "photos": [
+        {
+          "id": "video_office_ot",
+          "photoId": "video_office_ot",
+          "title": "Trực server tối muộn",
+          "caption": "Trực server tối muộn tại văn phòng",
+          "description": "Clip dài 12 giây quay bàn làm việc văn phòng tối trời, lướt qua màn hình chờ monitor phụ hiển thị 18:12.",
+          "date": "30/10/2026",
+          "timestamp": "30/10/2026 18:12",
+          "locationTag": "Văn phòng Technosoft - 28 Duy Tân",
+          "clueRefId": "CLUE-PHOT-VIDEO-OFFICE",
+          "isHiddenAlbum": false,
+          "isVideo": true,
+          "duration": "0:12",
+          "durationSec": 12,
+          "videoAssetKey": "demo_office_clip",
+          "frames": [
+            {
+              "id": "desk_00",
+              "atSec": 0,
+              "assetKey": "demo_office_thumb",
+              "caption": "Khung hình 0:00 - Bàn làm việc văn phòng tối trời, cửa sổ nhìn ra ngoài."
+            },
+            {
+              "id": "monitor_08",
+              "atSec": 8,
+              "assetKey": "demo_office_08",
+              "caption": "Khung hình 0:08 - Màn hình chờ monitor phụ hiển thị đồng hồ 18:12 (lệch hơn 3 tiếng so với lúc gửi Zola 21:25).",
+              "clueRefId": "CLUE-PHOT-VIDEO-OFFICE"
+            },
+            {
+              "id": "corridor_09",
+              "atSec": 9,
+              "assetKey": "demo_office_thumb",
+              "caption": "Khung hình 0:09 - Camera lia qua khỏi bàn làm việc về phía hành lang tối."
+            }
+          ],
+          "subtitles": [
+            {
+              "startSec": 0.5,
+              "endSec": 5.5,
+              "text": "Vợ ơi, anh vẫn đang ngồi trực server một mình ở công ty đây."
+            },
+            {
+              "startSec": 6.0,
+              "endSec": 11.5,
+              "text": "Ngoài trời tối om rồi mà chưa xong, em cứ ngủ trước đi nhé."
+            }
+          ],
+          "exif": {
+            "device": "Apple iPhone 15 Pro",
+            "format": "MOV",
+            "lens": "Video 1080p - 30 fps",
+            "resolution": "1080 × 1920 • 12s • 8,4 MB",
+            "fileSize": "8,4 MB",
+            "iso": 800,
+            "focalLength": 24,
+            "ev": 0,
+            "aperture": "ƒ1,78",
+            "shutterSpeed": "1/30 s",
+            "locationName": "Văn phòng Technosoft - 28 Duy Tân",
+            "streetLabels": ["P. Dịch Vọng Hậu", "DUY TÂN", "PHẠM HÙNG"],
+            "filename": "IMG_9812.MOV"
+          }
+        },
+        {
+          "id": "photo_001",
+          "title": "Bữa tối vợ nấu",
+          "date": "28/10/2026",
+          "timestamp": "28/10/2026 19:20",
+          "locationTag": "Chung cư An Bình - Trung Kính"
+        },
+        {
+          "id": "photo_002",
+          "title": "Bàn làm việc Technosoft",
+          "date": "26/10/2026",
+          "timestamp": "26/10/2026 14:15",
+          "locationTag": "Văn phòng Technosoft - 28 Duy Tân"
+        },
+        {
+          "id": "photo_003",
+          "title": "Cà phê sáng cuối tuần",
+          "date": "24/10/2026",
+          "timestamp": "24/10/2026 09:10",
+          "locationTag": "Cầu Giấy, Hà Nội"
+        },
+        {
+          "id": "photo_004",
+          "title": "Góc ban công CT2",
+          "date": "21/10/2026",
+          "timestamp": "21/10/2026 17:40",
+          "locationTag": "Chung cư An Bình - Trung Kính"
+        }
+      ]
+    },
+    {
+      "id": "album_hidden",
+      "title": "Album ẩn",
+      "isLocked": true,
+      "photos": [
+        {
+          "id": "photo_l2_watch_purchase",
+          "photoId": "photo_l2_watch_purchase",
+          "title": "Đồng hồ Thụy Sĩ (18.500.000đ)",
+          "caption": "Chụp tại quầy trưng bày — tem giá 18.500.000đ",
+          "description": "Ảnh chụp chiếc đồng hồ Thụy Sĩ mặt xanh đặt trên khay nhung kèm hộp gỗ, thẻ bảo hành và tem giá 18.500.000đ.",
+          "date": "30/10/2026",
+          "timestamp": "30/10/2026 16:25",
+          "locationTag": "Đồng hồ Hải Triều - Cầu Giấy",
+          "suspectName": "Trần Kiều Oanh",
+          "clueRefId": "CLUE-PHOT-WATCH-L2",
+          "isHiddenAlbum": true,
+          "exif": {
+            "device": "Apple iPhone 15 Pro",
+            "format": "HEIF",
+            "lens": "Camera chính - 24 mm ƒ1,78",
+            "resolution": "24 MP • 3024 × 4032 • 2,6 MB",
+            "fileSize": "2,6 MB",
+            "iso": 160,
+            "focalLength": 24,
+            "ev": 0,
+            "aperture": "ƒ1,78",
+            "shutterSpeed": "1/100 s",
+            "locationName": "Đồng hồ Hải Triều - Cầu Giấy, Hà Nội",
+            "streetLabels": ["P. Quan Hoa", "CẦU GIẤY", "XUÂN THỦY"],
+            "filename": "IMG_9805.HEIC"
+          }
+        }
+      ]
+    }
+  ]
+}

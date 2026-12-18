@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { IoArrowDownOutline, IoArrowUpOutline } from 'react-icons/io5';
 import { StoryEvidenceTarget } from '../../../features/investigation';
 import type { UniversalEvidenceItem } from '../../../features/investigation';
@@ -14,6 +14,8 @@ interface BankingHistoryProps {
   onFilter: (filter: TransactionFilter) => void;
   onOpen: (transaction: BankingTransaction) => void;
   onEvidence: (item: UniversalEvidenceItem) => void;
+  accountSwitcher?: ReactNode;
+  accountBanner?: ReactNode;
 }
 
 const directionalFilters: { value: TransactionFilter; label: string }[] = [
@@ -52,7 +54,16 @@ function extractDateKey(timestamp: string): string {
   return timestamp.split(' ')[0] || timestamp;
 }
 
-export function BankingHistory({ caseData, transactions, filter, onFilter, onOpen, onEvidence }: BankingHistoryProps) {
+export function BankingHistory({
+  caseData,
+  transactions,
+  filter,
+  onFilter,
+  onOpen,
+  onEvidence,
+  accountSwitcher,
+  accountBanner,
+}: BankingHistoryProps) {
   const visible = filterTransactions(transactions, filter);
 
   // Group transactions chronologically by date
@@ -80,8 +91,10 @@ export function BankingHistory({ caseData, transactions, filter, onFilter, onOpe
   return (
     <section aria-label="Lịch sử giao dịch" className="flex flex-col min-h-full bg-white p-4 pb-12">
       {/* 1. Header & Title */}
-      <div className="pb-3">
+      <div className="pb-3 space-y-3">
         <h2 className="text-2xl font-bold tracking-tight text-[#000000]">Hoạt động gần đây</h2>
+        {accountSwitcher}
+        {accountBanner}
       </div>
 
       {/* Directional Layer Filters */}

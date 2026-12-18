@@ -1,6 +1,6 @@
 import type { CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
 
-/** Mirrors level-01.md section 5.2 (13 nodes, 11 edges). Culprit hides behind the "Khoa BE" alias. */
+/** Mirrors level-01.md section 5.2 (13 nodes, 12 edges; 3 smoking-gun groups). Culprit hides behind the "Khoa BE" alias. */
 export const LEVEL_01_KNOWLEDGE_GRAPH: CaseKnowledgeGraph = {
   nodes: [
     {
@@ -179,6 +179,14 @@ export const LEVEL_01_KNOWLEDGE_GRAPH: CaseKnowledgeGraph = {
       explanationRoastHint: 'À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!',
     },
     {
+      edgeId: 'edge_alias_name',
+      sourceNodeId: 'node_alias_01',
+      targetNodeId: 'node_bridge_name',
+      relationship: 'bridges_identity',
+      isSmokingGun: true,
+      explanationRoastHint: 'À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!',
+    },
+    {
       edgeId: 'edge_name_suspect',
       sourceNodeId: 'node_bridge_name',
       targetNodeId: 'node_suspect_01',
@@ -223,5 +231,10 @@ export const LEVEL_01_KNOWLEDGE_GRAPH: CaseKnowledgeGraph = {
     'edge_order_phone',
     'edge_order_name',
     'edge_alibi_contradiction',
+  ],
+  requiredSmokingGunEdgeGroups: [
+    ['edge_order_phone'],
+    ['edge_order_name', 'edge_alias_name'],
+    ['edge_alibi_contradiction'],
   ],
 };

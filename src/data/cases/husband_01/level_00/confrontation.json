@@ -3,14 +3,7 @@
     {
       "choiceId": "choice_l0_01",
       "slot": "left",
-      "wifeLine": "{{husband.shortName}}, tối nay anh thật sự đi đâu?",
-      "husbandLine": "Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!",
-      "husbandMood": "confident"
-    },
-    {
-      "choiceId": "choice_l0_02",
-      "slot": "right",
-      "wifeLine": "Anh giải thích chuyện 'Tùng Gara' đi.",
+      "wifeLine": "{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
       "husbandLine": "Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!",
       "husbandMood": "confident"
     }

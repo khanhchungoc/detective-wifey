@@ -10,6 +10,8 @@ export interface GroundTruth {
   culpritSuspectId: string;
   narrativeRoast: string;
   overJealousRoast?: string;
+  /** Optional custom detective title shown on victory (e.g. "Khắc tinh Sugar Baby"). */
+  wifeTitle?: string;
 }
 
 export interface Suspect {
@@ -21,7 +23,7 @@ export interface Suspect {
 
 export interface LockChallenge {
   challengeId: string;
-  targetType: 'app' | 'album' | 'chat' | 'vault';
+  targetType: 'app' | 'album' | 'chat' | 'vault' | 'account';
   targetId: string;
   lockType: 'numeric_pin' | 'security_question';
   expectedAnswer: string;
@@ -79,10 +81,22 @@ interface ConfrontationChoiceBase {
   onFalse: ConfrontationReply<'smug'>;
 }
 
-/** Lead: true only when every requiredEdgeIds is connected on the notebook. Red herring: no requiredEdgeIds, always onFalse. */
+/** Lead: true when every requiredEdgeIds (or any alternativeEdgeIds) is connected on the notebook. Red herring: no requiredEdgeIds, always onFalse. */
 export type ConfrontationBeatChoice =
-  | (ConfrontationChoiceBase & { requiredEdgeIds: string[]; onTrue: ConfrontationReply<'nervous' | 'broken'> })
-  | (ConfrontationChoiceBase & { requiredEdgeIds?: never; onTrue?: never });
+  | (ConfrontationChoiceBase & {
+      requiredEdgeIds: string[];
+      /** Equivalent canonical edge IDs that also satisfy this lead when multiple proof paths exist. */
+      alternativeEdgeIds?: string[];
+      /** Fallback weaker question shown when requiredEdgeIds are not yet satisfied, avoiding spoilers. */
+      unverifiedWifeLine?: string;
+      onTrue: ConfrontationReply<'nervous' | 'broken'>;
+    })
+  | (ConfrontationChoiceBase & {
+      requiredEdgeIds?: never;
+      alternativeEdgeIds?: never;
+      unverifiedWifeLine?: never;
+      onTrue?: never;
+    });
 
 export interface ConfrontationBeat {
   beatId: string;

@@ -90,13 +90,14 @@ export function getSuspectsOnBoard({
       const isBridge = rel === 'bridges_identity' ||
         edge.edgeId === 'edge_order_phone' ||
         edge.edgeId === 'edge_order_name' ||
+        edge.edgeId === 'edge_alias_name' ||
         edge.edgeId === 'edge_name_suspect' ||
         edge.edgeId.startsWith('shared_phone_');
       if (!isBridge) return false;
 
       // The order/phone/name bridges identify the culprit behind the alias; only they lift the mask.
       if (edge.edgeId === 'edge_order_phone' || edge.edgeId.startsWith('shared_phone_') || edge.edgeId === 'edge_order_name' ||
-          edge.edgeId === 'edge_name_suspect') {
+          edge.edgeId === 'edge_alias_name' || edge.edgeId === 'edge_name_suspect') {
         return suspectId === culpritId;
       }
 

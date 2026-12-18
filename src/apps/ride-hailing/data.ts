@@ -1,7 +1,7 @@
 import { number, record, records, textFields } from '../../shared/data/read';
 import type { UniversalEvidenceItem } from '../../features/investigation';
-import { resolveCauGiayPlace } from './map/placeCatalog';
-import { solveTripRoute } from './map/routeSolver';
+import { resolveCauGiayPlace } from '../../shared/map/placeCatalog';
+import { solveTripRoute } from '../../shared/map/routeSolver';
 import type {
   ActivityFilter,
   RideHailingData,

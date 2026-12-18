@@ -7,10 +7,16 @@ import type {
 } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
+import {
+  hasConfrontationScript,
+  isBeatChoiceSatisfied,
+} from './confrontationScoring';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
 export type { SuspectOnBoard } from './confrontationSuspects';
 export {
+  hasConfrontationScript,
+  isBeatChoiceSatisfied,
   getVerifiedKeyEdgeIds,
   getKeyConnectionProgress,
   calculateConfrontationPreflight,
@@ -76,15 +82,6 @@ export interface ScriptedConfrontationState {
   isWrongSuspect: boolean;
 }
 
-export function hasConfrontationScript(
-  caseConfig?: CaseConfig,
-): caseConfig is CaseConfig & { confrontationScript: NonNullable<CaseConfig['confrontationScript']> } {
-  return Boolean(
-    caseConfig?.confrontationScript &&
-    caseConfig.confrontationScript.opening.length > 0,
-  );
-}
-
 function resolveIsWrongSuspect(
   caseConfig: CaseConfig,
   accusedSuspectId?: string,
@@ -108,55 +105,54 @@ function resolveIsWrongSuspect(
   );
 }
 
-function resolveVerdictWifeTitle(verdict: VerdictType): string {
-  if (verdict === 'innocent') return 'Vợ hiền thấu tình đạt lý';
-  if (verdict === 'sugar_relationship') return 'Khắc tinh Sugar Daddy';
+function resolveVerdictWifeTitle(groundTruth: CaseConfig['groundTruth']): string {
+  if (groundTruth.wifeTitle) return groundTruth.wifeTitle;
+  if (groundTruth.verdict === 'innocent') return 'Vợ hiền thấu tình đạt lý';
+  if (groundTruth.verdict === 'sugar_relationship') return 'Khắc tinh Sugar Daddy';
   return 'Nữ thám tử ghen tuông';
 }
 
+interface BeatChoiceDisplayContext {
+  activeEdges: readonly CaseGraphEdge[];
+  knowledgeGraph?: CaseKnowledgeGraph;
+  isWrongSuspect?: boolean;
+}
+
+/**
+ * Resolves the displayed wife question for a beat choice: shows `unverifiedWifeLine`
+ * when defined and the choice's required evidence edges are not yet satisfied.
+ */
+function resolveBeatChoiceWifeLine(
+  choice: ConfrontationBeatChoice,
+  context?: BeatChoiceDisplayContext,
+): string {
+  if (!choice.unverifiedWifeLine || !choice.requiredEdgeIds?.length || !context) {
+    return choice.wifeLine;
+  }
+  const satisfied = isBeatChoiceSatisfied({
+    choice,
+    activeEdges: context.activeEdges,
+    knowledgeGraph: context.knowledgeGraph,
+    isWrongSuspect: context.isWrongSuspect,
+  });
+  return satisfied ? choice.wifeLine : choice.unverifiedWifeLine;
+}
+
 function toActiveChoices(
-  items: ReadonlyArray<{ choiceId: string; slot: ConfrontationSlot; wifeLine: string }>,
+  items: ReadonlyArray<
+    | ConfrontationBeatChoice
+    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string }
+  >,
+  beatContext?: BeatChoiceDisplayContext,
 ): ActiveConfrontationChoice[] {
   return items.map(item => ({
     choiceId: item.choiceId,
     slot: item.slot,
-    wifeLine: item.wifeLine,
+    wifeLine:
+      'onFalse' in item
+        ? resolveBeatChoiceWifeLine(item, beatContext)
+        : item.wifeLine,
   }));
-}
-
-/**
- * Evaluates whether a confrontation beat choice is backed by canonical verified edges on the notebook.
- * Red herrings (without requiredEdgeIds) and wrong-suspect accusations always evaluate to false.
- */
-export function isBeatChoiceSatisfied({
-  choice,
-  activeEdges,
-  knowledgeGraph,
-  isWrongSuspect = false,
-}: {
-  choice: ConfrontationBeatChoice;
-  activeEdges: readonly CaseGraphEdge[];
-  knowledgeGraph?: CaseKnowledgeGraph;
-  isWrongSuspect?: boolean;
-}): boolean {
-  if (isWrongSuspect) return false;
-  if (!choice.requiredEdgeIds || choice.requiredEdgeIds.length === 0 || !choice.onTrue) {
-    return false;
-  }
-
-  const verifiedEdgeIds = new Set<string>();
-  for (const edge of activeEdges) {
-    const isCanonical = edge.isCanonical ?? (
-      !knowledgeGraph || knowledgeGraph.edges.some(canonical => canonical.edgeId === edge.edgeId)
-    );
-    if (!isCanonical) continue;
-    verifiedEdgeIds.add(edge.edgeId);
-    if (edge.edgeId.startsWith('shared_phone_')) {
-      verifiedEdgeIds.add('edge_order_phone');
-    }
-  }
-
-  return choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId));
 }
 
 /**
@@ -221,13 +217,18 @@ export function advanceScriptedConfrontation(
 ): ScriptedConfrontationState {
   if (!hasConfrontationScript(caseConfig)) return state;
   const script = caseConfig.confrontationScript;
+  const beatContext: BeatChoiceDisplayContext = {
+    activeEdges,
+    knowledgeGraph,
+    isWrongSuspect: state.isWrongSuspect,
+  };
 
   if (state.phase === 'opening') {
     const choice = script.opening.find(item => item.choiceId === choiceId);
     if (!choice) return state;
 
     if (script.beats.length === 0) {
-      const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+      const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth);
       if (script.ending.length > 0) {
         return {
           ...state,
@@ -267,7 +268,7 @@ export function advanceScriptedConfrontation(
       husbandLine: choice.husbandLine,
       husbandMood: choice.husbandMood,
       topic: firstBeat.topic,
-      choices: toActiveChoices(firstBeat.choices),
+      choices: toActiveChoices(firstBeat.choices, beatContext),
       canAccuse: false,
     };
   }
@@ -284,6 +285,7 @@ export function advanceScriptedConfrontation(
       knowledgeGraph,
       isWrongSuspect: state.isWrongSuspect,
     });
+    const spokenWifeLine = resolveBeatChoiceWifeLine(choice, beatContext);
 
     if (!matched || !choice.onTrue) {
       const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
@@ -293,7 +295,7 @@ export function advanceScriptedConfrontation(
       return {
         ...state,
         phase: 'failed',
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: choice.onFalse.husbandLine,
         husbandMood: choice.onFalse.husbandMood,
         choices: [],
@@ -319,16 +321,16 @@ export function advanceScriptedConfrontation(
         currentStepIndex: 1 + nextBeatIndex,
         verifiedBeatCount,
         hitSeq,
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: reply.husbandLine,
         husbandMood: reply.husbandMood,
         topic: nextBeat.topic,
-        choices: toActiveChoices(nextBeat.choices),
+        choices: toActiveChoices(nextBeat.choices, beatContext),
         canAccuse: false,
       };
     }
 
-    const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+    const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth);
     if (script.ending.length > 0) {
       return {
         ...state,
@@ -336,7 +338,7 @@ export function advanceScriptedConfrontation(
         currentStepIndex: 1 + script.beats.length,
         verifiedBeatCount,
         hitSeq,
-        lastWifeLine: choice.wifeLine,
+        lastWifeLine: spokenWifeLine,
         husbandLine: reply.husbandLine,
         husbandMood: reply.husbandMood,
         topic: null,
@@ -353,7 +355,7 @@ export function advanceScriptedConfrontation(
       currentStepIndex: 1 + script.beats.length,
       verifiedBeatCount,
       hitSeq,
-      lastWifeLine: choice.wifeLine,
+      lastWifeLine: spokenWifeLine,
       husbandLine: reply.husbandLine,
       husbandMood: reply.husbandMood,
       topic: null,
@@ -368,7 +370,7 @@ export function advanceScriptedConfrontation(
   if (state.phase === 'ending') {
     const endingChoice = script.ending.find(item => item.choiceId === choiceId);
     if (!endingChoice) return state;
-    const wifeTitle = state.wifeTitle ?? resolveVerdictWifeTitle(caseConfig.groundTruth.verdict);
+    const wifeTitle = state.wifeTitle ?? resolveVerdictWifeTitle(caseConfig.groundTruth);
     return {
       ...state,
       phase: 'resolved',

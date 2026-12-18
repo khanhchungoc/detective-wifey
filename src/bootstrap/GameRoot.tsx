@@ -17,6 +17,7 @@ import {
   LevelSelectorHub,
   LevelContextBriefing,
   LevelSwitchConfirmModal,
+  CaughtGameOverModal,
   buildHusbandProfiles,
   buildLevelCards,
   buildCaseBriefing,
@@ -58,7 +59,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     repository: repository ?? new LocalStorageAdapter(), loadCaseByLevel, getAvailableLevels, getAppDefinition,
     now: Date.now,
     schedule: (callback, delay) => { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
-    onCaught: () => window.alert('CHỒNG ĐÃ PHÁT HIỆN BẠN ĐANG LÉN XEM ĐIỆN THOẠI! Màn chơi sẽ được khởi động lại.'),
+    onCaught: () => {
+      setOpenNotebookCase(null);
+      setBriefingRecallOpen(false);
+      setSwitchLevelConfirmOpen(false);
+    },
   }, initialCaseConfig));
   const state = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
   useEffect(() => { void game.initialize(); return game.stop; }, [game]);
@@ -408,7 +413,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onLockscreenPasscodeFail={game.failChallenge}
               onOpenBriefing={() => setBriefingRecallOpen(true)}
               onRequestLevelSelector={() => setSwitchLevelConfirmOpen(true)}
-              hasBlockingOverlay={briefingRecallOpen || switchLevelConfirmOpen}
+              hasBlockingOverlay={briefingRecallOpen || switchLevelConfirmOpen || state.isCaught}
               renderLevelSelector={onClose => <LevelSelectorSheet levels={game.availableLevels()}
                 activeLevelNumber={caseConfig.levelNumber} unlockedMaxLevel={state.playerProgress.unlockedLevel}
                 starRatings={state.playerProgress.bestStarRatings}
@@ -505,6 +510,22 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   expectedPin={pendingChallenge.challenge.expectedAnswer} currentStrikes={state.strikes}
                   maxStrikes={caseConfig.allowedStrikes} onSuccess={id => transition('sheet-out', () => game.solveChallenge(id))}
                   onFailStrike={game.failChallenge} onCancel={() => transition('sheet-out', game.cancelChallenge)} />}
+                <CaughtGameOverModal
+                  isOpen={state.isCaught}
+                  husbandName={caseConfig.husband.shortName}
+                  levelNumber={caseConfig.levelNumber}
+                  maxStrikes={caseConfig.allowedStrikes}
+                  reason={state.caughtReason}
+                  onRestart={() => {
+                    setOpenNotebookCase(null);
+                    void game.restart();
+                  }}
+                  onBackToLevels={() => {
+                    setOpenNotebookCase(null);
+                    void game.restart();
+                    setFlowStage('level-selector');
+                  }}
+                />
               </>}
             >
               {Object.values(APP_REGISTRY).map(({ appId, component: AppComponent }) => <RetainedAppView

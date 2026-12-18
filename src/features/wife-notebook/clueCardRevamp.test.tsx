@@ -744,5 +744,189 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2);
       expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2);
     });
+
+    it('renders non-key contradicts_alibi supporting edges in yellow so every red string matches the key counter', () => {
+      const nodes: PlacedNode[] = [
+        { nodeId: 'n1', type: 'record_clue', label: 'Zola Video 21:25', x: 100, y: 100 },
+        { nodeId: 'n2', type: 'record_clue', label: 'Photos Video 18:12', x: 400, y: 100 },
+        { nodeId: 'n3', type: 'record_clue', label: 'Grap 19:00', x: 700, y: 100 },
+      ];
+      const supportingContradiction: CaseGraphEdge = {
+        edgeId: 'edge_l2_video_time',
+        sourceNodeId: 'n1',
+        targetNodeId: 'n2',
+        relationship: 'contradicts_alibi',
+        isCanonical: true,
+        isSmokingGun: false,
+      };
+      const keyContradiction: CaseGraphEdge = {
+        edgeId: 'edge_l2_sg4_alibi',
+        sourceNodeId: 'n2',
+        targetNodeId: 'n3',
+        relationship: 'contradicts_alibi',
+        isCanonical: true,
+        isSmokingGun: true,
+      };
+
+      const withExplicitKeys = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={nodes}
+          edges={[supportingContradiction, keyContradiction]}
+          verifiedKeyEdgeIds={['edge_l2_sg4_alibi']}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+      expect(withExplicitKeys.match(/stroke="#DC2626"/g)).toHaveLength(1);
+      expect(withExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+
+      const withoutExplicitKeys = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={nodes}
+          edges={[supportingContradiction]}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+      expect(withoutExplicitKeys.match(/stroke="#DC2626"/g)).toBeNull();
+      expect(withoutExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+    });
+
+    it('renders standalone photo/video Polaroid in compact 4:3 frame with video duration badge and inspect button', () => {
+      const videoPolaroid: PlacedNode = {
+        nodeId: 'node_photo_video',
+        type: 'record_clue',
+        label: 'IMG_9812.MOV',
+        subtitle: '30/10/2026 18:12 • Văn phòng Technosoft - 28 Duy Tân',
+        sourceAppId: 'photos',
+        recordRefId: 'video_office_ot',
+        imageSrc: '/office-thumb.webp',
+        isVideo: true,
+        videoDuration: '0:12',
+        x: 120,
+        y: 120,
+      };
+
+      const html = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={[videoPolaroid]}
+          edges={[]}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          selectedNodeId="node_photo_video"
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onInspectNode={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+
+      expect(html).toContain('data-pinned-photo="node_photo_video"');
+      expect(html).toContain('data-media-aspect="4:3"');
+      expect(html).toContain('aspect-[4/3]');
+      expect(html).toContain('object-cover');
+      expect(html).toContain('data-video-duration-badge');
+      expect(html).toContain('0:12');
+      expect(html).toContain('aria-label="Phóng to"');
+    });
+
+    it('renders conversation media inline inside timeline entries without duplicating photoMeta', () => {
+      const chatWithVideoTags = [
+        {
+          suspectId: 'tag_text',
+          displayName: 'Vợ',
+          sourceApp: 'internet-messaging' as const,
+          timestamp: 100,
+          conversationId: 'thread_l2_wife',
+          evidence: {
+            caseId: 'case_02',
+            recordId: 'msg_l2_wife_01',
+            conversationId: 'thread_l2_wife',
+            kind: 'message' as const,
+            title: 'Vợ',
+            visibleAlias: 'Vợ',
+            snippet: 'Anh ơi hơn 9 giờ rồi vẫn chưa xong à?',
+            eventTime: '30/10 21:18',
+            direction: 'incoming' as const,
+          },
+        },
+        {
+          suspectId: 'tag_vid',
+          displayName: 'Vợ',
+          sourceApp: 'internet-messaging' as const,
+          timestamp: 101,
+          conversationId: 'thread_l2_wife',
+          evidence: {
+            caseId: 'case_02',
+            recordId: 'msg_l2_wife_video',
+            conversationId: 'thread_l2_wife',
+            kind: 'photo' as const,
+            title: 'Vợ',
+            visibleAlias: 'Vợ',
+            subtitle: '30/10 21:25',
+            snippet: 'Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty.',
+            eventTime: '30/10 21:25',
+            direction: 'outgoing' as const,
+            imageSrc: '/office-thumb.webp',
+            isVideo: true,
+            videoDuration: '0:12',
+          },
+        },
+      ];
+
+      const derived = deriveNodesFromTaggedEvidence(LEVEL_01_KNOWLEDGE_GRAPH, chatWithVideoTags);
+      expect(derived).toHaveLength(1);
+      expect(derived[0].subtitle).toBeUndefined();
+
+      const placed: PlacedNode = { ...derived[0], x: 100, y: 100 };
+      const html = renderToStaticMarkup(
+        <CorkboardCanvas
+          placedNodes={[placed]}
+          edges={[]}
+          viewport={{ x: 0, y: 0, zoom: 1 }}
+          activePairing={{ sourceNodeId: null }}
+          unmaskedSuspectIds={[]}
+          activeContradictions={[]}
+          selectedEdgeId={null}
+          onSelectNode={vi.fn()}
+          onMoveNode={vi.fn()}
+          onSelectEdge={vi.fn()}
+          onSeverEdge={vi.fn()}
+          onInspectNode={vi.fn()}
+          onNavigateToSource={vi.fn()}
+          onCancelPairing={vi.fn()}
+        />,
+      );
+
+      expect(html).not.toContain('data-pinned-photo=');
+      expect(html).not.toContain('data-pinned-photo-meta=');
+      expect(html).toContain('data-inline-media="msg_l2_wife_video"');
+      expect(html).toContain('0:12');
+      expect(html).toContain('Xem');
+    });
   });
 });

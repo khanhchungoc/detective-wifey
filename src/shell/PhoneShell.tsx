@@ -257,8 +257,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       <div
         data-phone-screen
         data-notebook-open={notebookOpen}
-        inert={notebookOpen || controlCenterOpen || sheetOpen}
-        aria-hidden={notebookOpen || controlCenterOpen || sheetOpen}
+        inert={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
+        aria-hidden={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
         className="phone-screen-canvas flex-1 flex flex-col relative min-h-0 w-full h-full overflow-hidden"
         style={{
           ...systemInsets,

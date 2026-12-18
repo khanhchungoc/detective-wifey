@@ -1,7 +1,6 @@
-import type { RideServiceKind, RideStatus } from '../types';
 import { CAU_GIAY_EDGES, CAU_GIAY_NODES, METERS_PER_UNIT } from './cauGiayGraph';
 import { getCauGiayNodeById } from './placeCatalog';
-import type { CauGiayEdge, CauGiayNode, RoutePoint, SolvedRouteLeg, SolvedTripRoute } from './types';
+import type { CauGiayEdge, CauGiayNode, RideServiceKind, RideStatus, RoutePoint, SolvedRouteLeg, SolvedTripRoute } from './types';
 
 interface AdjacencyEntry {
   to: string;

@@ -353,5 +353,19 @@
     "phones": [
       "0243999888"
     ]
+  },
+  {
+    "personId": "person_030",
+    "legalName": "Trần Kiều Oanh",
+    "shortName": "Kiều Oanh",
+    "gender": "female",
+    "birthYear": 1983,
+    "role": "suspect",
+    "orgId": "org_026",
+    "occupation": "Phó Tổng Giám Đốc · An Phát Holdings",
+    "phones": [
+      "0909888999"
+    ],
+    "avatarIndex": 29
   }
 ]

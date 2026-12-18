@@ -1,0 +1,62 @@
+{
+  "emails": [
+    {
+      "id": "email_l2_01",
+      "subject": "Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings",
+      "sender": "oanh.tran@anphatholdings.vn",
+      "time": "19/10/2026 10:00",
+      "snippet": "Chào {{husband.shortName}},\n\nChị gửi em bản Hợp đồng dịch vụ bảo trì hệ thống mã số HĐ-AP-2026-8386 đã ký và đóng dấu bên dưới để lưu hồ sơ. Phí dịch vụ cố định là 3.000.000đ/tháng, thanh toán vào ngày 20 hàng tháng.\n\nCảm ơn em đã hỗ trợ chị nhiệt tình.",
+      "suspectName": "Trần Kiều Oanh",
+      "clueRefId": "CLUE-MAIL-01",
+      "attachmentDocument": {
+        "fileName": "HD-AP-2026-8386_AnPhatHoldings.pdf",
+        "nationalHeader": "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM",
+        "nationalMotto": "Độc lập - Tự do - Hạnh phúc",
+        "documentNumber": "HĐ-AP-2026-8386",
+        "dateLocation": "Hà Nội, ngày 19 tháng 10 năm 2026",
+        "documentTitle": "HỢP ĐỒNG DỊCH VỤ BẢO TRÌ HỆ THỐNG MÁY CHỦ",
+        "legalBases": [
+          "Căn cứ Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015;",
+          "Căn cứ Luật Thương mại số 36/2005/QH11 ngày 14/06/2005;",
+          "Căn cứ nhu cầu và khả năng thực tế của hai bên."
+        ],
+        "partyA": {
+          "roleTitle": "BÊN A - BÊN TRẢ TIỀN MUA DỊCH VỤ",
+          "orgName": "Công ty Cổ phần Đầu tư An Phát Holdings",
+          "representative": "Bà Trần Kiều Oanh",
+          "position": "Phó Tổng Giám Đốc",
+          "dob": "30/10/1983",
+          "idNumber": "001183024689",
+          "phone": "0909 888 999",
+          "address": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội"
+        },
+        "partyB": {
+          "roleTitle": "BÊN B - BÊN CUNG CẤP DỊCH VỤ",
+          "representative": "Ông {{husband.fullName}}",
+          "phone": "{{husband.phone}}",
+          "address": "{{husband.homeAddress}}",
+          "bankAccount": "1903 8866 5522",
+          "bankName": "Ngân hàng Techcornbank (TK nhận phí dự án)"
+        },
+        "contractValue": "3.000.000đ/tháng (Ba triệu đồng mỗi tháng)",
+        "paymentTerms": "Thanh toán chuyển khoản vào ngày 20 hàng tháng qua STK 1903 8866 5522 tại Techcornbank của Bên B sau khi nghiệm thu định kỳ.",
+        "stampLabel": "AN PHÁT HOLDINGS"
+      }
+    },
+    {
+      "id": "email_l2_02",
+      "subject": "Tặng Minh Thư voucher gội đầu dưỡng sinh mẹ bầu",
+      "sender": "hong.emerald@emeraldspa.vn",
+      "time": "30/10/2026 21:44",
+      "snippet": "Chào {{husband.shortName}},\n\nCảm ơn em đã cài giúp chị hệ thống POS cho 2 quán cafe Emerald rất nhanh gọn (chị đã chuyển khoản 3.500.000đ phí dịch vụ).\nNghe tin Thư đang mang bầu 8 tuần, chị gửi tặng vợ em 01 Voucher Gội đầu dưỡng sinh & massage cổ vai gáy mẹ bầu tại Emerald Spa. Cuối tuần nhớ đưa vợ qua thư giãn nhé!\n\nThân mến,\nChị Hồng Emerald",
+      "suspectName": "Hồng Emerald"
+    },
+    {
+      "id": "email_l2_03",
+      "subject": "Thông báo cước điện tháng 10/2026 - CT2 An Bình",
+      "sender": "cskh@evnhanoi.vn",
+      "time": "25/10/2026 08:30",
+      "snippet": "Kính gửi khách hàng {{husband.fullName}}, hóa đơn tiền điện kỳ tháng 10/2026 căn hộ 1206 CT2 An Bình là 1.185.000đ. Vui lòng thanh toán trước ngày 05/11/2026."
+    }
+  ]
+}

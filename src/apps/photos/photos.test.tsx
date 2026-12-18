@@ -33,11 +33,13 @@ describe('case-supplied photo library', () => {
     onReturnHome: vi.fn(), onTagSuspect: vi.fn(), onRequestUnlock: vi.fn(), unlockedChallenges: new Set<string>(),
   }));
 
-  it('shows supplied ordinary photos while protecting locked album contents', () => {
+  it('shows supplied ordinary photos while protecting locked album contents and rendering top Album ẩn tab', () => {
     const html = render({ albums });
     expect(html).toContain('Mâm cơm nhà');
     expect(html).toContain('11/10');
     expect(html).not.toContain('Nội dung đã khóa');
+    expect(html).toContain('Album ẩn');
+    expect(html).toContain('data-photos-tab="hidden"');
     expect(html).toContain('Mục bị ẩn');
     expect(readPhotosData({ albums }).albums[0].title).toBe('Gần đây');
   });
@@ -45,6 +47,7 @@ describe('case-supplied photo library', () => {
   it('does not invent a hidden lock or placeholder photos for an ordinary library', () => {
     const html = render({ albums: [albums[0]] });
     expect(html).not.toContain('Mục bị ẩn');
+    expect(html).not.toContain('data-photos-tab="hidden"');
     expect(html).not.toContain('Ảnh 1');
     expect(render(null)).toContain('Chưa có ảnh.');
   });

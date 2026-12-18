@@ -6,7 +6,7 @@ vietnamese_name: Bảng Bằng Chứng (formerly Sổ Tay Bắt Ghen)
 status: approved
 description: "UI/UX layouts for the Cold War darkroom Detective Evidence Board (corkboard), universal evidence pinning menu, and Confrontation Room, inheriting tokens from Game App Design System."
 tags: [app-design, evidence-board, wife-notebook, suspect-board, evidence-locker, verdict-hub, ui-ux, design-system, branding]
-timestamp: "2026-11-27"
+timestamp: "2026-12-15"
 ---
 
 # Bảng Bằng Chứng (Detective Evidence Board) - App Design & UI/UX Specification
@@ -48,6 +48,16 @@ timestamp: "2026-11-27"
 │ Contradiction / CTA:  Crimson Alert    #E11D48 / #DC2626│
 │ Innocent / Verified:  Emerald Signal   #22C55E         │
 │ Neutral String:       Evidence Yellow  #FBBF24         │
+├────────────────────────────────────────────────────────┤
+│       INTERROGATION DARKROOM TOKENS (notebook.css)     │
+├────────────────────────────────────────────────────────┤
+│ Option Card Surface:  Darkroom Choice  rgba(15,22,34,.85)
+│ Choice Primary Ink:   Cool Off-White   #F1F5F9         │
+│ Husband Subtitle Ink: Slate Dialogue   #94A3B8         │
+│ Wife Recall / Meta:   Muted Slate      #78889C         │
+│ Wife Speaker Tag:     Muted Steel Blue #7D9BB8         │
+│ Husband Speaker Tag:  Muted Dusty Rose #B57684         │
+│ Soft Deck Divider:    Hairline Veil    rgba(255,255,255,.08)
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -57,7 +67,7 @@ timestamp: "2026-11-27"
   * **Unified Full-Board Lighting & Dimming**: A `z-0` full-board radial light wash (`inset-0`) emanating from the overhead tube (`50% 0%`) animates 1:1 with the tube, while an inversely synced `z-[25]` full-board dimming veil (`roomDimmerEl`, inside an `isolate` canvas container so it never dims the bottom dock or `z-40` banners) darkens the entire board, yarn strings, and pinned evidence cards in lockstep whenever the lamp dips.
   * **Performance & Accessibility**: Animates `opacity` only (`will-change-[opacity]`, never `box-shadow`) and falls back to static lighting when `useReducedMotion()` (`prefers-reduced-motion`) is active.
 * **Physical Paper Cards**: Evidence cards on the board (`.corkboard-paper-card`, `#F5F1E8`, `#C9BFAE` border, `#0F172A` text) use a light crumpled, lightly stained aged-paper texture (subtle fold creases, soft tea-stain blotches, and paper fiber noise; no dot grid) so dark ink and yellow sticky notes maintain crisp contrast against the darkroom board. Each card's title is separated onto a borderless matte yellow sticky note tab (`.corkboard-sticky-note`, `#F6E271`, `-1.5deg` tilt, soft paper-lift shadow) overlapping the top-left corner and rendered in the self-hosted **Shantell Sans** handwriting font (`font-handwriting` / `.corkboard-sticky-note h4` via `@fontsource/shantell-sans`); when the card has a contact avatar, it sits inside an attached square white-bordered film photo frame (`.corkboard-film-frame`, `#FBFAF7`, `-3deg` tilt, `ContactAvatar` `shape="square"`) alongside the sticky note with its source app badge. Cards are pinned with yellow masking tape (`#D4B44C`) and steel/crimson marker pins at top center. Inside `UnorganizedDrawer`, unplaced slips retain compact `#E6EBF0` / `#B8C4D0` list styling.
-* **Confrontation Dossier**: Sealed darkroom casefile (`#141A22`) with a crimson left spine (`#E11D48`), cool-gray physical Polaroid frames (`#EEF2F6` / `#E6EBF0`), and cool-gray evidence ledger slips (`.dossier-paper-card`, `#EAEFF4`).
+* **Confrontation Dossier**: Sealed darkroom casefile (`#141A22`, uniform `#2A3544` border without left crimson spine or protruding file tab), cool-gray physical Polaroid frames (`#EEF2F6` / `#E6EBF0`), and compact swipeable dark-mode evidence linkage cards (`.dossier-evidence-card`, `#0B1119`).
 
 * **Typography (Universal `text-ios-*` Tokens + Handwriting Accent)**:
   * Notebook Header: `text-ios-footnote` / `font-sans` uppercase (`#F1F5F9` on darkroom header `#090C10` - `#111722`).
@@ -99,7 +109,7 @@ timestamp: "2026-11-27"
 
 ### 3.2. Detective Corkboard Node Canvas & "Giác Quan Thứ 6" Hint Header (`WifeNotebookModal` - US-015, US-022, US-033)
 
-> **Layout**: Fullscreen overlay (`z-50`) featuring a full-bleed darkroom 2D interactive red-string chalkboard (`CorkboardCanvas`), a compact top-right floating stats overlay pill (`[IoDocumentsOutline (#F1F5F9) <nodes> · IoGitBranchOutline (#E11D48) <verifiedKey>/<requiredKey>]`, counting only required smoking-gun key connections such as `2/2` in Level 1 and ignoring non-key edges, `36px` visual height / `44×44px` touch target, triggering `[Định vị]` cluster centering), a split bottom floating control bar (`36px` visual height / `44×44px` touch target: `[Đóng]` / Back icon on the left; icon-only `[Xếp gọn]` + primary `#E11D48` pill `[Đối chất]` on the right), and the slide-over unplaced clue drawer (`UnorganizedDrawer`).
+> **Layout**: Fullscreen overlay (`z-50`) featuring a full-bleed darkroom 2D interactive red-string chalkboard (`CorkboardCanvas`), a compact top-right floating stats overlay pill (`[IoDocumentsOutline (#F1F5F9) <nodes> · IoGitBranchOutline (#E11D48) <verifiedKey>/<requiredKey>]`, counting only required smoking-gun key connections such as `2/2` in Level 1 and ignoring non-key edges, `36px` visual height / `44×44px` touch target, triggering `[Định vị]` cluster centering), a split bottom floating control bar (`36px` visual height / `44×44px` touch target: icon-only `[Xếp gọn]` + primary `#E11D48` pill `[Đối chất]` on the left; `[Đóng]` / right-arrow Back icon `IoChevronForward` on the right), and the slide-over unplaced clue drawer (`UnorganizedDrawer`).
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -142,51 +152,54 @@ timestamp: "2026-11-27"
   * **All Required Clues Collected (Unsolved Graph)**: Displays general reminder `[Book] Xem lại các mối liên hệ.` without revealing the correct card pair. Counts as a valid hint use and starts cooldown.
   * **30-Second Real-Time Cooldown**: Displays `[Time] 00:24` (`IoTimeOutline`, `tabular-nums`, persisted across notebook close/reopen and reloads). Under `prefers-reduced-motion`, shows static timer digits without spinning ring or per-second screen-reader chatter.
 * **Source Deep-Link (`[Loc]` / `IoNavigateOutline`)**: Tapping `[Loc]` on any node or drawer card jumps directly to the source app and message/record while minimizing the notebook into a top floating banner (`[Pill: QuayLaiSoTay] Quay lại Sổ tay Điều tra`, `z-70`, `#E11D48`).
+* **Full-Context Evidence Reader Modal (`EvidenceContextModal`)**:
+  * Opens when tapping `... Xem thêm` on a clamped timeline entry or tapping an inline media preview on a corkboard card.
+  * Uses `.corkboard-paper-card` with the top crimson marker pin, header (contact film-frame avatar / source app icon, `.corkboard-sticky-note` title, `Nguồn: <app>`, and top-right `×` close button with `aria-label="Đóng"`).
+  * **No footer action bar**: Omits the bottom `"Đi tới nguồn"` and `"Đóng"` buttons; players dismiss via the header `×` button, backdrop tap, or `Escape` key (source deep-linking stays on corkboard `[Loc]` and drawer cards).
+  * **Plain paper content details (`ClueTimelineRail` in `relaxed` mode)**: Renders full untruncated timeline entries and uncropped/playable `EvidenceMediaFrame` directly on the aged-paper surface with **no yellow highlight background** on entries (auto-scrolling to the tapped entry via `highlightedEntryId` without a background tint).
+  * **Compact mobile-first spacing**: Uses tighter padding and vertical density (`p-2.5 sm:p-4` overlay, `max-h-[86vh] sm:max-h-[82vh]`, `px-3 pb-2.5 pt-4 sm:px-4 sm:pb-3 sm:pt-5` header, `px-3 py-2.5 sm:px-4 sm:py-3` scrollable body, and `space-y-3` relaxed timeline spacing) to maximize visible evidence details on mobile screens.
 
 ---
 
 ### 3.3. Pre-Confrontation Dossier (`ConfrontationConfirmModal`), Interrogation Room & Shareable Roast Card (`ConfrontationModal` - US-016, US-017)
 
-> **Preflight Dossier (`ConfrontationConfirmModal`, `z-75`)**: Before launching confrontation, tapping `[Đối chất]` opens a two-step Darkroom Casefile Dossier modal styled consistently with the Cold War board (`#141A22` darkroom folder, `#E11D48` left spine, `FILE 01` tab, cool-gray `#EEF2F6` Polaroids & `#EAEFF4` evidence slips, red stamps, `font-sans` uppercase labels):
+> **Preflight Dossier (`ConfrontationConfirmModal`, `z-75`)**: Before launching confrontation, tapping `[Đối chất]` opens a two-step Darkroom Casefile Dossier modal styled consistently with the Cold War board (`#141A22` darkroom folder with uniform `rounded-[8px]` `#2A3544` border and `overflow-x-hidden`, cool-gray `#EEF2F6` Polaroids & dark `#0B1119` swipeable `.dossier-evidence-card` cards, red header stamp `#01`, `font-sans` uppercase labels):
 >   1. **Step 1 (Suspect Selection)**: Polaroid suspect cards on `.suspect-cork-tray` with 3D red pushpins and `"NGHI PHẠM"` / `"ĐÃ LỘT MẶT NẠ"` stamps.
->   2. **Step 2 (Confrontation Confirmation)**: Tilted Polaroid face-off (Husband vs Suspect) linked by a red string, 5-segment conviction strength indicator (`Tỉ lệ thành công`), **Deductive Linkage Bridges** (`verifiedStringsList` pairing connected clues via relationship bridge badges instead of raw text lists), and a red embossed dossier stamp CTA (`MÀY DÁM LỪA BÀ!`).
+>   2. **Step 2 (Confrontation Confirmation)**: Tilted Polaroid face-off (Husband vs Suspect) linked by a red string, a compact horizontal swipeable **Deductive Linkage Bridges** card carousel (`EvidenceSwipeDeck` with `data-swipe-surface` so card swipes never trigger modal `useSwipeBack`, `88%` card width with neighbor peek when `> 1` card, `1/N` counter, `44x44px` `<`/`>` buttons, pagination dots, and `ArrowLeft`/`ArrowRight` support; dark-mode cards showing relationship badge + source/target vertical thread), and a centered red CTA button (`VÀO VIỆC!`, no icon or `#01` badge).
 >
-> **Interrogation Room & COD Cold War D-Pad (`ConfrontationModal`, `z-80`)**: Fullscreen 3-tier vertical interrogation room (`max-w-[480px] h-[100dvh]`, `#080B0F` / `#0B1017` dark concrete stage) driven by `caseConfig.confrontationScript` (with automatic fallback to tiered evaluation when `confrontationScript` is absent):
->   1. **Top Tier (Noir Spotlight Stage & Comic Portrait)**: Industrial overhead lamp casting a volumetric top-down spotlight cone (`transform` + `opacity` compositor-only pulse) onto `HusbandCharacterImage` (`husband-01-comic-{confident,smug,nervous,broken}.svg` modeled on the OS wallpaper persona), flanked by a `44x44px` close button, discrete header (`ĐỐI CHẤT · HOÀNG`), and `usedStrikes/maxStrikes` pill.
->   2. **Middle Tier (`- • -` Progress Rail & Subtitle Card)**: Elastic minimalist `- • -` progress indicator (`role="progressbar"`, completed steps as `-` dashes, active step as glowing `•` dot, upcoming steps as muted `-` dashes), current beat `topic` header, and a darkroom subtitle card (`font-sans`, `text-ios-callout` / `text-ios-body`, zero hardcoded narrative strings).
->   3. **Bottom Tier (COD Cold War Cross / D-Pad Selector)**: Central `44x44px` vector tactical reticle (`ColdWarReticleSvg` highlighting active cardinal ticks) surrounded by `up` / `left` / `right` / `down` choice buttons (`min-h-[48px]` to `min-h-[54px]`, `text-ios-footnote` / `text-ios-subheadline`, supporting desktop `ArrowUp`/`ArrowRight`/`ArrowDown`/`ArrowLeft` and `Escape` keys plus `useSwipeBack`).
+> **Interrogation Room & Vertical Numbered Choice List (`ConfrontationModal`, `z-80`)**: Fullscreen darkroom interrogation room (`max-w-[480px] h-[100dvh]`, `bg-darkroom-bg` `#080B0F` dark concrete stage) driven by `caseConfig.confrontationScript` (with automatic fallback to tiered evaluation when `confrontationScript` is absent):
+>   1. **Top Spotlight Stage, Balanced Comic Portrait & Subdued Character-Anchored Subtitles**: Screen-wide industrial overhead lamp (`OverheadLampHighlight`, `pt-1 pb-1` above the header) casting a volumetric top-down spotlight cone (`transform` + `opacity` compositor-only pulse) onto unframed `HusbandCharacterImage` (`variant="stage"`, `max-w-[380px] max-h-[360px] short:max-h-[260px] xshort:max-h-[180px]`, `husband-01-comic-{confident,smug,nervous,broken}.svg` with lateral edge fade `.confrontation-stage-fade` into `#080B0F`) so the portrait fills the upper stage without excess empty headroom. Top bar flanks a `44x44px` close button, `ĐỐI CHẤT · ${session.husbandName}` + compact `- • -` progress rail (`role="progressbar"`), and `usedStrikes/maxStrikes` pill. A seamless dark bottom scrim (`h-[50%]`) anchors dual-speaker subtitles directly over the husband's lower torso/table with generous vertical breathing room (`pb-5` / `20px` below subtitles + `pt-3.5` / `14px` inside the deck header) across a subtle `border-darkroom-divider` hairline. Both `Vợ :` recall (`text-darkroom-text-muted` `#78889C`, prefix `text-darkroom-speaker-wife` `#7D9BB8`) and `${session.husbandName} :` reply (`text-darkroom-text-dialogue` `#94A3B8`, prefix `text-darkroom-speaker-husband` `#B57684`) render in `text-ios-footnote` (`13px`, zero boxed card clutter and no bright white glare competing with options).
+>   2. **Typewriter Reveal & Bottom Tactical Deck (Vertical Numbered Choice List)**: New replies from Thịnh reveal character-by-character via a layout-stable CSS grid spacer (`TYPEWRITER_CHAR_MS = 22ms`, capped at `TYPEWRITER_MAX_DURATION_MS = 1600ms`), keeping choice buttons hidden and disabled (`isDeckReady = false`) with a subtle `"Chạm để hiện nhanh..."` hint until typing finishes (or the player taps anywhere in the interrogation dialog outside `[X]` or presses `Space`/`Enter`/`1`-`4` to skip; `useReducedMotion()` reveals immediately). Focus rests on the dialog container (`tabIndex={-1}`) rather than choice `1` so options stay visually equal on open and `:focus-visible` highlights only trigger during explicit keyboard navigation (`ArrowUp`/`ArrowDown`). Darkroom token utilities (`bg-darkroom-*`, `text-darkroom-*`, `border-darkroom-divider`) also ship zero-specificity `:where(...)` CSS fallbacks in `notebook.css` alongside `tailwind.config.js`. Once ready, options stack in a single vertical column (`gap-2.5`, `min-h-[48px]`, `text-left`) in `bg-darkroom-choice-surface` with `22x22px` numbered square keycaps (`1`, `2`, `3`, `font-sans tabular-nums`), `text-ios-subheadline` (`15px`, `text-darkroom-text-primary` `#F1F5F9`) `wifeLine` copy (with semantic `IoWarningOutline` / `IoLockOpenOutline` on `ending`). Rest state keeps all choices equal; touch press (`:active`), `ArrowUp`/`ArrowDown` keyboard focus (`:focus-visible`), or desktop hover inverts to `#F5F1E8` light paper with `#080B0F` ink (plus `1`-`4` numeric shortcuts and `Escape` / `useSwipeBack`).
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ [X]              ĐỐI CHẤT · HOÀNG          [Scale 0/5] │
-│                   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄                       │
-│                ╱   (Spotlight)    ╲                    │
-│               ╱  [ Comic Thịnh ]   ╲                   │
-│              ╱  (confident->broken) ╲                  │
+│ [X]              ĐỐI CHẤT · THỊNH          [Scale 0/5] │
+│                    -  •  -  -                          │
+│                   (Overhead Lamp)                      │
+│               Unframed Comic Thịnh                     │
+│            (confident -> nervous -> broken)            │
+│   Vợ : "Thịnh, anh có gì lừa dối tôi không?"           │
+│   Thịnh : "Lừa dối gì? Anh họp tới tối mịt mới về..."  │
+│                                                        │
 ├────────────────────────────────────────────────────────┤
-│                     -  •  -  -                         │
-│              ANH TUẤN THỢ ĐIỆN LÀ AI?                  │
-│  ┌──────────────────────────────────────────────────┐  │
-│  │ Vợ: "Thịnh, anh có gì lừa dối tôi không?"        │  │
-│  │──────────────────────────────────────────────────│  │
-│  │ Thịnh                             Khoanh tay     │  │
-│  │ "Lừa dối gì? Anh họp tới tối mịt mới về..."      │  │
-│  └──────────────────────────────────────────────────┘  │
-├────────────────────────────────────────────────────────┤
-│       ┌────────────────────────────────────────┐       │
-│       │ Thợ điện nào dùng chung số 0988886677? │ [^]   │
-│       └────────────────────────────────────────┘       │
-│  ┌───────────────────┐  ( + )  ┌────────────────────┐  │
-│  │ Thảo PT nhắn [<]  │ Reticle │ [>] Lan Anh đòi... │  │
-│  └───────────────────┘         └────────────────────┘  │
+│ ANH TUẤN THỢ ĐIỆN LÀ AI?                               │
+│ ┌────────────────────────────────────────────────────┐ │
+│ │ [1] Thợ điện nào dùng chung số 0988886677...       │ │
+│ └────────────────────────────────────────────────────┘ │
+│ ┌────────────────────────────────────────────────────┐ │
+│ │ [2] Thảo PT California nhắn riêng cho anh...       │ │
+│ └────────────────────────────────────────────────────┘ │
+│ ┌────────────────────────────────────────────────────┐ │
+│ │ [3] Lan Anh Kế Toán đòi anh chuyển tiền...         │ │
+│ └────────────────────────────────────────────────────┘ │
 └────────────────────────────────────────────────────────┘
 ```
 
 * **Confrontation Motion Vocabulary (`confrontationMotion.ts` & `HusbandCharacterImage.tsx`)**:
-  * **Narrative vs Responsive**: System-driven dialogue, mood cross-fades, and spotlight shifts use `NARRATIVE_IN` (`240ms` ease-out) and faster `NARRATIVE_OUT` (`160ms`, ~0.7x entrance). Direct button touches use `active:scale-[0.97] active:opacity-75` (`85ms`) and `useSwipeBack`.
-  * **Two-Spring Discipline**: `SNAP` (`stiffness: 400, damping: 40, mass: 1`, 0% overshoot) drives D-pad cluster transitions with `40ms` stagger across up to 4 buttons; `POP` (`stiffness: 400, damping: 26, mass: 1`, ~6.8% overshoot <= 8%) is reserved strictly for critical evidence hit recoil on Thịnh (`hitTrigger`) and stamping the final `End` verdict badge.
-  * **Compositor & Accessibility Guardrails**: Animates exclusively `transform` and `opacity` (idle breathing, hit recoil, `broken` micro-tremble, spotlight pulse) and collapses all spatial motion to `150ms` opacity cross-fade under `useReducedMotion()`.
+  * **Narrative vs Responsive**: System-driven dialogue, mood cross-fades, and spotlight shifts use `NARRATIVE_IN` (`240ms` ease-out) and faster `NARRATIVE_OUT` (`160ms`, ~0.7x entrance). Husband replies type out at `TYPEWRITER_CHAR_MS = 22ms` (`1600ms` max cap via `getTypewriterStepMs`) before unlocking the interactive deck. Direct button touches use `.confrontation-choice` `active:scale-[0.985]` (`85ms`) and `useSwipeBack`.
+  * **Two-Spring Discipline**: `SNAP` (`stiffness: 400, damping: 40, mass: 1`, 0% overshoot) drives vertical choice list transitions with `40ms` stagger across up to 4 buttons once `isDeckReady` becomes true; `POP` (`stiffness: 400, damping: 26, mass: 1`, ~6.8% overshoot <= 8%) is reserved strictly for critical evidence hit recoil on Thịnh (`hitTrigger`) and stamping the final `End` verdict badge.
+  * **Compositor & Accessibility Guardrails**: Animates exclusively `transform` and `opacity` (idle breathing, hit recoil, `broken` micro-tremble, spotlight pulse) and collapses all spatial motion and typewriter ticks to `150ms` opacity cross-fade + instant text reveal under `useReducedMotion()`.
 * **Scripted Branching & Legacy Fallback Outcomes**:
-  * **Scripted False Branch (`phase: 'failed'`, `husbandMood: 'smug'`)**: Selecting a red herring, accusing the wrong suspect, or lacking any required canonical edge (`requiredEdgeIds`) triggers Thịnh's `smug` rebuttal, locks `canAccuse = false` (zero accusation/verdict buttons rendered), displays only `[Quay lại điều tra]`, and deducts **+1 strike** upon exiting the room.
-  * **Scripted True Chain -> `End` (`confident -> nervous -> broken -> ending -> resolved`)**: Clearing every beat unlocks `script.ending` choices on the D-pad (e.g., divorce vs forgive), then stamps the case verdict (`BẮT QUẢ TANG NGOẠI TÌNH` / `VẠCH TRẦN SUGAR DADDY` / `MINH OAN CHỒNG VÔ TỘI`), 3 stars, Wife Title, comedic roast, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
+  * **Scripted False Branch (`phase: 'failed'`, `husbandMood: 'smug'`)**: Selecting a red herring, accusing the wrong suspect, or lacking any required canonical edge (`requiredEdgeIds`) triggers Thịnh's `smug` rebuttal, locks `canAccuse = false` (zero accusation/verdict buttons rendered), displays only `[Quay lại điều tra]`, and deducts **+1 strike** upon exiting the room (except Level 0 `isSafePractice`).
+  * **Scripted True Chain -> `End` (`confident -> nervous -> broken -> ending -> resolved`)**: Clearing every beat unlocks `script.ending` choices in the vertical choice list (e.g., divorce vs forgive), then stamps the case verdict (`BẮT QUẢ TANG NGOẠI TÌNH` / `VẠCH TRẦN SUGAR DADDY` / `MINH OAN CHỒNG VÔ TỘI`), 3 stars, Wife Title, comedic roast, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
   * **Fallback Tiered Mode (Levels without `confrontationScript`, e.g. Level 2 & Level 3)**: Retains M1 (0 stars + 1 strike), M2 (1-2 stars partial conviction), and M3 (3 stars full confession).

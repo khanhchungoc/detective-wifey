@@ -8,6 +8,8 @@ import {
 import contactAvatarCommunitySheet from '../assets/contact-avatar-community-sheet.webp';
 import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
 import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
+import nguyenThiThuHuongAvatar from '../assets/nguyen-thi-thu-huong-avatar.jpg';
+import tranKieuOanhAvatar from '../assets/tran-kieu-oanh-avatar.jpg';
 import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
 
 const groupNames = new Set([
@@ -51,6 +53,11 @@ for (const names of [groupNames, flowerShopNames, propertyOfficeNames, serviceNa
   normalized.forEach((name) => names.add(name));
 }
 
+const standaloneAvatarByIndex: Record<number, string> = {
+  15: nguyenThiThuHuongAvatar,
+  29: tranKieuOanhAvatar,
+};
+
 export type ResolvedContactAvatar =
   | { kind: 'photo'; src: string }
   | { kind: 'sprite'; src: string; column: number; row: number; index: number }
@@ -87,6 +94,11 @@ export function resolveContactAvatar(
   const index = avatarIndex ?? avatarIndexForName(name);
   if (index === undefined) {
     return { kind: 'initial', initial: name.trim().charAt(0).toLocaleUpperCase('vi') };
+  }
+
+  const standalonePhoto = standaloneAvatarByIndex[index];
+  if (standalonePhoto) {
+    return { kind: 'photo', src: standalonePhoto };
   }
 
   const sheet = index >= 16 ? contactAvatarCommunitySheet : contactAvatarSheet;

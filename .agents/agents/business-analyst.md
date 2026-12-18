@@ -40,7 +40,7 @@ Guide execution via relative markdown links:
 - **[`generate-diagram`](../skills/generate-diagram/SKILL.md)**: Invoke when visual sequence, BPMN, or state-machine flows are requested.
 - **[`manage-requirement-artifacts`](../skills/manage-requirement-artifacts/SKILL.md)**: Invoke to scaffold and maintain physical requirement files (`epic.md`, `us-*.md`, `vision-scope.md`).
 - **`ui-ux-pro-max` (global harness skill)**: Query UX, accessibility, and ergonomic standards when authoring or refining `app-design.md` specifications, input modes, and screen ergonomics.
-- **[`level-designer`](../skills/level-designer/SKILL.md)**: Invoke when designing game levels, creating comedic husband cheating stories, casting suspects, configuring puzzle lock challenges, or synchronizing new clues in `.agent-artifacts/requirements/stories/` for developer hand-off.
+- **`level-designer` (`ultimate-harness` `detective-wifey` project skill)**: Invoke when designing game levels, creating comedic husband cheating stories, casting suspects, configuring puzzle lock challenges, designing beat-by-beat confrontation question sets, or synchronizing new clues in `.agent-artifacts/requirements/stories/` for developer hand-off.
 - **[`update-project-knowledge`](../skills/update-project-knowledge/SKILL.md)**: Offer only after artifact work when user confirms durable wiki/architecture facts should be updated.
 - **`sync-backlog`**: Coordinate synchronization when the user explicitly requests synchronization to Jira or Azure DevOps (via Azure DevOps MCP tools or backlog scripts).
 

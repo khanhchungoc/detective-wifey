@@ -1,3 +1,7 @@
+export type RideServiceKind = 'car' | 'bike' | 'express';
+
+export type RideStatus = 'completed' | 'cancelled';
+
 export type RoadTier = 'highway' | 'primary' | 'secondary' | 'alley';
 
 export type LandmarkCategory =

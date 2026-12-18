@@ -3,7 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 import { calculateConfrontationPreflight } from './confrontationEngine';
-import { CONFRONTATION_LABELS, ConfrontationConfirmModal } from './components/ConfrontationConfirmModal';
+import { CONFRONTATION_LABELS, ConfrontationConfirmModal, getDeckTrackOffsetPct, resolveSwipeStep } from './components/ConfrontationConfirmModal';
+import { case01 } from '../../data/cases';
+import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
 const nodes: PlacedNode[] = [
@@ -48,49 +50,94 @@ describe('confrontation evidence review', () => {
       onCancel={() => {}} onConfirmConfront={vi.fn()} />);
     expect(html).toContain('Chưa có nghi phạm');
     expect(html).toContain('Điều tra thêm');
+    expect(html).not.toContain('underline');
     expect(html).not.toContain('HIDDEN_CULPRIT');
     for (const label of CONFRONTATION_LABELS) expect(html).not.toContain(label.toLocaleUpperCase('vi') + '!');
     expect(html).not.toContain('Pinned message content');
   });
 
-  it.each([[0, 1], [20, 1], [21, 2], [45, 3], [80, 4], [100, 5]])('shows a rough five-segment estimate for rate %s', (successRate, filledSegments) => {
+  it.each([0, 45, 90, 100])('does not render the conviction progress bar for rate %s', successRate => {
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
       preflight={{ ...calculateConfrontationPreflight({ placedNodes: nodes, activeEdges }), successRate }}
       onCancel={() => {}} onConfirmConfront={() => {}} />);
-    expect(html).toContain('Tỉ lệ thành công');
-    expect(html).toContain('role="progressbar"');
-    expect(html).toContain('aria-valuemax="5"');
-    expect(html).toContain(`aria-valuenow="${filledSegments}"`);
-    expect(html.match(/h-2\.5 flex-1 rounded-\[2px\]/g)).toHaveLength(5);
-    expect(html.match(/border-\[#(?:FB7185|4ADE80)\]\/60 bg-\[#(?:E11D48|22C55E)\]/g)).toHaveLength(filledSegments);
+    expect(html).not.toContain('Tỉ lệ thành công');
+    expect(html).not.toContain('role="progressbar"');
     expect(html).not.toMatch(/>\s*\d+%\s*</);
   });
 
-  it('renders a Manila dossier popup with Polaroid face-off, linkage bridges, no clue count, and one approved CTA', () => {
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
-    try {
-      const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
-        suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
+  it('renders a darkroom dossier popup with Polaroid face-off, swipeable dark-mode evidence cards, and centered CTA', () => {
+    const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
+      suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
+      preflight={calculateConfrontationPreflight({ placedNodes: nodes, activeEdges })}
+      getSourceApp={() => ({ displayName: 'Zola', iconAsset: '/zola.svg', icon: () => null, themeGradient: '' })}
+      onCancel={() => {}} onConfirmConfront={() => {}} />);
+    expect(html).toContain('max-w-[560px]');
+    expect(html).toContain('dossier-folder-sheet');
+    expect(html).toContain('dossier-evidence-card');
+    expect(html).not.toContain('dossier-paper-card');
+    expect(html).toContain('aria-roledescription="carousel"');
+    expect(html).toContain('data-swipe-surface=""');
+    expect(html).toContain('1/2');
+    expect(html).toContain('overflow-x-hidden');
+    expect(html).not.toContain('FILE 01');
+    expect(html).not.toContain('border-l-[6px]');
+    expect(html).toContain('background-position:60% 31%');
+    expect(html).toContain('Chat');
+    expect(html).toContain('Receipt');
+    expect(html).toContain('Khớp danh tính');
+    expect(html).not.toContain('Bằng chứng (');
+    expect(html).not.toContain('manh mối');
+    expect(html).toContain('VÀO VIỆC!');
+    expect(html).toContain('Điều tra thêm');
+    expect(html).not.toContain('underline');
+    expect(html).not.toContain('TÔI BIẾT HẾT RỒI');
+    const ctaMatch = html.match(/data-testid="confrontation-confirm-cta"[\s\S]*?<\/button>/);
+    expect(ctaMatch?.[0]).toContain('justify-center');
+    expect(ctaMatch?.[0]).not.toContain('#01');
+    expect(ctaMatch?.[0]).not.toContain('<svg');
+    expect(html).toContain('src="/zola.svg"');
+    expect(html).toContain('width:128px;height:128px');
+    expect(html).not.toContain('bg-white');
+  });
+
+  it('renders Step 1 as a horizontally swipeable cover-flow suspect dossier carousel with nav controls', () => {
+    const html = renderToStaticMarkup(
+      <ConfrontationConfirmModal
+        isOpen
+        husbandName={husbandFixture.shortName}
+        suspectsOnBoard={[
+          { id: 'suspect_01', displayName: 'Trần Kiều Oanh', isUnmasked: true, alias: 'Số lạ 0909', unmaskedEvidenceHint: 'Khớp dữ liệu nhận diện' },
+          { id: 'suspect_02', displayName: 'Hồng Emerald' },
+        ]}
+        selectedSuspectId={null}
         preflight={calculateConfrontationPreflight({ placedNodes: nodes, activeEdges })}
-        getSourceApp={() => ({ displayName: 'Zola', iconAsset: '/zola.svg', icon: () => null, themeGradient: '' })}
-        onCancel={() => {}} onConfirmConfront={() => {}} />);
-      expect(html).toContain('max-w-[560px]');
-      expect(html).toContain('dossier-folder-sheet');
-      expect(html).toContain('dossier-paper-card');
-      expect(html).toContain('FILE 01');
-      expect(html).toContain('#01');
-      expect(html).toContain('background-position:60% 31%');
-      expect(html).toContain('Chat');
-      expect(html).toContain('Receipt');
-      expect(html).toContain('Khớp danh tính');
-      expect(html).not.toContain('Bằng chứng (');
-      expect(html).not.toContain('manh mối');
-      expect(html).toContain(CONFRONTATION_LABELS[0].toLocaleUpperCase('vi') + '!');
-      expect(html).toContain('src="/zola.svg"');
-      expect(html).toContain('width:128px;height:128px');
-      expect(html).not.toContain('bg-white');
-    } finally { random.mockRestore(); }
+        onCancel={() => {}}
+        onConfirmConfront={() => {}}
+      />,
+    );
+    expect(html).toContain('data-swipe-surface=""');
+    expect(html).toContain('aria-label="Hồ sơ nghi phạm"');
+    expect(html).toContain('aria-label="Nghi phạm trước"');
+    expect(html).toContain('aria-label="Nghi phạm tiếp theo"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('HỒ SƠ #01');
+    expect(html).toContain('HỒ SƠ #02');
+    expect(html).toContain('data-suspect-polaroid="suspect_01"');
+    expect(html).toContain('data-suspect-polaroid="suspect_02"');
+  });
+
+  it('computes swipe deck offsets and swipe step thresholds cleanly across edge cases', () => {
+    expect(getDeckTrackOffsetPct(0, 1)).toBe(0);
+    expect(getDeckTrackOffsetPct(0, 5)).toBe(0);
+    expect(getDeckTrackOffsetPct(1, 5)).toBe(-82);
+    expect(getDeckTrackOffsetPct(4, 5)).toBe(-340);
+
+    expect(resolveSwipeStep(-10, 200)).toBe(0);
+    expect(resolveSwipeStep(-40, 300)).toBe(1);
+    expect(resolveSwipeStep(40, 300)).toBe(-1);
+    expect(resolveSwipeStep(-22, 40)).toBe(1);
+    expect(resolveSwipeStep(22, 40)).toBe(-1);
   });
 
   it('ignores dangling canonical edges to unplaced nodes and does not leak culprit aliases to wrong suspects', () => {
@@ -116,5 +163,125 @@ describe('confrontation evidence review', () => {
     });
     expect(wrongSuspectPf.isWrongSuspect).toBe(true);
     expect(wrongSuspectPf.verifiedCluesList).toEqual([]);
+  });
+
+  it('never hits 100% in scripted Level 1 until all 3 required smoking guns are connected', () => {
+    const ePhone: CaseGraphEdge = {
+      edgeId: 'edge_order_phone',
+      sourceNodeId: 'node_record_ecommerce_order',
+      targetNodeId: 'node_bridge_phone',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eAlibi: CaseGraphEdge = {
+      edgeId: 'edge_alibi_contradiction',
+      sourceNodeId: 'node_record_wife_alibi',
+      targetNodeId: 'node_record_bank_receipt',
+      relationship: 'contradicts_alibi',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eName: CaseGraphEdge = {
+      edgeId: 'edge_order_name',
+      sourceNodeId: 'node_record_ecommerce_order',
+      targetNodeId: 'node_bridge_name',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+    const eAlias: CaseGraphEdge = {
+      edgeId: 'edge_alias_phone',
+      sourceNodeId: 'node_alias_01',
+      targetNodeId: 'node_bridge_phone',
+      relationship: 'bridges_identity',
+      isCanonical: true,
+      isSmokingGun: false,
+    };
+
+    const scenarios: Array<[CaseGraphEdge[], number, boolean]> = [
+      [[eAlias], 0, true],
+      [[eAlias, ePhone], 33, true],
+      [[eAlias, ePhone, eAlibi], 67, true],
+      [[eAlias, ePhone, eAlibi, eName], 100, false],
+    ];
+
+    for (const [edges, expectedRate, expectsWarning] of scenarios) {
+      const preflight = calculateConfrontationPreflight({
+        caseConfig: case01,
+        knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+        activeEdges: edges,
+        accusedSuspectId: 'suspect_01',
+      });
+      expect(preflight.successRate).toBe(expectedRate);
+      expect(preflight.potentialStars).toBe(expectedRate === 100 ? 3 : 0);
+
+      const html = renderToStaticMarkup(
+        <ConfrontationConfirmModal
+          isOpen
+          husbandName={case01.husband.shortName}
+          levelNumber={case01.levelNumber}
+          suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Nguyễn Thị Thu Hương' }]}
+          selectedSuspectId="suspect_01"
+          preflight={preflight}
+          onCancel={() => {}}
+          onConfirmConfront={() => {}}
+        />,
+      );
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
+      if (expectsWarning) {
+        expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      } else {
+        expect(html).not.toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      }
+    }
+  });
+
+  it('includes culprit alibi contradictions on ConfrontationConfirmModal without leaking to wrong suspects', () => {
+    const alibiNodes: PlacedNode[] = [
+      { nodeId: 'node_alias_01', type: 'alias', label: '0909 888 999', suspectId: 'suspect_01', x: 0, y: 0 },
+      { nodeId: 'node_wife', type: 'record_clue', label: 'Vợ', sourceAppId: 'internet-messaging', x: 100, y: 0 },
+      { nodeId: 'node_grap', type: 'record_clue', label: 'GrapCar · 42.000đ', sourceAppId: 'ride-hailing', x: 200, y: 0 },
+      { nodeId: 'node_other', type: 'suspect', label: 'Hồng Emerald', suspectId: 'suspect_02', x: 300, y: 0 },
+    ];
+    const alibiEdge: CaseGraphEdge = {
+      edgeId: 'edge_l2_sg4_alibi',
+      sourceNodeId: 'node_wife',
+      targetNodeId: 'node_grap',
+      relationship: 'contradicts_alibi',
+      isCanonical: true,
+      isSmokingGun: true,
+    };
+
+    const culpritPf = calculateConfrontationPreflight({
+      placedNodes: alibiNodes,
+      activeEdges: [alibiEdge],
+      accusedSuspectId: 'suspect_01',
+    });
+    expect(culpritPf.verifiedStringsList[0].isConnectedToSuspect).toBe(true);
+    expect(culpritPf.verifiedStringsList[0].relationshipLabel).toBe('Mâu thuẫn lời khai');
+
+    const culpritHtml = renderToStaticMarkup(
+      <ConfrontationConfirmModal
+        isOpen
+        husbandName={husbandFixture.shortName}
+        levelNumber={2}
+        suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Trần Kiều Oanh' }]}
+        selectedSuspectId="suspect_01"
+        preflight={culpritPf}
+        onCancel={() => {}}
+        onConfirmConfront={() => {}}
+      />,
+    );
+    expect(culpritHtml).toContain('Mâu thuẫn lời khai');
+    expect(culpritHtml).toContain('GrapCar · 42.000đ');
+
+    const wrongPf = calculateConfrontationPreflight({
+      placedNodes: alibiNodes,
+      activeEdges: [alibiEdge],
+      accusedSuspectId: 'suspect_02',
+    });
+    expect(wrongPf.verifiedStringsList[0].isConnectedToSuspect).toBe(false);
   });
 });

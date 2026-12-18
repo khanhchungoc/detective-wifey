@@ -1,2 +1,2 @@
 export { PlaySession } from './playSession';
-export type { PlaySessionDependencies, PlaySessionState } from './playSession';
+export type { CaughtReason, PlaySessionDependencies, PlaySessionState } from './playSession';

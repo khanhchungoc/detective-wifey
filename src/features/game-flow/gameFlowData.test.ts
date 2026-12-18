@@ -34,20 +34,23 @@ describe('buildLevelCards', () => {
     expect(cards.filter((c) => c.levelNumber === 1)).toHaveLength(1);
   });
 
-  it('marks Màn 2 and 3 as coming soon with no lock hint, and keeps Màn 1 playable', () => {
-    const cards = buildLevelCards(getAvailableLevels('husband_01'), 1, {});
-    for (const caseId of ['case_02', 'case_03']) {
-      const card = cards.find((c) => c.caseId === caseId);
-      expect(card?.comingSoon).toBe(true);
-      expect(card?.lockHint).toBeUndefined();
-    }
+  it('marks only Màn 3 as coming soon, and keeps Màn 1 & Màn 2 playable', () => {
+    const cards = buildLevelCards(getAvailableLevels('husband_01'), 2, {});
+    const card03 = cards.find((c) => c.caseId === 'case_03');
+    expect(card03?.comingSoon).toBe(true);
+    expect(card03?.lockHint).toBeUndefined();
     expect(cards.find((c) => c.caseId === 'case_01')?.comingSoon).toBeFalsy();
+    expect(cards.find((c) => c.caseId === 'case_02')?.comingSoon).toBeFalsy();
+    expect(cards.find((c) => c.caseId === 'case_02')?.activeAppCount).toBe(10);
   });
 
-  it('lists case_02 and case_03 as coming soon but ships no data for them', () => {
+  it('lists only case_03 as coming soon and ships bundled data for case_02', () => {
     const levels = getAvailableLevels('husband_01');
-    expect(levels.filter((l) => l.comingSoon).map((l) => l.caseId)).toEqual(['case_02', 'case_03']);
-    expect(() => loadCase('case_02')).toThrow();
+    expect(levels.filter((l) => l.comingSoon).map((l) => l.caseId)).toEqual(['case_03']);
+    const case02 = loadCase('case_02');
+    expect(case02.levelNumber).toBe(2);
+    expect(case02.allowedStrikes).toBe(4);
+    expect(buildLockscreenConfig(case02).passcode).toBeUndefined();
     expect(() => loadCase('case_03')).toThrow();
   });
 });

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import {
+  IoCardOutline,
+  IoChevronForward,
   IoCopyOutline,
   IoEyeOffOutline,
   IoEyeOutline,
@@ -27,9 +29,10 @@ interface BankingDashboardProps {
   data: BankingData;
   onOpenHistory: () => void;
   onOpenVaults: () => void;
+  subAccountCount?: number;
 }
 
-export function BankingDashboard({ data, onOpenHistory, onOpenVaults }: BankingDashboardProps) {
+export function BankingDashboard({ data, onOpenHistory, onOpenVaults, subAccountCount = 0 }: BankingDashboardProps) {
   const [showBalance, setShowBalance] = useState(false);
   const [copyMessage, setCopyMessage] = useState('');
 
@@ -113,10 +116,22 @@ export function BankingDashboard({ data, onOpenHistory, onOpenVaults }: BankingD
               <IoCopyOutline aria-hidden="true" className="h-5 w-5" />
             </button>
           </div>
+          {copyMessage && <p role="status" className="mt-2 text-center text-ios-footnote text-[#6B7280]">{copyMessage}</p>}
+          {subAccountCount > 0 && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              className="bank-control mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100/70 transition-colors"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <IoCardOutline aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C81018]" />
+                <span className="truncate">Có {subAccountCount} thẻ phụ liên kết · Xem tại Tài khoản &amp; Thẻ</span>
+              </span>
+              <IoChevronForward aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-700" />
+            </button>
+          )}
         </div>
       </div>
-
-      {copyMessage && <p role="status" className="text-center text-ios-footnote text-[#6B7280]">{copyMessage}</p>}
 
       {/* 4. Quick Action Grid (5 Columns) */}
       <div aria-label="Lối tắt tính năng" className="bank-quick-actions">

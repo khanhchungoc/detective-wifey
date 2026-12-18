@@ -1,29 +1,44 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import {
   IoCard,
   IoCardOutline,
   IoChevronBack,
   IoLockClosedOutline,
+  IoLockOpenOutline,
   IoNotificationsOutline,
   IoPieChartOutline,
   IoSearchOutline,
 } from 'react-icons/io5';
 import type { AppDefinition, VirtualAppProps } from '../../shared/contracts/app-contracts';
-import { UniversalEvidenceModal, type UniversalEvidenceItem } from '../../features/investigation';
+import { StoryEvidenceTarget, UniversalEvidenceModal, type UniversalEvidenceItem } from '../../features/investigation';
 import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
-import { bankingAppChallenge, bankingVaultChallenge, readBankingData } from './bankingData';
+import { bankingAppChallenge, bankingSubAccountChallenge, bankingVaultChallenge, readBankingData } from './bankingData';
+import { subAccountEvidence } from './bankingEvidence';
 import { BankingDashboard, BankingProfile } from './components/BankingDashboard';
 import { BankingHistory } from './components/BankingHistory';
 import { BankingReceipt } from './components/BankingReceipt';
 import { BankingVaultDetail, BankingVaults } from './components/BankingVaults';
-import type { BankingTab, BankingTransaction, BankingVault, TransactionFilter } from './types';
+import type { BankingSubAccount, BankingTab, BankingTransaction, BankingVault, TransactionFilter } from './types';
 import './banking.css';
 import bankingLogo from './assets/banking-logo.svg';
 import { getAppBrand } from '../../shared/branding';
 
 const BRAND = getAppBrand('banking');
+
+export function isSubAccountLocked(
+  caseData: VirtualAppProps['caseData'],
+  sub: BankingSubAccount,
+  unlockedChallenges: ReadonlySet<string>,
+): boolean {
+  const challenge = bankingSubAccountChallenge(caseData, sub);
+  return (
+    caseData.levelNumber > 1 &&
+    Boolean(sub.lockChallengeId || challenge) &&
+    (!challenge || !unlockedChallenges.has(challenge.challengeId))
+  );
+}
 
 function TechcornHeaderLogo() {
   return (
@@ -54,6 +69,8 @@ export function BankingApp({ caseData, onTagSuspect, onReturnHome, onRequestUnlo
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const [selectedTx, setSelectedTx] = useMotionState<BankingTransaction | null>(null, 'sheet');
   const [selectedVaultId, setSelectedVaultId] = useState<string | null>(null);
+  const [selectedSubAccountId, setSelectedSubAccountId] = useState<string | null>(null);
+  const pendingUnlockSubAccountRef = useRef<{ subAccountId: string; challengeId: string } | null>(null);
   const [evidenceItem, setEvidenceItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
 
   const rootChallenge = data ? bankingAppChallenge(caseData, data) : undefined;
@@ -63,9 +80,28 @@ export function BankingApp({ caseData, onTagSuspect, onReturnHome, onRequestUnlo
   const vaultLocked = caseData.levelNumber > 1 && Boolean(candidate?.lockChallengeId || vaultChallenge) && (!vaultChallenge || !unlockedChallenges.has(vaultChallenge.challengeId));
   const selectedVault = !vaultLocked ? candidate : undefined;
 
+  useEffect(() => {
+    const pending = pendingUnlockSubAccountRef.current;
+    if (pending && unlockedChallenges.has(pending.challengeId)) {
+      pendingUnlockSubAccountRef.current = null;
+      setSelectedSubAccountId(pending.subAccountId);
+      setFilter('all');
+    }
+  }, [unlockedChallenges]);
+
+  const activeSubAccount = useMemo(() => {
+    if (!data || !selectedSubAccountId) return undefined;
+    const found = data.subAccounts.find(sub => sub.id === selectedSubAccountId);
+    if (!found || isSubAccountLocked(caseData, found, unlockedChallenges)) return undefined;
+    return found;
+  }, [data, selectedSubAccountId, unlockedChallenges, caseData]);
+
   const navigate = (tab: BankingTab) => {
     setActiveTab(tab);
     setSelectedVaultId(null);
+    if (tab !== 'history') {
+      setSelectedSubAccountId(null);
+    }
     setSelectedTx(null);
     setEvidenceItem(null);
   };
@@ -74,8 +110,22 @@ export function BankingApp({ caseData, onTagSuspect, onReturnHome, onRequestUnlo
     if (evidenceItem) setEvidenceItem(null);
     else if (selectedTx) setSelectedTx(null);
     else if (selectedVaultId) setSelectedVaultId(null);
+    else if (activeTab === 'history' && selectedSubAccountId) setSelectedSubAccountId(null);
     else if (activeTab !== 'home') navigate('home');
     else onReturnHome();
+  };
+
+  const selectSubAccount = (sub: BankingSubAccount) => {
+    const challenge = bankingSubAccountChallenge(caseData, sub);
+    if (isSubAccountLocked(caseData, sub, unlockedChallenges)) {
+      if (challenge && onRequestUnlock) {
+        pendingUnlockSubAccountRef.current = { subAccountId: sub.id, challengeId: challenge.challengeId };
+        onRequestUnlock(challenge.challengeId);
+      }
+      return;
+    }
+    setSelectedSubAccountId(sub.id);
+    setFilter('all');
   };
 
   const profileSwipe = useSwipeBack({ onBack: () => navigate('home'), enabled: activeTab === 'profile' && !selectedTx && !evidenceItem && !selectedVault });
@@ -211,6 +261,7 @@ export function BankingApp({ caseData, onTagSuspect, onReturnHome, onRequestUnlo
               {activeTab === 'home' && (
                 <BankingDashboard
                   data={data}
+                  subAccountCount={data.subAccounts.length}
                   onOpenHistory={() => navigate('history')}
                   onOpenVaults={() => navigate('vaults')}
                 />
@@ -218,11 +269,105 @@ export function BankingApp({ caseData, onTagSuspect, onReturnHome, onRequestUnlo
               {activeTab === 'history' && (
                 <BankingHistory
                   caseData={caseData}
-                  transactions={data.transactions}
+                  transactions={activeSubAccount ? activeSubAccount.transactions : data.transactions}
                   filter={filter}
                   onFilter={setFilter}
                   onOpen={setSelectedTx}
                   onEvidence={setEvidenceItem}
+                  accountSwitcher={data.subAccounts.length > 0 ? (
+                    <div
+                      role="tablist"
+                      aria-label="Chọn tài khoản hoặc thẻ"
+                      className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E5E7EB] bg-[#F5F6F8] p-1"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={!activeSubAccount}
+                        data-banking-account="primary"
+                        onClick={() => {
+                          setSelectedSubAccountId(null);
+                          setFilter('all');
+                        }}
+                        className={`bank-control flex flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-all ${
+                          !activeSubAccount
+                            ? 'bg-white text-[#111827] shadow-xs'
+                            : 'text-[#52525B] hover:text-[#111827]'
+                        }`}
+                      >
+                        <span className="text-xs font-bold leading-tight">TK Chính</span>
+                        <span className="bank-amount mt-0.5 text-ios-caption-2 text-[#6B7280] truncate max-w-full">
+                          {data.accountNumber || '1903****8899'}
+                        </span>
+                      </button>
+
+                      {data.subAccounts.map(sub => {
+                        const locked = isSubAccountLocked(caseData, sub, unlockedChallenges);
+                        const isActive = activeSubAccount?.id === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            data-banking-account={sub.id}
+                            onClick={() => selectSubAccount(sub)}
+                            className={`bank-control flex flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-all ${
+                              isActive
+                                ? 'bg-white text-[#111827] shadow-xs'
+                                : 'text-[#52525B] hover:text-[#111827]'
+                            }`}
+                          >
+                            <span className="flex w-full items-center justify-between gap-1 text-xs font-bold leading-tight">
+                              <span className="flex items-center gap-1 truncate">
+                                {locked ? (
+                                  <IoLockClosedOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                                ) : (
+                                  <IoLockOpenOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                )}
+                                <span className="truncate">{locked ? 'Thẻ phụ' : sub.name}</span>
+                              </span>
+                              {locked && (
+                                <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-ios-caption-2 font-bold uppercase text-amber-700">
+                                  PIN
+                                </span>
+                              )}
+                            </span>
+                            <span className="bank-amount mt-0.5 text-ios-caption-2 text-[#6B7280] truncate max-w-full">
+                              {locked ? sub.maskedAccountNumber : sub.accountNumber}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : undefined}
+                  accountBanner={activeSubAccount ? (
+                    <StoryEvidenceTarget
+                      item={subAccountEvidence(caseData, activeSubAccount)}
+                      onTriggerEvidence={setEvidenceItem}
+                    >
+                      <div className="rounded-2xl bg-gradient-to-br from-[#121212] via-[#1E242E] to-[#2B3240] p-4 text-white shadow-md cursor-pointer">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-ios-caption-2 font-semibold text-[#FFA07A]">
+                            <IoCardOutline aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span>{activeSubAccount.name}</span>
+                          </span>
+                          <span className="bank-amount text-ios-caption-1 font-semibold text-neutral-300">
+                            STK: {activeSubAccount.accountNumber}
+                          </span>
+                        </div>
+                        <p className="mt-3 text-ios-caption-2 text-neutral-400">Số dư thẻ phụ</p>
+                        <p className="bank-amount mt-0.5 text-xl font-bold tracking-tight text-white">
+                          {activeSubAccount.balance}
+                        </p>
+                        {activeSubAccount.details && (
+                          <p className="mt-2 border-t border-white/10 pt-2 text-ios-footnote text-neutral-300 leading-relaxed">
+                            {activeSubAccount.details}
+                          </p>
+                        )}
+                      </div>
+                    </StoryEvidenceTarget>
+                  ) : undefined}
                 />
               )}
               {activeTab === 'vaults' && (

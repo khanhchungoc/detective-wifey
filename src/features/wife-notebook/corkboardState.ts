@@ -7,7 +7,7 @@ import {
 } from './graphEngine';
 import type { PlacedNode, CorkboardViewport, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
-import type { PinnedMessageEntry } from '../../shared/contracts/evidence';
+import { pickEvidenceMedia, type PinnedMessageEntry } from '../../shared/contracts/evidence';
 
 /** 'wall' = whole board hung on the wall (no pan/zoom); 'focus' = zoomed into the board. */
 export type CorkboardMode = 'wall' | 'focus';
@@ -210,6 +210,7 @@ export function deriveNodesFromTaggedEvidence(
           clueRefId: tag.evidence.clueRefId,
           direction: tag.evidence.direction,
           sender: tag.evidence.sender,
+          ...pickEvidenceMedia(tag.evidence),
         });
       }
     }
@@ -275,13 +276,19 @@ export function deriveNodesFromTaggedEvidence(
         existing.messages = curMsgs;
         if (curMsgs.length > 0) existing.subtitle = undefined;
         existing.isExplicitConversationPin = existing.isExplicitConversationPin || tag.isExplicitConversationPin;
+        Object.assign(existing, {
+          ...pickEvidenceMedia(existing),
+          ...pickEvidenceMedia(tag.evidence),
+        });
       }
     } else {
       const hasMessages = incomingMessages.length > 0;
       const isPhotoEvidence = tag.evidence?.kind === 'photo' || Boolean(tag.evidence?.imageSrc);
-      const subtitle = isPhotoEvidence
-        ? (tag.evidence?.subtitle || (tag.evidence?.snippet?.trim() ? tag.evidence.snippet : canonicalMatch?.subtitle))
-        : (hasMessages ? undefined : (tag.isExplicitConversationPin ? undefined : (tag.evidence?.snippet ?? canonicalMatch?.subtitle)));
+      const subtitle = hasMessages
+        ? undefined
+        : isPhotoEvidence
+          ? (tag.evidence?.subtitle || (tag.evidence?.snippet?.trim() ? tag.evidence.snippet : canonicalMatch?.subtitle))
+          : (tag.isExplicitConversationPin ? undefined : (tag.evidence?.snippet ?? canonicalMatch?.subtitle));
 
       if (canonicalMatch) {
         nodes.push({
@@ -302,9 +309,8 @@ export function deriveNodesFromTaggedEvidence(
           rawTimestamp: tag.evidence?.rawTimestamp,
           direction: tag.evidence?.direction,
           sender: tag.evidence?.sender,
-          imageSrc: tag.evidence?.imageSrc || canonicalMatch.imageSrc,
-          imagePosition: tag.evidence?.imagePosition || canonicalMatch.imagePosition,
-          imageAspect: tag.evidence?.imageAspect || canonicalMatch.imageAspect,
+          ...pickEvidenceMedia(canonicalMatch),
+          ...pickEvidenceMedia(tag.evidence),
         });
       } else {
         nodes.push({
@@ -326,9 +332,7 @@ export function deriveNodesFromTaggedEvidence(
           rawTimestamp: tag.evidence?.rawTimestamp,
           direction: tag.evidence?.direction,
           sender: tag.evidence?.sender,
-          imageSrc: tag.evidence?.imageSrc,
-          imagePosition: tag.evidence?.imagePosition,
-          imageAspect: tag.evidence?.imageAspect,
+          ...pickEvidenceMedia(tag.evidence),
           isInitialDisguise: false,
         });
       }

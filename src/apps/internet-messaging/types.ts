@@ -6,9 +6,12 @@ export interface MessagingMessage {
   text: string;
   time?: string;
   timestamp?: string;
-  type?: 'text' | 'location' | 'image';
+  type?: 'text' | 'location' | 'image' | 'video';
   imageAsset?: string;
   imageAlt?: string;
+  videoAsset?: string;
+  videoThumb?: string;
+  videoDuration?: string;
   isRead?: boolean;
   clueRefId?: string;
   reaction?: string;
@@ -46,6 +49,8 @@ export interface MessagingThread {
   memberCount?: number;
   /** Id of a message in `messages` shown as the pinned banner. */
   pinnedMessageId?: string;
+  /** Optional LockChallenge ID guarding this hidden/locked conversation. */
+  lockChallengeId?: string;
   messages: MessagingMessage[];
 }
 

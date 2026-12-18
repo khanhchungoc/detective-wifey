@@ -16,9 +16,9 @@ export type GraphEdgeType =
   | 'occurred_at'         // Record belongs to a specific timestamp
   | 'contradicts_alibi';  // Two records contradict claimed whereabouts
 
-import type { PinnedMessageEntry } from './evidence';
+import type { EvidenceMediaFields, PinnedMessageEntry } from './evidence';
 
-export interface CaseGraphNode {
+export interface CaseGraphNode extends EvidenceMediaFields {
   nodeId: string;
   type: GraphNodeType;
   label: string;
@@ -41,9 +41,6 @@ export interface CaseGraphNode {
   rawTimestamp?: string | number;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
   sender?: string;
-  imageSrc?: string;
-  imagePosition?: string;
-  imageAspect?: '3:4' | '4:3';
 }
 
 export interface CaseGraphEdge {
@@ -60,5 +57,6 @@ export interface CaseKnowledgeGraph {
   nodes: CaseGraphNode[];
   edges: CaseGraphEdge[];
   requiredSmokingGunEdgeIds: string[];
+  requiredSmokingGunEdgeGroups?: string[][];
 }
 

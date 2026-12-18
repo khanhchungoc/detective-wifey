@@ -1,5 +1,9 @@
 # Project Knowledge Base Update Log
 
+## 2026-12-15
+
+* **UPDATE - Evidence Context Modal & Timeline Rail UI**: Updated [Evidence Board Design](solution-context/apps/phone-os/evidence-board/app-design.md) and [Evidence Board Features](solution-context/apps/phone-os/evidence-board/features.md) to document `EvidenceContextModal` and `ClueTimelineRail` (`relaxed` mode): removed the bottom footer action buttons (`Đi tới nguồn` / `Đóng`), removed the yellow highlight background on content details, and tightened mobile padding for higher information density.
+
 ## 2026-10-21
 
 * **REORGANIZE - Project overview and runtime ownership**: Moved `project-summary.md` to [project-summary.md](project-summary.md) and `ARCHITECTURE.md` to [runtime code ownership](solution-context/architecture/runtime-code-ownership.md). Added knowledge-base metadata, repaired document-relative links, and updated repository, agent, and plan references.

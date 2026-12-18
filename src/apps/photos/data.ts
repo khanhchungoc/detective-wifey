@@ -11,6 +11,7 @@ import type {
 import photosAnniversary from './assets/photos-anniversary.webp';
 import photosDinnerClaypot from './assets/photos-dinner-claypot.webp';
 import photosLevel0Cafe from './assets/photos-level0-cafe.webp';
+import photosLevel2Watch from './assets/photos-level2-luxury-watch.jpg';
 import photosEveryday01 from './assets/photos-everyday-01.webp';
 import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';
@@ -89,10 +90,12 @@ const photoArtworkByClue: Readonly<Record<string, PhotoArtwork>> = {
 const standalonePhotoUrlById: Readonly<Record<string, string>> = {
   photo_dinner_claypot: photosDinnerClaypot,
   photo_l0_001: photosLevel0Cafe,
+  photo_l2_watch_purchase: photosLevel2Watch,
 };
 
 const standalonePhotoUrlByClue: Readonly<Record<string, string>> = {
   'CLUE-PHOT-05': photosDinnerClaypot,
+  'CLUE-PHOT-WATCH-L2': photosLevel2Watch,
 };
 
 const videoFrameUrlByKey: Readonly<Record<string, string>> = {
@@ -510,6 +513,9 @@ export function buildPhotoEvidenceItem(
 
   const clueRefId = activeFrame?.clueRefId || photo.clueRefId;
   const recordId = activeFrame?.evidenceRecordId || photo.id;
+  const isVideo = photo.isVideo || undefined;
+  const videoDuration = isVideo ? photo.duration : undefined;
+  const videoUrl = isVideo ? photo.videoUrl : undefined;
 
   return {
     title,
@@ -520,6 +526,12 @@ export function buildPhotoEvidenceItem(
     eventDate,
     eventTime,
     rawTimestamp,
+    imageSrc,
+    imagePosition,
+    imageAspect,
+    isVideo,
+    videoDuration,
+    videoUrl,
     source: {
       caseId,
       recordId,
@@ -534,6 +546,9 @@ export function buildPhotoEvidenceItem(
       imageSrc,
       imagePosition,
       imageAspect,
+      isVideo,
+      videoDuration,
+      videoUrl,
     },
   };
 }

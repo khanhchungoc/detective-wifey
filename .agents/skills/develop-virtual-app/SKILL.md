@@ -84,7 +84,7 @@ Query these files on demand using progressive disclosure:
    - If no clues are present for this app in the current case, render realistic benign filler content (parody memes, spam notifications, family chats) to prevent process-of-elimination spoilers.
 
 ### Step 5: Verification & Contract Audit Gate
-For story-data changes, apply the [story implementation review](../level-designer/references/story-first-design.md#5-đọc-duyệt-khi-triển-khai-hoặc-sửa-dữ-liệu-truyện) as part of this gate.
+For story-data changes, apply `.agents/skills/level-designer/references/story-first-design.md` Section 5 review as part of this gate.
 
 Execute the following verification commands in order. All checks must pass with zero errors before reporting completion:
 1. Run the companion design and contract verification script:

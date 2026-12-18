@@ -145,6 +145,18 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(suspect01?.isUnmasked).toBe(true);
       expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
 
+      const partialPreflight = calculateConfrontationPreflight({
+        caseConfig: case00,
+        knowledgeGraph: kg,
+        activeEdges: [aliasEdgeRes.newEdge!],
+        placedNodes,
+        taggedSuspects,
+        accusedSuspectId: 'suspect_01',
+        unmaskedSuspectIds: unmaskedIds,
+      });
+      expect(partialPreflight.successRate).toBe(50);
+      expect(partialPreflight.potentialStars).toBe(0);
+
       const preflight = calculateConfrontationPreflight({
         caseConfig: case00,
         knowledgeGraph: kg,

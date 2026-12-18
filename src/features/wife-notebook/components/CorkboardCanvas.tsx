@@ -12,6 +12,7 @@ import {
   IoCloseOutline,
   IoBookOutline,
   IoTrashOutline,
+  IoExpandOutline,
 } from 'react-icons/io5';
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
@@ -22,10 +23,12 @@ import detectiveOfficeWallUrl from '../assets/detective-office-wall.webp';
 import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-desktop.webp';
 import type { CorkboardViewport, PlacedNode, PairingState } from '../types';
 import type { CaseGraphEdge } from '../../../shared/contracts/knowledge-graph';
+import type { ResolvedRideRouteCardData } from '../../../shared/map/tripRouteResolver';
 import {
   ClueTimelineRail,
   parseNodeToTimelineEntries,
 } from './ClueTimelineRail';
+import { EvidenceMediaFrame, extractPhotoMeta } from './EvidenceMediaFrame';
 
 export const CARD_WIDTH = 176;
 export const PIN_OFFSET_X = 88;
@@ -51,6 +54,13 @@ function getProfileName(node: PlacedNode): string | undefined {
   return undefined;
 }
 
+/** Red strings are reserved strictly for verified key smoking-gun connections matching the top-right counter. */
+function isVerifiedKeyString(edge: CaseGraphEdge, verifiedKeyEdgeIdSet: ReadonlySet<string> | null): boolean {
+  return verifiedKeyEdgeIdSet
+    ? verifiedKeyEdgeIdSet.has(edge.edgeId)
+    : Boolean(edge.isCanonical !== false && edge.isSmokingGun);
+}
+
 const FluorescentLampHighlight = memo(function FluorescentLampHighlight() {
   return (
     <>
@@ -66,6 +76,7 @@ interface CorkboardCanvasProps {
   getSourceApp?: (id: string) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'> | undefined;
   viewport: CorkboardViewport;
   viewportRef?: React.RefObject<CorkboardViewport>;
+  isAnimatingRef?: React.RefObject<boolean>;
   planeRef?: React.RefObject<HTMLDivElement | null>;
   surfaceRef?: React.RefObject<HTMLDivElement | null>;
   /** 'wall' shows the whole board on a lit wall; 'focus' zooms in and pushes the wall back. */
@@ -75,6 +86,7 @@ interface CorkboardCanvasProps {
   placedNodes: PlacedNode[];
   edges: CaseGraphEdge[];
   verifiedKeyEdgeIds?: readonly string[];
+  rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   activePairing: PairingState;
   unmaskedSuspectIds: string[];
   activeContradictions: string[];
@@ -88,24 +100,29 @@ interface CorkboardCanvasProps {
   onRemoveNode?: (nodeId: string) => void;
   onDeleteCard?: (nodeId: string) => void;
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
+  onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
   onCancelPairing: () => void;
 }
 
 export { calculateYarnStringCurve } from '../graphEngine';
 
-type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'viewportRef' | 'planeRef' | 'surfaceRef' | 'mode' | 'isOpen'> & {
+type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'planeRef' | 'surfaceRef' | 'isOpen'> & {
   zoomRef: React.RefObject<number>;
 };
 
 // Camera changes only move the parent plane; cards and strings keep their render.
 const CorkboardContents = memo(function CorkboardContents({
   zoomRef,
+  viewportRef: externalViewportRef,
+  isAnimatingRef,
+  mode = 'focus',
   getSourceApp,
   isPinching = false,
   placedNodes,
   edges,
   verifiedKeyEdgeIds,
+  rideRouteLookup,
   activePairing,
   unmaskedSuspectIds,
   activeContradictions,
@@ -119,6 +136,7 @@ const CorkboardContents = memo(function CorkboardContents({
   onRemoveNode,
   onDeleteCard,
   onDeleteMessage,
+  onInspectNode,
   onNavigateToSource,
 }: CorkboardContentsProps) {
   // Map of node positions for drawing edges
@@ -200,23 +218,27 @@ const CorkboardContents = memo(function CorkboardContents({
     }
   };
 
+  const cancelCardDrag = () => {
+    if (dragFrameRef.current !== null) {
+      cancelAnimationFrame(dragFrameRef.current);
+      dragFrameRef.current = null;
+    }
+    if (cardDragRef.current) {
+      resetLiveCardDragVisuals(cardDragRef.current);
+    }
+    cardDragRef.current = null;
+    setActiveDragId(null);
+  };
+
   useEffect(() => () => {
     if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
   }, []);
 
   useEffect(() => {
-    if (isPinching) {
-      if (dragFrameRef.current !== null) {
-        cancelAnimationFrame(dragFrameRef.current);
-        dragFrameRef.current = null;
-      }
-      if (cardDragRef.current) {
-        resetLiveCardDragVisuals(cardDragRef.current);
-      }
-      cardDragRef.current = null;
-      setActiveDragId(null);
+    if (isPinching || mode === 'wall') {
+      cancelCardDrag();
     }
-  }, [isPinching]);
+  }, [isPinching, mode]);
 
   const stackedNodes = [...placedNodes].sort((a, b) =>
     cardStack.indexOf(a.nodeId) - cardStack.indexOf(b.nodeId));
@@ -244,30 +266,19 @@ const CorkboardContents = memo(function CorkboardContents({
           const avatarName = getProfileName(node);
           const isDraggingThis = activeDragId === node.nodeId;
           const tiltDeg = getCardTiltDeg(node.nodeId);
-          const photoMeta = (() => {
-            if (!node.imageSrc) return null;
-            const rawSub = (node.subtitle || '').trim();
-            const parts = rawSub ? rawSub.split(/\s*•\s*/).filter(Boolean) : [];
-            const fallbackDateTime = [node.eventDate, node.eventTime].filter(Boolean).join(' · ')
-              || (node.rawTimestamp ? String(node.rawTimestamp) : '');
-            const dateTimeText = parts.length >= 2
-              ? parts[0]
-              : (fallbackDateTime || parts[0] || '');
-            const locationText = parts.length >= 2 ? parts.slice(1).join(' • ') : '';
-            if (!dateTimeText && !locationText) return null;
-            return { dateTimeText, locationText };
-          })();
           const timelineEntries = node.imageSrc && (!node.messages || node.messages.length === 0)
             ? []
-            : parseNodeToTimelineEntries(node);
-          const hasBody = timelineEntries.length > 0 || Boolean(node.imageSrc);
+            : parseNodeToTimelineEntries(node, rideRouteLookup);
+          const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
+          const photoMeta = isPureMediaCard ? extractPhotoMeta(node) : null;
+          const hasBody = timelineEntries.length > 0 || isPureMediaCard;
 
           return (
             <div
               key={node.nodeId}
               data-node-id={node.nodeId}
               onPointerDown={e => {
-                if (e.button !== 0 || isPinching) return;
+                if (e.button !== 0 || isPinching || mode === 'wall' || isAnimatingRef?.current) return;
                 // Don't drag if clicking action buttons
                 if ((e.target as HTMLElement).closest('button')) return;
                 // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
@@ -275,6 +286,7 @@ const CorkboardContents = memo(function CorkboardContents({
                 const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
                 if (e.clientX - overlayLeft <= 44) return;
                 e.stopPropagation();
+                cancelCardDrag();
                 const cardEl = e.currentTarget as HTMLElement;
                 setActiveDragId(node.nodeId);
                 setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
@@ -288,15 +300,11 @@ const CorkboardContents = memo(function CorkboardContents({
                     if (!otherNode) continue;
                     const group = svgEl.querySelector<SVGGElement>(`[data-edge-id="${CSS.escape ? CSS.escape(edge.edgeId) : edge.edgeId}"]`);
                     if (!group) continue;
-                    const isContradiction = edge.relationship === 'contradicts_alibi';
-                    const isVerifiedKeyEdge = verifiedKeyEdgeIdSet
-                      ? verifiedKeyEdgeIdSet.has(edge.edgeId)
-                      : (edge.isCanonical !== false && edge.isSmokingGun);
                     connectedEdges.push({
                       isSource,
                       otherX: otherNode.x,
                       otherY: otherNode.y,
-                      isKeyString: isContradiction || isVerifiedKeyEdge,
+                      isKeyString: isVerifiedKeyString(edge, verifiedKeyEdgeIdSet),
                       paths: Array.from(group.querySelectorAll<SVGPathElement>('path')),
                     });
                   }
@@ -315,17 +323,35 @@ const CorkboardContents = memo(function CorkboardContents({
                   hasMoved: false,
                   connectedEdges,
                 };
-                cardEl.setPointerCapture(e.pointerId);
+                try {
+                  cardEl.setPointerCapture(e.pointerId);
+                } catch {
+                  // Ignore if pointer capture is unavailable
+                }
               }}
               onPointerMove={e => {
                 const drag = cardDragRef.current;
-                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId || isPinching) return;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
+                  cancelCardDrag();
+                  return;
+                }
+                // Cancel any orphaned drag if the primary mouse button is no longer held (e.g. double-tap intercepted pointerup)
+                if (e.pointerType === 'mouse' && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+                  cancelCardDrag();
+                  return;
+                }
                 e.stopPropagation();
-                const dx = (e.clientX - drag.startX) / zoomRef.current;
-                const dy = (e.clientY - drag.startY) / zoomRef.current;
-                if (Math.hypot(dx, dy) > 4) {
+                const rawDx = e.clientX - drag.startX;
+                const rawDy = e.clientY - drag.startY;
+                const moveThreshold = e.pointerType === 'touch' ? 12 : 6;
+                if (!drag.hasMoved) {
+                  if (Math.hypot(rawDx, rawDy) <= moveThreshold) return;
                   drag.hasMoved = true;
                 }
+                const currentZoom = externalViewportRef?.current.zoom ?? zoomRef.current;
+                const dx = rawDx / currentZoom;
+                const dy = rawDy / currentZoom;
                 const clamped = clampCardPosition(drag.origX + dx, drag.origY + dy);
                 drag.pendingX = clamped.x;
                 drag.pendingY = clamped.y;
@@ -339,8 +365,14 @@ const CorkboardContents = memo(function CorkboardContents({
               }}
               onPointerUp={e => {
                 const drag = cardDragRef.current;
-                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId || isPinching) return;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
+                  cancelCardDrag();
+                  return;
+                }
                 flushDragMove();
+                cardDragRef.current = null;
+                setActiveDragId(null);
                 try {
                   (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
                 } catch {
@@ -351,23 +383,20 @@ const CorkboardContents = memo(function CorkboardContents({
                   onSelectCard?.(node.nodeId);
                   onSelectNode(node.nodeId);
                 }
-                cardDragRef.current = null;
-                setActiveDragId(null);
               }}
-              onPointerCancel={() => {
-                if (dragFrameRef.current !== null) {
-                  cancelAnimationFrame(dragFrameRef.current);
-                  dragFrameRef.current = null;
-                }
-                if (cardDragRef.current) {
-                  resetLiveCardDragVisuals(cardDragRef.current);
-                }
-                cardDragRef.current = null;
-                setActiveDragId(null);
+              onLostPointerCapture={e => {
+                const drag = cardDragRef.current;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                cancelCardDrag();
+              }}
+              onPointerCancel={e => {
+                const drag = cardDragRef.current;
+                if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
+                cancelCardDrag();
               }}
               className={`corkboard-node-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
-                node.imageSrc
-                  ? 'rounded-[2px] border bg-[#f0ebe1] p-1.5 pt-2.5 pb-2'
+                isPureMediaCard
+                  ? 'rounded-[2px] border bg-[#f0ebe1] p-1.5 pt-2.5 pb-1.5'
                   : 'corkboard-paper-card rounded-[3px] border p-2 pt-[14px]'
               } ${
                 isDraggingThis
@@ -378,7 +407,7 @@ const CorkboardContents = memo(function CorkboardContents({
                   ? 'z-20 border-[#b91c3c] ring-1 ring-[#c94b5b] shadow-[0_8px_18px_rgba(0,0,0,0.55)]'
                   : hasContradiction
                   ? 'z-20 border-[#ca8a04] ring-1 ring-[#eab308]/80 shadow-[0_8px_18px_rgba(0,0,0,0.55)]'
-                  : node.imageSrc
+                  : isPureMediaCard
                   ? 'z-20 border-[#a79f91] shadow-[0_10px_24px_rgba(0,0,0,0.6),0_2px_6px_rgba(0,0,0,0.35)] hover:shadow-[0_14px_28px_rgba(0,0,0,0.7)]'
                   : 'z-20 border-[#9a9080] shadow-[0_8px_18px_rgba(0,0,0,0.55),0_2px_4px_rgba(0,0,0,0.35)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.65)]'
               }`}
@@ -407,8 +436,8 @@ const CorkboardContents = memo(function CorkboardContents({
                 }`} />
               </div>
 
-              {node.imageSrc ? (
-                /* Polaroid Photo Pin; conversation-pinned images also include person name, avatar, and source app badge */
+              {isPureMediaCard ? (
+                /* Polaroid Photo/Video Pin in compact 4:3 frame; conversation-pinned media without messages includes header */
                 <div data-pinned-photo={node.nodeId} className="relative">
                   {node.conversationId && (
                     <div className="relative mb-1.5 -ml-2.5 flex min-w-0 items-center justify-between gap-1.5 w-[calc(100%+10px)]">
@@ -445,6 +474,20 @@ const CorkboardContents = memo(function CorkboardContents({
                     className={`absolute right-1.5 ${node.conversationId ? 'top-9' : 'top-1.5'} h-6 z-20 flex items-center gap-1 ${isSelected ? '' : 'invisible pointer-events-none'}`}
                     inert={!isSelected}
                   >
+                    {onInspectNode && (
+                      <button
+                        type="button"
+                        aria-label="Phóng to"
+                        title="Xem đầy đủ"
+                        onClick={e => {
+                          e.stopPropagation();
+                          onInspectNode(node.nodeId);
+                        }}
+                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
+                      >
+                        <IoExpandOutline className="text-xs" />
+                      </button>
+                    )}
                     {node.sourceAppId && (
                       <button
                         type="button"
@@ -454,7 +497,7 @@ const CorkboardContents = memo(function CorkboardContents({
                           e.stopPropagation();
                           onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId);
                         }}
-                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-2"
+                        className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
                       >
                         <IoNavigateOutline className="text-xs" />
                       </button>
@@ -468,49 +511,27 @@ const CorkboardContents = memo(function CorkboardContents({
                         if (onDeleteCard) onDeleteCard(node.nodeId);
                         else onRemoveNode?.(node.nodeId);
                       }}
-                      className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-2"
+                      className="relative flex h-6 w-6 items-center justify-center rounded-[4px] bg-black/75 hover:bg-[#DC2626] text-white transition-colors active:scale-90 shadow cursor-pointer before:absolute before:-inset-1"
                     >
                       <IoTrashOutline className="text-xs" />
                     </button>
                   </div>
 
-                  <div className="w-full overflow-hidden rounded-[1px] bg-[#1C1C1E]">
-                    {node.imagePosition ? (() => {
-                      const tileW = node.imageAspect === '4:3' ? 400 : 300;
-                      const tileH = node.imageAspect === '4:3' ? 300 : 400;
-                      const clipId = `polaroid-clip-${node.nodeId}`;
-                      return (
-                        <svg
-                          viewBox={`0 0 ${tileW} ${tileH}`}
-                          preserveAspectRatio="xMidYMid meet"
-                          className="block w-full h-auto pointer-events-none"
-                          aria-label={node.label}
-                        >
-                          <defs>
-                            <clipPath id={clipId}>
-                              <rect x="0" y="0" width={tileW} height={tileH} />
-                            </clipPath>
-                          </defs>
-                          <image
-                            href={node.imageSrc}
-                            xlinkHref={node.imageSrc}
-                            x={node.imagePosition.startsWith('100%') ? -tileW : 0}
-                            y={node.imagePosition.endsWith('100%') ? -tileH : 0}
-                            width={tileW * 2}
-                            height={tileH * 2}
-                            preserveAspectRatio="none"
-                            clipPath={`url(#${clipId})`}
-                          />
-                        </svg>
-                      );
-                    })() : (
-                      <img
-                        src={node.imageSrc}
-                        alt={node.label}
-                        draggable={false}
-                        className="block w-full h-auto select-none"
-                      />
-                    )}
+                  <div
+                    data-media-aspect="4:3"
+                    className="relative aspect-[4/3] w-full overflow-hidden rounded-[1px] bg-[#1C1C1E]"
+                  >
+                    <EvidenceMediaFrame
+                      imageSrc={node.imageSrc}
+                      imagePosition={node.imagePosition}
+                      imageAspect={node.imageAspect}
+                      isVideo={node.isVideo}
+                      videoDuration={node.videoDuration}
+                      videoUrl={node.videoUrl}
+                      label={node.label}
+                      clipIdPrefix={`polaroid-${node.nodeId}`}
+                      fit="cover"
+                    />
                   </div>
 
                   {photoMeta && (
@@ -521,13 +542,13 @@ const CorkboardContents = memo(function CorkboardContents({
                       {photoMeta.dateTimeText && (
                         <div className="flex items-start gap-1">
                           <IoTimeOutline className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" aria-hidden="true" />
-                          <span className="min-w-0 break-words">{photoMeta.dateTimeText}</span>
+                          <span className="min-w-0 truncate">{photoMeta.dateTimeText}</span>
                         </div>
                       )}
                       {photoMeta.locationText && (
                         <div className="flex items-start gap-1">
                           <IoLocationOutline className="mt-0.5 h-3 w-3 shrink-0 text-[#DC2626]" aria-hidden="true" />
-                          <span className="min-w-0 break-words">{photoMeta.locationText}</span>
+                          <span className={`min-w-0 break-words ${isSelected ? '' : 'line-clamp-2'}`}>{photoMeta.locationText}</span>
                         </div>
                       )}
                     </div>
@@ -622,6 +643,9 @@ const CorkboardContents = memo(function CorkboardContents({
                   <ClueTimelineRail
                     entries={timelineEntries}
                     isSelected={isSelected}
+                    truncateLongEntries
+                    hideEntryMedia={isPureMediaCard}
+                    onInspectEntry={onInspectNode ? (entryId) => onInspectNode(node.nodeId, entryId) : undefined}
                     className="font-handwriting"
                     onDeleteItem={onDeleteMessage ? (msgId) => onDeleteMessage(node.nodeId, msgId) : undefined}
                   />
@@ -661,17 +685,13 @@ const CorkboardContents = memo(function CorkboardContents({
             const x2 = target.x + PIN_OFFSET_X;
             const y2 = target.y + PIN_OFFSET_Y;
 
-            const isContradiction = edge.relationship === 'contradicts_alibi';
-            const isVerifiedKeyEdge = verifiedKeyEdgeIdSet
-              ? verifiedKeyEdgeIdSet.has(edge.edgeId)
-              : (edge.isCanonical !== false && edge.isSmokingGun);
-            const isKeyString = isContradiction || isVerifiedKeyEdge;
+            const isKeyString = isVerifiedKeyString(edge, verifiedKeyEdgeIdSet);
             const isSelected = selectedEdgeId === edge.edgeId;
             const { pathD } = calculateYarnStringCurve(x1, y1, x2, y2, isKeyString);
 
             // Simplified 2-type yarn mapping against dark walnut cork:
-            // - Key / Smoking-gun or contradiction link: classic detective red #DC2626, solid
-            // - Neutral (supporting & speculative connections): amber gold #FBBF24, solid
+            // - Verified key / smoking-gun link (counted in top-right X/Y pill): classic detective red #DC2626, solid
+            // - Neutral (non-key supporting & speculative connections): amber gold #FBBF24, solid
             const stringStroke = isKeyString ? '#DC2626' : '#FBBF24';
 
             const strokeWidth = isSelected ? '2.75' : '2';
@@ -729,6 +749,7 @@ const CorkboardContents = memo(function CorkboardContents({
 export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
   viewport,
   viewportRef: externalViewportRef,
+  isAnimatingRef,
   planeRef,
   surfaceRef,
   mode = 'focus',
@@ -862,7 +883,13 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       {/* Zoomable & Pannable Virtual Plane (GPU transform during gestures, crisp CSS zoom when settled) */}
       <div ref={planeRef} className="absolute z-[12]" style={planeStyle}>
         <div className="relative" style={planeSizeStyle}>
-          <CorkboardContents {...contentsProps} zoomRef={zoomRef} />
+          <CorkboardContents
+            {...contentsProps}
+            viewportRef={externalViewportRef}
+            isAnimatingRef={isAnimatingRef}
+            mode={mode}
+            zoomRef={zoomRef}
+          />
         </div>
       </div>
 

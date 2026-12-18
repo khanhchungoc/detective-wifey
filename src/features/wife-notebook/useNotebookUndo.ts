@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { CORKBOARD_COLUMNS_X } from './graphEngine';
+import { pickEvidenceMedia } from '../../shared/contracts/evidence';
 import type { PlacedNode, PairingState, TaggedEvidenceItem, UndoAction, CorkboardViewport } from './types';
 import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { AppId } from '../../shared/contracts/app-contracts';
@@ -169,7 +170,22 @@ export function useNotebookUndo({
       saveCorkboard(caseId, updatedPlaced, updatedEdges);
       if (selectedCardId === nodeId) setSelectedCardId(null);
     } else {
-      const updatePlaced = (n: PlacedNode) => n.nodeId === nodeId ? { ...n, messages: remainingMessages } : n;
+      const nextFallbackMedia = remainingMessages.find(m => m.imageSrc);
+      const shouldSyncNodeMedia = Boolean(messageToRemove.imageSrc && node.imageSrc === messageToRemove.imageSrc && !remainingMessages.some(m => m.imageSrc === messageToRemove.imageSrc));
+      const updatePlaced = (n: PlacedNode): PlacedNode => {
+        if (n.nodeId !== nodeId) return n;
+        if (!shouldSyncNodeMedia) return { ...n, messages: remainingMessages };
+        return {
+          ...n,
+          messages: remainingMessages,
+          imageSrc: nextFallbackMedia?.imageSrc,
+          imagePosition: nextFallbackMedia?.imagePosition,
+          imageAspect: nextFallbackMedia?.imageAspect,
+          isVideo: nextFallbackMedia?.isVideo,
+          videoDuration: nextFallbackMedia?.videoDuration,
+          videoUrl: nextFallbackMedia?.videoUrl,
+        };
+      };
       const nextPlaced = placedNodes.map(updatePlaced);
       setPlacedNodes(nextPlaced);
       saveCorkboard(caseId, nextPlaced, edges);
@@ -248,6 +264,7 @@ export function useNotebookUndo({
             title: activeUndo.restoredNode.label,
             snippet: activeUndo.restoredNode.subtitle || '',
             clueRefId: activeUndo.restoredNode.clueRefId,
+            ...pickEvidenceMedia(activeUndo.restoredNode),
           } : undefined,
         };
         const existing = taggedSuspects || [];

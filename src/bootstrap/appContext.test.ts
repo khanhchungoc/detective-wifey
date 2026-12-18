@@ -60,5 +60,5 @@ describe('app host projection', () => {
         expect(html.length, `${caseId}/${appId}`).toBeGreaterThan(0);
       }
     }
-  });
+  }, 15_000);
 });

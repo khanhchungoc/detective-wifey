@@ -127,5 +127,46 @@
     "orgId": "org_025",
     "name": "Nhà Sách",
     "kind": "shop"
+  },
+  {
+    "orgId": "org_026",
+    "name": "An Phát Holdings",
+    "legalName": "Công ty CP Đầu tư An Phát Holdings",
+    "kind": "company",
+    "address": "Biệt thự R4-18, KĐT An Khánh, Đại lộ Thăng Long, Hà Nội"
+  },
+  {
+    "orgId": "org_027",
+    "name": "GrapExpress",
+    "kind": "service"
+  },
+  {
+    "orgId": "org_028",
+    "name": "Lụa & Nến Cao Cấp",
+    "kind": "shop"
+  },
+  {
+    "orgId": "org_029",
+    "name": "Yến Sào Mẹ Bầu",
+    "kind": "shop"
+  },
+  {
+    "orgId": "org_030",
+    "name": "Emerald Spa & Cafe",
+    "kind": "venue"
+  },
+  {
+    "orgId": "org_031",
+    "name": "Đồng hồ Hải Triều",
+    "legalName": "Dong Ho Hai Trieu",
+    "kind": "shop",
+    "address": "Cầu Giấy, Hà Nội"
+  },
+  {
+    "orgId": "org_032",
+    "name": "Adam Store Cầu Giấy",
+    "legalName": "Adam Store Cau Giay",
+    "kind": "shop",
+    "address": "Cầu Giấy, Hà Nội"
   }
 ]

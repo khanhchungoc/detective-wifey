@@ -27,11 +27,19 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
   const [originDelta, setOriginDelta] = useState<PhotoOriginDelta | null>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [isViewingHidden, setIsViewingHidden] = useState(false);
+  const pendingOpenHiddenRef = useRef(false);
   const [evidenceItem, setEvidenceItem] = useState<UniversalEvidenceItem | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const lockChallengeKey = photosData.lockChallengeId || 'lock_photos';
   const isHiddenUnlocked = unlockedChallenges.has(lockChallengeKey);
+
+  useEffect(() => {
+    if (isHiddenUnlocked && pendingOpenHiddenRef.current) {
+      pendingOpenHiddenRef.current = false;
+      setIsViewingHidden(true);
+    }
+  }, [isHiddenUnlocked]);
 
   // Group photos
   const publicPhotos = useMemo(() => {
@@ -135,6 +143,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
   }, []);
 
   const handleRequestUnlock = useCallback(() => {
+    pendingOpenHiddenRef.current = true;
     if (onRequestUnlock) {
       onRequestUnlock(lockChallengeKey);
     }

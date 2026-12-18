@@ -1,0 +1,70 @@
+[
+  {
+    "contactId": "contact_l2_001",
+    "personId": "person_030",
+    "savedName": "Số lạ 0909 888 999",
+    "phone": "0909 888 999",
+    "avatarIndex": 0
+  },
+  {
+    "contactId": "contact_l2_002",
+    "personId": "person_023",
+    "savedName": "Hồng Emerald"
+  },
+  {
+    "contactId": "contact_l2_003",
+    "personId": "person_003",
+    "savedName": "Nguyễn Thị Thu Hương"
+  },
+  {
+    "contactId": "contact_l2_004",
+    "personId": "person_019",
+    "savedName": "Trang Bịp"
+  },
+  {
+    "contactId": "contact_l2_005",
+    "personId": "person_026",
+    "savedName": "Linh Yoyo"
+  },
+  {
+    "contactId": "contact_l2_006",
+    "personId": "person_024",
+    "savedName": "Vượng Coin"
+  },
+  {
+    "contactId": "contact_l2_010",
+    "personId": "person_001",
+    "savedName": "Vợ"
+  },
+  {
+    "contactId": "contact_l2_011",
+    "personId": "person_010",
+    "savedName": "Nam Dev"
+  },
+  {
+    "contactId": "contact_l2_012",
+    "personId": "person_022",
+    "savedName": "Phòng Chứng Khoán"
+  },
+  {
+    "contactId": "contact_l2_013",
+    "personId": "person_011",
+    "savedName": "Bách Chut"
+  },
+  {
+    "contactId": "contact_l2_014",
+    "personId": "person_009",
+    "savedName": "Tuấn Chó"
+  },
+  {
+    "contactId": "contact_l2_016",
+    "orgId": "org_004",
+    "savedName": "EVN Hà Nội",
+    "phone": "19001288"
+  },
+  {
+    "contactId": "contact_l2_017",
+    "personId": "person_029",
+    "savedName": "BQL CT2 An Bình"
+  }
+]
