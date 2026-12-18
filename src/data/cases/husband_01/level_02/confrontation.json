@@ -16,7 +16,7 @@
         {
           "choiceId": "l2_choice_003",
           "slot": "up",
-          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó TGĐ Trần Kiều Oanh ở Indochina Plaza 241 Xuân Thủy!",
+          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!",
           "unverifiedWifeLine": "Số lạ 0909 888 999 nhắn tin tự xóa 24 giờ ở mục Khác của anh là ai thế?",
           "requiredEdgeIds": [
             "edge_l2_sg1_mask"
@@ -62,7 +62,7 @@
         {
           "choiceId": "l2_choice_006",
           "slot": "up",
-          "wifeLine": "Hợp đồng HĐ-AP-2026-8386 ghi phí bảo trì chỉ 3 triệu một tháng trả vào STK 1903 8866 5522, nhưng Thẻ phụ đúng số tài khoản đó lại nhận tới 42 triệu từ TRAN KIEU OANH để anh mua vest với đồng hồ! Hợp đồng kia chỉ là bình phong đúng không?",
+          "wifeLine": "Cái hợp đồng bảo trì bên An Phát ghi chỉ có 3 triệu một tháng, nhưng cái thẻ phụ đứng tên anh lại nhận tới 42 triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!",
           "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
           "requiredEdgeIds": [
             "edge_l2_sg2_subaccount"
@@ -103,7 +103,7 @@
         {
           "choiceId": "l2_choice_009",
           "slot": "up",
-          "wifeLine": "Fake 300k cái gì mà trong Album Ẩn khóa bằng ngày sinh 3010 của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ tem giá 18.500.000đ, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi?",
+          "wifeLine": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá kẻo vợ nghi?!",
           "unverifiedWifeLine": "Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake 300k à?",
           "requiredEdgeIds": [
             "edge_l2_sg3_gift"
@@ -120,7 +120,7 @@
         {
           "choiceId": "l2_choice_010",
           "slot": "left",
-          "wifeLine": "Còn Trang Bịp bảo 'anh Thịnh chỉ cần ngoan' là có ý gì?",
+          "wifeLine": "Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?",
           "onFalse": {
             "husbandLine": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
             "husbandMood": "smug"
@@ -135,7 +135,7 @@
         {
           "choiceId": "l2_choice_011",
           "slot": "up",
-          "wifeLine": "21:25 anh gửi video cho tôi thề thốt đang ngồi OT một mình tại công ty tới 11 giờ, nhưng lịch sử Grap lù lù 19:00 anh bắt xe từ 28 Duy Tân sang thẳng Indochina Plaza 241 Xuân Thủy mừng sinh nhật bà Oanh, 22:55 mới về tới nhà!",
+          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
           "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
           "requiredEdgeIds": [
             "edge_l2_sg4_alibi"

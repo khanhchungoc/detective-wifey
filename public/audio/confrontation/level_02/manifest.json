@@ -1,0 +1,160 @@
+{
+  "caseId": "case_02",
+  "levelNumber": 2,
+  "voices": {
+    "wife": {
+      "id": "voice_cnqeyenrfoah",
+      "name": "Minh Thu Wife 28F Hanoi"
+    },
+    "husband": {
+      "id": "voice_hcbdongew3sc",
+      "name": "Hoang IT 29M Hanoi (Thinh)"
+    }
+  },
+  "generatedAt": "2026-12-18T04:35:28.228Z",
+  "totalClips": 10,
+  "expectedClips": 32,
+  "items": [
+    {
+      "id": "l2_choice_001_wife",
+      "file": "l2_choice_001_wife.wav",
+      "phase": "opening",
+      "choiceId": "l2_choice_001",
+      "speaker": "wife",
+      "variant": "default",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 6.78,
+      "bytes": 333200,
+      "sourceText": "Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
+      "spokenText": "Thịnh... nếu tôi nói anh đang lừa dối tôi thêm một lần nữa, anh có định cãi tới cùng không?"
+    },
+    {
+      "id": "l2_choice_001_husband",
+      "file": "l2_choice_001_husband.wav",
+      "phase": "opening",
+      "choiceId": "l2_choice_001",
+      "speaker": "husband",
+      "variant": "default",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 12.04,
+      "bytes": 585680,
+      "sourceText": "Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
+      "spokenText": "Ơ vợ bầu đừng nghĩ linh tinh! Nay anh ngồi ô tê server một mình ở công ty tới muộn, em bắt quay video anh cũng gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake ba trăm nghìn đeo cho vui thôi mà."
+    },
+    {
+      "id": "l2_choice_003_wife",
+      "file": "l2_choice_003_wife.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_003",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 16.76,
+      "bytes": 812240,
+      "sourceText": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!",
+      "spokenText": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác... <breath> nhưng số không chín không chín, tám tám tám, chín chín chín chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!"
+    },
+    {
+      "id": "l2_choice_003_wife_unverified",
+      "file": "l2_choice_003_wife_unverified.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_003",
+      "speaker": "wife",
+      "variant": "unverified",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 9.03,
+      "bytes": 441200,
+      "sourceText": "Số lạ 0909 888 999 nhắn tin tự xóa 24 giờ ở mục Khác của anh là ai thế?",
+      "spokenText": "Số lạ không chín không chín, tám tám tám, chín chín chín nhắn tin tự xóa hai bốn giờ ở mục Khác của anh là ai thế?"
+    },
+    {
+      "id": "l2_choice_003_husband_true",
+      "file": "l2_choice_003_husband_true.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_003",
+      "speaker": "husband",
+      "variant": "onTrue",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 9.16,
+      "bytes": 447440,
+      "sourceText": "À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!",
+      "spokenText": "À... <short pause> chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước, nên mới không lưu số cho đỡ phiền thôi!"
+    },
+    {
+      "id": "l2_choice_003_husband_false",
+      "file": "l2_choice_003_husband_false.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_003",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 8.53,
+      "bytes": 417200,
+      "sourceText": "Khách hàng VIP người ta không thích lưu số mà hay bật tự xóa cho bảo mật hệ thống thôi. Em không có bằng chứng lại đa nghi rồi!",
+      "spokenText": "Khách hàng VIP người ta không thích lưu số mà hay bật tự xóa cho bảo mật hệ thống thôi. Em không có bằng chứng lại đa nghi rồi!"
+    },
+    {
+      "id": "l2_choice_004_wife",
+      "file": "l2_choice_004_wife.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_004",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 3.28,
+      "bytes": 165200,
+      "sourceText": "Chị Hồng Emerald tối nay chuyển cho anh 3 triệu rưỡi là tiền gì?",
+      "spokenText": "Chị Hồng Emerald tối nay chuyển cho anh ba triệu rưỡi là tiền gì?"
+    },
+    {
+      "id": "l2_choice_004_husband_false",
+      "file": "l2_choice_004_husband_false.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_004",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 8.93,
+      "bytes": 436400,
+      "sourceText": "Chị Hồng trả công anh cài phần mềm POS cho 2 quán cafe, còn gửi email tặng vợ bầu voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi.",
+      "spokenText": "Chị Hồng trả công anh cài phần mềm pốt cho hai quán cà phê, còn gửi email tặng vợ bầu voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi."
+    },
+    {
+      "id": "l2_choice_005_wife",
+      "file": "l2_choice_005_wife.wav",
+      "phase": "l2_beat_001",
+      "choiceId": "l2_choice_005",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 3.78,
+      "bytes": 189200,
+      "sourceText": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản 1.000đ nhắn tin cho anh à?",
+      "spokenText": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản một nghìn đồng nhắn tin cho anh đấy à?"
+    },
+    {
+      "id": "l2_choice_011_wife",
+      "file": "l2_choice_011_wife.wav",
+      "phase": "l2_beat_004",
+      "choiceId": "l2_choice_011",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 30.73,
+      "bytes": 1482800,
+      "sourceText": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả Thịnh?! Anh định giải thích với tôi thế nào đây?!",
+      "spokenText": "Chín giờ hai lăm tối, anh vẫn còn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận mười một giờ... Thế mà lịch sử chuyến xe Grap vẫn còn rành rành ra đây này! Bảy giờ tối anh rời Duy Tân, sang thẳng Indochina Plaza, mừng sinh nhật bà OANH... rồi đến tận mười một giờ kém năm mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi HẾT LẦN NÀY ĐẾN LẦN KHÁC thế hả Thịnh?! Anh định giải thích với tôi THẾ NÀO ĐÂY?!"
+    }
+  ],
+  "blockedReason": "Free Tier daily limit reached (10 requests/day on gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts)"
+}
