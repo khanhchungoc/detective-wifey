@@ -76,12 +76,14 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
     await expect(confirm).toBeVisible();
     await expect(confirm.getByRole('alert')).toContainText('Đối chất thất bại');
 
-    // Confirming opens the scripted interrogation with the two opening lines.
+    // Confirming opens the scripted interrogation with the opening line.
     await confirm.getByRole('button', { name: /!/ }).click();
     const interrogation = page.getByRole('dialog', { name: /Đối chất · / });
     await expect(interrogation).toBeVisible();
-    await expect(interrogation.locator('[data-choice-id="choice_001"]')).toContainText('Thịnh, anh có gì giấu tôi không');
-    await expect(interrogation.locator('[data-choice-id="choice_002"]')).toContainText('Tôi biết hết rồi. Tôi cho anh một cơ hội nói thật');
+    await expect(interrogation.locator('[data-choice-id="choice_001"]')).toContainText(
+      'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?',
+    );
+    await expect(interrogation.locator('[data-choice-id]')).toHaveCount(1);
 
     // The interrogation can be closed without picking a line.
     await interrogation.getByRole('button', { name: 'Đóng đối chất' }).click();

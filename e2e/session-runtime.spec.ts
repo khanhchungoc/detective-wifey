@@ -120,9 +120,9 @@ test.describe('Session & Case Runtime @smoke', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
     await page.locator('[data-husband-id="husband_01"]').click();
-    await page.locator('[data-level-tab="case_02"]').click();
+    await page.locator('[data-level-tab="case_03"]').click();
 
-    const comingSoon = page.locator('[data-level-file="case_02"]');
+    const comingSoon = page.locator('[data-level-file="case_03"]');
     await expect(comingSoon).toHaveAttribute('data-level-coming-soon', 'true');
     await expect(comingSoon).toContainText('Sắp ra mắt');
     // A coming-soon file has no start button and tapping it opens nothing.
