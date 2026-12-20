@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -180,6 +180,89 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     expect(resolved.lastHusbandAudioId).toBe('l2_choice_012_husband');
   });
 
+  it('has all 32/32 Level 2 audio clips on disk and in manifest.json, including l2_choice_010_husband_false and l2_choice_011_husband_false', () => {
+    const case02 = loadCase('case_02');
+    const kg = case02.knowledgeGraph!;
+    const script = case02.confrontationScript!;
+    const audioDir = join(process.cwd(), 'public/audio/confrontation/level_02');
+    const manifest = JSON.parse(readFileSync(join(audioDir, 'manifest.json'), 'utf8')) as {
+      totalClips: number;
+      expectedClips: number;
+      blockedReason?: string;
+      items: Array<{ id: string; file: string; durationSec: number; sourceText?: string }>;
+    };
+
+    expect(manifest.totalClips).toBe(32);
+    expect(manifest.expectedClips).toBe(32);
+    expect(manifest.blockedReason).toBeUndefined();
+    expect(manifest.items).toHaveLength(32);
+
+    const byId = new Map(manifest.items.map(item => [item.id, item]));
+    const expectedEntries: Array<{ id: string; text: string }> = [];
+
+    for (const c of script.opening) {
+      expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+      expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
+    }
+    for (const beat of script.beats) {
+      for (const c of beat.choices) {
+        expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+        if (c.unverifiedWifeLine) {
+          expectedEntries.push({ id: `${c.choiceId}_wife_unverified`, text: c.unverifiedWifeLine });
+        }
+        if (c.onTrue) {
+          expectedEntries.push({ id: `${c.choiceId}_husband_true`, text: c.onTrue.husbandLine });
+        }
+        if (c.onFalse) {
+          expectedEntries.push({ id: `${c.choiceId}_husband_false`, text: c.onFalse.husbandLine });
+        }
+      }
+    }
+    for (const c of script.ending) {
+      expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+      expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
+    }
+
+    expect(expectedEntries).toHaveLength(32);
+    for (const entry of expectedEntries) {
+      const item = byId.get(entry.id);
+      expect(item, `Missing manifest entry for ${entry.id}`).toBeDefined();
+      expect(existsSync(join(audioDir, item!.file)), `Missing WAV file ${item!.file}`).toBe(true);
+      expect(item!.sourceText).toBe(entry.text);
+    }
+
+    // Verify engine state transitions produce the two newly added false-rebuttal IDs.
+    const sgEdgesExceptAlibi = [
+      { edgeId: 'edge_l2_sg1_mask', sourceNodeId: 'a', targetNodeId: 'b', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
+      { edgeId: 'edge_l2_sg2_subaccount', sourceNodeId: 'c', targetNodeId: 'd', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
+      { edgeId: 'edge_l2_sg3_gift', sourceNodeId: 'e', targetNodeId: 'f', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
+    ];
+    let beat3State = createScriptedConfrontation({
+      caseConfig: case02,
+      knowledgeGraph: kg,
+      activeEdges: sgEdgesExceptAlibi,
+      currentStrikes: 4,
+    })!;
+    beat3State = advanceScriptedConfrontation(beat3State, 'l2_choice_001', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    beat3State = advanceScriptedConfrontation(beat3State, 'l2_choice_003', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    beat3State = advanceScriptedConfrontation(beat3State, 'l2_choice_006', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    expect(beat3State.choices.find(c => c.choiceId === 'l2_choice_010')?.expectedHusbandAudioId).toBe('l2_choice_010_husband_false');
+
+    const fail010 = advanceScriptedConfrontation(beat3State, 'l2_choice_010', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    expect(fail010.phase).toBe('failed');
+    expect(fail010.lastWifeAudioId).toBe('l2_choice_010_wife');
+    expect(fail010.lastHusbandAudioId).toBe('l2_choice_010_husband_false');
+
+    const beat4State = advanceScriptedConfrontation(beat3State, 'l2_choice_009', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    expect(beat4State.choices.find(c => c.choiceId === 'l2_choice_011')?.wifeAudioId).toBe('l2_choice_011_wife_unverified');
+    expect(beat4State.choices.find(c => c.choiceId === 'l2_choice_011')?.expectedHusbandAudioId).toBe('l2_choice_011_husband_false');
+
+    const fail011 = advanceScriptedConfrontation(beat4State, 'l2_choice_011', { caseConfig: case02, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
+    expect(fail011.phase).toBe('failed');
+    expect(fail011.lastWifeAudioId).toBe('l2_choice_011_wife_unverified');
+    expect(fail011.lastHusbandAudioId).toBe('l2_choice_011_husband_false');
+  });
+
   it('pauses character reveal during leading breath and mid-sentence silences via speech-envelope alignment', () => {
     const sampleRate = 1000;
     // 2.0s clip: 0.0-0.5s silence/breath, 0.5-1.0s phrase 1, 1.0-1.5s pause, 1.5-2.0s phrase 2.
@@ -235,6 +318,20 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     expect(
       computeRevealedCharCount(breakdownTable, breakdownEnv, breakdownEnv.durationSec, breakdownEnv.durationSec),
     ).toBe(breakdownTable.chars.length);
+
+    // Newly added l2_choice_010_husband_false & l2_choice_011_husband_false align cleanly from start to end.
+    for (const [fileName, line] of [
+      ['l2_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
+      ['l2_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
+    ] as const) {
+      const wav = decodePcm16MonoWav(join(process.cwd(), 'public/audio/confrontation/level_02', fileName));
+      const env = buildSpeechEnvelopeFromSamples(wav.samples, wav.sampleRate);
+      const table = buildTextProgressTable(line);
+      const mid = computeRevealedCharCount(table, env, env.durationSec * 0.5, env.durationSec);
+      expect(mid).toBeGreaterThan(0);
+      expect(mid).toBeLessThan(table.chars.length);
+      expect(computeRevealedCharCount(table, env, env.durationSec, env.durationSec)).toBe(table.chars.length);
+    }
   });
 
   it('builds smooth fallback speech envelopes when PCM is unavailable', () => {
@@ -320,14 +417,14 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       now: () => Date.now(),
     });
 
-    await player.prefetchClips('case_02', ['l2_choice_001_wife', 'l2_choice_010_husband_false']);
+    await player.prefetchClips('case_02', ['l2_choice_001_wife', 'missing_clip_id']);
     expect(fetchCalls).toEqual([
       './audio/confrontation/level_02/manifest.json',
       './audio/confrontation/level_02/l2_choice_001_wife.wav',
     ]);
 
     // Missing clip returns null synchronously without making any HTTP request.
-    const missing = player.playClip('case_02', 'l2_choice_010_husband_false', 'fallback', {
+    const missing = player.playClip('case_02', 'missing_clip_id', 'fallback', {
       onEnded: vi.fn(),
     });
     expect(missing).toBeNull();

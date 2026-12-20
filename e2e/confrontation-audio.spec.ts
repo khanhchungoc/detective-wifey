@@ -99,7 +99,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
           items: [
             { id: 'l2_choice_001_wife', file: 'l2_choice_001_wife.wav', durationSec: 2.4, speaker: 'wife', choiceId: 'l2_choice_001', variant: 'default' },
             { id: 'l2_choice_001_husband', file: 'l2_choice_001_husband.wav', durationSec: 0.65, speaker: 'husband', choiceId: 'l2_choice_001', variant: 'default' },
-            // Intentionally omit l2_choice_004_husband_false to verify missing-clip typewriter fallback with zero 404 errors.
+            // Intentionally omit l2_choice_004_husband_false in this mocked manifest to verify graceful typewriter fallback when a clip is absent.
             { id: 'l2_choice_004_wife', file: 'l2_choice_004_wife.wav', durationSec: 0.65, speaker: 'wife', choiceId: 'l2_choice_004', variant: 'red_herring' },
           ],
         }),
@@ -188,6 +188,139 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await page.waitForTimeout(240);
     await interrogation.getByTestId('confrontation-husband-line').click();
     await expect(interrogation.locator('[data-choice-id="l2_choice_003"]')).toBeEnabled();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('plays newly added real WAVs l2_choice_010_husband_false and l2_choice_011_husband_false with zero console errors', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      if (!window.sessionStorage.getItem('e2e:l2-beat3-seeded')) {
+        window.localStorage.clear();
+        window.localStorage.setItem(
+          'detective:v2:jealous_wife:progress',
+          JSON.stringify({
+            schemaVersion: 2,
+            unlockedHusbandId: 'husband_01',
+            unlockedLevel: 2,
+            bestStarRatings: { case_01: 3 },
+            earnedWifeTitles: ['Nữ thám tử ghen tuông'],
+            audioMutePreference: false,
+          }),
+        );
+        const taggedSuspects = [
+          {
+            suspectId: 'tag_zola_oanh',
+            displayName: '0909 888 999',
+            sourceApp: 'internet-messaging',
+            timestamp: 1,
+            conversationId: 'thread_l2_oanh',
+            messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+            evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
+          },
+          {
+            suspectId: 'tag_email',
+            displayName: 'Hợp đồng An Phát',
+            sourceApp: 'email',
+            timestamp: 2,
+            evidence: { caseId: 'case_02', recordId: 'email_l2_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
+          },
+          {
+            suspectId: 'tag_sub_account',
+            displayName: 'Thẻ phụ Techcornbank',
+            sourceApp: 'banking',
+            timestamp: 3,
+            evidence: { caseId: 'case_02', recordId: 'sub_account_02', clueRefId: 'CLUE-BANK-08', title: 'Thẻ phụ Techcornbank (1903 8866 5522)', snippet: '+42.000.000đ' },
+          },
+          {
+            suspectId: 'tag_watch',
+            displayName: 'IMG_9805.HEIC',
+            sourceApp: 'photos',
+            timestamp: 4,
+            evidence: { caseId: 'case_02', recordId: 'photo_l2_watch_purchase', clueRefId: 'CLUE-PHOT-WATCH-L2', title: 'IMG_9805.HEIC', snippet: '18.500.000đ' },
+          },
+        ];
+        window.localStorage.setItem(
+          'detective:v2:jealous_wife:session',
+          JSON.stringify({
+            schemaVersion: 2,
+            gameId: 'jealous_wife',
+            caseId: 'case_02',
+            levelNumber: 2,
+            activeApp: 'home',
+            suspicionStrikes: 4,
+            taggedSuspects,
+            unlockedChallenges: [],
+            elapsedSeconds: 10,
+            lastSavedAt: Date.now(),
+          }),
+        );
+        window.localStorage.setItem(
+          'detective:v2:case_02:corkboard_state',
+          JSON.stringify({
+            placedNodes: [
+              { nodeId: 'node_l2_zola_oanh', type: 'alias', label: '0909 888 999', x: 100, y: 100, sourceAppId: 'internet-messaging', clueRefId: 'CLUE-ZOLA-12' },
+              { nodeId: 'node_l2_email_contract', type: 'bridge_id', label: 'HĐ-AP-2026-8386', x: 400, y: 100, sourceAppId: 'email', clueRefId: 'CLUE-MAIL-01' },
+              { nodeId: 'node_l2_sub_account', type: 'record_clue', label: 'Thẻ phụ', x: 700, y: 100, sourceAppId: 'banking', clueRefId: 'CLUE-BANK-08' },
+              { nodeId: 'node_l2_photo_watch', type: 'record_clue', label: 'Ảnh đồng hồ', x: 100, y: 400, sourceAppId: 'photos', clueRefId: 'CLUE-PHOT-WATCH-L2' },
+            ],
+            edges: [
+              { edgeId: 'edge_l2_sg1_mask', sourceNodeId: 'node_l2_zola_oanh', targetNodeId: 'node_l2_email_contract', relationship: 'bridges_identity', isCanonical: true, isSmokingGun: true },
+              { edgeId: 'edge_l2_sg2_subaccount', sourceNodeId: 'node_l2_email_contract', targetNodeId: 'node_l2_sub_account', relationship: 'bridges_identity', isCanonical: true, isSmokingGun: true },
+              { edgeId: 'edge_l2_sg3_gift', sourceNodeId: 'node_l2_photo_watch', targetNodeId: 'node_l2_zola_oanh', relationship: 'contradicts_alibi', isCanonical: true, isSmokingGun: true },
+            ],
+          }),
+        );
+        window.sessionStorage.setItem('e2e:l2-beat3-seeded', '1');
+      }
+    });
+
+    const wav010Promise = page.waitForResponse(
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_010_husband_false.wav') && res.status() === 200,
+    );
+    const wav011Promise = page.waitForResponse(
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_011_husband_false.wav') && res.status() === 200,
+    );
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /Tiếp tục · Màn 2/ }).click();
+    await expect(page.locator('.phone-shell')).toBeVisible();
+
+    const advanceChoice = async (interrogation: Locator, choiceId: string) => {
+      await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
+      await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
+      await page.waitForTimeout(220);
+      await interrogation.getByTestId('confrontation-wife-line').click();
+      await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
+      await page.waitForTimeout(220);
+      await interrogation.getByTestId('confrontation-husband-line').click();
+    };
+
+    // 1) Reach Beat 4 and verify real l2_choice_011_husband_false.wav plays & finishes.
+    await page.locator('[data-notebook-tab]').click();
+    await expect(page.locator('[data-node-id]').first()).toBeVisible();
+    let interrogation = await enterLevel2Confrontation(page);
+
+    await advanceChoice(interrogation, 'l2_choice_001');
+    await advanceChoice(interrogation, 'l2_choice_003');
+    await advanceChoice(interrogation, 'l2_choice_006');
+    await advanceChoice(interrogation, 'l2_choice_009');
+
+    await wav011Promise;
+    await advanceChoice(interrogation, 'l2_choice_011');
+    await expect(interrogation.getByTestId('confrontation-return-investigate')).toBeEnabled();
+    await interrogation.getByTestId('confrontation-return-investigate').click();
+    await expect(interrogation).toBeHidden();
+
+    // 2) Re-enter confrontation to Beat 3 and verify real l2_choice_010_husband_false.wav plays & finishes.
+    interrogation = await enterLevel2Confrontation(page);
+    await advanceChoice(interrogation, 'l2_choice_001');
+    await advanceChoice(interrogation, 'l2_choice_003');
+    await advanceChoice(interrogation, 'l2_choice_006');
+
+    await wav010Promise;
+    await advanceChoice(interrogation, 'l2_choice_010');
+    await expect(interrogation.getByTestId('confrontation-return-investigate')).toBeEnabled();
 
     expect(errors).toEqual([]);
   });

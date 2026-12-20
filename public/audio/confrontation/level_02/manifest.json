@@ -11,10 +11,9 @@
       "name": "Hoang IT 29M Hanoi (Thinh)"
     }
   },
-  "generatedAt": "2026-12-18T08:17:15.368Z",
-  "totalClips": 30,
+  "generatedAt": "2026-12-20T16:00:55.684Z",
+  "totalClips": 32,
   "expectedClips": 32,
-  "blockedReason": "DAILY_QUOTA_EXCEEDED:gemini-3.8-flash-tts:Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 23h42m42s or upgrade your tier at https://aistudio.google.com/rate-limit.",
   "items": [
     {
       "id": "l2_choice_001_wife",
@@ -339,6 +338,20 @@
       "spokenText": "Còn Trang Bịp bảo, anh Thịnh chỉ cần ngoan, là có ý gì?"
     },
     {
+      "id": "l2_choice_010_husband_false",
+      "file": "l2_choice_010_husband_false.wav",
+      "phase": "l2_beat_003",
+      "choiceId": "l2_choice_010",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 7.5,
+      "bytes": 367760,
+      "sourceText": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
+      "spokenText": "Nó đùa câu cửa miệng, cần người yêu năm trăm tỷ, để nhờ anh với Bách Chut tư vấn mua laptop dưới hai lăm củ đấy. Em đọc cả đoạn chat nhóm đi!"
+    },
+    {
       "id": "l2_choice_011_wife",
       "file": "l2_choice_011_wife.wav",
       "phase": "l2_beat_004",
@@ -379,6 +392,20 @@
       "bytes": 939920,
       "sourceText": "Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi...",
       "spokenText": "<heavy breath> Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị OANH chiều chuộng cho tiền dễ quá nên anh mờ mắt... <sigh> anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi..."
+    },
+    {
+      "id": "l2_choice_011_husband_false",
+      "file": "l2_choice_011_husband_false.wav",
+      "phase": "l2_beat_004",
+      "choiceId": "l2_choice_011",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 5.59,
+      "bytes": 276080,
+      "sourceText": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?",
+      "spokenText": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc chín rưỡi rồi còn gì! Em không tin mắt mình nữa à?"
     },
     {
       "id": "l2_choice_012_wife",
