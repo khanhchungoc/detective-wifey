@@ -20,7 +20,7 @@ timestamp: "2026-12-02T16:10:00+07:00"
 | **App Name** | **Grap** (Parody of *Grab* and *Be*) |
 | **Slogan / Tagline** | *"Đưa đón tận tình - Lộ trình giấu kín"* |
 | **Real-World Parody** | Grab / Be / GreenSM (Mobility-only streamlined interface) |
-| **Trademark Defense** | Uses a distinct forest mint green (`#00B14F`) and accessible deep green (`#007A37`) combined with deep charcoal slate (`#1F2937`). Features a custom steering-wheel pin icon (`ride-hailing-icon.svg`). |
+| **Trademark Defense** | Uses a distinct forest mint green (`#179B46` / `#00B14F`) and accessible deep green (`#007A37`) combined with deep charcoal slate (`#1F2937`). Features a custom white double-line `Grap` ribbon wordmark icon (`ride-hailing-icon.svg`). |
 | **Visual Persona** | Streamlined real-time mobility & express delivery interface. Omits food delivery (`Đặt đồ ăn`), promo banners, destination suggestions, and reward trophy clutter. |
 
 ---

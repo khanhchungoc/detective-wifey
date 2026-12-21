@@ -288,4 +288,20 @@ describe('save compatibility and ordering', () => {
     expect(game.getSnapshot().taggedSuspects).toHaveLength(1);
     game.stop();
   });
+
+  it('toggles and persists audioMutePreference via toggleAudioMute', async () => {
+    const { game, repository } = setup();
+    await game.initialize();
+    expect(game.getSnapshot().playerProgress.audioMutePreference).toBe(false);
+
+    expect(game.toggleAudioMute()).toBe(true);
+    expect(game.getSnapshot().playerProgress.audioMutePreference).toBe(true);
+    expect(repository.savePlayerProgress).toHaveBeenCalledWith(
+      expect.objectContaining({ audioMutePreference: true }),
+    );
+
+    expect(game.toggleAudioMute()).toBe(false);
+    expect(game.getSnapshot().playerProgress.audioMutePreference).toBe(false);
+    game.stop();
+  });
 });

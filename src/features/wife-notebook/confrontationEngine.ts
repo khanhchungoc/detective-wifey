@@ -43,6 +43,8 @@ export interface ActiveConfrontationChoice {
   choiceId: string;
   slot: ConfrontationSlot;
   wifeLine: string;
+  wifeAudioId?: string;
+  expectedHusbandAudioId?: string;
 }
 
 export interface ScriptedConfrontationParams {
@@ -55,11 +57,15 @@ export interface ScriptedConfrontationParams {
 }
 
 export interface ScriptedConfrontationState {
+  caseId: string;
+  levelNumber: CaseConfig['levelNumber'];
   phase: ConfrontationStepPhase;
   husbandName: string;
   husbandMood: ConfrontationMood;
   husbandLine: string | null;
   lastWifeLine: string | null;
+  lastWifeAudioId: string | null;
+  lastHusbandAudioId: string | null;
   topic: string | null;
   beatIndex: number;
   totalBeats: number;
@@ -118,24 +124,45 @@ interface BeatChoiceDisplayContext {
   isWrongSuspect?: boolean;
 }
 
-/**
- * Resolves the displayed wife question for a beat choice: shows `unverifiedWifeLine`
- * when defined and the choice's required evidence edges are not yet satisfied.
- */
-function resolveBeatChoiceWifeLine(
+function resolveBeatChoicePresentation(
   choice: ConfrontationBeatChoice,
   context?: BeatChoiceDisplayContext,
-): string {
-  if (!choice.unverifiedWifeLine || !choice.requiredEdgeIds?.length || !context) {
-    return choice.wifeLine;
+): { wifeLine: string; wifeAudioId: string; expectedHusbandAudioId: string; matched: boolean } {
+  if (!choice.requiredEdgeIds?.length) {
+    return {
+      wifeLine: choice.wifeLine,
+      wifeAudioId: `${choice.choiceId}_wife`,
+      expectedHusbandAudioId: `${choice.choiceId}_husband_false`,
+      matched: false,
+    };
   }
-  const satisfied = isBeatChoiceSatisfied({
-    choice,
-    activeEdges: context.activeEdges,
-    knowledgeGraph: context.knowledgeGraph,
-    isWrongSuspect: context.isWrongSuspect,
-  });
-  return satisfied ? choice.wifeLine : choice.unverifiedWifeLine;
+
+  const matched = context
+    ? isBeatChoiceSatisfied({
+        choice,
+        activeEdges: context.activeEdges,
+        knowledgeGraph: context.knowledgeGraph,
+        isWrongSuspect: context.isWrongSuspect,
+      })
+    : false;
+
+  if (matched && choice.onTrue) {
+    return {
+      wifeLine: choice.wifeLine,
+      wifeAudioId: `${choice.choiceId}_wife`,
+      expectedHusbandAudioId: `${choice.choiceId}_husband_true`,
+      matched: true,
+    };
+  }
+
+  return {
+    wifeLine: choice.unverifiedWifeLine ?? choice.wifeLine,
+    wifeAudioId: choice.unverifiedWifeLine
+      ? `${choice.choiceId}_wife_unverified`
+      : `${choice.choiceId}_wife`,
+    expectedHusbandAudioId: `${choice.choiceId}_husband_false`,
+    matched: false,
+  };
 }
 
 function toActiveChoices(
@@ -145,14 +172,25 @@ function toActiveChoices(
   >,
   beatContext?: BeatChoiceDisplayContext,
 ): ActiveConfrontationChoice[] {
-  return items.map(item => ({
-    choiceId: item.choiceId,
-    slot: item.slot,
-    wifeLine:
-      'onFalse' in item
-        ? resolveBeatChoiceWifeLine(item, beatContext)
-        : item.wifeLine,
-  }));
+  return items.map(item => {
+    if ('onFalse' in item) {
+      const presentation = resolveBeatChoicePresentation(item, beatContext);
+      return {
+        choiceId: item.choiceId,
+        slot: item.slot,
+        wifeLine: presentation.wifeLine,
+        wifeAudioId: presentation.wifeAudioId,
+        expectedHusbandAudioId: presentation.expectedHusbandAudioId,
+      };
+    }
+    return {
+      choiceId: item.choiceId,
+      slot: item.slot,
+      wifeLine: item.wifeLine,
+      wifeAudioId: `${item.choiceId}_wife`,
+      expectedHusbandAudioId: `${item.choiceId}_husband`,
+    };
+  });
 }
 
 /**
@@ -177,11 +215,15 @@ export function createScriptedConfrontation({
   const isSafePractice = caseConfig.levelNumber === 0;
 
   return {
+    caseId: caseConfig.caseId,
+    levelNumber: caseConfig.levelNumber,
     phase: 'opening',
     husbandName: caseConfig.husband.shortName,
     husbandMood: 'confident',
     husbandLine: null,
     lastWifeLine: null,
+    lastWifeAudioId: null,
+    lastHusbandAudioId: null,
     topic: null,
     beatIndex: 0,
     totalBeats: script.beats.length,
@@ -226,6 +268,8 @@ export function advanceScriptedConfrontation(
   if (state.phase === 'opening') {
     const choice = script.opening.find(item => item.choiceId === choiceId);
     if (!choice) return state;
+    const lastWifeAudioId = `${choice.choiceId}_wife`;
+    const lastHusbandAudioId = `${choice.choiceId}_husband`;
 
     if (script.beats.length === 0) {
       const wifeTitle = resolveVerdictWifeTitle(caseConfig.groundTruth);
@@ -235,7 +279,9 @@ export function advanceScriptedConfrontation(
           phase: 'ending',
           currentStepIndex: 1,
           lastWifeLine: choice.wifeLine,
+          lastWifeAudioId,
           husbandLine: choice.husbandLine,
+          lastHusbandAudioId,
           husbandMood: choice.husbandMood,
           choices: toActiveChoices(script.ending),
           canAccuse: true,
@@ -248,7 +294,9 @@ export function advanceScriptedConfrontation(
         phase: 'resolved',
         currentStepIndex: 1,
         lastWifeLine: choice.wifeLine,
+        lastWifeAudioId,
         husbandLine: choice.husbandLine,
+        lastHusbandAudioId,
         husbandMood: choice.husbandMood,
         choices: [],
         canAccuse: true,
@@ -265,7 +313,9 @@ export function advanceScriptedConfrontation(
       beatIndex: 0,
       currentStepIndex: 1,
       lastWifeLine: choice.wifeLine,
+      lastWifeAudioId,
       husbandLine: choice.husbandLine,
+      lastHusbandAudioId,
       husbandMood: choice.husbandMood,
       topic: firstBeat.topic,
       choices: toActiveChoices(firstBeat.choices, beatContext),
@@ -279,15 +329,11 @@ export function advanceScriptedConfrontation(
     const choice = currentBeat.choices.find(item => item.choiceId === choiceId);
     if (!choice) return state;
 
-    const matched = isBeatChoiceSatisfied({
-      choice,
-      activeEdges,
-      knowledgeGraph,
-      isWrongSuspect: state.isWrongSuspect,
-    });
-    const spokenWifeLine = resolveBeatChoiceWifeLine(choice, beatContext);
+    const presentation = resolveBeatChoicePresentation(choice, beatContext);
+    const spokenWifeLine = presentation.wifeLine;
+    const lastWifeAudioId = presentation.wifeAudioId;
 
-    if (!matched || !choice.onTrue) {
+    if (!presentation.matched || !choice.onTrue) {
       const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
       const newStrikesRemaining = isSafePractice
         ? state.currentStrikes
@@ -296,7 +342,9 @@ export function advanceScriptedConfrontation(
         ...state,
         phase: 'failed',
         lastWifeLine: spokenWifeLine,
+        lastWifeAudioId,
         husbandLine: choice.onFalse.husbandLine,
+        lastHusbandAudioId: presentation.expectedHusbandAudioId,
         husbandMood: choice.onFalse.husbandMood,
         choices: [],
         canAccuse: false,
@@ -308,6 +356,7 @@ export function advanceScriptedConfrontation(
     }
 
     const reply = choice.onTrue;
+    const lastHusbandAudioId = presentation.expectedHusbandAudioId;
     const verifiedBeatCount = state.verifiedBeatCount + 1;
     const hitSeq = state.hitSeq + 1;
     const nextBeatIndex = state.beatIndex + 1;
@@ -322,7 +371,9 @@ export function advanceScriptedConfrontation(
         verifiedBeatCount,
         hitSeq,
         lastWifeLine: spokenWifeLine,
+        lastWifeAudioId,
         husbandLine: reply.husbandLine,
+        lastHusbandAudioId,
         husbandMood: reply.husbandMood,
         topic: nextBeat.topic,
         choices: toActiveChoices(nextBeat.choices, beatContext),
@@ -339,7 +390,9 @@ export function advanceScriptedConfrontation(
         verifiedBeatCount,
         hitSeq,
         lastWifeLine: spokenWifeLine,
+        lastWifeAudioId,
         husbandLine: reply.husbandLine,
+        lastHusbandAudioId,
         husbandMood: reply.husbandMood,
         topic: null,
         choices: toActiveChoices(script.ending),
@@ -356,7 +409,9 @@ export function advanceScriptedConfrontation(
       verifiedBeatCount,
       hitSeq,
       lastWifeLine: spokenWifeLine,
+      lastWifeAudioId,
       husbandLine: reply.husbandLine,
+      lastHusbandAudioId,
       husbandMood: reply.husbandMood,
       topic: null,
       choices: [],
@@ -378,7 +433,9 @@ export function advanceScriptedConfrontation(
       selectedEndingOutcome: endingChoice.outcome,
       hitSeq: state.hitSeq + 1,
       lastWifeLine: endingChoice.wifeLine,
+      lastWifeAudioId: `${endingChoice.choiceId}_wife`,
       husbandLine: endingChoice.husbandLine,
+      lastHusbandAudioId: `${endingChoice.choiceId}_husband`,
       husbandMood: endingChoice.husbandMood,
       choices: [],
       canAccuse: true,

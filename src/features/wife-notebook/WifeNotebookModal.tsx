@@ -48,6 +48,8 @@ export interface WifeNotebookModalProps {
   taggedSuspects?: TaggedEvidenceItem[];
   currentStrikes?: number;
   maxStrikes?: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onClose: () => void;
   onNavigateToSource?: (appId: AppId, recordRefId?: string) => void;
   onConfront?: () => void;
@@ -70,6 +72,8 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   taggedSuspects,
   currentStrikes,
   maxStrikes,
+  isMuted = false,
+  onToggleMute,
   onClose,
   onNavigateToSource,
   onConfront,
@@ -541,6 +545,8 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           evaluation={confrontation.confrontationEvaluation}
           epilogueNotification={caseConfig?.epilogueNotification}
           maxStrikes={maxStrikes || caseConfig?.allowedStrikes || 5}
+          isMuted={isMuted}
+          onToggleMute={onToggleMute}
           onSelectChoice={confrontation.handleSelectConfrontationChoice}
           onContinueInvestigation={confrontation.handleCloseConfrontation}
           onForgiveAndAdvance={confrontation.handleForgiveAndAdvance}

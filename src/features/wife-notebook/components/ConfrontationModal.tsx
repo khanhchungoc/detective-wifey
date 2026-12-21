@@ -10,6 +10,8 @@ import {
   IoShareSocialOutline,
   IoLockOpenOutline,
   IoCloseOutline,
+  IoVolumeHighOutline,
+  IoVolumeMuteOutline,
 } from 'react-icons/io5';
 import type { EpilogueNotification, VerdictType } from '../../../shared/contracts/case-schema';
 import { NotificationBanner } from '../../../shared/ui/NotificationBanner';
@@ -22,8 +24,8 @@ import {
   POP,
   REDUCED_FADE,
   SNAP,
-  getTypewriterStepMs,
 } from '../confrontationMotion';
+import { useConfrontationDialogueTurn } from '../useConfrontationDialogueTurn';
 import { HusbandCharacterImage, type HusbandMood } from './HusbandCharacterImage';
 import { OverheadLampHighlight } from './OverheadLampHighlight';
 import type {
@@ -39,6 +41,8 @@ export interface ConfrontationModalProps {
   /** Hook into the next level, shown once as a banner after the ending resolves. */
   epilogueNotification?: EpilogueNotification;
   maxStrikes: number;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onSelectChoice?: (choiceId: string) => void;
   onContinueInvestigation: () => void;
   onForgiveAndAdvance?: () => void;
@@ -72,6 +76,8 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
   evaluation,
   epilogueNotification,
   maxStrikes,
+  isMuted = false,
+  onToggleMute,
   onSelectChoice,
   onContinueInvestigation,
   onForgiveAndAdvance,
@@ -79,68 +85,55 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
   onClose,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const subtitleScrollRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [isEpilogueDismissed, setIsEpilogueDismissed] = useState(false);
-  useEffect(() => {
-    if (!isOpen || session?.phase !== 'resolved') setIsEpilogueDismissed(false);
-  }, [isOpen, session?.phase]);
-  const epilogueToast = epilogueNotification && isOpen && session?.phase === 'resolved' && !isEpilogueDismissed
-    ? { toastId: 'epilogue', ...epilogueNotification }
-    : null;
 
-  const dialogueKey = session
-    ? `${session.phase}-${session.beatIndex}-${session.selectedEndingChoiceId ?? 'none'}-${session.husbandLine ?? ''}`
-    : 'legacy';
-  const activeHusbandLine = session?.husbandLine ?? '';
-  const shouldTypewrite =
-    isOpen &&
-    Boolean(session) &&
-    Boolean(activeHusbandLine) &&
-    !prefersReducedMotion &&
-    typeof window !== 'undefined';
-
-  const [typedState, setTypedState] = useState<{ key: string; count: number }>(() => ({
-    key: dialogueKey,
-    count: shouldTypewrite ? 0 : activeHusbandLine.length,
-  }));
-
-  const husbandChars = Array.from(activeHusbandLine);
-  const totalHusbandChars = husbandChars.length;
-  const revealedCount = !shouldTypewrite
-    ? totalHusbandChars
-    : typedState.key === dialogueKey
-      ? Math.min(typedState.count, totalHusbandChars)
-      : 0;
-  const isTyping = shouldTypewrite && revealedCount < totalHusbandChars;
-  const isDeckReady = !isTyping;
-  const visibleHusbandLine = isTyping
-    ? husbandChars.slice(0, revealedCount).join('')
-    : activeHusbandLine;
-
-  const completeTypewriter = () => {
-    if (!isTyping) return;
-    setTypedState({ key: dialogueKey, count: totalHusbandChars });
-  };
+  const {
+    turnStage,
+    isDeckReady,
+    isTyping,
+    isAudioActive,
+    displayPhase,
+    displayTopic,
+    displayMood,
+    displayHitSeq,
+    displayStepIndex,
+    activeWifeLine,
+    visibleWifeLine,
+    activeHusbandLine,
+    visibleHusbandLine,
+    handleChoiceSelect,
+    skipCurrentTurn,
+  } = useConfrontationDialogueTurn({
+    isOpen,
+    session,
+    prefersReducedMotion,
+    isMuted,
+    onSelectChoice,
+  });
 
   useEffect(() => {
-    if (!shouldTypewrite) return;
-    const stepMs = getTypewriterStepMs(totalHusbandChars);
-    const timerId = window.setInterval(() => {
-      setTypedState(prev => {
-        const current = prev.key === dialogueKey ? prev.count : 0;
-        if (current >= totalHusbandChars) {
-          window.clearInterval(timerId);
-          return prev;
-        }
-        const nextCount = current + 1;
-        if (nextCount >= totalHusbandChars) {
-          window.clearInterval(timerId);
-        }
-        return { key: dialogueKey, count: nextCount };
-      });
-    }, stepMs);
-    return () => window.clearInterval(timerId);
-  }, [dialogueKey, totalHusbandChars, shouldTypewrite]);
+    if (!isOpen || displayPhase !== 'resolved') setIsEpilogueDismissed(false);
+  }, [isOpen, displayPhase]);
+  const epilogueToast =
+    epilogueNotification && isOpen && displayPhase === 'resolved' && isDeckReady && !isEpilogueDismissed
+      ? { toastId: 'epilogue', ...epilogueNotification }
+      : null;
+
+  useEffect(() => {
+    const el = subtitleScrollRef.current;
+    if (!el || turnStage !== 'wife' || !isTyping) return;
+    el.scrollTop = el.scrollHeight;
+  }, [isTyping, turnStage, visibleWifeLine]);
+
+  const subtitleKey = !session
+    ? 'legacy'
+    : turnStage === 'wife'
+      ? `wife-${displayPhase}-${displayStepIndex}-${activeWifeLine}`
+      : activeHusbandLine
+        ? `husband-${session.phase}-${session.beatIndex}-${session.selectedEndingChoiceId ?? 'none'}-${activeHusbandLine}`
+        : 'opening-prompt';
 
   const isLockedCaught = session
     ? false
@@ -161,14 +154,14 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
     if (!isOpen) return;
     // Focus dialog container rather than choice #1 so options stay in equal rest state until keyboard navigation.
     dialogRef.current?.focus({ preventScroll: true });
-  }, [isOpen, session?.phase, session?.beatIndex]);
+  }, [isOpen, displayPhase, session?.beatIndex]);
 
   useEffect(() => {
     if (!isOpen || !session || !onSelectChoice) return;
     const isInteractivePhase =
-      session.phase === 'opening' ||
-      session.phase === 'beat' ||
-      session.phase === 'ending';
+      displayPhase === 'opening' ||
+      displayPhase === 'beat' ||
+      displayPhase === 'ending';
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -176,14 +169,14 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
         handleBack();
         return;
       }
-      if (isTyping) {
-        if (
+      if (!isDeckReady) {
+        const isSkipKey =
           event.key === ' ' ||
           event.key === 'Enter' ||
-          (event.key >= '1' && event.key <= '4')
-        ) {
+          (!isAudioActive && event.key >= '1' && event.key <= '4');
+        if (isSkipKey) {
           event.preventDefault();
-          completeTypewriter();
+          skipCurrentTurn();
         }
         return;
       }
@@ -207,7 +200,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
         const targetChoice = session.choices[Number(event.key) - 1];
         if (targetChoice) {
           event.preventDefault();
-          onSelectChoice(targetChoice.choiceId);
+          handleChoiceSelect(targetChoice);
         }
       }
     };
@@ -224,28 +217,29 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
   if (session) {
     const usedStrikes = Math.max(0, maxStrikes - session.newStrikesRemaining);
     const isChoicesActive =
-      session.phase === 'opening' ||
-      session.phase === 'beat' ||
-      session.phase === 'ending';
-    const isEndingPhase = session.phase === 'ending';
+      displayPhase === 'opening' ||
+      displayPhase === 'beat' ||
+      displayPhase === 'ending';
+    const isEndingPhase = displayPhase === 'ending';
+    const isBusy = !isDeckReady;
 
     const stageTopicLabel =
-      session.phase === 'opening'
+      displayPhase === 'opening'
         ? 'Mở màn thẩm vấn'
-        : session.phase === 'failed'
+        : displayPhase === 'failed'
           ? 'Thiếu chứng cứ kết tội'
-          : session.phase === 'ending'
+          : displayPhase === 'ending'
             ? 'Phán quyết của vợ'
-            : session.phase === 'resolved'
+            : displayPhase === 'resolved'
               ? VERDICT_STAMP_LABELS[session.verdict]
-              : session.topic;
+              : displayTopic;
 
     const spotlightBackground =
-      session.husbandMood === 'broken'
+      displayMood === 'broken'
         ? 'radial-gradient(ellipse 78% 76% at 50% 0%, rgba(244,63,94,0.22) 0%, rgba(15,23,42,0.08) 55%, transparent 88%)'
-        : session.husbandMood === 'smug'
+        : displayMood === 'smug'
           ? 'radial-gradient(ellipse 78% 76% at 50% 0%, rgba(250,204,21,0.18) 0%, rgba(15,23,42,0.08) 55%, transparent 88%)'
-          : session.husbandMood === 'nervous'
+          : displayMood === 'nervous'
             ? 'radial-gradient(ellipse 78% 76% at 50% 0%, rgba(251,146,60,0.22) 0%, rgba(15,23,42,0.08) 55%, transparent 88%)'
             : 'radial-gradient(ellipse 78% 76% at 50% 0%, rgba(186,230,253,0.20) 0%, rgba(15,23,42,0.08) 55%, transparent 88%)';
 
@@ -266,9 +260,10 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
           data-choice-id={choice.choiceId}
           data-choice-slot={choice.slot}
           disabled={!isDeckReady}
-          onClick={() => {
+          onClick={(event) => {
+            event.stopPropagation();
             if (!isDeckReady) return;
-            onSelectChoice?.(choice.choiceId);
+            handleChoiceSelect(choice);
           }}
           initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
           animate={
@@ -330,7 +325,14 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
         <div
           ref={dialogRef}
           tabIndex={-1}
-          onClick={isTyping ? completeTypewriter : undefined}
+          onClick={
+            isBusy
+              ? () => {
+                  const selected = typeof window !== 'undefined' ? window.getSelection()?.toString() : '';
+                  if (!selected) skipCurrentTurn();
+                }
+              : undefined
+          }
           className="relative w-full max-w-[480px] h-[100dvh] max-h-full flex flex-col justify-between overflow-hidden outline-none"
           style={{
             paddingTop: 'max(8px, var(--phone-system-top, 16px))',
@@ -418,13 +420,13 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                   className="flex items-center justify-center gap-1.5"
                 >
                   {Array.from({ length: session.totalSteps }).map((_, idx) => {
-                    const isCompleted = idx < session.currentStepIndex;
-                    const isCurrent = idx === session.currentStepIndex;
+                    const isCompleted = idx < displayStepIndex;
+                    const isCurrent = idx === displayStepIndex;
                     if (isCurrent) {
                       const dotColor =
-                        session.phase === 'failed'
+                        displayPhase === 'failed'
                           ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]'
-                          : session.phase === 'ending' || session.phase === 'resolved'
+                          : displayPhase === 'ending' || displayPhase === 'resolved'
                             ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.85)]'
                             : 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]';
                       return (
@@ -448,12 +450,33 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                 </div>
               </div>
 
-              <div
-                aria-label={`Thước đo nghi ngờ: ${usedStrikes} trên ${maxStrikes}`}
-                className="min-h-[28px] px-2.5 rounded-full bg-white/[0.06] border border-white/10 flex items-center gap-1.5 font-sans text-ios-caption-2 tabular-nums text-darkroom-text-dialogue"
-              >
-                <IoScaleOutline className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
-                <span>{usedStrikes}/{maxStrikes}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {onToggleMute && (
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onToggleMute();
+                    }}
+                    aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+                    aria-pressed={isMuted}
+                    className="min-w-[44px] min-h-[44px] w-11 h-11 flex items-center justify-center rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/10 text-darkroom-text-dialogue active:scale-[0.97] active:opacity-75 transition-[transform,opacity,background-color] duration-[85ms] cursor-pointer"
+                  >
+                    {isMuted ? (
+                      <IoVolumeMuteOutline className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <IoVolumeHighOutline className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </button>
+                )}
+
+                <div
+                  aria-label={`Thước đo nghi ngờ: ${usedStrikes} trên ${maxStrikes}`}
+                  className="min-h-[28px] px-2.5 rounded-full bg-white/[0.06] border border-white/10 flex items-center gap-1.5 font-sans text-ios-caption-2 tabular-nums text-darkroom-text-dialogue"
+                >
+                  <IoScaleOutline className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
+                  <span>{usedStrikes}/{maxStrikes}</span>
+                </div>
               </div>
             </header>
 
@@ -462,11 +485,11 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
               <div className="relative z-[1] w-full flex-1 min-h-[120px] flex items-end justify-center overflow-hidden">
                 <HusbandCharacterImage
                   variant="stage"
-                  mood={session.husbandMood}
+                  mood={displayMood}
                   husbandName={session.husbandName}
-                  hitTrigger={session.hitSeq}
+                  hitTrigger={displayHitSeq}
                   className={
-                    session.phase === 'resolved'
+                    displayPhase === 'resolved'
                       ? 'max-w-[280px] max-h-[220px] short:max-h-[155px] xshort:max-h-[120px]'
                       : 'max-w-[380px] max-h-[360px] short:max-h-[260px] xshort:max-h-[180px]'
                   }
@@ -483,10 +506,11 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                 }}
               />
 
-              {/* Character-Anchored Subtitle Block (Previously Chosen Wife Line + Typewriter Husband Reply) */}
+              {/* Character-Anchored Subtitle Block (Active Wife Audio Turn OR Wife Recall + Husband Reply) */}
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
-                  key={dialogueKey}
+                  ref={subtitleScrollRef}
+                  key={subtitleKey}
                   initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 6 }}
                   animate={{
                     opacity: 1,
@@ -498,9 +522,36 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                     y: prefersReducedMotion ? 0 : -4,
                     transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT,
                   }}
-                  className="relative z-20 w-full px-4 pt-2 pb-5 short:pb-3.5 xshort:pb-2.5 space-y-1.5"
+                  className="relative z-20 w-full max-h-[34dvh] overflow-y-auto px-4 pt-2 pb-5 short:pb-3.5 xshort:pb-2.5 space-y-1.5"
                 >
-                  {session.husbandLine ? (
+                  {turnStage === 'wife' && activeWifeLine ? (
+                    <div className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+                      <p
+                        aria-hidden="true"
+                        className="invisible select-none font-sans text-ios-footnote"
+                      >
+                        <span>Vợ : </span>
+                        &ldquo;{activeWifeLine}&rdquo;
+                      </p>
+                      <p
+                        aria-label={`Vợ: ${activeWifeLine}`}
+                        data-testid="confrontation-wife-line"
+                        data-typing={isTyping ? 'true' : 'false'}
+                        className="font-sans text-ios-footnote text-darkroom-text-dialogue select-text"
+                      >
+                        <span className="text-darkroom-speaker-wife">Vợ : </span>
+                        &ldquo;{visibleWifeLine}
+                        {isTyping ? (
+                          <span
+                            aria-hidden="true"
+                            className="inline-block w-[2px] h-[0.95em] ml-0.5 align-[-0.12em] bg-darkroom-speaker-wife animate-pulse"
+                          />
+                        ) : (
+                          <>&rdquo;</>
+                        )}
+                      </p>
+                    </div>
+                  ) : activeHusbandLine ? (
                     <>
                       {session.lastWifeLine && (
                         <p className="font-sans text-ios-footnote text-darkroom-text-muted line-clamp-2">
@@ -514,10 +565,10 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                           className="invisible select-none font-sans text-ios-footnote"
                         >
                           <span>{session.husbandName} : </span>
-                          &ldquo;{session.husbandLine}&rdquo;
+                          &ldquo;{activeHusbandLine}&rdquo;
                         </p>
                         <p
-                          aria-label={`${session.husbandName}: ${session.husbandLine}`}
+                          aria-label={`${session.husbandName}: ${activeHusbandLine}`}
                           data-testid="confrontation-husband-line"
                           data-typing={isTyping ? 'true' : 'false'}
                           className="font-sans text-ios-footnote text-darkroom-text-dialogue select-text"
@@ -555,14 +606,14 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
               )}
             </div>
 
-            <div className="relative">
-              {isTyping && (
+            <div className="relative min-h-[64px]">
+              {isBusy && (
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 flex items-center justify-center"
                 >
                   <span className="font-sans text-ios-caption-1 text-darkroom-text-muted">
-                    Chạm để hiện nhanh...
+                    {isTyping ? 'Chạm để hiện nhanh...' : 'Chạm để bỏ qua...'}
                   </span>
                 </div>
               )}
@@ -574,7 +625,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                 <AnimatePresence mode="wait" initial={false}>
                   {isChoicesActive && (
                     <motion.div
-                      key={`choices-${session.phase}-${session.beatIndex}`}
+                      key={`choices-${displayPhase}-${session.beatIndex}`}
                       role="group"
                       aria-label="Lựa chọn chất vấn"
                       initial={{ opacity: 0 }}
@@ -590,7 +641,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                   )}
 
                   {/* FALSE BRANCH: Strictly lock accusation, show ONLY return to investigation */}
-                  {session.phase === 'failed' && !session.canAccuse && (
+                  {displayPhase === 'failed' && !session.canAccuse && (
                     <motion.div
                       key="failed-actions"
                       initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
@@ -644,7 +695,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                   )}
 
                   {/* RESOLVED END BRANCH: Verdict Stamp + Roast Card + Advance */}
-                  {session.phase === 'resolved' && session.canAccuse && (
+                  {displayPhase === 'resolved' && session.canAccuse && (
                     <motion.div
                       key="resolved-actions"
                       initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}

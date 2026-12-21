@@ -140,7 +140,16 @@ async function startConfrontation(page: Page, suspectId: string): Promise<Locato
 }
 
 async function choose(interrogation: Locator, choiceId: string): Promise<void> {
+  const page = interrogation.page();
   await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
+  const wifeLine = interrogation.getByTestId('confrontation-wife-line');
+  await expect(wifeLine).toBeVisible();
+  await page.waitForTimeout(220);
+  await wifeLine.click();
+  const husbandLine = interrogation.getByTestId('confrontation-husband-line');
+  await expect(husbandLine).toBeVisible();
+  await page.waitForTimeout(220);
+  await husbandLine.click();
 }
 
 test.describe('Level 1 main game loop', () => {
@@ -172,9 +181,9 @@ test.describe('Level 1 main game loop', () => {
     const interrogation = await startConfrontation(page, 'suspect_01');
     await choose(interrogation, 'choice_001');
     await choose(interrogation, 'choice_003');
-    await expect(interrogation.getByText(/Khoa là dev mới bên anh/)).toBeVisible();
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Khoa là dev mới bên anh/);
     await choose(interrogation, 'choice_006');
-    await expect(interrogation.getByText(/Hương bên Marketing nhờ anh/)).toBeVisible();
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Hương bên Marketing nhờ anh/);
     await choose(interrogation, 'choice_009');
     await choose(interrogation, 'choice_012');
 
@@ -209,7 +218,7 @@ test.describe('Level 1 main game loop', () => {
     await choose(interrogation, 'choice_003');
 
     // Lose outcome: Thịnh deflects, only "return to investigation" is offered, no verdict roast.
-    await expect(interrogation.getByText(/Khoa là dev backend, nhắn việc với anh suốt/)).toBeVisible();
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Khoa là dev backend, nhắn việc với anh suốt/);
     await expect(interrogation.getByText(/Mất 1 lượt nghi ngờ/)).toBeVisible();
     await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toHaveCount(0);

@@ -11,6 +11,7 @@ import { SlideStackView } from '../../shared/ui/SlideStackView';
 import { StoryEvidenceTarget } from '../../features/investigation';
 import { UniversalEvidenceModal, UniversalEvidenceItem } from '../../features/investigation';
 import type { EmailContractDocument, EmailContractParty } from './data';
+import emailIcon from './assets/email-icon.svg';
 
 const ContractPartyBlock: React.FC<{ party: EmailContractParty }> = ({ party }) => (
   <div className="rounded-lg bg-slate-50/90 border border-slate-200 p-3 space-y-1">
@@ -305,6 +306,7 @@ export const appDefinition: AppDefinition = {
   appId: 'email',
   displayName: BRAND.brandName,
   icon: IoMail,
+  iconAsset: emailIcon,
   themeGradient: 'from-red-500 to-rose-600',
   themeColor: '#EA4335', bottomBarColor: '#FFFFFF',
   isLocked: false,
