@@ -60,6 +60,7 @@ async function seedLevel2UnlockedAndStart(page: Page): Promise<string[]> {
   await expect(page.locator('.phone-shell')).toBeVisible();
 
   await launchApp(page, 'phone');
+  await page.getByRole('button', { name: 'Tất cả', exact: true }).click();
   await longPressAndPin(page, activeEvidence(page).filter({ hasText: '0909 888 999' }).first());
   await swipeUpHome(page);
 
@@ -348,8 +349,10 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await unlockBySwipeUp(page);
     await expect(page.locator('.phone-shell')).toBeVisible();
 
-    await launchApp(page, 'phone');
-    await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Khoa BE' }).first());
+    await launchApp(page, 'ecommerce');
+    await page.getByRole('button', { name: 'Tôi', exact: true }).click();
+    await page.getByRole('button', { name: 'Tất cả đơn' }).click();
+    await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Set váy lụa công sở' }).first());
     await swipeUpHome(page);
 
     await page.locator('[data-notebook-tab]').click();
