@@ -72,6 +72,7 @@ export interface ConfrontationAudioDependencies {
 }
 
 const LEVEL_AUDIO_DIRS: Readonly<Record<string, string>> = {
+  case_01: './audio/confrontation/level_01',
   case_02: './audio/confrontation/level_02',
 };
 

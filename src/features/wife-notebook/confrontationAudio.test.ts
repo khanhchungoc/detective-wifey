@@ -33,6 +33,57 @@ function decodePcm16MonoWav(filePath: string): { samples: Float32Array; sampleRa
   return { samples, sampleRate };
 }
 
+function assertAllScriptClipsPresent(caseId: 'case_01' | 'case_02', audioDirRelative: string, expectedCount: number) {
+  const caseConfig = loadCase(caseId);
+  const script = caseConfig.confrontationScript!;
+  const audioDir = join(process.cwd(), audioDirRelative);
+  const manifest = JSON.parse(readFileSync(join(audioDir, 'manifest.json'), 'utf8')) as {
+    totalClips: number;
+    expectedClips: number;
+    blockedReason?: string;
+    items: Array<{ id: string; file: string; durationSec: number; sourceText?: string }>;
+  };
+
+  expect(manifest.totalClips).toBe(expectedCount);
+  expect(manifest.expectedClips).toBe(expectedCount);
+  expect(manifest.blockedReason).toBeUndefined();
+  expect(manifest.items).toHaveLength(expectedCount);
+
+  const byId = new Map(manifest.items.map(item => [item.id, item]));
+  const expectedEntries: Array<{ id: string; text: string }> = [];
+
+  for (const c of script.opening) {
+    expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+    expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
+  }
+  for (const beat of script.beats) {
+    for (const c of beat.choices) {
+      expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+      if (c.unverifiedWifeLine) {
+        expectedEntries.push({ id: `${c.choiceId}_wife_unverified`, text: c.unverifiedWifeLine });
+      }
+      if (c.onTrue) {
+        expectedEntries.push({ id: `${c.choiceId}_husband_true`, text: c.onTrue.husbandLine });
+      }
+      if (c.onFalse) {
+        expectedEntries.push({ id: `${c.choiceId}_husband_false`, text: c.onFalse.husbandLine });
+      }
+    }
+  }
+  for (const c of script.ending) {
+    expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+    expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
+  }
+
+  expect(expectedEntries).toHaveLength(expectedCount);
+  for (const entry of expectedEntries) {
+    const item = byId.get(entry.id);
+    expect(item, `Missing manifest entry for ${entry.id}`).toBeDefined();
+    expect(existsSync(join(audioDir, item!.file)), `Missing WAV file ${item!.file}`).toBe(true);
+    expect(item!.sourceText).toBe(entry.text);
+  }
+}
+
 describe('Confrontation audio mapping, speech-sync, and playback', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -49,7 +100,8 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     const manifestIds = new Set(manifest.items.map(item => item.id));
 
     expect(hasConfrontationAudioManifest('case_02')).toBe(true);
-    expect(hasConfrontationAudioManifest('case_01')).toBe(false);
+    expect(hasConfrontationAudioManifest('case_01')).toBe(true);
+    expect(hasConfrontationAudioManifest('case_00')).toBe(false);
 
     // 1) Opening
     let state = createScriptedConfrontation({
@@ -183,53 +235,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
   it('has all 32/32 Level 2 audio clips on disk and in manifest.json, including l2_choice_010_husband_false and l2_choice_011_husband_false', () => {
     const case02 = loadCase('case_02');
     const kg = case02.knowledgeGraph!;
-    const script = case02.confrontationScript!;
-    const audioDir = join(process.cwd(), 'public/audio/confrontation/level_02');
-    const manifest = JSON.parse(readFileSync(join(audioDir, 'manifest.json'), 'utf8')) as {
-      totalClips: number;
-      expectedClips: number;
-      blockedReason?: string;
-      items: Array<{ id: string; file: string; durationSec: number; sourceText?: string }>;
-    };
-
-    expect(manifest.totalClips).toBe(32);
-    expect(manifest.expectedClips).toBe(32);
-    expect(manifest.blockedReason).toBeUndefined();
-    expect(manifest.items).toHaveLength(32);
-
-    const byId = new Map(manifest.items.map(item => [item.id, item]));
-    const expectedEntries: Array<{ id: string; text: string }> = [];
-
-    for (const c of script.opening) {
-      expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
-      expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
-    }
-    for (const beat of script.beats) {
-      for (const c of beat.choices) {
-        expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
-        if (c.unverifiedWifeLine) {
-          expectedEntries.push({ id: `${c.choiceId}_wife_unverified`, text: c.unverifiedWifeLine });
-        }
-        if (c.onTrue) {
-          expectedEntries.push({ id: `${c.choiceId}_husband_true`, text: c.onTrue.husbandLine });
-        }
-        if (c.onFalse) {
-          expectedEntries.push({ id: `${c.choiceId}_husband_false`, text: c.onFalse.husbandLine });
-        }
-      }
-    }
-    for (const c of script.ending) {
-      expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
-      expectedEntries.push({ id: `${c.choiceId}_husband`, text: c.husbandLine });
-    }
-
-    expect(expectedEntries).toHaveLength(32);
-    for (const entry of expectedEntries) {
-      const item = byId.get(entry.id);
-      expect(item, `Missing manifest entry for ${entry.id}`).toBeDefined();
-      expect(existsSync(join(audioDir, item!.file)), `Missing WAV file ${item!.file}`).toBe(true);
-      expect(item!.sourceText).toBe(entry.text);
-    }
+    assertAllScriptClipsPresent('case_02', 'public/audio/confrontation/level_02', 32);
 
     // Verify engine state transitions produce the two newly added false-rebuttal IDs.
     const sgEdgesExceptAlibi = [
@@ -261,6 +267,66 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     expect(fail011.phase).toBe('failed');
     expect(fail011.lastWifeAudioId).toBe('l2_choice_011_wife_unverified');
     expect(fail011.lastHusbandAudioId).toBe('l2_choice_011_husband_false');
+  });
+
+  it('has all 28/28 Level 1 audio clips on disk and in manifest.json and maps all Level 1 branches deterministically', () => {
+    const case01 = loadCase('case_01');
+    const kg = case01.knowledgeGraph!;
+    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 28);
+
+    const initial = createScriptedConfrontation({
+      caseConfig: case01,
+      knowledgeGraph: kg,
+      activeEdges: [],
+      currentStrikes: 5,
+    })!;
+    expect(initial.caseId).toBe('case_01');
+    expect(initial.choices[0].wifeAudioId).toBe('choice_001_wife');
+    expect(initial.choices[0].expectedHusbandAudioId).toBe('choice_001_husband');
+
+    // Unverified beat 1 + red herrings
+    const beat1Unverified = advanceScriptedConfrontation(initial, 'choice_001', {
+      caseConfig: case01,
+      knowledgeGraph: kg,
+      activeEdges: [],
+    });
+    expect(beat1Unverified.lastWifeAudioId).toBe('choice_001_wife');
+    expect(beat1Unverified.lastHusbandAudioId).toBe('choice_001_husband');
+    expect(beat1Unverified.choices.map(c => c.wifeAudioId)).toEqual([
+      'choice_003_wife_unverified',
+      'choice_004_wife',
+      'choice_005_wife',
+    ]);
+    expect(beat1Unverified.choices.map(c => c.expectedHusbandAudioId)).toEqual([
+      'choice_003_husband_false',
+      'choice_004_husband_false',
+      'choice_005_husband_false',
+    ]);
+
+    // Full verified Level 1 progression
+    const allSmokingGuns = [
+      { edgeId: 'edge_order_phone', sourceNodeId: 'a', targetNodeId: 'b', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
+      { edgeId: 'edge_order_name', sourceNodeId: 'c', targetNodeId: 'd', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
+      { edgeId: 'edge_alibi_contradiction', sourceNodeId: 'e', targetNodeId: 'f', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
+    ];
+    let state = advanceScriptedConfrontation(initial, 'choice_001', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
+    state = advanceScriptedConfrontation(state, 'choice_003', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
+    expect(state.lastWifeAudioId).toBe('choice_003_wife');
+    expect(state.lastHusbandAudioId).toBe('choice_003_husband_true');
+
+    state = advanceScriptedConfrontation(state, 'choice_006', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
+    expect(state.lastWifeAudioId).toBe('choice_006_wife');
+    expect(state.lastHusbandAudioId).toBe('choice_006_husband_true');
+
+    state = advanceScriptedConfrontation(state, 'choice_009', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
+    expect(state.lastWifeAudioId).toBe('choice_009_wife');
+    expect(state.lastHusbandAudioId).toBe('choice_009_husband_true');
+    expect(state.choices.map(c => c.wifeAudioId)).toEqual(['choice_011_wife', 'choice_012_wife']);
+    expect(state.choices.map(c => c.expectedHusbandAudioId)).toEqual(['choice_011_husband', 'choice_012_husband']);
+
+    const resolved = advanceScriptedConfrontation(state, 'choice_012', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
+    expect(resolved.lastWifeAudioId).toBe('choice_012_wife');
+    expect(resolved.lastHusbandAudioId).toBe('choice_012_husband');
   });
 
   it('pauses character reveal during leading breath and mid-sentence silences via speech-envelope alignment', () => {
@@ -320,11 +386,14 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     ).toBe(breakdownTable.chars.length);
 
     // Newly added l2_choice_010_husband_false & l2_choice_011_husband_false align cleanly from start to end.
-    for (const [fileName, line] of [
-      ['l2_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
-      ['l2_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
+    for (const [dir, fileName, line] of [
+      ['public/audio/confrontation/level_02', 'l2_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
+      ['public/audio/confrontation/level_02', 'l2_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
+      ['public/audio/confrontation/level_01', 'choice_001_wife.wav', 'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?'],
+      ['public/audio/confrontation/level_01', 'choice_009_husband_true.wav', 'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...'],
+      ['public/audio/confrontation/level_01', 'choice_012_wife.wav', 'Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số \'Khoa BE\' ngay trước mặt tôi.'],
     ] as const) {
-      const wav = decodePcm16MonoWav(join(process.cwd(), 'public/audio/confrontation/level_02', fileName));
+      const wav = decodePcm16MonoWav(join(process.cwd(), dir, fileName));
       const env = buildSpeechEnvelopeFromSamples(wav.samples, wav.sampleRate);
       const table = buildTextProgressTable(line);
       const mid = computeRevealedCharCount(table, env, env.durationSec * 0.5, env.durationSec);

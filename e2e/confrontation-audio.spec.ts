@@ -68,7 +68,7 @@ async function seedLevel2UnlockedAndStart(page: Page): Promise<string[]> {
   return errors;
 }
 
-async function enterLevel2Confrontation(page: Page): Promise<Locator> {
+async function enterConfrontation(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /Đối chất/i }).click();
   const picker = page.getByRole('dialog', { name: 'Chọn nghi phạm' });
   await expect(picker).toBeVisible();
@@ -117,7 +117,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     });
 
     const errors = await seedLevel2UnlockedAndStart(page);
-    const interrogation = await enterLevel2Confrontation(page);
+    const interrogation = await enterConfrontation(page);
 
     // Selecting opening choice starts Wife's line & audio immediately while hiding Husband reply.
     await interrogation.locator('[data-choice-id="l2_choice_001"]').click();
@@ -169,7 +169,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     );
 
     const errors = await seedLevel2UnlockedAndStart(page);
-    const interrogation = await enterLevel2Confrontation(page);
+    const interrogation = await enterConfrontation(page);
 
     await manifestPromise;
     await wifeWavPromise;
@@ -299,7 +299,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     // 1) Reach Beat 4 and verify real l2_choice_011_husband_false.wav plays & finishes.
     await page.locator('[data-notebook-tab]').click();
     await expect(page.locator('[data-node-id]').first()).toBeVisible();
-    let interrogation = await enterLevel2Confrontation(page);
+    let interrogation = await enterConfrontation(page);
 
     await advanceChoice(interrogation, 'l2_choice_001');
     await advanceChoice(interrogation, 'l2_choice_003');
@@ -313,7 +313,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await expect(interrogation).toBeHidden();
 
     // 2) Re-enter confrontation to Beat 3 and verify real l2_choice_010_husband_false.wav plays & finishes.
-    interrogation = await enterLevel2Confrontation(page);
+    interrogation = await enterConfrontation(page);
     await advanceChoice(interrogation, 'l2_choice_001');
     await advanceChoice(interrogation, 'l2_choice_003');
     await advanceChoice(interrogation, 'l2_choice_006');
@@ -321,6 +321,64 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await wav010Promise;
     await advanceChoice(interrogation, 'l2_choice_010');
     await expect(interrogation.getByTestId('confrontation-return-investigate')).toBeEnabled();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('loads real Level 1 WAV files and sequences wife audio before husband audio with zero console errors', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.addInitScript(() => {
+      if (!window.sessionStorage.getItem('e2e:l1-audio-seeded')) {
+        window.localStorage.clear();
+        window.sessionStorage.setItem('e2e:l1-audio-seeded', '1');
+      }
+    });
+
+    const manifestPromise = page.waitForResponse(
+      res => res.url().includes('/audio/confrontation/level_01/manifest.json') && res.status() === 200,
+    );
+    const wifeWavPromise = page.waitForResponse(
+      res => res.url().includes('/audio/confrontation/level_01/choice_001_wife.wav') && res.status() === 200,
+    );
+    const husbandWavPromise = page.waitForResponse(
+      res => res.url().includes('/audio/confrontation/level_01/choice_001_husband.wav') && res.status() === 200,
+    );
+
+    await openLevelToLockscreen(page, 'case_01');
+    await unlockBySwipeUp(page);
+    await expect(page.locator('.phone-shell')).toBeVisible();
+
+    await launchApp(page, 'phone');
+    await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Khoa BE' }).first());
+    await swipeUpHome(page);
+
+    await page.locator('[data-notebook-tab]').click();
+    await expect(page.locator('[data-node-id]').first()).toBeVisible();
+
+    const interrogation = await enterConfrontation(page);
+    await manifestPromise;
+    await wifeWavPromise;
+    await husbandWavPromise;
+
+    await interrogation.locator('[data-choice-id="choice_001"]').click();
+    const wifeLine = interrogation.getByTestId('confrontation-wife-line');
+    await expect(wifeLine).toBeVisible();
+    await expect(wifeLine).toHaveAttribute('data-typing', 'true');
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
+
+    // Past 1600ms, choice_001_wife.wav (8.79s) is still playing so Husband must NOT trigger yet.
+    await page.waitForTimeout(1650);
+    await expect(wifeLine).toHaveAttribute('data-typing', 'true');
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
+
+    // Tap to skip Wife -> Husband line & audio starts.
+    await wifeLine.click();
+    const husbandLine = interrogation.getByTestId('confrontation-husband-line');
+    await expect(husbandLine).toBeVisible();
+
+    await page.waitForTimeout(240);
+    await husbandLine.click();
+    await expect(interrogation.locator('[data-choice-id="choice_003"]')).toBeEnabled();
 
     expect(errors).toEqual([]);
   });
