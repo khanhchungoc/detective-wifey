@@ -11,10 +11,9 @@
       "name": "Hoang IT 29M Hanoi (Thinh)"
     }
   },
-  "generatedAt": "2026-12-20T16:20:02.674Z",
-  "totalClips": 19,
+  "generatedAt": "2026-12-21T12:13:47.095Z",
+  "totalClips": 28,
   "expectedClips": 28,
-  "blockedReason": "DAILY_QUOTA_EXCEEDED:gemini-3.8-flash-tts:Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 15h39m55s or upgrade your tier at https://aistudio.google.com/rate-limit.",
   "items": [
     {
       "id": "choice_001_wife",
@@ -199,6 +198,76 @@
       "spokenText": "À... <short pause> Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"
     },
     {
+      "id": "choice_006_husband_false",
+      "file": "choice_006_husband_false.wav",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 6.7,
+      "bytes": 329360,
+      "sourceText": "Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?",
+      "spokenText": "Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?"
+    },
+    {
+      "id": "choice_007_wife",
+      "file": "choice_007_wife.wav",
+      "phase": "beat_002",
+      "choiceId": "choice_007",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 2.77,
+      "bytes": 140720,
+      "sourceText": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
+      "spokenText": "Lẵng hoa gửi Đỗ Thị Mai là sao?"
+    },
+    {
+      "id": "choice_007_husband_false",
+      "file": "choice_007_husband_false.wav",
+      "phase": "beat_002",
+      "choiceId": "choice_007",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 5.8,
+      "bytes": 286160,
+      "sourceText": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình.",
+      "spokenText": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."
+    },
+    {
+      "id": "choice_008_wife",
+      "file": "choice_008_wife.wav",
+      "phase": "beat_002",
+      "choiceId": "choice_008",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 3.86,
+      "bytes": 193040,
+      "sourceText": "Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?",
+      "spokenText": "Bé Ngọc dặn anh, đừng kể gì, là chuyện gì?"
+    },
+    {
+      "id": "choice_008_husband_false",
+      "file": "choice_008_husband_false.wav",
+      "phase": "beat_002",
+      "choiceId": "choice_008",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 4.57,
+      "bytes": 227120,
+      "sourceText": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?",
+      "spokenText": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"
+    },
+    {
       "id": "choice_009_wife",
       "file": "choice_009_wife.wav",
       "phase": "beat_003",
@@ -213,6 +282,20 @@
       "spokenText": "Tám giờ bốn sáu tối, anh nhắn tôi là sếp Tuấn Anh đang chốt nốt... <breath> Thế mà tám giờ bốn tám, thẻ anh lại quẹt sáu trăm bốn mươi nghìn ở Cơm Niêu Phố Cổ! <short pause> Trong khi sếp Tuấn Anh bay Đà Nẵng từ SÁU GIỜ rồi!"
     },
     {
+      "id": "choice_009_wife_unverified",
+      "file": "choice_009_wife_unverified.wav",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "wife",
+      "variant": "unverified",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 6.28,
+      "bytes": 309200,
+      "sourceText": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
+      "spokenText": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"
+    },
+    {
       "id": "choice_009_husband_true",
       "file": "choice_009_husband_true.wav",
       "phase": "beat_003",
@@ -225,6 +308,48 @@
       "bytes": 664880,
       "sourceText": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
       "spokenText": "Anh xin lỗi... <short pause> không có họp nào cả. <sigh> Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
+    },
+    {
+      "id": "choice_009_husband_false",
+      "file": "choice_009_husband_false.wav",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 4.25,
+      "bytes": 211760,
+      "sourceText": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?",
+      "spokenText": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?"
+    },
+    {
+      "id": "choice_010_wife",
+      "file": "choice_010_wife.wav",
+      "phase": "beat_003",
+      "choiceId": "choice_010",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 2.84,
+      "bytes": 144080,
+      "sourceText": "8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?",
+      "spokenText": "Tám rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"
+    },
+    {
+      "id": "choice_010_husband_false",
+      "file": "choice_010_husband_false.wav",
+      "phase": "beat_003",
+      "choiceId": "choice_010",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 4.94,
+      "bytes": 244880,
+      "sourceText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi.",
+      "spokenText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."
     },
     {
       "id": "choice_011_wife",
