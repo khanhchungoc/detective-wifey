@@ -13,14 +13,42 @@
         "speakerRole": "husband",
         "locationTime": "23:08 - Phòng khách",
         "mood": "confident",
-        "line": "\"Vợ bầu còn thức đợi anh à? Nay anh ngồi OT server một mình ở công ty tới muộn, em bắt quay clip anh gửi ngay rồi đấy. Đồng hồ này anh mua fake 300k đeo chơi thôi, để anh vào rửa mặt chút.\""
+        "line": "\"Đấy, hôm nay anh uy tín tuyệt đối nhé! Vợ bắt quay clip OT server một mình anh gửi ngay không thiếu giây nào.\""
       },
       {
         "beatId": "intro_l2_2",
         "speakerRole": "wife",
+        "locationTime": "23:08 - Phòng khách",
+        "mood": "nervous",
+        "line": "\"Cũng biết rút kinh nghiệm từ vụ lần trước rồi đấy. Thế bữa nay có tăng ca thật không?\""
+      },
+      {
+        "beatId": "intro_l2_3",
+        "speakerRole": "husband",
+        "locationTime": "23:09 - Phòng khách",
+        "mood": "confident",
+        "line": "\"Thật trăm phần trăm! Còn cái đồng hồ này anh mua fake ba trăm nghìn đeo thử thôi, để anh tháo lên bàn vào rửa mặt cái.\""
+      },
+      {
+        "beatId": "intro_l2_4",
+        "speakerRole": "wife",
+        "locationTime": "23:09 - Phòng khách",
+        "mood": "nervous",
+        "line": "\"Ủa, mua đồ fake mà lại xịt thêm cả nước hoa mùi mới nữa à anh?\""
+      },
+      {
+        "beatId": "intro_l2_5",
+        "speakerRole": "husband",
+        "locationTime": "23:09 - Phòng khách",
+        "mood": "confident",
+        "line": "\"Bầu bí nhạy mũi quá thôi vợ ơi! Tí ra anh bóp chân cho.\""
+      },
+      {
+        "beatId": "intro_l2_6",
+        "speakerRole": "wife",
         "locationTime": "23:10 - Phòng khách",
         "mood": "nervous",
-        "line": "\"Mình đang bầu 8 tuần mà chồng lại có mùi nước hoa lạ, màn hình còn báo tin nhắn bị ẩn nội dung lúc gần 11 giờ đêm? Lần này có giấu kỹ đến mấy cũng đừng hòng qua mắt được mình.\""
+        "line": "\"Nhạy mũi hay anh giấu kỹ quá? Vừa đi khỏi bàn đã hiện tin nhắn ẩn nội dung cộng thêm ba triệu rưỡi vào tài khoản... Kiểm tra ngay thôi.\""
       }
     ]
   },

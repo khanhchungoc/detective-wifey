@@ -62,7 +62,7 @@ describe('buildCaseBriefing', () => {
     expect(briefing.personaTraits).toBe(husband.personaTraits);
     expect(briefing.wifeProfile).toBe(husband.wifeProfile);
     expect(briefing.hookQuestion).toBe('Bạn có đủ tỉnh táo để tìm ra bằng chứng?');
-    expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife']);
+    expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife', 'husband', 'wife', 'wife']);
   });
 
   it('builds distinct narrative dates and briefings for Level 0 vs Level 1', () => {

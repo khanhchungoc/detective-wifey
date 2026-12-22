@@ -1,4 +1,4 @@
-import React, { useEffect, useReducer } from 'react';
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   IoChevronBackOutline,
@@ -6,6 +6,13 @@ import {
   IoPhonePortraitOutline,
 } from 'react-icons/io5';
 import type { CaseBriefingData } from '../../shared/contracts/game-flow';
+import {
+  buildTextProgressTable,
+  computeRevealedCharCount,
+  type ActiveAudioPlayback,
+  type SpeechAudioPlayer,
+} from '../../shared/audio/speechAudioPlayer';
+import { hasIntroAudioManifest, introAudioPlayer } from './introAudio';
 import startupHeroUrl from './assets/startup-hero.webp';
 import { CTA_PRIMARY, CTA_SECONDARY } from './case-files/ctaStyles';
 import {
@@ -20,6 +27,8 @@ import {
 export interface LevelContextBriefingProps {
   briefing: CaseBriefingData;
   mode: 'entry' | 'recall';
+  isMuted?: boolean;
+  audioPlayer?: SpeechAudioPlayer;
   onBack?: () => void;
   onStartInvestigation?: () => void;
   onClose?: () => void;
@@ -78,6 +87,8 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   onPrevBeat?: () => void;
   onSkipIntro: () => void;
   prefersReducedMotion?: boolean;
+  revealedCharCount?: number;
+  onRevealBeat?: () => void;
 }
 
 const EASE_OUT_CINEMATIC = [0.22, 1, 0.36, 1] as const;
@@ -93,6 +104,8 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   onPrevBeat,
   onSkipIntro,
   prefersReducedMotion = false,
+  revealedCharCount,
+  onRevealBeat,
 }) => {
   const totalBeats = briefing.introBeats.length;
   const tapFeedback = prefersReducedMotion ? undefined : { scale: 0.97 };
@@ -302,6 +315,13 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   const currentBeat = isIntroPhase ? briefing.introBeats[safeIndex] : null;
   const isFirstBeat = safeIndex === 0;
   const isLastBeat = safeIndex === totalBeats - 1;
+  const beatChars = currentBeat ? Array.from(currentBeat.line) : [];
+  const effectiveRevealed =
+    revealedCharCount === undefined
+      ? beatChars.length
+      : Math.max(0, Math.min(beatChars.length, revealedCharCount));
+  const visibleLine = currentBeat ? beatChars.slice(0, effectiveRevealed).join('') : '';
+  const hiddenSuffix = currentBeat ? beatChars.slice(effectiveRevealed).join('') : '';
   const showWife = currentBeat?.speakerRole === 'wife' && Boolean(wifeProfile?.portraitUrl);
   const portraitUrl = showWife && wifeProfile ? wifeProfile.portraitUrl : briefing.husbandPortraitUrl;
   const portraitName = showWife && wifeProfile ? wifeProfile.displayName : husbandDisplayName;
@@ -425,7 +445,10 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
                   </div>
                 </div>
 
-                <div className="mt-2 min-h-[4.25rem] md:min-h-[4.75rem]">
+                <div
+                  className="mt-2 min-h-[4.25rem] md:min-h-[4.75rem]"
+                  onClick={onRevealBeat && effectiveRevealed < beatChars.length ? onRevealBeat : undefined}
+                >
                   <AnimatePresence mode="wait">
                     <motion.p
                       key={currentBeat.beatId}
@@ -438,7 +461,12 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
                       }}
                       className="font-sans text-ios-title-3 font-normal leading-snug text-game-text"
                     >
-                      {currentBeat.line}
+                      {visibleLine}
+                      {hiddenSuffix ? (
+                        <span className="invisible" aria-hidden="true">
+                          {hiddenSuffix}
+                        </span>
+                      ) : null}
                     </motion.p>
                   </AnimatePresence>
                 </div>
@@ -531,13 +559,19 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   );
 };
 
+const FALLBACK_CHAR_MS = 22;
+const FALLBACK_MAX_MS = 1600;
+
 export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
   briefing,
   mode,
+  isMuted = false,
+  audioPlayer = introAudioPlayer,
   onBack,
   onStartInvestigation,
   onClose,
 }) => {
+  const isBrowser = typeof window !== 'undefined';
   const prefersReducedMotion = Boolean(useReducedMotion());
   const totalBeats = briefing.introBeats.length;
   const [flowState, dispatch] = useReducer(
@@ -547,9 +581,184 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       createInitialBriefingState(initialMode, initialTotalBeats),
   );
 
+  const safeIndex = Math.min(flowState.beatIndex, Math.max(totalBeats - 1, 0));
+  const currentBeat =
+    mode === 'entry' && flowState.phase === 'intro' && totalBeats > 0
+      ? briefing.introBeats[safeIndex]
+      : null;
+
+  const [revealedCharCount, setRevealedCharCount] = useState<number>(() => {
+    if (!isBrowser || !currentBeat || prefersReducedMotion) {
+      return Array.from(currentBeat?.line ?? '').length;
+    }
+    return 0;
+  });
+
+  const turnSeqRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activePlaybackRef = useRef<ActiveAudioPlayback | null>(null);
+
+  const stopBeatPlayback = useCallback(() => {
+    if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (intervalRef.current !== null) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    if (activePlaybackRef.current) {
+      activePlaybackRef.current.stop();
+      activePlaybackRef.current = null;
+    }
+    audioPlayer.stop();
+  }, [audioPlayer]);
+
+  useEffect(() => {
+    audioPlayer.setMuted(isMuted);
+  }, [audioPlayer, isMuted]);
+
   useEffect(() => {
     dispatch({ type: 'reset', mode, totalBeats });
   }, [briefing.caseId, mode, totalBeats]);
+
+  useEffect(() => {
+    if (!isBrowser || mode !== 'entry' || !hasIntroAudioManifest(briefing.caseId)) {
+      return;
+    }
+    void audioPlayer.prefetchClips(
+      briefing.caseId,
+      briefing.introBeats.map((beat) => beat.beatId),
+    );
+  }, [audioPlayer, briefing.caseId, briefing.introBeats, isBrowser, mode]);
+
+  useEffect(() => {
+    if (!isBrowser) return;
+
+    const seq = ++turnSeqRef.current;
+    stopBeatPlayback();
+
+    if (!currentBeat) {
+      return;
+    }
+
+    const totalChars = Array.from(currentBeat.line).length;
+    if (totalChars === 0) {
+      setRevealedCharCount(0);
+      return;
+    }
+
+    const startFallbackTypewriter = () => {
+      if (seq !== turnSeqRef.current) return;
+      if (prefersReducedMotion) {
+        setRevealedCharCount(totalChars);
+        return;
+      }
+      let count = 0;
+      setRevealedCharCount(0);
+      const stepMs = Math.max(
+        10,
+        Math.min(FALLBACK_CHAR_MS, Math.floor(FALLBACK_MAX_MS / totalChars)),
+      );
+      intervalRef.current = setInterval(() => {
+        if (seq !== turnSeqRef.current) {
+          if (intervalRef.current !== null) clearInterval(intervalRef.current);
+          return;
+        }
+        count += 1;
+        setRevealedCharCount(count);
+        if (count >= totalChars && intervalRef.current !== null) {
+          clearInterval(intervalRef.current);
+          intervalRef.current = null;
+        }
+      }, stepMs);
+    };
+
+    const startAudioSyncedReveal = (playback: ActiveAudioPlayback) => {
+      if (seq !== turnSeqRef.current) {
+        playback.stop();
+        return;
+      }
+      activePlaybackRef.current = playback;
+
+      if (prefersReducedMotion) {
+        setRevealedCharCount(totalChars);
+        return;
+      }
+
+      const textTable = buildTextProgressTable(currentBeat.line);
+      setRevealedCharCount(0);
+
+      const tick = () => {
+        if (seq !== turnSeqRef.current || !playback.isPlaying()) {
+          return;
+        }
+        const envelope = playback.getEnvelope();
+        const duration = playback.getDurationSec();
+        const elapsed = playback.getElapsedSec();
+        if (envelope) {
+          const nextCount = computeRevealedCharCount(textTable, envelope, elapsed, duration);
+          setRevealedCharCount((prev) => (nextCount > prev ? nextCount : prev));
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          rafRef.current = requestAnimationFrame(tick);
+        }
+      };
+
+      if (typeof requestAnimationFrame === 'function') {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    const finishAudioBeat = () => {
+      if (seq !== turnSeqRef.current) return;
+      if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      activePlaybackRef.current = null;
+      setRevealedCharCount(totalChars);
+    };
+
+    if (!hasIntroAudioManifest(briefing.caseId)) {
+      startFallbackTypewriter();
+      return;
+    }
+
+    const playNow = () => {
+      if (seq !== turnSeqRef.current) return;
+      const playback = audioPlayer.playClip(
+        briefing.caseId,
+        currentBeat.beatId,
+        currentBeat.line,
+        { onEnded: finishAudioBeat },
+      );
+      if (playback) {
+        startAudioSyncedReveal(playback);
+      } else {
+        startFallbackTypewriter();
+      }
+    };
+
+    if (audioPlayer.getCachedManifest(briefing.caseId)) {
+      playNow();
+    } else {
+      setRevealedCharCount(prefersReducedMotion ? totalChars : 0);
+      void audioPlayer.loadManifest(briefing.caseId).then(playNow);
+    }
+
+    return () => {
+      stopBeatPlayback();
+    };
+  }, [audioPlayer, briefing.caseId, currentBeat, isBrowser, prefersReducedMotion, stopBeatPlayback]);
+
+  useEffect(() => {
+    return () => {
+      turnSeqRef.current += 1;
+      stopBeatPlayback();
+    };
+  }, [stopBeatPlayback]);
 
   useEffect(() => {
     if (mode !== 'recall' || !onClose) return;
@@ -562,18 +771,41 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mode, onClose]);
 
+  const handleRevealBeat = useCallback(() => {
+    if (!currentBeat) return;
+    turnSeqRef.current += 1;
+    stopBeatPlayback();
+    setRevealedCharCount(Array.from(currentBeat.line).length);
+  }, [currentBeat, stopBeatPlayback]);
+
   return (
     <LevelContextBriefingSurface
       briefing={briefing}
       mode={mode}
       flowState={flowState}
       prefersReducedMotion={prefersReducedMotion}
-      onBack={onBack}
+      revealedCharCount={currentBeat ? revealedCharCount : undefined}
+      onRevealBeat={handleRevealBeat}
+      onBack={() => {
+        stopBeatPlayback();
+        onBack?.();
+      }}
       onStartInvestigation={onStartInvestigation}
       onClose={onClose}
-      onAdvanceBeat={() => dispatch({ type: 'advance', totalBeats })}
-      onPrevBeat={() => dispatch({ type: 'prev' })}
-      onSkipIntro={() => dispatch({ type: 'skip' })}
+      onAdvanceBeat={() => {
+        audioPlayer.unlock();
+        stopBeatPlayback();
+        dispatch({ type: 'advance', totalBeats });
+      }}
+      onPrevBeat={() => {
+        audioPlayer.unlock();
+        stopBeatPlayback();
+        dispatch({ type: 'prev' });
+      }}
+      onSkipIntro={() => {
+        stopBeatPlayback();
+        dispatch({ type: 'skip' });
+      }}
     />
   );
 };

@@ -1,0 +1,103 @@
+{
+  "caseId": "case_02",
+  "levelNumber": 2,
+  "voices": {
+    "wife": {
+      "id": "voice_cnqeyenrfoah",
+      "name": "Minh Thu Wife 28F Hanoi"
+    },
+    "husband": {
+      "id": "voice_hcbdongew3sc",
+      "name": "Hoang IT 29M Hanoi (Thinh)"
+    }
+  },
+  "generatedAt": "2026-12-22T03:58:45.128Z",
+  "totalClips": 6,
+  "expectedClips": 6,
+  "items": [
+    {
+      "id": "intro_l2_1",
+      "file": "intro_l2_1.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_1",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 6.01,
+      "bytes": 296240,
+      "sourceText": "\"Đấy, hôm nay anh uy tín tuyệt đối nhé! Vợ bắt quay clip OT server một mình anh gửi ngay không thiếu giây nào.\"",
+      "spokenText": "Đấy, hôm nay anh uy tín tuyệt đối nhé! Vợ bắt quay clip ô tê server một mình anh gửi ngay không thiếu giây nào."
+    },
+    {
+      "id": "intro_l2_2",
+      "file": "intro_l2_2.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_2",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 4.09,
+      "bytes": 204080,
+      "sourceText": "\"Cũng biết rút kinh nghiệm từ vụ lần trước rồi đấy. Thế bữa nay có tăng ca thật không?\"",
+      "spokenText": "Cũng biết rút kinh nghiệm từ vụ lần trước rồi đấy. Thế bữa nay có tăng ca thật không?"
+    },
+    {
+      "id": "intro_l2_3",
+      "file": "intro_l2_3.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_3",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 4.99,
+      "bytes": 247280,
+      "sourceText": "\"Thật trăm phần trăm! Còn cái đồng hồ này anh mua fake ba trăm nghìn đeo thử thôi, để anh tháo lên bàn vào rửa mặt cái.\"",
+      "spokenText": "Thật trăm phần trăm! Còn cái đồng hồ này anh mua fake ba trăm nghìn đeo thử thôi, để anh tháo lên bàn vào rửa mặt cái."
+    },
+    {
+      "id": "intro_l2_4",
+      "file": "intro_l2_4.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_4",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 3.24,
+      "bytes": 163280,
+      "sourceText": "\"Ủa, mua đồ fake mà lại xịt thêm cả nước hoa mùi mới nữa à anh?\"",
+      "spokenText": "Ủa, mua đồ fake mà lại xịt thêm cả nước hoa mùi mới nữa à anh?"
+    },
+    {
+      "id": "intro_l2_5",
+      "file": "intro_l2_5.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_5",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 2.61,
+      "bytes": 133040,
+      "sourceText": "\"Bầu bí nhạy mũi quá thôi vợ ơi! Tí ra anh bóp chân cho.\"",
+      "spokenText": "Bầu bí nhạy mũi quá thôi vợ ơi! Tí ra anh bóp chân cho."
+    },
+    {
+      "id": "intro_l2_6",
+      "file": "intro_l2_6.wav",
+      "phase": "intro",
+      "beatId": "intro_l2_6",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 6.35,
+      "bytes": 312560,
+      "sourceText": "\"Nhạy mũi hay anh giấu kỹ quá? Vừa đi khỏi bàn đã hiện tin nhắn ẩn nội dung cộng thêm ba triệu rưỡi vào tài khoản... Kiểm tra ngay thôi.\"",
+      "spokenText": "Nhạy mũi hay anh giấu kỹ quá? Vừa đi khỏi bàn đã hiện tin nhắn ẩn nội dung cộng thêm ba triệu rưỡi vào tài khoản. Kiểm tra ngay thôi."
+    }
+  ]
+}
