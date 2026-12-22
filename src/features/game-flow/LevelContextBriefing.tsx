@@ -726,7 +726,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       return;
     }
 
-    const playNow = () => {
+    const startVoiceNow = () => {
       if (seq !== turnSeqRef.current) return;
       const playback = audioPlayer.playClip(
         briefing.caseId,
@@ -739,6 +739,19 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       } else {
         startFallbackTypewriter();
       }
+    };
+
+    const playNow = () => {
+      if (seq !== turnSeqRef.current) return;
+      const preSfxUrl = audioPlayer
+        .getCachedManifest(briefing.caseId)
+        ?.get(currentBeat.beatId)?.preSfxUrl;
+      if (preSfxUrl) {
+        setRevealedCharCount(prefersReducedMotion ? totalChars : 0);
+        audioPlayer.playSfxUrl(preSfxUrl, startVoiceNow);
+        return;
+      }
+      startVoiceNow();
     };
 
     if (audioPlayer.getCachedManifest(briefing.caseId)) {

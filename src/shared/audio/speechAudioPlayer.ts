@@ -8,6 +8,7 @@ export interface SpeechAudioClipMeta {
   variant?: string;
   sourceText?: string;
   spokenText?: string;
+  preSfxUrl?: string;
 }
 
 interface RawSpeechAudioManifest {
@@ -398,6 +399,7 @@ export class SpeechAudioPlayer {
   private manifestRequests = new Map<string, Promise<ReadonlyMap<string, SpeechAudioClipMeta>>>();
   private clipCache = new Map<string, CachedAudioClip>();
   private clipRequests = new Map<string, Promise<CachedAudioClip | null>>();
+  private sfxCache = new Map<string, AudioBuffer | null>();
   private audioCtx: AudioContextPort | null = null;
   private gainNode: GainNode | null = null;
   private muted = false;
@@ -578,9 +580,119 @@ export class SpeechAudioPlayer {
     await Promise.all(
       Array.from(uniqueIds).map(id => {
         const meta = manifest.get(id);
-        return meta ? this.loadAndDecodeClip(caseId, meta) : Promise.resolve(null);
+        if (!meta) return Promise.resolve(null);
+        if (meta.preSfxUrl) {
+          void this.loadSfxBuffer(meta.preSfxUrl);
+        }
+        return this.loadAndDecodeClip(caseId, meta);
       }),
     );
+  }
+
+  private async loadSfxBuffer(url: string): Promise<AudioBuffer | null> {
+    if (this.sfxCache.has(url)) return this.sfxCache.get(url) ?? null;
+    if (!this.fetchFn) return null;
+    const ctx = this.ensureAudioContext();
+    if (!ctx) return null;
+    try {
+      const res = await this.fetchFn(url);
+      if (!res.ok) {
+        this.sfxCache.set(url, null);
+        return null;
+      }
+      const buf = await res.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(buf);
+      this.sfxCache.set(url, decoded);
+      return decoded;
+    } catch {
+      this.sfxCache.set(url, null);
+      return null;
+    }
+  }
+
+  /**
+   * Plays a short one-shot pre-roll SFX (e.g. door lock click) before a dialogue clip.
+   * Gracefully calls `onEnded` immediately if decoding/playback fails so speech never stalls.
+   */
+  playSfxUrl(url: string, onEnded: () => void): () => void {
+    this.stop();
+    let stopped = false;
+    let ended = false;
+    let sourceNode: AudioBufferSourceNode | null = null;
+    let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanupTimer = () => {
+      if (watchdogTimer !== null) {
+        clearTimeout(watchdogTimer);
+        watchdogTimer = null;
+      }
+    };
+
+    const finish = () => {
+      if (stopped || ended) return;
+      ended = true;
+      cleanupTimer();
+      if (this.activeStopper === stop) {
+        this.activeStopper = null;
+      }
+      onEnded();
+    };
+
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      cleanupTimer();
+      if (sourceNode) {
+        try {
+          sourceNode.onended = null;
+          sourceNode.stop();
+          sourceNode.disconnect();
+        } catch {
+          // Ignore already-stopped nodes.
+        }
+        sourceNode = null;
+      }
+      if (this.activeStopper === stop) {
+        this.activeStopper = null;
+      }
+    };
+
+    this.activeStopper = stop;
+
+    const startBuffer = (buffer: AudioBuffer | null) => {
+      if (stopped || ended) return;
+      const ctx = this.ensureAudioContext();
+      if (!buffer || !ctx || !this.gainNode) {
+        finish();
+        return;
+      }
+      try {
+        if (ctx.state === 'suspended') {
+          void Promise.resolve(ctx.resume()).catch(() => {});
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(this.gainNode);
+        src.onended = finish;
+        sourceNode = src;
+        src.start(0);
+        watchdogTimer = setTimeout(finish, Math.ceil(buffer.duration * 1000) + 250);
+      } catch {
+        finish();
+      }
+    };
+
+    if (this.sfxCache.has(url)) {
+      startBuffer(this.sfxCache.get(url) ?? null);
+    } else {
+      watchdogTimer = setTimeout(finish, 2500);
+      void this.loadSfxBuffer(url).then((buf) => {
+        cleanupTimer();
+        startBuffer(buf);
+      });
+    }
+
+    return stop;
   }
 
   stop(): void {

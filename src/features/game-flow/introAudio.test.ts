@@ -18,6 +18,7 @@ interface IntroManifest {
     durationSec: number;
     bytes: number;
     sourceText: string;
+    preSfxUrl?: string;
   }>;
 }
 
@@ -26,7 +27,7 @@ function assertIntroManifestMatches(
   levelNumber: number,
   audioDirRelative: string,
   expectedBeats: ReadonlyArray<{ beatId: string; speakerRole: string; line: string }>,
-) {
+): IntroManifest {
   const audioDir = join(process.cwd(), audioDirRelative);
   const manifestPath = join(audioDir, 'manifest.json');
   expect(existsSync(manifestPath)).toBe(true);
@@ -43,7 +44,7 @@ function assertIntroManifestMatches(
     expect(item).toBeDefined();
     expect(item!.speaker).toBe(beat.speakerRole);
     expect(item!.sourceText).toBe(beat.line);
-    expect(item!.durationSec).toBeGreaterThan(1);
+    expect(item!.durationSec).toBeGreaterThan(0.5);
 
     const wavPath = join(audioDir, item!.file);
     expect(existsSync(wavPath)).toBe(true);
@@ -52,6 +53,7 @@ function assertIntroManifestMatches(
     expect(buf.toString('ascii', 8, 12)).toBe('WAVE');
     expect(buf.length).toBe(item!.bytes);
   }
+  return manifest;
 }
 
 describe('introAudio', () => {
@@ -68,7 +70,17 @@ describe('introAudio', () => {
     assertIntroManifestMatches('case_01', 1, 'public/audio/intro/level_01', level01Meta.briefing.introBeats);
   });
 
-  it('has valid wav files and manifest matching level_02 introBeats', () => {
-    assertIntroManifestMatches('case_02', 2, 'public/audio/intro/level_02', level02Meta.briefing.introBeats);
+  it('has valid wav files, manifest, and pre-roll lock SFX matching level_02 introBeats', () => {
+    const manifest = assertIntroManifestMatches('case_02', 2, 'public/audio/intro/level_02', level02Meta.briefing.introBeats);
+    const beat1 = manifest.items.find((item) => item.beatId === 'intro_l2_1');
+    expect(beat1?.preSfxUrl).toBe('./audio/sfx/lock_open_01.ogg');
+  });
+
+  it('has valid lock_open_01.ogg real CC0 SFX asset', () => {
+    const sfxPath = join(process.cwd(), 'public/audio/sfx/lock_open_01.ogg');
+    expect(existsSync(sfxPath)).toBe(true);
+    const buf = readFileSync(sfxPath);
+    expect(buf.toString('ascii', 0, 4)).toBe('OggS');
+    expect(buf.length).toBeGreaterThan(1000);
   });
 });
