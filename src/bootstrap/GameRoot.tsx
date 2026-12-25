@@ -22,6 +22,7 @@ import {
   buildLevelCards,
   buildCaseBriefing,
   buildLockscreenConfig,
+  introAudioPlayer,
 } from '../features/game-flow';
 import type { CaseConfig } from '../shared/contracts/case-schema';
 import type { AppDefinition, AppId } from '../shared/contracts/app-contracts';
@@ -285,6 +286,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       }
     }
     if (game.selectLevel(card.levelNumber)) {
+      introAudioPlayer.unlock();
       setLockscreenReturnStage('level-context');
       setFlowStage('level-context');
     }
@@ -365,6 +367,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             <LevelContextBriefing
               briefing={activeBriefing}
               mode="entry"
+              isMuted={isMuted}
               onBack={() => setFlowStage('level-selector')}
               onStartInvestigation={() => {
                 setLockscreenReturnStage('level-context');

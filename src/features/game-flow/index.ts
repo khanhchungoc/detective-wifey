@@ -14,3 +14,4 @@ export {
   buildCaseBriefing,
   buildLockscreenConfig,
 } from './gameFlowData';
+export { introAudioPlayer, hasIntroAudioManifest, getIntroAudioDir } from './introAudio';
