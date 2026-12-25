@@ -683,7 +683,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
       {/* Toast Notification */}
       {toastMessage && (
         <div className="absolute top-16 inset-x-4 z-50 flex justify-center pointer-events-none">
-          <div className="px-3.5 py-1.5 bg-slate-900/90 text-white text-ios-footnote font-semibold rounded-full shadow-lg backdrop-blur-xs animate-fadeIn">
+          <div className="px-3.5 py-1.5 bg-slate-900/90 text-white text-ios-footnote font-semibold rounded-full shadow-lg animate-fadeIn">
             {toastMessage}
           </div>
         </div>

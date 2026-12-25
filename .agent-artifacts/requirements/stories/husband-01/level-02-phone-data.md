@@ -30,7 +30,7 @@ level: 2
   - **`video_office_ot`** (`IMG_9812.MOV`, `isVideo: true`, `videoAssetKey: "demo_office_clip"`): `timestamp: "30/10/2026 18:12"`, khung hình `0:08` lướt qua monitor phụ hiển thị **`18:12`**, `locationTag: "Văn phòng Technosoft - 28 Duy Tân"`.
   - 4 ảnh sinh hoạt (`photo_001`..`photo_004`).
 - **Tab `Album ẩn` (`album_hidden`, khóa PIN `3010`, `challengeId: "lock_photos"`)**:
-  - **`photo_l2_watch_purchase`** (`IMG_9805.HEIC`, `clueRefId: "CLUE-PHOT-WATCH-L2"`, asset `photos-level2-luxury-watch.jpg`): Ảnh Thịnh chụp chiếc đồng hồ Thụy Sĩ tại tiệm `Đồng hồ Hải Triều - Cầu Giấy` lúc `30/10/2026 16:25` kèm tem giá **`18.500.000đ`**.
+  - **`photo_l2_watch_purchase`** (`IMG_9805.HEIC`, `clueRefId: "CLUE-PHOT-WATCH-L2"`, asset `photos-level2-luxury-watch.webp`): Ảnh Thịnh chụp chiếc đồng hồ Thụy Sĩ tại tiệm `Đồng hồ Hải Triều - Cầu Giấy` lúc `30/10/2026 16:25` kèm tem giá **`18.500.000đ`**.
 
 ## 3. `ride-hailing` (Grap - Bản đồ Cầu Giấy)
 - **`trip_l2_01`** (`GrapCar - 4 chỗ`, `30/10/2026 19:00`, `42.000đ`, `completed`):

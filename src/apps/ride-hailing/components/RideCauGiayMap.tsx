@@ -278,7 +278,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
   );
 
   const zoomAroundCenter = useCallback(
-    (factor: number, clientOffsetX?: number, clientOffsetY?: number) => {
+    (factor: number, clientOffsetX?: number, clientOffsetY?: number, commit = true) => {
       hasInteractedRef.current = true;
       const cur = cameraRef.current;
       const vs = viewportSizeRef.current;
@@ -294,7 +294,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
           panX: cx - worldX * nextZoom,
           panY: cy - worldY * nextZoom,
         },
-        true,
+        commit,
       );
     },
     [scheduleCameraFrame],
@@ -310,16 +310,23 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
   useEffect(() => {
     const el = viewportRef.current;
     if (!el || typeof el.addEventListener !== 'function') return undefined;
+    let settleTimer: number | undefined;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
       event.stopPropagation();
       const rect = el.getBoundingClientRect();
       const factor = Math.exp(-event.deltaY * 0.0022);
-      zoomAroundCenter(factor, event.clientX - rect.left, event.clientY - rect.top);
+      // Paint once per frame during the scroll, then update React state once at the end.
+      zoomAroundCenter(factor, event.clientX - rect.left, event.clientY - rect.top, false);
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => scheduleCameraFrame(cameraRef.current, true), 120);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [zoomAroundCenter]);
+    return () => {
+      window.clearTimeout(settleTimer);
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, [scheduleCameraFrame, zoomAroundCenter]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -1007,7 +1014,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
       </div>
 
       {/* Bottom-Left District Context Pill */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 shadow-xs border border-slate-200/80 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 shadow-xs border border-slate-200/80">
         <IoCompassOutline aria-hidden="true" className="h-3.5 w-3.5 text-[#007A37] shrink-0" />
         <span className="text-ios-caption-2 font-semibold text-[#111827] grap-tabular whitespace-nowrap">
           Quận Cầu Giấy, Hà Nội · {viewportSize.width > 0 ? `${Math.round(camera.zoom * 100)}%` : '100%'}

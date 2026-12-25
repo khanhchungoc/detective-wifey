@@ -45,7 +45,9 @@ import {
   writeLevel0Status,
   type TutorialProgressState,
 } from '../features/tutorial';
-import { RetainedAppView } from './RetainedAppView';
+import { RetainedApp } from './RetainedAppView';
+
+const getSourceApp = (id: string) => APP_REGISTRY[id];
 
 export function GameRoot({ repository, initialCaseConfig, initialStage = 'startup' }: {
   repository?: GameStateRepository;
@@ -127,10 +129,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     () => buildCaseBriefing(caseConfig, caseTitle, activeHusband),
     [caseConfig, caseTitle, activeHusband],
   );
-  const startupPreloadAssets = useMemo(
-    () => [husbands[0].portraitUrl, husbandWallpaperUrl],
-    [husbands],
-  );
+  // The start button waits only for the next screen's picture. The wallpaper loads while the player picks a case.
+  const startupPreloadAssets = useMemo(() => [husbands[0].portraitUrl], [husbands]);
+  useEffect(() => {
+    if (flowStage === 'level-selector') new Image().src = husbandWallpaperUrl;
+  }, [flowStage]);
   const lockscreenConfig = useMemo(
     () => buildLockscreenConfig(caseConfig, husbandWallpaperUrl, (appId) => {
       const def = APP_REGISTRY[appId];
@@ -141,18 +144,35 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     [caseConfig],
   );
 
-  const returnHome = () => {
-    if (activeAppId !== 'home') appTransition('close', activeAppId, game.returnHome);
-  };
-  const launch = (id: AppId) => {
-    if (id === activeAppId) return;
+  // Stable callbacks let retained apps and the closed notebook skip updates that do not concern them.
+  const returnHome = useCallback(() => {
+    const current = game.getSnapshot().activeAppId;
+    if (current !== 'home') appTransition('close', current, game.returnHome);
+  }, [game]);
+  const launch = useCallback((id: AppId) => {
+    if (id === game.getSnapshot().activeAppId) return;
     if (disabledAppIds.includes(id)) {
       const def = getAppDefinition(id);
       game.notify(`${def?.displayName ?? id}: Tính năng đang phát triển cho các màn sau.`);
       return;
     }
     appTransition('open', id, () => game.launch(id));
-  };
+  }, [game, disabledAppIds]);
+  const requestUnlock = useCallback((id: string) => transition('sheet-in', () => game.requestUnlock(id)), [game]);
+  const openMessages = useCallback((threadId: string) => {
+    if (!enabledAppIds.has('messages')) return false;
+    transition('push', () => {
+      const sessionId = game.getSnapshot().appSessionId;
+      setMessageRoute(route => ({ sessionId, threadId, request: (route?.request ?? 0) + 1 }));
+      game.launch('messages');
+    });
+    return true;
+  }, [game, enabledAppIds]);
+  const closeNotebook = useCallback(() => setOpenNotebookCase(null), []);
+  const navigateToSource = useCallback((appId: AppId) => {
+    setOpenNotebookCase(null);
+    launch(appId);
+  }, [launch]);
 
   const [lockscreenReturnStage, setLockscreenReturnStage] = useState<'level-selector' | 'level-context'>('level-context');
   const isLevel0 = caseConfig.levelNumber === 0;
@@ -411,18 +431,15 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   maxStrikes={caseConfig.allowedStrikes}
                   isMuted={isMuted}
                   onToggleMute={handleToggleMute}
-                  getSourceApp={id => APP_REGISTRY[id]}
+                  getSourceApp={getSourceApp}
                   taggedSuspects={state.taggedSuspects}
                   isOpen={notebookOpen}
-                  onClose={() => setOpenNotebookCase(null)}
+                  onClose={closeNotebook}
                   onReturnHome={() => {
                     setOpenNotebookCase(null);
                     returnHome();
                   }}
-                  onNavigateToSource={(appId) => {
-                    setOpenNotebookCase(null);
-                    launch(appId);
-                  }}
+                  onNavigateToSource={navigateToSource}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
                   onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
                   onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
@@ -518,22 +535,20 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 />
               </>}
             >
-              {Object.values(APP_REGISTRY).map(({ appId, component: AppComponent }) => <RetainedAppView
-                key={appId} active={activeAppId === appId}>
-                <AppComponent key={appId === 'messages' ? currentMessageRoute?.request : undefined} caseData={contexts[appId]}
-                onTagSuspect={game.tag} onReturnHome={returnHome} onRequestUnlock={id => transition('sheet-in', () => game.requestUnlock(id))}
+              {Object.values(APP_REGISTRY).map(({ appId }) => <RetainedApp
+                key={appId}
+                appId={appId}
+                active={activeAppId === appId}
+                instanceKey={appId === 'messages' ? currentMessageRoute?.request : undefined}
+                caseData={contexts[appId]}
+                onTagSuspect={game.tag}
+                onReturnHome={returnHome}
+                onRequestUnlock={requestUnlock}
                 unlockedChallenges={state.unlockedChallenges}
                 initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
                 onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}
-                onOpenMessages={threadId => {
-                  if (!enabledAppIds.has('messages')) return false;
-                  transition('push', () => {
-                    setMessageRoute(route => ({ sessionId: state.appSessionId, threadId, request: (route?.request ?? 0) + 1 }));
-                    game.launch('messages');
-                  });
-                  return true;
-                }} />
-              </RetainedAppView>)}
+                onOpenMessages={openMessages}
+              />)}
             </PhoneShell>
           </motion.div>
         )}

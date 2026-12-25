@@ -801,7 +801,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confrontation-title"
-      className="absolute inset-0 z-[80] flex flex-col bg-[#080b0f]/95 backdrop-blur-xl text-white select-none font-sans animate-fadeIn overflow-y-auto"
+      className="absolute inset-0 z-[80] flex flex-col bg-[#080b0f] text-white select-none font-sans animate-fadeIn overflow-y-auto"
       {...swipeHandlers}
     >
       <div

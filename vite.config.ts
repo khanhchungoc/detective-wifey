@@ -20,6 +20,14 @@ export default defineConfig({
       allow: fsAllow,
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change rarely. A separate file stays cached when only game code changes.
+        manualChunks: { vendor: ['react', 'react-dom', 'react-dom/client', 'motion/react'] },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

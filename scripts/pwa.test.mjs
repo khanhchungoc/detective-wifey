@@ -13,24 +13,37 @@ test('production worker caches build and serves offline within a subpath', async
   let online = false;
   let skippedWaiting = false;
   let networkStatus = 200;
+  const downloaded = [];
+  // The previous version holds one file that did not change and one that did.
+  const revisions = Object.fromEntries(JSON.parse(/const ASSETS = (.*);/.exec(readFileSync('dist/sw.js', 'utf8'))[1]));
+  const [unchanged, changed] = Object.keys(revisions).filter(path => path.endsWith('.js'));
+  const oldFiles = new Map([
+    [`${scope}__revisions.json`, { json: async () => ({ [unchanged]: revisions[unchanged], [changed]: 'older' }) }],
+    [scope + unchanged, { url: scope + unchanged }],
+    [scope + changed, { url: scope + changed }],
+  ]);
+  const oldCache = { async match(url) { return oldFiles.get(url); } };
   const cache = {
-    async addAll(requests) {
-      for (const request of requests) {
-        assert.ok(existsSync(`dist/${new URL(request.url).pathname.slice(6)}`));
-        stored.set(request.url, { url: request.url });
-      }
+    async put(url, response) { stored.set(url, response); },
+    async match(request, options) {
+      assert.equal(options?.ignoreVary, true, 'a Vary header from the host must not hide a cached file');
+      return stored.get(typeof request === 'string' ? request : request.url ?? request.href);
     },
-    async match(request) { return stored.get(typeof request === 'string' ? request : request.url ?? request.href); },
   };
   vm.runInNewContext(readFileSync('dist/sw.js', 'utf8'), {
-    URL, Request,
+    URL, Request, Response,
     self: { registration: { scope }, location: { origin: 'https://example.test' },
       async skipWaiting() { skippedWaiting = true; },
       clients: { async claim() { claimed = true; } },
       addEventListener(type, handler) { handlers[type] = handler; } },
-    caches: { async open() { return cache; }, async keys() { return [`detective-${scope}|old`, 'other-app']; },
+    caches: { async open(key) { return key.endsWith('|old') ? oldCache : cache; }, async keys() { return [`detective-${scope}|old`, 'other-app']; },
       async delete(key) { deleted.push(key); } },
     fetch: async request => {
+      if (request.cache === 'reload') {
+        assert.ok(existsSync(`dist/${new URL(request.url).pathname.slice(6)}`));
+        downloaded.push(request.url);
+        return { url: request.url, ok: true };
+      }
       network++;
       if (!online) throw Error('offline');
       assert.equal(request.cache, 'no-cache');
@@ -42,6 +55,10 @@ test('production worker caches build and serves offline within a subpath', async
   await pending;
   assert.equal(skippedWaiting, true);
   assert.ok(stored.has(`${scope}index.html`));
+  assert.ok(stored.has(scope + unchanged));
+  assert.ok(!downloaded.includes(scope + unchanged), 'an update must reuse unchanged files');
+  assert.ok(downloaded.includes(scope + changed), 'an update must download changed files');
+  assert.ok(![...stored.keys()].some(key => /\.(woff|wav)$/.test(key)), 'legacy fonts and raw audio stay out of the offline cache');
   assert.ok([...stored.keys()].some(key => key.endsWith('.js')));
   assert.ok([...stored.keys()].some(key => key.endsWith('.woff2')));
   handlers.activate({ waitUntil(promise) { pending = promise; } });
@@ -58,6 +75,10 @@ test('production worker caches build and serves offline within a subpath', async
   handlers.fetch({ request: new Request(asset), respondWith(promise) { pending = promise; } });
   assert.equal((await pending).url, asset);
   assert.equal(network, 1);
+  const clip = [...stored.keys()].find(key => key.endsWith('.mp3'));
+  handlers.fetch({ request: new Request(clip), respondWith(promise) { pending = promise; } });
+  assert.equal((await pending).url, clip);
+  assert.equal(network, 1, 'voice clips must play from the cache without a network check');
   online = true;
   handlers.fetch({ request: navigation, respondWith(promise) { pending = promise; } });
   assert.equal((await pending).url, navigation.url, 'online navigation must bypass cached HTML');

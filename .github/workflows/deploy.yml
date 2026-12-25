@@ -57,6 +57,11 @@ jobs:
       - name: Verify Offline Cache and Updates
         run: node --test scripts/pwa.test.mjs
 
+      - name: Check Performance Budget
+        # Skip on a branch checkout that has no budget yet (main until stg is released).
+        if: hashFiles('scripts/perf/budget.test.mjs') != ''
+        run: npm run perf:check
+
       - name: Install Playwright Chromium
         # Skip on a branch checkout that has no browser tests yet (main until stg is released).
         if: hashFiles('playwright.config.ts') != ''

@@ -20,6 +20,46 @@
   --app-card-radius: 44px;
   view-transition-name: none;
 }
+/* Transition geometry is written on <html>. Without `inherits: false`, each write restyles every element
+   on the page. Only the snapshot layers below opt back in to the values. */
+@property --app-dx { syntax: '*'; inherits: false; }
+@property --app-dy { syntax: '*'; inherits: false; }
+@property --app-scale-x { syntax: '*'; inherits: false; }
+@property --app-scale-y { syntax: '*'; inherits: false; }
+@property --app-origin-x { syntax: '*'; inherits: false; }
+@property --app-origin-y { syntax: '*'; inherits: false; }
+@property --dock-origin-x { syntax: '*'; inherits: false; }
+@property --app-close-dx { syntax: '*'; inherits: false; }
+@property --app-close-dy { syntax: '*'; inherits: false; }
+@property --app-close-mid-dy { syntax: '*'; inherits: false; }
+@property --app-close-sx { syntax: '*'; inherits: false; }
+@property --app-close-sy { syntax: '*'; inherits: false; }
+@property --icon-close-start-dx { syntax: '*'; inherits: false; }
+@property --icon-close-start-dy { syntax: '*'; inherits: false; }
+@property --icon-close-mid-dy { syntax: '*'; inherits: false; }
+@property --icon-close-sx { syntax: '*'; inherits: false; }
+@property --icon-close-sy { syntax: '*'; inherits: false; }
+@property --swipe-distance { syntax: '*'; inherits: false; }
+::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) {
+  --app-dx: inherit;
+  --app-dy: inherit;
+  --app-scale-x: inherit;
+  --app-scale-y: inherit;
+  --app-origin-x: inherit;
+  --app-origin-y: inherit;
+  --dock-origin-x: inherit;
+  --app-close-dx: inherit;
+  --app-close-dy: inherit;
+  --app-close-mid-dy: inherit;
+  --app-close-sx: inherit;
+  --app-close-sy: inherit;
+  --icon-close-start-dx: inherit;
+  --icon-close-start-dy: inherit;
+  --icon-close-mid-dy: inherit;
+  --icon-close-sx: inherit;
+  --icon-close-sy: inherit;
+  --swipe-distance: inherit;
+}
 /* Keep launcher icons visible beneath the dimmed scrim so swiping back to home reveals the home screen */
 
 html[data-motion='push'] [data-app-viewport],

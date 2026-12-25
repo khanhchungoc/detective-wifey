@@ -1,4 +1,5 @@
-import { AppDefinition, AppId } from '../shared/contracts/app-contracts';
+import type { ComponentType } from 'react';
+import { AppDefinition, AppId, VirtualAppProps } from '../shared/contracts/app-contracts';
 
 import { appDefinition as internetMessaging } from '../apps/internet-messaging';
 import { appDefinition as banking } from '../apps/banking';
@@ -73,15 +74,25 @@ export function getAllApps(): AppDefinition[] {
 }
 
 const preloadedApps = new Set<string>();
+const loadedComponents = new Map<string, ComponentType<VirtualAppProps>>();
 
 /** Warm lazy micro-app chunks while idle on lockscreen/homescreen so first tap never stalls transitions. */
 export function preloadApps(appIds: Iterable<string>): void {
   for (const appId of appIds) {
     if (preloadedApps.has(appId)) continue;
     preloadedApps.add(appId);
-    void APP_REGISTRY[appId]?.preload?.().catch(() => {
+    void APP_REGISTRY[appId]?.preload?.().then(module => {
+      loadedComponents.set(appId, module.default);
+    }).catch(() => {
       preloadedApps.delete(appId);
     });
   }
 }
 
+/**
+ * The downloaded app, or its lazy version while the download still runs. A lazy component always shows
+ * its placeholder first, and the opening animation would capture that empty screen.
+ */
+export function getAppComponent(appId: string): ComponentType<VirtualAppProps> {
+  return loadedComponents.get(appId) ?? APP_REGISTRY[appId].component;
+}

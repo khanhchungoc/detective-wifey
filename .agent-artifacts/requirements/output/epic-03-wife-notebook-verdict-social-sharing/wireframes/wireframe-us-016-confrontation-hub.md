@@ -28,7 +28,7 @@ tags: [requirement, wireframe, confrontation, excuse-engine, verdict, epic-03]
 | Mã | Trạng thái / Màn hình | Thành phần chính |
 |---|---|---|
 | M0-A | Chọn nghi phạm: Chưa lột mặt nạ | Khay Polaroid, vỏ bọc "Anh Tuấn Thợ Điện", ảnh túi đồ nghề, con dấu "NGHI PHẠM" |
-| M0-B | Chọn nghi phạm: ĐÃ LỘT MẶT NẠ | Thẻ Polaroid chuyển hóa: tên thật "Nguyễn Thị Thu Hương", ảnh chân dung nữ (`avatarIndex: 15` -> `nguyen-thi-thu-huong-avatar.jpg`), nhãn `Vỏ bọc: "Khoa BE"` (`IoGlassesOutline`), manh mối `Trùng SĐT 0988886677` (`IoCallOutline`), dấu "ĐÃ LỘT MẶT NẠ" |
+| M0-B | Chọn nghi phạm: ĐÃ LỘT MẶT NẠ | Thẻ Polaroid chuyển hóa: tên thật "Nguyễn Thị Thu Hương", ảnh chân dung nữ (`avatarIndex: 15` -> `nguyen-thi-thu-huong-avatar.webp`), nhãn `Vỏ bọc: "Khoa BE"` (`IoGlassesOutline`), manh mối `Trùng SĐT 0988886677` (`IoCallOutline`), dấu "ĐÃ LỘT MẶT NẠ" |
 | M0-C | Xác nhận đối chất (Darkroom Casefile Dossier) | Tập hồ sơ niêm phong tối (viền `#2A3544` đồng nhất), 2 thẻ Polaroid giấy lạnh dập ghim nối chỉ đỏ đối đầu, thước đo tỉ lệ thành công, carousel thẻ **Bằng chứng liên kết** dark mode vuốt ngang, nút CTA căn giữa "VÀO VIỆC!" |
 | M1 | Phòng thẩm vấn: Nhịp 1 Mở màn & Nhịp 2..N Chất vấn (Danh sách chọn dọc đánh số) | Sân khấu tối `#080b0f` + spotlight chiếu đỉnh + Comic Thịnh cỡ lớn (`confident` -> `nervous`), thanh tiến độ `- • -`, phụ đề 13px dịu màu chạy chữ, danh sách lựa chọn dọc đánh số (`1`, `2`, `3`) mở khóa sau khi chạy xong chữ |
 | M2 | Nhánh False: Thiếu chứng cứ / Bẫy nghi ngờ (`smug` & Khóa kết tội) | Comic Thịnh cười cợt (`smug`), khóa hoàn toàn lựa chọn kết tội (`canAccuse = false`), cảnh báo trừ 1 lượt nghi ngờ khi rút lui, chỉ hiện nút "Quay lại điều tra" |
