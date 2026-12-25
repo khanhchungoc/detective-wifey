@@ -8,7 +8,8 @@ import {
   IoStarOutline,
   IoTrophyOutline,
 } from 'react-icons/io5';
-import { INK_TEXT, INK_TEXT_SOFT, INK_TEXT_STRONG, PaperSurface, Staple } from '../../../../shared/ui/DossierFolderParts';
+import { PaperSurface, Staple } from '../../../../shared/ui/DossierFolderParts';
+import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import type { ConfrontationEvaluationResult } from '../../confrontationEngine';
 import { HusbandCharacterImage, type HusbandMood } from '../HusbandCharacterImage';
@@ -39,7 +40,7 @@ const LegacyVerdict: React.FC<{ evaluation: ConfrontationEvaluationResult }> = (
       <PaperSurface crease />
       <Staple className="absolute -top-1 left-4 h-3.5 w-10 -rotate-6" />
       <div className="relative space-y-2">
-        <p className={`${INK_TEXT_SOFT} text-ios-caption-1 uppercase tracking-wider`}>Kết quả phán quyết</p>
+        <p className={`${PAPER_TEXT_SOFT} text-ios-caption-1 uppercase tracking-wider`}>Kết quả phán quyết</p>
         <div className="flex items-center justify-center gap-2 text-game-crimson-deep" role="img" aria-label={`${stars} trên 3 sao`}>
           {Array.from({ length: 3 }).map((_, idx) =>
             idx < stars ? (
@@ -50,13 +51,13 @@ const LegacyVerdict: React.FC<{ evaluation: ConfrontationEvaluationResult }> = (
           )}
         </div>
         {stars === 3 && wifeTitle && (
-          <p className={`${INK_TEXT_STRONG} flex items-center justify-center gap-1.5 text-ios-callout uppercase`}>
+          <p className={`${PAPER_TEXT_STRONG} flex items-center justify-center gap-1.5 text-ios-callout uppercase`}>
             <IoTrophyOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{wifeTitle}</span>
           </p>
         )}
         {stars === 3 && narrativeRoast && (
-          <p className={`${INK_TEXT} border-t border-dashed border-game-ink/30 pt-2 text-left text-ios-footnote`}>
+          <p className={`${PAPER_TEXT} border-t border-dashed border-game-ink/30 pt-2 text-left text-ios-footnote`}>
             &ldquo;{narrativeRoast}&rdquo;
           </p>
         )}
@@ -128,10 +129,10 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
               <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
-          <h2 id="confrontation-title" className="px-12 text-center font-typewriter text-ios-headline uppercase text-game-paper">
+          <h2 id="confrontation-title" className="px-12 text-center font-sans text-ios-headline uppercase text-game-paper">
             Đối chất chồng {husbandName}
           </h2>
-          <p className="font-typewriter text-ios-caption-1 text-game-text-secondary">
+          <p className="font-sans text-ios-caption-1 text-game-text-secondary">
             <span>Tiến độ chứng cứ cốt lõi: </span>
             <span className="tabular-nums text-game-amber">
               {`${evaluation.verifiedSmokingGunCount}/${evaluation.requiredSmokingGunCount}`}
@@ -142,16 +143,16 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
         <div className="flex flex-1 flex-col items-center justify-center gap-4 py-5">
           <div className="flex flex-col items-center gap-2">
             <HusbandCharacterImage mood={husbandMood} husbandName={husbandName} size={140} />
-            <span className="rounded-[3px] border border-game-paper/20 px-3 py-1 font-typewriter text-ios-caption-1 text-game-paper">
+            <span className="rounded-[3px] border border-game-paper/20 px-3 py-1 font-sans text-ios-caption-1 text-game-paper">
               ({MOOD_LABELS[husbandMood] || 'Phòng thủ'})
             </span>
           </div>
 
           <div className="relative w-full px-3.5 py-3">
             <span className="interrogation-torn absolute inset-0 bg-game-paper">
-              <PaperSurface />
+              <PaperSurface worn={false} />
             </span>
-            <p className={`${INK_TEXT} relative select-text text-ios-body`}>
+            <p className={`${PAPER_TEXT} relative select-text text-ios-body`}>
               <span className="text-game-crimson-deep">{husbandName}: </span>
               &ldquo;{evaluation.husbandDialogue}&rdquo;
             </p>

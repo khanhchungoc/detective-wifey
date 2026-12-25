@@ -1,8 +1,6 @@
 import type { HTMLAttributes } from 'react';
 import {
   IoCallOutline,
-  IoChatbubblesOutline,
-  IoCubeOutline,
   IoFlashOutline,
   IoGlassesOutline,
   IoLocationOutline,
@@ -18,16 +16,8 @@ import type { PlacedNode } from '../../types';
 import { ClueTimelineRail, parseNodeToTimelineEntries } from '../ClueTimelineRail';
 import { EvidenceMediaFrame, extractPhotoMeta } from '../EvidenceMediaFrame';
 import { CardActions } from './CardActions';
-import { CARD_KIND_HEADING, getCardKind, type CardKind } from './cardKind';
 
 type SourceApp = Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'>;
-
-const KIND_ICON: Record<Exclude<CardKind, 'paper'>, typeof IoReceiptOutline> = {
-  receipt: IoReceiptOutline,
-  shipping: IoCubeOutline,
-  call: IoCallOutline,
-  chat: IoChatbubblesOutline,
-};
 
 function getProfileName(node: PlacedNode): string | undefined {
   if (
@@ -88,7 +78,7 @@ export interface EvidenceCardProps {
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
 }
 
-/** One pinned piece of evidence: shared paper skeleton plus a printed decoration per source app. */
+/** One pinned piece of evidence: the same cream paper for every source app. */
 export function EvidenceCard({
   node,
   tiltDeg,
@@ -111,8 +101,6 @@ export function EvidenceCard({
     : parseNodeToTimelineEntries(node, rideRouteLookup);
   const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
   const photoMeta = isPureMediaCard ? extractPhotoMeta(node) : null;
-  const kind = isPureMediaCard ? 'paper' : getCardKind(node.sourceAppId);
-  const KindIcon = kind === 'paper' ? null : KIND_ICON[kind];
   const title = isAlias && isUnmasked ? `[BÓC TRẦN] ${node.label}` : node.label;
   const navigate = node.sourceAppId
     ? () => onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId)
@@ -131,12 +119,11 @@ export function EvidenceCard({
   return (
     <div
       data-node-id={node.nodeId}
-      data-card-kind={isPureMediaCard ? 'photo' : kind}
       {...dragHandlers}
       className={`corkboard-node-card board-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
         isPureMediaCard
           ? 'board-card--photo rounded-[2px] border bg-game-film-frame p-1.5 pt-2.5 pb-1.5'
-          : `corkboard-paper-card board-card--${kind} rounded-[3px] border p-2 pt-[14px]`
+          : 'corkboard-paper-card rounded-[3px] border p-2.5 pt-4'
       } ${frame}`}
       style={{
         width: `${CARD_WIDTH}px`,
@@ -152,20 +139,13 @@ export function EvidenceCard({
         <div className={`board-pin relative h-5 w-5 rounded-full transition-transform duration-150 ${isDragging ? 'scale-110' : ''}`} />
       </div>
 
-      {KindIcon && kind !== 'paper' && (
-        <div className="board-card__heading -mx-1 mb-2 flex items-center justify-center gap-1 px-1 text-ios-caption-1 font-bold uppercase">
-          <KindIcon aria-hidden="true" className="shrink-0" />
-          <span>{CARD_KIND_HEADING[kind]}</span>
-        </div>
-      )}
-
       {isPureMediaCard ? (
         /* Polaroid photo/video pin in a compact 4:3 frame; conversation-pinned media without messages includes a header */
         <div data-pinned-photo={node.nodeId} className="relative">
           {node.conversationId && (
             <div className="relative mb-1.5 -ml-2.5 flex min-w-0 items-center justify-between gap-1.5 w-[calc(100%+10px)]">
               <div className="corkboard-sticky-note relative flex min-w-0 items-center gap-1 py-0.5 pl-2 pr-2 -rotate-[1.5deg]">
-                <h4 className="font-handwriting text-ios-footnote font-medium text-game-ink break-words">{title}</h4>
+                <h4 className="font-sans text-ios-footnote font-semibold text-game-ink break-words">{title}</h4>
               </div>
               <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
             </div>
@@ -186,7 +166,7 @@ export function EvidenceCard({
           </div>
 
           {photoMeta && (
-            <div data-pinned-photo-meta={node.nodeId} className="mt-1.5 space-y-0.5 px-0.5 font-handwriting text-ios-caption-1 text-game-ink-secondary">
+            <div data-pinned-photo-meta={node.nodeId} className="mt-1.5 space-y-0.5 px-0.5 font-sans text-ios-caption-1 text-game-ink-secondary">
               {photoMeta.dateTimeText && (
                 <div className="flex items-start gap-1">
                   <IoTimeOutline className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
@@ -210,7 +190,7 @@ export function EvidenceCard({
                 <TypeIcon type={node.type} isAlias={isAlias} isUnmasked={isUnmasked} />
               </span>
             )}
-            <h4 className="min-w-0 font-handwriting text-ios-footnote font-medium text-game-ink break-words">{title}</h4>
+            <h4 className="min-w-0 font-sans text-ios-footnote font-semibold text-game-ink break-words">{title}</h4>
           </div>
           <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
         </div>
@@ -231,25 +211,21 @@ export function EvidenceCard({
             entries={timelineEntries}
             isSelected={isSelected}
             truncateLongEntries
-            variant={kind}
-            contactName={node.visibleAlias || node.label}
             hideEntryMedia={isPureMediaCard}
             onInspectEntry={onInspectNode ? entryId => onInspectNode(node.nodeId, entryId) : undefined}
-            className="font-handwriting"
+            className="font-sans"
             onDeleteItem={onDeleteMessage ? msgId => onDeleteMessage(node.nodeId, msgId) : undefined}
           />
         </div>
       )}
 
-      {kind === 'shipping' && <div aria-hidden="true" className="board-barcode mt-2" />}
-
       {isAlias && isUnmasked && (
-        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-crimson-deep bg-game-film-frame px-1.5 py-0.5 font-handwriting text-ios-caption-1 uppercase text-game-ink">
+        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-crimson-deep bg-game-film-frame px-1.5 py-0.5 font-sans text-ios-caption-1 uppercase text-game-ink">
           <span>Khớp danh tính</span>
         </div>
       )}
       {hasContradiction && (
-        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-ink/40 bg-game-sticky px-1.5 py-0.5 font-handwriting text-ios-caption-1 uppercase text-game-ink">
+        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-ink/40 bg-game-sticky px-1.5 py-0.5 font-sans text-ios-caption-1 uppercase text-game-ink">
           <IoFlashOutline aria-hidden="true" className="shrink-0" />
           <span>Mâu thuẫn</span>
         </div>

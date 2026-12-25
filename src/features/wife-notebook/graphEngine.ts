@@ -56,11 +56,11 @@ export function getRowColumnPositions(count: number, clusterCenterX: number): nu
 const CHARS_PER_LINE = 18;
 const LINE_HEIGHT = 18;
 
-/** Visual lines that one evidence text needs at the card's 13px handwriting size. */
+/** Visual lines that one evidence text needs at the card's 13px text size. */
 function estimateTextHeight(text: string): number {
   const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0);
-  // Long prose clamps to about 5 lines plus "Xem them"; decisive facts stay whole.
-  return (lines > 6 ? 6 : lines) * LINE_HEIGHT + (lines > 6 ? 20 : 0);
+  // Long entries clamp to 3 lines plus an ellipsis line and "Xem thêm".
+  return lines > 4 ? 4 * LINE_HEIGHT + 20 : lines * LINE_HEIGHT;
 }
 
 /**
@@ -78,10 +78,8 @@ export function getEstimatedCardHeight(node: CaseGraphNode): number {
   }
   const texts = msgCount > 0 ? node.messages!.map(message => message.text) : node.subtitle ? [node.subtitle] : [];
   if (texts.length === 0) return 80;
-  // Pin, title and padding, plus the printed type strip, a wrapped title, the (shipping) barcode and the (chat) sender line.
-  const isChat = node.sourceAppId === 'internet-messaging' || node.sourceAppId === 'messages';
-  const chrome = 52 + (node.sourceAppId ? 52 : 0) + (node.label.length > CHARS_PER_LINE ? 16 : 0) +
-    (node.sourceAppId === 'ecommerce' ? 40 : 0) + (isChat ? 18 : 0);
+  // Pin, title and padding, plus a wrapped title.
+  const chrome = 78 + (node.label.length > CHARS_PER_LINE ? 16 : 0);
   const body = texts.slice(0, 4).reduce((sum, text) => sum + 18 + estimateTextHeight(text), (Math.min(texts.length, 4) - 1) * 10);
   const mediaCount = node.messages?.filter(m => Boolean(m.imageSrc)).length || (node.imageSrc ? 1 : 0);
   const rideMap = node.sourceAppId === 'ride-hailing' ? 90 : 0;
@@ -450,81 +448,14 @@ export function calculateYarnStringCurve(
   const cy = my + sag;
   const pathD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
 
-  return { cx, cy, pathD, dist, sag };
+  // Lowest-energy middle of the string, where the match stamp lands.
+  const mid = [mx, my + sag / 2] as const;
+  return { cx, cy, pathD, dist, sag, mid };
 }
 
-type Point = readonly [number, number];
-/** A quadratic (3 points) or cubic (4 points) Bezier segment. */
-type Segment = readonly Point[];
-
-const ROUTE_SAMPLES = 16;
-
-function segmentPoint(segment: Segment, t: number): Point {
-  let points = segment;
-  while (points.length > 1) {
-    points = points.slice(1).map((p, i): Point => [
-      points[i][0] + (p[0] - points[i][0]) * t,
-      points[i][1] + (p[1] - points[i][1]) * t,
-    ]);
-  }
-  return points[0];
-}
-
-/**
- * Routes a yarn string between two pins without crossing the body of either linked card.
- * - Side by side: leave each pin along the top edge and sag across the gap between the cards.
- * - One above the other: leave the upper pin sideways, hang along the outer edge, then
- *   enter the lower pin over its top edge.
- * - Cards dropped on top of each other: a plain sagging string.
- */
-export function calculateYarnRoute(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  isKey: boolean,
-  cardWidth = CARD_WIDTH,
-) {
-  const half = cardWidth / 2;
-  const { cx, cy, sag } = calculateYarnStringCurve(x1, y1, x2, y2, isKey);
-  const dx = x2 - x1;
-  let segments: Segment[];
-  if (Math.abs(dx) >= cardWidth + 12) {
-    const s = Math.sign(dx);
-    const a: Point = [x1 + s * (half + 6), y1 - 4];
-    const b: Point = [x2 - s * (half + 6), y2 - 4];
-    segments = [
-      [[x1, y1], [x1 + s * half * 0.6, y1 - 11], a],
-      [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag * 1.6], b],
-      [b, [x2 - s * half * 0.6, y2 - 11], [x2, y2]],
-    ];
-  } else if (Math.abs(y2 - y1) >= 48) {
-    const downward = y1 < y2;
-    const [ux, uy, lx, ly] = downward ? [x1, y1, x2, y2] : [x2, y2, x1, y1];
-    const side = lx >= ux ? 1 : -1;
-    const lane = side > 0 ? Math.max(ux, lx) + half + 10 : Math.min(ux, lx) - half - 10;
-    const top: Point = [lane, uy + 18];
-    const bottom: Point = [lane, ly - 18];
-    const drop = bottom[1] - top[1];
-    segments = [
-      [[ux, uy], [lane, uy - 12], top],
-      [top, [lane + side * 7, top[1] + drop * 0.4], [lane + side * 7, bottom[1] - drop * 0.25], bottom],
-      [bottom, [lane, ly - 8], [lx, ly]],
-    ];
-    // The path always starts at the first pin, whichever card is on top.
-    if (!downward) segments = segments.reverse().map(segment => [...segment].reverse());
-  } else {
-    segments = [[[x1, y1], [cx, cy], [x2, y2]]];
-  }
-  const pathD = segments.reduce(
-    (d, [, ...rest]) => `${d} ${rest.length === 2 ? 'Q' : 'C'} ${rest.map(p => `${p[0]} ${p[1]}`).join(' ')}`,
-    `M ${x1} ${y1}`,
-  );
-  const points = segments.flatMap(segment =>
-    Array.from({ length: ROUTE_SAMPLES + 1 }, (_, i) => segmentPoint(segment, i / ROUTE_SAMPLES)));
-  const mid = segmentPoint(segments[Math.floor(segments.length / 2)], 0.5);
-  return { pathD, points, mid };
-}
+const STRING_SAMPLES = 32;
+/** Pin and title strip at the top of a card. */
+const CARD_TITLE_HEIGHT = 48;
 
 type CardDimension = { width?: number; height?: number };
 
@@ -564,14 +495,22 @@ export function autoArrangeNodes(
       const b = positions[target];
       const y1 = a.y - sizes[source].height / 2 + PIN_OFFSET_Y;
       const y2 = b.y - sizes[target].height / 2 + PIN_OFFSET_Y;
-      const { points } = calculateYarnRoute(a.x, y1, b.x, y2, contradiction, sizes[source].width);
+      const { cx, cy } = calculateYarnStringCurve(a.x, y1, b.x, y2, contradiction);
+      const points = Array.from({ length: STRING_SAMPLES + 1 }, (_, step) => {
+        const t = step / STRING_SAMPLES;
+        const at = (from: number, bend: number, to: number) => (1 - t) ** 2 * from + 2 * t * (1 - t) * bend + t * t * to;
+        return [at(a.x, cx, b.x), at(y1, cy, y2)];
+      });
       for (let i = 0; i < nodes.length; i++) {
-        if (!packed.has(i) || i === source || i === target) continue;
+        if (!packed.has(i)) continue;
+        // A string always touches its own two cards; it counts only when it runs over their text.
+        const isLinkedCard = i === source || i === target;
         const { width, height, padX, padY } = sizes[i];
         const halfX = width / 2 + padX;
         const halfY = height / 2 + padY;
-        if (points.some(([x, y]) => Math.abs(x - positions[i].x) <= halfX && Math.abs(y - positions[i].y) <= halfY)) {
-          crossings++;
+        const top = positions[i].y - (isLinkedCard ? height / 2 - CARD_TITLE_HEIGHT : halfY);
+        if (points.some(([x, y]) => Math.abs(x - positions[i].x) <= halfX && y >= top && y <= positions[i].y + halfY)) {
+          crossings += isLinkedCard ? 0.5 : 1;
         }
       }
     }

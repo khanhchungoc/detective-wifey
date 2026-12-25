@@ -361,7 +361,6 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         onSelectEdge: () => {},
         onSeverEdge: () => {},
         onNavigateToSource: () => {},
-        onCancelPairing: () => {},
       }),
     );
     expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(4);

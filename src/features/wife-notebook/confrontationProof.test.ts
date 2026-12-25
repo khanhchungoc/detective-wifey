@@ -36,16 +36,16 @@ describe('proof cards', () => {
 
 describe('evidence card height estimate', () => {
   // Heights measured in Chromium at zoom 1.
-  it.each([[order, 303], [call, 175], [receipt, 173]] as const)('covers the rendered card', (card, rendered) => {
+  it.each([[order, 203], [call, 146], [receipt, 136]] as const)('covers the rendered card', (card, rendered) => {
     expect(getEstimatedCardHeight(card)).toBeGreaterThanOrEqual(rendered - 1);
   });
 
-  it('drops a new row below a tall shipping label', () => {
+  it('drops a new row below a tall order card', () => {
     const row = [
       { ...order, x: 608, y: 545 },
       { ...receipt, x: 914, y: 700 },
     ] as PlacedNode[];
     const [placed] = placeNewNodesBelow(row, [call]);
-    expect(placed.y).toBeGreaterThan(545 + 303);
+    expect(placed.y).toBeGreaterThan(545 + 203);
   });
 });

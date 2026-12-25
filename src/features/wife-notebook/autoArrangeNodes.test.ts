@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoArrangeNodes, calculateClueCardsCenter, calculateYarnRoute, CANVAS_HEIGHT, CANVAS_WIDTH, clampCardPosition } from './graphEngine';
+import { autoArrangeNodes, calculateClueCardsCenter, calculateYarnStringCurve, CANVAS_HEIGHT, CANVAS_WIDTH, clampCardPosition } from './graphEngine';
 import type { PlacedNode } from './types';
 import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 
@@ -20,7 +20,11 @@ function countCrossings(nodes: PlacedNode[], edges: CaseGraphEdge[], height = 12
     const y1 = source.y + 3;
     const x2 = target.x + 88;
     const y2 = target.y + 3;
-    const { points } = calculateYarnRoute(x1, y1, x2, y2, false);
+    const { cx, cy } = calculateYarnStringCurve(x1, y1, x2, y2, false);
+    const points = Array.from({ length: 65 }, (_, i) => i / 64).map(t => [
+      (1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2,
+      (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2,
+    ]);
     for (const node of nodes) {
       if (node === source || node === target) continue;
       if (points.some(([x, y]) => x >= node.x && x <= node.x + 176 && y >= node.y && y <= node.y + height)) crossings++;

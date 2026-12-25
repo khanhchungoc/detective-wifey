@@ -73,8 +73,8 @@ const Deck: React.FC<
             initial={{ opacity: 0 }}
             animate={{ opacity: isDeckReady ? 1 : 0, transition: prefersReducedMotion ? REDUCED_FADE : SNAP }}
             exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
-            className={`flex max-h-[38dvh] flex-col gap-2.5 overflow-y-auto px-1 py-2 short:gap-2 ${
-              displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[24dvh]'
+            className={`flex max-h-[38dvh] flex-col gap-2.5 overflow-y-auto py-3 short:gap-2 ${
+              displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[28dvh]'
             }`}
           >
             {props.choices.map((choice, index) => (
@@ -236,14 +236,14 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             visibleWifeLine={turn.visibleWifeLine}
             activeHusbandLine={turn.activeHusbandLine}
             visibleHusbandLine={turn.visibleHusbandLine}
-            lastWifeLine={session.lastWifeLine}
+            lastWifeLine={turn.displayPhase === 'resolved' ? null : session.lastWifeLine}
             prefersReducedMotion={prefersReducedMotion}
           />
         </section>
 
-        <footer className="relative z-20 shrink-0 px-3">
+        <footer className="relative z-20 shrink-0 px-4">
           {topicLabel && (
-            <p className="truncate pt-2.5 font-typewriter text-ios-caption-1 uppercase tracking-wider text-game-text-secondary">
+            <p className="truncate pt-4 font-sans text-ios-footnote font-semibold text-game-text-secondary">
               {topicLabel}
             </p>
           )}
@@ -251,7 +251,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             {isBusy && (
               <p
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center font-typewriter text-ios-caption-1 text-game-text-secondary"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center font-sans text-ios-caption-1 text-game-text-secondary"
               >
                 {turn.isTyping ? 'Chạm để hiện nhanh...' : 'Chạm để bỏ qua...'}
               </p>

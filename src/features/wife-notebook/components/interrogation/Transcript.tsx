@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { INK_TEXT, INK_TEXT_SOFT, PaperSurface } from '../../../../shared/ui/DossierFolderParts';
+import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
+import { PAPER_TEXT, PAPER_TEXT_SOFT } from '../../paperText';
 import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE } from '../../confrontationMotion';
 import type { ConfrontationTurnStage } from '../../useConfrontationDialogueTurn';
 import { ScrollBox } from './ScrollBox';
@@ -71,7 +72,7 @@ const Line: React.FC<{
 };
 
 const TranscriptLines: React.FC<TranscriptProps> = (props) => {
-  const wifeText = `${INK_TEXT_SOFT} text-ios-subheadline`;
+  const wifeText = `${PAPER_TEXT_SOFT} text-ios-subheadline`;
   if (props.turnStage === 'wife' && props.activeWifeLine) {
     return (
       <Line
@@ -81,7 +82,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
         isTyping={props.isTyping}
         testId="confrontation-wife-line"
         boxClassName="max-h-[10rem] short:max-h-[8.75rem]"
-        textClassName={`${INK_TEXT} text-ios-subheadline`}
+        textClassName={`${PAPER_TEXT} text-ios-subheadline`}
         speakerClassName="text-game-ink-secondary"
       />
     );
@@ -96,7 +97,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
   return (
     <>
       {props.lastWifeLine && (
-        <div className="border-b border-dashed border-game-ink/30 pb-1">
+        <div className="border-b border-game-ink/15 pb-2.5">
           <ScrollBox className="max-h-[7.5rem] short:max-h-[2.5rem]">
             <p className={`${wifeText} select-text`}>
               <span>Vợ : </span>
@@ -112,7 +113,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
         isTyping={props.isTyping}
         testId="confrontation-husband-line"
         boxClassName="max-h-[9.625rem] short:max-h-[6.875rem]"
-        textClassName={`${INK_TEXT} text-ios-body`}
+        textClassName={`${PAPER_TEXT} text-ios-callout`}
         speakerClassName="text-game-crimson-deep"
       />
     </>
@@ -131,13 +132,13 @@ export const Transcript: React.FC<TranscriptProps> = (props) => (
         y: props.prefersReducedMotion ? 0 : -4,
         transition: props.prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT,
       }}
-      className="relative z-20 w-full shrink-0 px-3 pt-1"
+      className="relative z-20 w-full shrink-0 px-4 pt-1"
     >
-      <div className="relative px-3.5 py-3 short:py-2.5">
+      <div className="relative px-5 py-4 short:py-3">
         <span className="interrogation-torn absolute inset-0 bg-game-paper">
-          <PaperSurface />
+          <PaperSurface worn={false} />
         </span>
-        <div className="relative space-y-1.5">
+        <div className="relative space-y-2.5">
           <TranscriptLines {...props} />
         </div>
       </div>

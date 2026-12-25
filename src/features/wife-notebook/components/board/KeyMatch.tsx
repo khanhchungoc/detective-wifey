@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { RubberStamp } from '../../../../shared/ui/DossierFolderParts';
 import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
-import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnRoute } from '../../graphEngine';
+import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
 import { POP, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import type { PlacedNode } from '../../types';
 import { findNewKeyEdgeIds } from './keyMatchRule';
@@ -38,7 +38,7 @@ export function KeyMatch({ verifiedKeyEdgeIds, edges, nodeMap }: KeyMatchProps) 
   const edge = matchedId ? edges.find(item => item.edgeId === matchedId) : undefined;
   const source = edge && nodeMap.get(edge.sourceNodeId);
   const target = edge && nodeMap.get(edge.targetNodeId);
-  const route = source && target ? calculateYarnRoute(
+  const route = source && target ? calculateYarnStringCurve(
     source.x + PIN_OFFSET_X,
     source.y + PIN_OFFSET_Y,
     target.x + PIN_OFFSET_X,

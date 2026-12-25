@@ -497,7 +497,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onDeleteMessage={handleDeleteMessage}
           onInspectNode={handleInspectNode}
           onNavigateToSource={handleNavigateToSource}
-          onCancelPairing={handleCancelPairing}
         />
 
         <NotebookOverlayControls
@@ -505,6 +504,11 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           verifiedKeyCount={keyConnectionProgress.verifiedCount}
           requiredKeyCount={keyConnectionProgress.requiredCount}
           activeUndo={activeUndo}
+          isPairing={activePairing.sourceNodeId !== null}
+          isStringSelected={selectedEdgeId !== null}
+          onCancelPairing={handleCancelPairing}
+          onCutString={() => selectedEdgeId && handleSeverEdge(selectedEdgeId)}
+          onClearString={() => handleSelectEdge(null)}
           onCenterCluster={handleCenterCluster}
           onClose={onClose}
           onAutoArrange={handleAutoArrange}

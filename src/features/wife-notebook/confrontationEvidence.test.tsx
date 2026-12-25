@@ -131,8 +131,8 @@ describe('confrontation evidence review', () => {
   it('computes swipe deck offsets and swipe step thresholds cleanly across edge cases', () => {
     expect(getDeckTrackOffsetPct(0, 1)).toBe(0);
     expect(getDeckTrackOffsetPct(0, 5)).toBe(0);
-    expect(getDeckTrackOffsetPct(1, 5)).toBe(-82);
-    expect(getDeckTrackOffsetPct(4, 5)).toBe(-340);
+    expect(getDeckTrackOffsetPct(1, 5)).toBe(-100);
+    expect(getDeckTrackOffsetPct(4, 5)).toBe(-400);
 
     expect(resolveSwipeStep(-10, 200)).toBe(0);
     expect(resolveSwipeStep(-40, 300)).toBe(1);

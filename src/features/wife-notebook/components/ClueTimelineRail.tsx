@@ -10,8 +10,6 @@ import {
 import { CauGiayRouteMapPreview } from '../../../shared/ui/CauGiayRouteMapPreview';
 import { EvidenceSnippet } from '../../../shared/ui/EvidenceSnippet';
 import { EvidenceMediaFrame } from './EvidenceMediaFrame';
-import { hasDecisiveFact, type CardKind } from './board/cardKind';
-import { EntryContent } from './board/EntryContent';
 import type { TimelineEntryItem } from './board/timelineEntries';
 
 export {
@@ -51,9 +49,6 @@ interface ClueTimelineRailProps {
   relaxed?: boolean;
   hideEntryMedia?: boolean;
   className?: string;
-  /** Typed board cards print their entries differently; the reader modal keeps the plain layout. */
-  variant?: CardKind;
-  contactName?: string;
 }
 
 /**
@@ -77,8 +72,6 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   relaxed = false,
   hideEntryMedia = false,
   className = '',
-  variant = 'paper',
-  contactName,
 }) => {
   if (!entries || entries.length === 0) return null;
 
@@ -99,11 +92,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
         const arrowColorClass = isIncoming
           ? 'text-game-crimson-deep'
           : 'text-game-ink-secondary';
-        const typed = !relaxed && variant !== 'paper' ? variant : null;
-        const decisive = hasDecisiveFact(entry.content);
-        // Typed printouts clamp only prose; a chat line with a number stays whole.
-        const shouldTruncate = !entry.rideRoute && truncateLongEntries && isLongTimelineEntry(entry.content)
-          && (typed === 'shipping' || (typed !== 'receipt' && typed !== 'call' && !decisive));
+        const shouldTruncate = !entry.rideRoute && truncateLongEntries && isLongTimelineEntry(entry.content);
 
         return (
           <div
@@ -275,15 +264,6 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   </div>
                 </div>
               </div>
-            ) : entry.content.trim() && typed ? (
-              <EntryContent
-                kind={typed}
-                content={entry.content}
-                outgoing={!isIncoming}
-                sender={entry.sender}
-                contactName={contactName}
-                clamp={shouldTruncate}
-              />
             ) : entry.content.trim() ? (
               <p
                 className={`text-ios-footnote text-game-ink break-words whitespace-pre-line ${

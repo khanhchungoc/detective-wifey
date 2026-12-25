@@ -46,7 +46,7 @@ export const RoomHeader: React.FC<{
   onToggleMute?: () => void;
   onBack: () => void;
 }> = (props) => (
-  <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-2 px-3">
+  <header className="relative z-20 flex w-full shrink-0 items-center justify-between gap-2 px-4">
     <button
       type="button"
       onClick={(event) => {
@@ -60,7 +60,7 @@ export const RoomHeader: React.FC<{
     </button>
 
     <div className="flex min-w-0 flex-col items-center gap-1 rounded-[3px] border border-game-paper/20 bg-game-backdrop/90 px-3 py-1.5 shadow-md">
-      <h2 id="confrontation-title" className="max-w-full truncate font-typewriter text-ios-caption-1 uppercase tracking-widest text-game-paper">
+      <h2 id="confrontation-title" className="max-w-full truncate font-sans text-ios-footnote font-semibold text-game-paper">
         Đối chất · {props.husbandName}
       </h2>
       <TallyProgress
@@ -92,7 +92,7 @@ export const RoomHeader: React.FC<{
       )}
       <div
         aria-label={`Thước đo nghi ngờ: ${props.usedStrikes} trên ${props.maxStrikes}`}
-        className="flex min-h-[28px] items-center gap-1.5 rounded-[3px] border border-game-paper/20 bg-game-backdrop/90 px-2 font-typewriter text-ios-caption-2 tabular-nums text-game-paper"
+        className="flex min-h-[28px] items-center gap-1.5 rounded-[3px] border border-game-paper/20 bg-game-backdrop/90 px-2 font-sans text-ios-caption-1 tabular-nums text-game-paper"
       >
         <IoEyeOutline className="h-3.5 w-3.5 text-game-amber" aria-hidden="true" />
         <span>{`${props.usedStrikes}/${props.maxStrikes}`}</span>

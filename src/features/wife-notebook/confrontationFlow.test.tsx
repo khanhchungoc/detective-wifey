@@ -143,7 +143,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     // Paper transcript and question cards, never truncated, no gradients or raw hex.
     expect(beatHtml).toContain('interrogation-torn');
     expect(beatHtml).toContain('interrogation-card');
-    expect(beatHtml).toContain('font-typewriter');
+    expect(beatHtml).not.toContain('font-dossier');
     expect(beatHtml).not.toContain('line-clamp');
     expect(beatHtml).not.toContain('bg-gradient');
     expect(beatHtml).not.toContain('text-[#');

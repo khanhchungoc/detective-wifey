@@ -483,7 +483,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           activeContradictions={[]} selectedEdgeId={null}
           getSourceApp={() => ({ displayName: 'Source app', icon: IoChatbubbleOutline, iconAsset: '/app.svg', themeGradient: 'from-blue-400 to-blue-600' })}
           onSelectNode={vi.fn()} onMoveNode={vi.fn()} onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()} onNavigateToSource={vi.fn()} onCancelPairing={vi.fn()}
+          onSeverEdge={vi.fn()} onNavigateToSource={vi.fn()}
         />,
       );
       const avatar = renderToStaticMarkup(<ContactAvatar name={node.visibleAlias || node.label} size={26} shape="square" />);
@@ -514,7 +514,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onDeleteCard={vi.fn()}
           onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />
       );
 
@@ -541,7 +540,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onDeleteCard={vi.fn()}
           onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />
       );
 
@@ -664,7 +662,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectEdge={vi.fn()}
           onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
 
@@ -739,7 +736,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectEdge={vi.fn()}
           onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
 
@@ -785,7 +781,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectEdge={vi.fn()}
           onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
       expect(withExplicitKeys.match(/stroke="#DC2626"/g)).toHaveLength(1);
@@ -805,7 +800,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectEdge={vi.fn()}
           onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
       expect(withoutExplicitKeys.match(/stroke="#DC2626"/g)).toBeNull();
@@ -843,7 +837,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSeverEdge={vi.fn()}
           onInspectNode={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
 
@@ -920,7 +913,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSeverEdge={vi.fn()}
           onInspectNode={vi.fn()}
           onNavigateToSource={vi.fn()}
-          onCancelPairing={vi.fn()}
         />,
       );
 

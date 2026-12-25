@@ -338,20 +338,8 @@
 
 /* Tactile archival evidence slip inside the pre-confrontation casefile */
 .dossier-evidence-card {
-  background-color: #f5f1e8;
-  background-image:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0px,
-      transparent 23px,
-      rgba(120, 102, 74, 0.08) 23px,
-      rgba(120, 102, 74, 0.08) 24px
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(168, 146, 110, 0.08) 100%);
-  box-shadow:
-    0 8px 18px rgba(0, 0, 0, 0.5),
-    0 2px 4px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-color: var(--game-paper);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
 /* HMR-safe zero-specificity fallbacks for darkroom interrogation tokens */

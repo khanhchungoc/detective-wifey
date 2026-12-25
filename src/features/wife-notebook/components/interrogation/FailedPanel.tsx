@@ -11,7 +11,7 @@ export const FailedPanel: React.FC<{
   isDeckReady: boolean;
   onBack: () => void;
 }> = ({ isSafePractice, usedStrikes, maxStrikes, isDeckReady, onBack }) => (
-  <div className="space-y-2.5">
+  <div className="space-y-3 pt-2">
     <StrikeSlip
       message={
         isSafePractice

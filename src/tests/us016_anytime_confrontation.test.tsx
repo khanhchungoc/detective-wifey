@@ -523,7 +523,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   });
 
   describe('WifeNotebookModal Dock Confrontation Button', () => {
-    it('AC 1: Renders full-bleed corkboard with floating stats overlay and split bottom dock (Xếp gọn + Đối chất on left, Close on right)', () => {
+    it('AC 1: Renders full-bleed corkboard with one bottom bar (tally, Xếp gọn, Đối chất, Close)', () => {
       const html = renderToStaticMarkup(
         <WifeNotebookModal
           caseTitle="Cơn ghen lúc nửa đêm"
@@ -536,7 +536,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('<header');
-      expect(html).toContain('corkboard-stats-overlay');
+      expect(html).toContain('Định vị bảng');
       expect(html).toContain('Đóng sổ tay của vợ');
       expect(html).not.toContain('notebook-wood-frame');
       expect(html).toContain('Xếp gọn');

@@ -2,16 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
 
-const EVIDENCE_CARD_WIDTH_PCT = 88;
 const SWIPE_DISTANCE_PX = 36;
 const SWIPE_VELOCITY_PX_PER_MS = 0.35;
 const SWIPE_MIN_FLICK_PX = 18;
 
-/** Computes horizontal track offset percentage so neighboring peeking cards stay framed without DOM reads. */
+/** Track offset for a deck that shows one full-width card at a time. */
 export function getDeckTrackOffsetPct(index: number, count: number): number {
-  if (count <= 1 || index <= 0) return 0;
-  if (index >= count - 1) return -(count * EVIDENCE_CARD_WIDTH_PCT - 100);
-  return -(index * EVIDENCE_CARD_WIDTH_PCT - (100 - EVIDENCE_CARD_WIDTH_PCT) / 2);
+  return index <= 0 ? 0 : -Math.min(index, count - 1) * 100;
 }
 
 /** Evaluates a horizontal drag distance and duration into a deck slide delta (-1, 0, or 1). */
@@ -152,7 +149,7 @@ export function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwip
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h4 className="font-typewriter text-ios-caption-2 uppercase tracking-[0.12em] text-game-ink">
+        <h4 className="font-sans text-ios-subheadline font-semibold text-game-ink">
           Bằng chứng liên kết
         </h4>
         {totalItems > 1 && (
@@ -213,26 +210,13 @@ export function EvidenceSwipeDeck<T>({ items, getKey, renderCard }: EvidenceSwip
           {items.map(item => (
             <div
               key={getKey(item)}
-              className={totalItems > 1 ? 'w-[88%] shrink-0 px-1.5 flex' : 'w-full shrink-0 flex'}
+              className="flex w-full shrink-0"
             >
               {renderCard(item)}
             </div>
           ))}
         </div>
       </div>
-
-      {totalItems > 1 && (
-        <div aria-hidden="true" className="flex items-center justify-center gap-2 pt-1">
-          {items.map((item, idx) => (
-            <span
-              key={getKey(item)}
-              className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
-                idx === safeIndex ? 'w-4 bg-game-crimson' : 'w-1.5 bg-game-ink/25'
-              }`}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

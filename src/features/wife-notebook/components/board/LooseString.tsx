@@ -1,15 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { CANVAS_HEIGHT, CANVAS_WIDTH, CARD_WIDTH, PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
+import { CANVAS_HEIGHT, CANVAS_WIDTH, PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
 import type { PlacedNode } from '../../types';
 import { YARN_NEUTRAL } from './yarn';
 
-/** Loose end that dangles beside the card, clear of its text. */
-export function danglingPath(x: number, y: number): string {
-  const edge = x + CARD_WIDTH / 2;
-  return `M ${x} ${y} Q ${edge - 24} ${y - 14} ${edge + 8} ${y + 4} Q ${edge + 20} ${y + 34} ${edge + 7} ${y + 58}`;
-}
-
-/** Yarn from the pairing pin: dangles on touch, follows a mouse pointer with rAF and direct DOM writes. */
+/** Yarn from the pairing pin: a knot on the pin, plus a string that follows a mouse pointer with rAF and direct DOM writes. */
 export function LooseString({ source }: { source: PlacedNode }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -41,8 +35,8 @@ export function LooseString({ source }: { source: PlacedNode }) {
 
   return (
     <svg ref={svgRef} data-loose-string aria-hidden="true" className="absolute inset-0 h-full w-full pointer-events-none z-[32]" style={{ overflow: 'visible' }}>
-      <path ref={pathRef} d={danglingPath(x, y)} stroke={YARN_NEUTRAL} strokeWidth={3.75} fill="none" strokeLinecap="round" />
-      <circle cx={x} cy={y} r={4} fill={YARN_NEUTRAL} />
+      <path ref={pathRef} stroke={YARN_NEUTRAL} strokeWidth={2.25} fill="none" strokeLinecap="round" />
+      <circle cx={x} cy={y} r={5} fill={YARN_NEUTRAL} />
     </svg>
   );
 }

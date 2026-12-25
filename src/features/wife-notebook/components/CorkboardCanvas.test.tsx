@@ -117,7 +117,6 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
       onSelectEdge: vi.fn(),
       onSeverEdge: vi.fn(),
       onNavigateToSource: vi.fn(),
-      onCancelPairing: vi.fn(),
       ...overrides,
     });
     const card = findCardElement(tree, 'node_01');

@@ -8,7 +8,7 @@ import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-deskt
 import type { CorkboardViewport, PlacedNode, PairingState } from '../types';
 import type { CaseGraphEdge } from '../../../shared/contracts/knowledge-graph';
 import type { ResolvedRideRouteCardData } from '../../../shared/map/tripRouteResolver';
-import { EmptyBoardNote, PairingNote, StringTag } from './board/BoardOverlays';
+import { EmptyBoardNote } from './board/BoardOverlays';
 import { EvidenceCard } from './board/EvidenceCard';
 import { KeyMatch } from './board/KeyMatch';
 import { LooseString } from './board/LooseString';
@@ -74,7 +74,6 @@ interface CorkboardCanvasProps {
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
   onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
-  onCancelPairing: () => void;
 }
 
 export { calculateYarnStringCurve } from '../graphEngine';
@@ -201,7 +200,7 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
   isOpen: _isOpen = true,
   ...contentsProps
 }) => {
-  const { placedNodes, activePairing, selectedEdgeId, onSelectCard, onSelectEdge, onSeverEdge, onCancelPairing } = contentsProps;
+  const { placedNodes, onSelectCard, onSelectEdge } = contentsProps;
   const zoomRef = useRef(viewport.zoom);
   useLayoutEffect(() => {
     zoomRef.current = externalViewportRef?.current.zoom ?? viewport.zoom;
@@ -286,8 +285,6 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
 
       {placedNodes.length === 0 && <EmptyBoardNote />}
 
-      {activePairing.sourceNodeId && <PairingNote onCancel={onCancelPairing} />}
-
       {/* Zoomable & Pannable Virtual Plane (GPU transform during gestures, crisp CSS zoom when settled) */}
       <div ref={planeRef} className="absolute z-[12]" style={planeStyle}>
         <div className="relative" style={planeSizeStyle}>
@@ -304,9 +301,6 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       {/* Subtle screen-fixed edge vignette */}
       <div aria-hidden="true" className="notebook-board-shade pointer-events-none absolute inset-0 z-[15]" />
 
-      {selectedEdgeId && (
-        <StringTag onCut={() => onSeverEdge(selectedEdgeId)} onClear={() => onSelectEdge(null)} />
-      )}
     </div>
   );
 };

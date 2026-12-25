@@ -128,7 +128,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
 
             <div className="min-w-0 flex-1">
               <div className="corkboard-sticky-note inline-block max-w-full px-2.5 py-1 -rotate-[0.75deg]">
-                <h3 className="font-handwriting text-ios-subheadline font-medium text-game-ink break-words">
+                <h3 className="font-sans text-ios-subheadline font-medium text-game-ink break-words">
                   {displayTitle}
                 </h3>
               </div>
@@ -173,7 +173,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
                 />
               </div>
               {photoMeta && (
-                <div className="space-y-1 font-handwriting text-ios-footnote text-game-ink-secondary">
+                <div className="space-y-1 font-sans text-ios-footnote text-game-ink-secondary">
                   {photoMeta.dateTimeText && (
                     <div className="flex items-start gap-1.5">
                       <IoTimeOutline className="mt-0.5 h-3.5 w-3.5 shrink-0 text-game-ink-secondary" aria-hidden="true" />
@@ -189,7 +189,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
                 </div>
               )}
               {rawSubtitle && !photoMeta?.locationText && rawSubtitle !== photoMeta?.dateTimeText && (
-                <p className="font-handwriting text-ios-footnote text-game-ink whitespace-pre-line break-words">
+                <p className="font-sans text-ios-footnote text-game-ink whitespace-pre-line break-words">
                   {rawSubtitle}
                 </p>
               )}
@@ -201,10 +201,10 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
               entries={timelineEntries}
               relaxed
               hideEntryMedia={showTopMedia}
-              className="font-handwriting"
+              className="font-sans"
             />
           ) : !showTopMedia ? (
-            <p className="font-handwriting text-ios-subheadline text-game-ink-secondary">
+            <p className="font-sans text-ios-subheadline text-game-ink-secondary">
               Không có nội dung chi tiết bổ sung.
             </p>
           ) : null}

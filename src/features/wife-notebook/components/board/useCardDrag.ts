@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
-import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnRoute, clampCardPosition } from '../../graphEngine';
+import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve, clampCardPosition } from '../../graphEngine';
 import type { CorkboardViewport, PlacedNode } from '../../types';
 
 interface CardDragOptions {
@@ -71,7 +71,7 @@ export function useCardDrag({
       const y1 = (conn.isSource ? drag.pendingY : conn.otherY) + PIN_OFFSET_Y;
       const x2 = (conn.isSource ? conn.otherX : drag.pendingX) + PIN_OFFSET_X;
       const y2 = (conn.isSource ? conn.otherY : drag.pendingY) + PIN_OFFSET_Y;
-      const { pathD } = calculateYarnRoute(x1, y1, x2, y2, conn.isKeyString);
+      const { pathD } = calculateYarnStringCurve(x1, y1, x2, y2, conn.isKeyString);
       for (const pathEl of conn.paths) pathEl.setAttribute('d', pathD);
     }
   };

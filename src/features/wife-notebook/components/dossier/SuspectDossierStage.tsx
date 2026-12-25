@@ -6,18 +6,8 @@ import {
   IoGlassesOutline,
 } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
-import {
-  CoffeeRing,
-  INK_TEXT,
-  INK_TEXT_SOFT,
-  INK_TEXT_STRONG,
-  LabelStrip,
-  PaperSurface,
-  Paperclip,
-  RubberStamp,
-  Staple,
-  husbandFolderClipStyle,
-} from '../../../../shared/ui/DossierFolderParts';
+import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
+import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import {
   clampPageIndex,
   coverFlowCardOpacity,
@@ -101,7 +91,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
           data-case-folder-tab="true"
           className="relative flex h-8 w-[44%] min-w-[7.25rem] shrink-0 items-center justify-center px-3 text-ios-caption-1 uppercase tracking-wider text-game-ink"
         >
-          <span className={`relative ${INK_TEXT}`}>{caseCode}</span>
+          <span className={`relative ${PAPER_TEXT}`}>{caseCode}</span>
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col gap-3 p-4 sm:p-5">
@@ -109,7 +99,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
           <CoffeeRing className="absolute -bottom-3 -right-3 h-24 w-24 rotate-12" />
 
           <LabelStrip className="-rotate-1">
-            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${INK_TEXT_STRONG}`}>
+            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${PAPER_TEXT_STRONG}`}>
               {suspect.displayName}
             </h4>
           </LabelStrip>
@@ -134,24 +124,24 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
             {suspect.isUnmasked ? (
               <>
                 {showUnmaskedAlias && (
-                  <p className="inline-flex items-center gap-1.5 font-typewriter text-ios-caption-1 leading-snug text-game-crimson-deep">
+                  <p className="inline-flex items-center gap-1.5 font-sans text-ios-caption-1 leading-snug text-game-crimson-deep">
                     <IoGlassesOutline className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">Vỏ bọc: &quot;{suspect.alias}&quot;</span>
                   </p>
                 )}
                 {suspect.unmaskedEvidenceHint && (
-                  <p className={`inline-flex items-center gap-1.5 text-ios-caption-2 leading-snug ${INK_TEXT_SOFT}`}>
+                  <p className={`inline-flex items-center gap-1.5 text-ios-caption-2 leading-snug ${PAPER_TEXT_SOFT}`}>
                     <IoCallOutline className="h-3 w-3 shrink-0" aria-hidden="true" />
                     <span className="truncate">{suspect.unmaskedEvidenceHint}</span>
                   </p>
                 )}
               </>
             ) : suspect.roleOrSubtitle ? (
-              <p className={`line-clamp-1 text-ios-caption-1 leading-snug ${INK_TEXT_SOFT}`}>
+              <p className={`line-clamp-1 text-ios-caption-1 leading-snug ${PAPER_TEXT_SOFT}`}>
                 {suspect.roleOrSubtitle}
               </p>
             ) : (
-              <p className={`text-ios-caption-2 leading-snug ${INK_TEXT_SOFT}`}>
+              <p className={`text-ios-caption-2 leading-snug ${PAPER_TEXT_SOFT}`}>
                 Chạm hồ sơ để chọn đối chất
               </p>
             )}
