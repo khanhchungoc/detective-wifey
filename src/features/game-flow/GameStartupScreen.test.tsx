@@ -34,7 +34,7 @@ describe('GameStartupScreen (US-035)', () => {
     expect(html).toContain('w-full h-[100dvh]');
     expect(html).toContain('md:object-[68%_center]');
     expect(html).toContain('alt="Bắt được Tiểu tam"');
-    expect(html).toContain('Chồng vừa ngủ say, cuộc điều tra bắt đầu');
+    expect(html).toContain('Điện thoại chồng vừa sáng, cuộc điều tra bắt đầu');
     expect(html).toContain('bg-game-crimson');
     expect(html).toContain('aria-label="Tắt âm thanh"');
     expect(html).toContain('aria-pressed="false"');

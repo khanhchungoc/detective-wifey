@@ -253,7 +253,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
 export const appDefinition: AppDefinition = {
   appId: 'photos',
   dataKeys: ['photos'],
-  displayName: 'Photos',
+  displayName: 'Ảnh',
   icon: IoImages,
   iconAsset: photosIcon,
   themeGradient: 'from-amber-400 via-rose-500 to-indigo-600',

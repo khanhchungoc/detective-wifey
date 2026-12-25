@@ -54,7 +54,7 @@ describe('case-supplied photo library', () => {
 
   it('exports a valid appDefinition with parody homescreen iconAsset', () => {
     expect(appDefinition.appId).toBe('photos');
-    expect(appDefinition.displayName).toBe('Photos');
+    expect(appDefinition.displayName).toBe('Ảnh');
     expect(appDefinition.iconAsset).toBeDefined();
     expect(typeof appDefinition.iconAsset).toBe('string');
     expect(appDefinition.dataKeys).toContain('photos');

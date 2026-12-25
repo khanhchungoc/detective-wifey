@@ -191,7 +191,9 @@ test.describe('Level 1 main game loop', () => {
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toBeVisible();
     // Epilogue hook into Level 2 appears once after the ending.
     await expect(page.getByText(/Anh chan so em that a/)).toBeVisible();
-    await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toBeVisible();
+    await expect(interrogation.getByRole('button', { name: /Qua màn/ })).toBeVisible();
+    // The share button stays hidden until the share feature exists.
+    await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByTestId('confrontation-return-investigate')).toHaveCount(0);
 
     // Winning unlocks Level 2 in saved progress.

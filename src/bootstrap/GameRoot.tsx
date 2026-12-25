@@ -32,10 +32,13 @@ import { AnchoredOverlay } from '../shared/ui/AnchoredOverlay';
 import { getAppBadgeCount } from '../shared/data/appBadge';
 import {
   TUTORIAL_STEP_DELAY_MS,
+  TutorialHintButton,
   TutorialPopupGuide,
   createInitialTutorialState,
   dismissCurrentPopup,
+  deriveLevel0Pins,
   readLevel0Status,
+  replayTutorialHint,
   resolveNextTutorialStep,
   skipTutorialGuide,
   triggerTutorialStep,
@@ -156,7 +159,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
   const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
   const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
-  const [confrontStarted, setConfrontStarted] = useState(false);
+  const [confrontationActive, setConfrontationActive] = useState(false);
   const [levelCompleted, setLevelCompleted] = useState(false);
 
   useEffect(() => {
@@ -164,7 +167,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       setTutorialState(createInitialTutorialState());
       setAppViews({});
       setVerifiedLevel0Edges([]);
-      setConfrontStarted(false);
+      setConfrontationActive(false);
       setLevelCompleted(false);
     }
   }, [isLevel0, state.appSessionId]);
@@ -186,30 +189,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     ));
   }, []);
 
-  const hasMessagesPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.sourceApp === 'messages'
-        && item.evidence?.clueRefId !== 'CLUE-ZOLA-07'
-        && item.evidence?.recordId !== 'msg_l0_002_05',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasPhonePin = useMemo(
-    () => state.taggedSuspects.some(item => item.sourceApp === 'phone'),
-    [state.taggedSuspects],
-  );
-  const hasAlibiMessagePin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'msg_l0_002_05' || item.evidence?.clueRefId === 'CLUE-ZOLA-07',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasCafePhotoPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'photo_l0_001' || item.evidence?.clueRefId === 'CLUE-PHOT-05',
-    ),
-    [state.taggedSuspects],
-  );
+  const level0Pins = useMemo(() => deriveLevel0Pins(state.taggedSuspects), [state.taggedSuspects]);
 
   const nextTutorialStep = useMemo(() => {
     if (!isLevel0 || flowStage !== 'phone-home') return null;
@@ -219,32 +199,23 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       activeAppId,
       notebookOpen,
       messagesThreadId: appViews.messages?.detailId ?? null,
-      phoneTab: appViews.phone?.tab ?? 'calls',
       phoneContactId: appViews.phone?.detailId ?? null,
-      photosDetailId: appViews.photos?.detailId ?? null,
-      photosInfoOpen: appViews.photos?.tab === 'info',
-      hasMessagesPin,
-      hasPhonePin,
-      hasAlibiMessagePin,
-      hasCafePhotoPin,
+      ...level0Pins,
       aliasVerified: verifiedLevel0Edges.includes('edge_l0_alias_identity'),
       alibiVerified: verifiedLevel0Edges.includes('edge_l0_alibi_photo'),
-      confrontStarted,
+      confrontationActive,
       levelCompleted,
       goalDismissed,
-    });
+    }, tutorialState.seenSteps);
   }, [
     isLevel0,
     flowStage,
     activeAppId,
     notebookOpen,
     appViews,
-    hasMessagesPin,
-    hasPhonePin,
-    hasAlibiMessagePin,
-    hasCafePhotoPin,
+    level0Pins,
     verifiedLevel0Edges,
-    confrontStarted,
+    confrontationActive,
     levelCompleted,
     tutorialState.seenSteps,
     tutorialState.activeStep,
@@ -261,10 +232,13 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         return undefined;
       }
     }
-    const timer = window.setTimeout(() => {
+    // Wait while the pin dialog is open, so a hint never covers its "Ghim" button.
+    const timer = window.setInterval(() => {
+      if (document.querySelector('.ios-evidence-modal')) return;
+      window.clearInterval(timer);
       setTutorialState(prev => triggerTutorialStep(prev, nextTutorialStep));
     }, TUTORIAL_STEP_DELAY_MS);
-    return () => window.clearTimeout(timer);
+    return () => window.clearInterval(timer);
   }, [
     nextTutorialStep,
     tutorialState.guideSkipped,
@@ -450,7 +424,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     launch(appId);
                   }}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
-                  onConfront={isLevel0 ? () => setConfrontStarted(true) : undefined}
+                  onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
                   onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
                   onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
                   onConfrontationVictory={(stars, wifeTitle) => {
@@ -470,6 +444,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 />
                 </Suspense>
                 </AnchoredOverlay>
+                <TutorialHintButton
+                  visible={isLevel0 && flowStage === 'phone-home' && tutorialState.dismissedCurrentPopup
+                    && nextTutorialStep !== null && !confrontationActive && !levelCompleted}
+                  notebookOpen={notebookOpen}
+                  onPress={() => {
+                    if (nextTutorialStep) setTutorialState(prev => replayTutorialHint(prev, nextTutorialStep));
+                  }}
+                />
                 <TutorialPopupGuide
                   step={tutorialState.activeStep}
                   visible={isLevel0 && flowStage === 'phone-home' && !tutorialState.dismissedCurrentPopup}
@@ -489,7 +471,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     setTutorialState(createInitialTutorialState());
                     setAppViews({});
                     setVerifiedLevel0Edges([]);
-                    setConfrontStarted(false);
+                    setConfrontationActive(false);
                     setLevelCompleted(false);
                   }}
                 />

@@ -20,7 +20,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 |---|---|---|---|---|
 | `msg_l0_001_01` | 12/09 19:50 | Thịnh (outgoing) | Tối nay xong sớm ko? Qua chỗ cũ lấy đồ nha. | Trung tính, dễ tưởng lấy phụ tùng xe |
 | `msg_l0_001_02` | 12/09 19:52 | Tùng Gara | 8h em xong ca rồi anh. Mưa nhẹ nên cũng vắng. | Khớp cả vỏ bọc thợ phụ trẻ tuổi |
-| `msg_l0_001_03` | 12/09 20:15 | Tùng Gara | Em tới rồi nhé, ngồi trên tầng 2 cho thoáng. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
+| `msg_l0_001_03` | 12/09 20:15 | Tùng Gara | Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
 | `msg_l0_001_04` | 12/09 22:10 | Tùng Gara | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
 
 ### 1.2. `thread_l0_002` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
@@ -116,5 +116,5 @@ Album duy nhất: `album_l0_001` (**"Ảnh gần đây"**, không có album ẩn
 | `photo_l0_002` | Góc bàn làm việc | `12/09` / `12/09/2026 11:10` | `Văn phòng Technosoft - 28 Duy Tân` | `12/09 11:10 - Màn hình code và cốc cà phê sữa đá buổi sáng thứ Bảy.` | Sinh hoạt (bẫy kiểm tra giờ chụp: chụp buổi sáng, không phải 20:10) |
 | `photo_l0_003` | Mâm cơm trưa ở nhà | `12/09` / `12/09/2026 12:15` | `Chung cư An Bình - Trung Kính` | `12/09 12:15 - Bữa trưa canh bí đỏ và thịt rang vợ nấu.` | Sinh hoạt |
 | `photo_l0_004` | Đôi giày đá bóng mới | `11/09` / `11/09/2026 18:40` | `Chung cư An Bình - Trung Kính` | `11/09 18:40 - Đôi giày sân cỏ nhân tạo mới mở hộp.` | Sinh hoạt |
-| `photo_l0_005` | Vườn rau ở quê | `10/09` / `10/09/2026 19:16` | `Quê nhà` | `10/09 19:16 - Ảnh luống rau cải mẹ vừa gửi qua tin nhắn.` | Sinh hoạt |
+| `photo_l0_005` | Cả nhà ở quê | `10/09` / `10/09/2026 19:16` | `Quê nhà` | `10/09 19:16 - Ảnh cả nhà chụp ngoài sân, mẹ vừa gửi qua tin nhắn.` | Sinh hoạt |
 | `photo_l0_006` | Chậu húng quế ban công | `10/09` / `10/09/2026 07:30` | `Chung cư An Bình - Trung Kính` | `10/09 07:30 - Chậu cây ngoài ban công vừa tưới nước.` | Sinh hoạt |
