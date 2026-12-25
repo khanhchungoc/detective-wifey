@@ -59,7 +59,7 @@ export const RideAccountView: React.FC<RideAccountViewProps> = ({
   onUnavailableFeature,
 }) => (
   <div className="flex flex-col min-h-full bg-[#F3F4F6]">
-    <header className="sticky top-0 z-20 bg-[#F3F4F6]/95 backdrop-blur-md px-4 pt-2 pb-3">
+    <header className="sticky top-0 z-20 bg-[#F3F4F6] px-4 pt-2 pb-3">
       <h1 className="text-ios-title-1 font-bold tracking-tight text-[#111827]">
         Tài khoản
       </h1>

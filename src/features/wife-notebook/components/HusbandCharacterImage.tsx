@@ -51,14 +51,15 @@ function resolveComicMood(mood: HusbandMood): ConfrontationMood {
  * Noir Comic Portrait of the husband in a dark interrogation room with overhead spotlight.
  * Animates exclusively compositor-safe `transform` and `opacity`, honoring `useReducedMotion()`.
  */
-export const HusbandCharacterImage: React.FC<HusbandCharacterImageProps> = ({
+/** Memoized because the dialogue around it re-renders for every typed character. */
+export const HusbandCharacterImage = React.memo<HusbandCharacterImageProps>(function HusbandCharacterImage({
   mood,
   husbandName,
   size = 180,
   hitTrigger = 0,
   variant = 'framed',
   className = '',
-}) => {
+}) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const comicMood = resolveComicMood(mood);
   const portraitSrc = HUSBAND_COMIC_ASSETS[comicMood];
@@ -219,4 +220,4 @@ export const HusbandCharacterImage: React.FC<HusbandCharacterImageProps> = ({
       )}
     </div>
   );
-};
+});

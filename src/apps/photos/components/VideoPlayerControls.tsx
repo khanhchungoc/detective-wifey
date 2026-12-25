@@ -42,7 +42,7 @@ export const VideoPlayerControls: React.FC<VideoPlayerControlsProps> = ({
         </div>
       )}
 
-      <div className="w-full bg-black/90 backdrop-blur-md border-t border-white/10 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] flex items-center gap-2.5">
+      <div className="w-full bg-black/90 border-t border-white/10 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] flex items-center gap-2.5">
         <button
           type="button"
           data-video-play-toggle

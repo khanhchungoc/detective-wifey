@@ -163,10 +163,10 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
       res => res.url().includes('/audio/confrontation/level_02/manifest.json') && res.status() === 200,
     );
     const wifeWavPromise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_02/l2_choice_001_wife.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_001_wife.mp3') && res.status() === 200,
     );
     const husbandWavPromise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_02/l2_choice_001_husband.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_001_husband.mp3') && res.status() === 200,
     );
 
     const errors = await seedLevel2UnlockedAndStart(page);
@@ -277,10 +277,10 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     });
 
     const wav010Promise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_02/l2_choice_010_husband_false.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_010_husband_false.mp3') && res.status() === 200,
     );
     const wav011Promise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_02/l2_choice_011_husband_false.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_02/l2_choice_011_husband_false.mp3') && res.status() === 200,
     );
 
     await page.goto('/');
@@ -297,7 +297,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
       await interrogation.getByTestId('confrontation-husband-line').click();
     };
 
-    // 1) Reach Beat 4 and verify real l2_choice_011_husband_false.wav plays & finishes.
+    // 1) Reach Beat 4 and verify real l2_choice_011_husband_false.mp3 plays & finishes.
     await page.locator('[data-notebook-tab]').click();
     await expect(page.locator('[data-node-id]').first()).toBeVisible();
     let interrogation = await enterConfrontation(page);
@@ -313,7 +313,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await interrogation.getByTestId('confrontation-return-investigate').click();
     await expect(interrogation).toBeHidden();
 
-    // 2) Re-enter confrontation to Beat 3 and verify real l2_choice_010_husband_false.wav plays & finishes.
+    // 2) Re-enter confrontation to Beat 3 and verify real l2_choice_010_husband_false.mp3 plays & finishes.
     interrogation = await enterConfrontation(page);
     await advanceChoice(interrogation, 'l2_choice_001');
     await advanceChoice(interrogation, 'l2_choice_003');
@@ -339,10 +339,10 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
       res => res.url().includes('/audio/confrontation/level_01/manifest.json') && res.status() === 200,
     );
     const wifeWavPromise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_01/choice_001_wife.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_01/choice_001_wife.mp3') && res.status() === 200,
     );
     const husbandWavPromise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_01/choice_001_husband.wav') && res.status() === 200,
+      res => res.url().includes('/audio/confrontation/level_01/choice_001_husband.mp3') && res.status() === 200,
     );
 
     await openLevelToLockscreen(page, 'case_01');
@@ -369,7 +369,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await expect(wifeLine).toHaveAttribute('data-typing', 'true');
     await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
 
-    // Past 1600ms, choice_001_wife.wav (8.79s) is still playing so Husband must NOT trigger yet.
+    // Past 1600ms, choice_001_wife.mp3 (8.79s) is still playing so Husband must NOT trigger yet.
     await page.waitForTimeout(1650);
     await expect(wifeLine).toHaveAttribute('data-typing', 'true');
     await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);

@@ -32,7 +32,7 @@ level: 2
 | `suspect_05` | Linh | 31 tuổi, Nữ | Kế toán, bạn cùng tuổi nhóm 95 | `bà` - `tôi` | `Linh Yoyo` | Bẫy chuyển khoản (Vô tội) |
 | `suspect_06` | Lương Ngọc Vượng | 34 tuổi, Nam | IT, "Coin thủ" | Thịnh `em`, gọi `anh` | `Vượng Coin` | Bẫy dòng tiền `18tr` & Động cơ túng tiền (Vô tội) |
 
-> **Phân tách Chân dung Avatar (`ContactAvatar`)**: `suspect_01` Trần Kiều Oanh (`avatarIndex: 29`, `src/shared/assets/tran-kieu-oanh-avatar.jpg`) chụp trong quán cà phê sang trọng nội thất gỗ ấm & cà phê; `suspect_03` Nguyễn Thị Thu Hương (`avatarIndex: 15`, `src/shared/assets/nguyen-thi-thu-huong-avatar.jpg`) chụp selfie kiểu Gen Z ngoài sân văn phòng kính hiện đại nhiều cây xanh và nắng chiều để tránh trùng bối cảnh giữa hai màn.
+> **Phân tách Chân dung Avatar (`ContactAvatar`)**: `suspect_01` Trần Kiều Oanh (`avatarIndex: 29`, `src/shared/assets/tran-kieu-oanh-avatar.webp`) chụp trong quán cà phê sang trọng nội thất gỗ ấm & cà phê; `suspect_03` Nguyễn Thị Thu Hương (`avatarIndex: 15`, `src/shared/assets/nguyen-thi-thu-huong-avatar.webp`) chụp selfie kiểu Gen Z ngoài sân văn phòng kính hiện đại nhiều cây xanh và nắng chiều để tránh trùng bối cảnh giữa hai màn.
 
 ---
 

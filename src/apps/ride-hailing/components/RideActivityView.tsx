@@ -60,7 +60,7 @@ export const RideActivityView: React.FC<RideActivityViewProps> = ({
   return (
     <div className="flex flex-col min-h-full bg-[#F3F4F6]">
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-20 bg-[#F3F4F6]/95 backdrop-blur-md px-4 pt-2 pb-2 space-y-3">
+      <header className="sticky top-0 z-20 bg-[#F3F4F6] px-4 pt-2 pb-2 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-ios-title-1 font-bold tracking-tight text-[#111827]">
             Hoạt động

@@ -11,7 +11,7 @@ import type {
 import photosAnniversary from './assets/photos-anniversary.webp';
 import photosDinnerClaypot from './assets/photos-dinner-claypot.webp';
 import photosLevel0Cafe from './assets/photos-level0-cafe.webp';
-import photosLevel2Watch from './assets/photos-level2-luxury-watch.jpg';
+import photosLevel2Watch from './assets/photos-level2-luxury-watch.webp';
 import photosEveryday01 from './assets/photos-everyday-01.webp';
 import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';

@@ -1,5 +1,9 @@
 # Project Knowledge Base Update Log
 
+## 2026-12-26
+
+* **ADD - Performance standard**: Added [performance-standard.md](solution-context/architecture/performance-standard.md) with goals, commands and rules. `scripts/perf/budget.test.mjs` enforces the size limits in CI. Voice originals moved to `audio-masters/`.
+
 ## 2026-12-15
 
 * **UPDATE - Evidence Context Modal & Timeline Rail UI**: Updated [Evidence Board Design](solution-context/apps/phone-os/evidence-board/app-design.md) and [Evidence Board Features](solution-context/apps/phone-os/evidence-board/features.md) to document `EvidenceContextModal` and `ClueTimelineRail` (`relaxed` mode): removed the bottom footer action buttons (`Đi tới nguồn` / `Đóng`), removed the yellow highlight background on content details, and tightened mobile padding for higher information density.

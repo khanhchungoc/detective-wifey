@@ -1,4 +1,6 @@
-import { Suspense, useState, type ReactNode } from 'react';
+import { memo, Suspense, useState, type ReactNode } from 'react';
+import type { VirtualAppProps } from '../shared/contracts/app-contracts';
+import { getAppComponent } from './appRegistry';
 import { AppVisibilityContext } from '../shared/ui/AppVisibilityContext';
 
 /** Keep both React state and native scroll offsets until the session is reset. */
@@ -16,3 +18,18 @@ export function RetainedAppView({ active, children }: { active: boolean; childre
     </AppVisibilityContext>
   </div>;
 }
+
+/** Picks the component once per mount, so a finished download never remounts an open app. */
+function AppHost({ appId, ...appProps }: VirtualAppProps & { appId: string }) {
+  const [AppComponent] = useState(() => getAppComponent(appId));
+  return <AppComponent {...appProps} />;
+}
+
+/** A visited app stays mounted, so it must re-render only when its own props change. Pass stable callbacks. */
+export const RetainedApp = memo(function RetainedApp({ active, instanceKey, ...hostProps }: VirtualAppProps & {
+  appId: string;
+  active: boolean;
+  instanceKey?: number;
+}) {
+  return <RetainedAppView active={active}><AppHost key={instanceKey} {...hostProps} /></RetainedAppView>;
+});

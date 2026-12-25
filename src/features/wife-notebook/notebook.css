@@ -268,8 +268,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-board-mode='wall'] .notebook-lamp-beam,
-  [data-board-mode='wall'] .notebook-lamp-tube {
+  /* The closed notebook stays mounted off-screen, so the flicker must stop with it. */
+  [data-open='true'] [data-board-mode='wall'] .notebook-lamp-beam,
+  [data-open='true'] [data-board-mode='wall'] .notebook-lamp-tube {
     animation: notebook-lamp-flicker 7.5s linear infinite;
   }
 }
