@@ -1,11 +1,12 @@
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { calculateClueCardsCenter } from './graphEngine';
+import { calculateClueCardsCenter, CARD_WIDTH, getEstimatedCardHeight } from './graphEngine';
 import {
   FOCUS_ZOOM,
   isInsideBoard,
   isBoardChromeControl,
   computeWallViewport,
+  frameCardsForFocus,
   loadSavedCorkboard,
   type CorkboardMode,
   type SavedCorkboardState,
@@ -189,17 +190,35 @@ export function useCorkboardViewport({
     }
     const cardEl = (e.target as HTMLElement).closest<HTMLElement>('[data-node-id]');
     const node = cardEl ? placedNodes.find(n => n.nodeId === cardEl.dataset.nodeId) : undefined;
-    if (node && cardEl) {
-      enterFocusView({ x: node.x + cardEl.offsetWidth / 2, y: node.y + cardEl.offsetHeight / 2 });
-      return;
-    }
     const rect = e.currentTarget.getBoundingClientRect();
     const cam = viewportRef.current;
     const point = {
       x: cam.x + (e.clientX - rect.left - rect.width / 2) / cam.zoom,
       y: cam.y + (e.clientY - rect.top - rect.height / 2) / cam.zoom,
     };
-    if (isInsideBoard(point)) enterFocusView(point);
+    if (!node && !isInsideBoard(point)) return;
+
+    const elements = new Map(
+      Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-node-id]')).map(el => [el.dataset.nodeId, el]),
+    );
+    const framed = frameCardsForFocus(
+      placedNodes.map(n => ({
+        nodeId: n.nodeId,
+        x: n.x,
+        y: n.y,
+        width: elements.get(n.nodeId)?.offsetWidth || CARD_WIDTH,
+        height: elements.get(n.nodeId)?.offsetHeight || getEstimatedCardHeight(n),
+      })),
+      rect,
+      node?.nodeId,
+    );
+    if (framed) {
+      enterFocusView(framed, framed.zoom);
+    } else if (node && cardEl) {
+      enterFocusView({ x: node.x + cardEl.offsetWidth / 2, y: node.y + cardEl.offsetHeight / 2 });
+    } else {
+      enterFocusView(point);
+    }
   }, [enterFocusView, placedNodes, viewportRef]);
 
   const boardContainerProps = boardMode === 'wall'

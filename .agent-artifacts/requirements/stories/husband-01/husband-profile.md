@@ -23,7 +23,7 @@ husband: husband_01
 - **Ảnh Đại diện Chuẩn (`husbandAvatar`)**:
   - **Đường dẫn Asset**: `src/shell/assets/husband-01-technosoft-selfie-wallpaper.jpg`
   - **Mô tả Chân dung & Bối cảnh Ảnh**: Chân dung đời thường nam 31 tuổi, phong cách IT công sở, áo polo hoặc thun tối màu, đeo kính cận gọng mảnh, biểu cảm hiền lành, chụp tự nhiên tại văn phòng Technosoft.
-  - **Cơ chế Avatar Hệ thống**: Tích hợp qua component `ContactAvatar.tsx` sử dụng sprite sheet dùng chung `src/shared/assets/contact-avatar-persona-sheet.webp` (Index `0..15`), `src/shared/assets/contact-avatar-community-sheet.webp` (Index `16..27`) và bảng ảnh chân dung riêng `standaloneAvatarByIndex` cho nghi phạm/nhân vật chủ chốt (Index `15`: `src/shared/assets/nguyen-thi-thu-huong-avatar.jpg`, Index `29`: `src/shared/assets/tran-kieu-oanh-avatar.jpg`).
+  - **Cơ chế Avatar Hệ thống**: Tích hợp qua component `ContactAvatar.tsx` sử dụng sprite sheet dùng chung `src/shared/assets/contact-avatar-persona-sheet.webp` (Index `0..15`), `src/shared/assets/contact-avatar-community-sheet.webp` (Index `16..27`) và bảng ảnh chân dung riêng `standaloneAvatarByIndex` cho nghi phạm/nhân vật chủ chốt (Index `15`: `src/shared/assets/nguyen-thi-thu-huong-avatar.webp`, Index `29`: `src/shared/assets/tran-kieu-oanh-avatar.webp`).
 
 ---
 

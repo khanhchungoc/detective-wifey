@@ -46,11 +46,11 @@ function assertIntroManifestMatches(
     expect(item!.sourceText).toBe(beat.line);
     expect(item!.durationSec).toBeGreaterThan(0.5);
 
-    const wavPath = join(audioDir, item!.file);
-    expect(existsSync(wavPath)).toBe(true);
-    const buf = readFileSync(wavPath);
-    expect(buf.toString('ascii', 0, 4)).toBe('RIFF');
-    expect(buf.toString('ascii', 8, 12)).toBe('WAVE');
+    const clipPath = join(audioDir, item!.file);
+    expect(existsSync(clipPath)).toBe(true);
+    const buf = readFileSync(clipPath);
+    expect(item!.file).toMatch(/\.mp3$/);
+    expect(buf.readUInt16BE(0) & 0xffe0).toBe(0xffe0); // MP3 frame marker
     expect(buf.length).toBe(item!.bytes);
   }
   return manifest;

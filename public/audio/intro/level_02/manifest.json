@@ -17,7 +17,7 @@
   "items": [
     {
       "id": "intro_l2_1",
-      "file": "intro_l2_1.wav",
+      "file": "intro_l2_1.mp3",
       "phase": "intro",
       "beatId": "intro_l2_1",
       "speaker": "husband",
@@ -25,14 +25,14 @@
       "voiceId": "voice_hcbdongew3sc",
       "model": "gemini-3.8-flash-tts",
       "durationSec": 8.48,
-      "bytes": 414800,
+      "bytes": 68352,
       "sourceText": "\"Ơ, giờ này em vẫn chưa ngủ à? Đã bảo anh về muộn thì vào nghỉ trước đi mà. Tối nay anh ngồi OT một mình, clip anh cũng quay gửi em rồi đấy.\"",
       "spokenText": "Ơ, giờ này em vẫn chưa ngủ à? Đã bảo anh về muộn thì vào nghỉ trước đi mà. Tối nay anh ngồi ô tê một mình, clip anh cũng quay gửi em rồi đấy.",
       "preSfxUrl": "./audio/sfx/lock_open_01.ogg"
     },
     {
       "id": "intro_l2_2",
-      "file": "intro_l2_2.wav",
+      "file": "intro_l2_2.mp3",
       "phase": "intro",
       "beatId": "intro_l2_2",
       "speaker": "wife",
@@ -40,13 +40,13 @@
       "voiceId": "voice_cnqeyenrfoah",
       "model": "gemini-3.8-flash-tts",
       "durationSec": 5.76,
-      "bytes": 284240,
+      "bytes": 46464,
       "sourceText": "\"Em có nói gì đâu. Đồng hồ mới à? Đưa em xem thử, trông sang đấy.\"",
       "spokenText": "Em có nói gì đâu. Đồng hồ mới à? Đưa em xem thử, trông sang đấy."
     },
     {
       "id": "intro_l2_3",
-      "file": "intro_l2_3.wav",
+      "file": "intro_l2_3.mp3",
       "phase": "intro",
       "beatId": "intro_l2_3",
       "speaker": "husband",
@@ -54,13 +54,13 @@
       "voiceId": "voice_hcbdongew3sc",
       "model": "gemini-3.8-flash-tts",
       "durationSec": 3.82,
-      "bytes": 191120,
+      "bytes": 31104,
       "sourceText": "\"Ôi hàng fake ba trăm thôi, có gì đâu mà xem. Để bàn đấy anh vào rửa mặt cho tỉnh.\"",
       "spokenText": "Ôi hàng fake ba trăm thôi, có gì đâu mà xem. Để bàn đấy anh vào rửa mặt cho tỉnh."
     },
     {
       "id": "intro_l2_4",
-      "file": "intro_l2_4.wav",
+      "file": "intro_l2_4.mp3",
       "phase": "intro",
       "beatId": "intro_l2_4",
       "speaker": "wife",
@@ -68,13 +68,13 @@
       "voiceId": "voice_cnqeyenrfoah",
       "model": "gemini-3.8-flash-tts",
       "durationSec": 2.06,
-      "bytes": 106640,
+      "bytes": 16896,
       "sourceText": "\"Ừ, anh đi đi.\"",
       "spokenText": "Ừ, anh đi đi."
     },
     {
       "id": "intro_l2_5",
-      "file": "intro_l2_5.wav",
+      "file": "intro_l2_5.mp3",
       "phase": "intro",
       "beatId": "intro_l2_5",
       "speaker": "wife",
@@ -82,7 +82,7 @@
       "voiceId": "voice_cnqeyenrfoah",
       "model": "gemini-3.8-flash-tts",
       "durationSec": 11.76,
-      "bytes": 572240,
+      "bytes": 94464,
       "sourceText": "\"Đồ ba trăm nghìn mà đường kim mũi chỉ với mặt kính lại sắc sảo thế à? Người thì sặc mùi nước hoa lạ, màn hình lại nổ tin nhắn ẩn cộng thêm ba triệu rưỡi. Anh nghĩ em dễ tin đến thế sao?\"",
       "spokenText": "Đồ ba trăm nghìn mà đường kim mũi chỉ với mặt kính lại sắc sảo thế à? Người thì sặc mùi nước hoa lạ, màn hình lại nổ tin nhắn ẩn cộng thêm ba triệu rưỡi. Anh nghĩ em dễ tin đến thế sao?"
     }

@@ -133,7 +133,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(script).toBeDefined();
     expect(script?.opening).toHaveLength(1);
     expect(script?.opening[0].wifeLine).toBe(
-      'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?',
+      'Thịnh, tối nay anh thật sự đi đâu? Tùng Gara là ai?',
     );
     expect(script?.opening[0].wifeLine).not.toContain('{{');
 

@@ -24,7 +24,6 @@ interface UseConfrontationFlowParams {
   unmaskedSuspectIds: string[];
   currentStrikes?: number;
   maxStrikes?: number;
-  onConfront?: () => void;
   onClose: () => void;
   onApplyConfrontationStrike?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
@@ -42,7 +41,6 @@ export function useConfrontationFlow({
   unmaskedSuspectIds,
   currentStrikes,
   maxStrikes,
-  onConfront,
   onClose,
   onApplyConfrontationStrike,
   onConfrontationVictory,
@@ -74,7 +72,6 @@ export function useConfrontationFlow({
   const handleOpenConfrontation = useCallback(() => {
     const resolvedConfig = caseConfig;
     if (!resolvedConfig) return;
-    onConfront?.();
 
     // Reset selected suspect on open so user can pick from list on Step 1
     setSelectedConfrontationSuspectId(null);
@@ -90,7 +87,7 @@ export function useConfrontationFlow({
 
     setConfrontationPreflight(preflight);
     setIsConfirmingConfrontation(true);
-  }, [caseConfig, edges, knowledgeGraph, onConfront, placedNodes, taggedSuspects]);
+  }, [caseConfig, edges, knowledgeGraph, placedNodes, taggedSuspects]);
 
   const handleSelectConfrontationSuspect = useCallback((suspectId: string | null) => {
     setSelectedConfrontationSuspectId(suspectId);

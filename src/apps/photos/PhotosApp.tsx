@@ -225,7 +225,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
               exit={{ opacity: 0, y: -8, scale: 0.94, x: '-50%' }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-16 left-1/2 z-50 px-4 py-2 rounded-full bg-[#1C1C1E]/95 backdrop-blur-md border border-white/20 text-xs font-semibold text-white shadow-2xl"
+              className="absolute top-16 left-1/2 z-50 px-4 py-2 rounded-full bg-[#1C1C1E]/95 border border-white/20 text-xs font-semibold text-white shadow-2xl"
             >
               {toastMessage}
             </motion.div>
@@ -253,7 +253,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
 export const appDefinition: AppDefinition = {
   appId: 'photos',
   dataKeys: ['photos'],
-  displayName: 'Photos',
+  displayName: 'Ảnh',
   icon: IoImages,
   iconAsset: photosIcon,
   themeGradient: 'from-amber-400 via-rose-500 to-indigo-600',

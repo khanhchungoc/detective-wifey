@@ -8,8 +8,8 @@ import {
 import contactAvatarCommunitySheet from '../assets/contact-avatar-community-sheet.webp';
 import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
 import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
-import nguyenThiThuHuongAvatar from '../assets/nguyen-thi-thu-huong-avatar.jpg';
-import tranKieuOanhAvatar from '../assets/tran-kieu-oanh-avatar.jpg';
+import nguyenThiThuHuongAvatar from '../assets/nguyen-thi-thu-huong-avatar.webp';
+import tranKieuOanhAvatar from '../assets/tran-kieu-oanh-avatar.webp';
 import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
 
 const groupNames = new Set([

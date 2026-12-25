@@ -41,7 +41,7 @@ level: 0
 
 | Thứ tự / ID | Thời điểm | Chồng tương tác với ai | Họ làm gì cùng nhau / cho nhau | Địa điểm & Vật phẩm trao tay (Ai giữ trước -> sau) | Qua Ứng dụng nào (`appId`) | Mã Bản ghi / Manh mối sinh ra (`Record ID` / `Clue ID`) | Sự thật ngầm vs Vỏ bọc hiển thị |
 |---|---|---|---|---|---|---|---|
-| `ACT-01` | 10/09 19:15 | Mẹ Ở Quê | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh vườn rau ở quê | Nhà mẹ ở quê | `internet-messaging` + `photos` | `thread_l0_004`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
+| `ACT-01` | 10/09 19:15 | Mẹ Ở Quê | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh cả nhà chụp ở quê | Nhà mẹ ở quê | `internet-messaging` + `photos` | `thread_l0_004`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
 | `ACT-02` | 11/09 18:30 | Tuấn Chó | Rủ Chủ Nhật ra sân đá bóng và chụp ảnh đôi giày mới | Sân bóng Trung Kính | `internet-messaging` + `photos` | `thread_l0_005`, `photo_l0_004` (Sinh hoạt) | Sinh hoạt bạn bè |
 | `ACT-03` | 11/09 20:00 | BQL CT2 An Bình | Thông báo bảo trì nước sáng Chủ Nhật từ 8h đến 10h | Chung cư An Bình | `internet-messaging` | `thread_l0_007` (Sinh hoạt) | Dịch vụ tòa nhà |
 | `ACT-04` | 12/09 10:20 | Vợ | Nhắn cơm trưa ở nhà và chụp mâm cơm | Căn hộ 1206 CT2 | `internet-messaging` + `photos` | `thread_l0_002`, `photo_l0_003` (Sinh hoạt) | Mỏ neo gia đình |
@@ -50,7 +50,7 @@ level: 0
 | `EVT-01` | 12/09 19:50 | Lê Ngọc Vy ("Tùng Gara") | Thịnh hỏi tối nay xong sớm không để qua lấy đồ; Vy báo 8h hết ca | - | `internet-messaging` | `thread_l0_001` / `msg_l0_001_01` | Lời thoại trung tính như lấy đồ sửa xe; lưu tên `"Tùng Gara"` để giấu vợ |
 | `EVT-02` | 12/09 20:10 | Vợ | Thịnh nhắn vợ: *"Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️"* | - | `internet-messaging` | `thread_l0_002` / `msg_l0_002_05` (`CLUE-ZOLA-07`) | Lời khai ngoại phạm giả |
 | `EVT-03` | 12/09 20:12 | Lê Ngọc Vy ("Tùng Gara") | Thịnh gọi cho `"Tùng Gara"` (`0933112244`) 42 giây; thẻ danh bạ lưu sót ghi chú cũ *"Lê Ngọc Vy - 45 Nguyễn Khang"* | 45 Nguyễn Khang, Cầu Giấy | `phone` | `contact_l0_001`, `call_l0_001` (`CLUE-PHONE-02`, `CLUE-PHONE-01`) | SĐT khớp vỏ bọc, lộ tên thật và địa chỉ trong mục ghi chú danh bạ |
-| `EVT-04` | 12/09 20:15 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Em tới rồi nhé, ngồi trên tầng 2 cho thoáng."* | Tầng 2, quán 45 Nguyễn Khang | `internet-messaging` | `thread_l0_001` / `msg_l0_001_03` (`CLUE-ZOLA-01`) | Không nêu tên quán, chỉ gợi điểm lệch với lời khai "ngồi công ty" |
+| `EVT-04` | 12/09 20:15 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn."* | Tầng 2, quán 45 Nguyễn Khang | `internet-messaging` | `thread_l0_001` / `msg_l0_001_03` (`CLUE-ZOLA-01`) | Không nêu tên quán, chỉ gợi điểm lệch với lời khai "ngồi công ty" |
 | `EVT-05` | 12/09 20:25 | Lê Ngọc Vy | Thịnh chụp ảnh bàn 2 ly nước sát cửa sổ, góc ghế có áo khoác nam; EXIF ghi `12/09 20:25 - Góc Phố Coffee, 45 Nguyễn Khang` | Quán Góc Phố, 45 Nguyễn Khang (áo khoác Thịnh để quên) | `photos` | `photo_l0_001` (`CLUE-PHOT-05`) | Smoking Gun phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang` |
 | `EVT-06` | 12/09 22:10 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé."* | Áo khoác Thịnh -> Vy đang giữ | `internet-messaging` | `thread_l0_001` / `msg_l0_001_04`, `toast_001` (`CLUE-ZOLA-01`) | Mồi nhử khởi phát tự nhiên, không lộ giới tính hay mối quan hệ |
 | `ACT-07` | 12/09 22:15 | Thư (Vợ) | Thịnh ra bếp uống nước, để máy trên bàn; Thư thấy thông báo và bắt đầu điều tra | Căn hộ 1206 CT2 | - | `deviceMetadata` | Thời điểm kiểm tra máy |
@@ -62,7 +62,7 @@ level: 0
 ```mermaid
 flowchart TD
   subgraph PRE_D ["1. Sinh hoạt Trước D-Day (10/09 - 11/09)"]
-    T1["10/09 19:15 - ACT-01<br/>Mẹ gửi ảnh vườn rau và dặn ăn uống<br/>📱 internet-messaging + photos"]
+    T1["10/09 19:15 - ACT-01<br/>Mẹ gửi ảnh cả nhà và dặn ăn uống<br/>📱 internet-messaging + photos"]
     T2["11/09 18:30 - ACT-02, ACT-03<br/>Tuấn Chó rủ đá bóng; BQL báo bảo trì nước<br/>📱 internet-messaging + photos"]
   end
 
@@ -74,7 +74,7 @@ flowchart TD
   subgraph D_DAY_NIGHT ["3. Tối D-Day 12/09 (Hẹn hò & Ngoại phạm giả)"]
     T5["20:10 - EVT-02<br/>Thịnh nhắn Vợ: 'Anh đang ngồi công ty fix lỗi gấp'<br/>📱 internet-messaging (msg_l0_002_05)"]
     T6["20:12 - EVT-03<br/>Gọi 'Tùng Gara' (0933112244) 42s; danh bạ ghi chú 'Lê Ngọc Vy - 45 Nguyễn Khang'<br/>📱 phone (contact_l0_001, call_l0_001)"]
-    T7["20:15 - EVT-04<br/>'Tùng Gara' nhắn: 'Em tới rồi nhé, ngồi trên tầng 2 cho thoáng'<br/>📱 internet-messaging (msg_l0_001_03)"]
+    T7["20:15 - EVT-04<br/>'Tùng Gara' nhắn: 'Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn'<br/>📱 internet-messaging (msg_l0_001_03)"]
     T8["20:25 - EVT-05<br/>Ảnh bàn 2 ly nước tại Góc Phố Coffee, 45 Nguyễn Khang<br/>📱 photos (photo_l0_001)"]
     T9["22:10 - EVT-06 (toast_001)<br/>'Tùng Gara' nhắn nhắc áo khoác để quên<br/>📱 internet-messaging (msg_l0_001_04)"]
   end

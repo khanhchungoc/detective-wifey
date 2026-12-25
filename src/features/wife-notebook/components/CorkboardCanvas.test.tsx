@@ -203,4 +203,24 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
     card.props.onPointerUp?.(makePointerEvent(250, 320, cardDom));
     expect(onMoveNode).toHaveBeenCalledWith('node_01', 500, 340);
   });
+
+  it('selects a card tapped inside the left swipe-back strip without capturing the pointer', () => {
+    const { card, cardDom, onSelectNode, onMoveNode } = mountCard();
+    const down = makePointerEvent(20, 300, cardDom, { pointerType: 'touch' });
+    card.props.onPointerDown?.(down);
+    card.props.onPointerUp?.(makePointerEvent(24, 302, cardDom, { pointerType: 'touch' }));
+    expect(onSelectNode).toHaveBeenCalledWith('node_01');
+    expect(onMoveNode).not.toHaveBeenCalled();
+    expect(down.stopPropagation).not.toHaveBeenCalled();
+    expect(cardDom.setPointerCapture).not.toHaveBeenCalled();
+  });
+
+  it('leaves a swipe-back from the left strip to the overlay', () => {
+    const { card, cardDom, onSelectNode, onMoveNode } = mountCard();
+    card.props.onPointerDown?.(makePointerEvent(20, 300, cardDom, { pointerType: 'touch' }));
+    card.props.onPointerMove?.(makePointerEvent(120, 305, cardDom, { pointerType: 'touch' }));
+    card.props.onPointerUp?.(makePointerEvent(22, 300, cardDom, { pointerType: 'touch' }));
+    expect(onSelectNode).not.toHaveBeenCalled();
+    expect(onMoveNode).not.toHaveBeenCalled();
+  });
 });

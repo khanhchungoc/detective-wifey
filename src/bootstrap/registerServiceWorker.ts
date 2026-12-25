@@ -1,3 +1,6 @@
+/** Wait until the first screen has settled, so the offline download does not compete with it. */
+const REGISTER_DELAY_MS = 4000;
+
 /** Only production builds cache assets; development remains uncached. */
 export function registerServiceWorker() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -11,6 +14,7 @@ export function registerServiceWorker() {
       })
       .catch(error => console.warn('Offline registration failed:', error));
   };
-  if (document.readyState === 'complete') register();
-  else window.addEventListener('load', register, { once: true });
+  const schedule = () => { window.setTimeout(register, REGISTER_DELAY_MS); };
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
 }

@@ -79,7 +79,7 @@ function assertAllScriptClipsPresent(caseId: 'case_01' | 'case_02', audioDirRela
   for (const entry of expectedEntries) {
     const item = byId.get(entry.id);
     expect(item, `Missing manifest entry for ${entry.id}`).toBeDefined();
-    expect(existsSync(join(audioDir, item!.file)), `Missing WAV file ${item!.file}`).toBe(true);
+    expect(existsSync(join(audioDir, item!.file)), `Missing audio file ${item!.file}`).toBe(true);
     expect(item!.sourceText).toBe(entry.text);
   }
 }
@@ -357,7 +357,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
 
   it('aligns real Level 2 WAV files accurately across breath intros and comma pauses', () => {
     const introWav = decodePcm16MonoWav(
-      join(process.cwd(), 'public/audio/confrontation/level_02/l2_choice_001_wife.wav'),
+      join(process.cwd(), 'audio-masters/confrontation/level_02/l2_choice_001_wife.wav'),
     );
     const introEnv = buildSpeechEnvelopeFromSamples(introWav.samples, introWav.sampleRate);
     const introText = 'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?';
@@ -374,7 +374,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
 
     // Heavy breath intro on l2_choice_011_husband_true holds text at 0 chars during the opening breath.
     const breakdownWav = decodePcm16MonoWav(
-      join(process.cwd(), 'public/audio/confrontation/level_02/l2_choice_011_husband_true.wav'),
+      join(process.cwd(), 'audio-masters/confrontation/level_02/l2_choice_011_husband_true.wav'),
     );
     const breakdownEnv = buildSpeechEnvelopeFromSamples(breakdownWav.samples, breakdownWav.sampleRate);
     const breakdownText =
@@ -387,11 +387,11 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
 
     // Newly added l2_choice_010_husband_false & l2_choice_011_husband_false align cleanly from start to end.
     for (const [dir, fileName, line] of [
-      ['public/audio/confrontation/level_02', 'l2_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
-      ['public/audio/confrontation/level_02', 'l2_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
-      ['public/audio/confrontation/level_01', 'choice_001_wife.wav', 'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?'],
-      ['public/audio/confrontation/level_01', 'choice_009_husband_true.wav', 'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...'],
-      ['public/audio/confrontation/level_01', 'choice_012_wife.wav', 'Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số \'Khoa BE\' ngay trước mặt tôi.'],
+      ['audio-masters/confrontation/level_02', 'l2_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
+      ['audio-masters/confrontation/level_02', 'l2_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
+      ['audio-masters/confrontation/level_01', 'choice_001_wife.wav', 'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?'],
+      ['audio-masters/confrontation/level_01', 'choice_009_husband_true.wav', 'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...'],
+      ['audio-masters/confrontation/level_01', 'choice_012_wife.wav', 'Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số \'Khoa BE\' ngay trước mặt tôi.'],
     ] as const) {
       const wav = decodePcm16MonoWav(join(process.cwd(), dir, fileName));
       const env = buildSpeechEnvelopeFromSamples(wav.samples, wav.sampleRate);

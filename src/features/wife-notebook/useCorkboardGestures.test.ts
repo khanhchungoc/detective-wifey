@@ -122,6 +122,23 @@ describe('corkboard mobile gesture ownership', () => {
     expect(click.stopPropagation).toHaveBeenCalled();
   });
 
+  it('clears the drag flag on the next press so a tap after a touch pan is not swallowed', () => {
+    const { containerProps: handlers } = useCorkboardGestures();
+    handlers.onPointerDownCapture(pointer(1, 200, 300));
+    handlers.onPointerDown(pointer(1, 200, 300));
+    handlers.onPointerMove(pointer(1, 260, 320));
+    handlers.onPointerUp(pointer(1, 260, 320));
+    // A touch pan emits no click. The next press lands on a button.
+    const button = pointer(2, 300, 40);
+    button.target = { closest: (selector: string) => selector.includes('button') ? {} : null } as unknown as EventTarget;
+    handlers.onPointerDownCapture(button);
+    handlers.onPointerDown(button);
+    const click = { stopPropagation: vi.fn(), preventDefault: vi.fn() };
+    handlers.onClickCapture(click as unknown as Parameters<typeof handlers.onClickCapture>[0]);
+    expect(click.stopPropagation).not.toHaveBeenCalled();
+    expect(click.preventDefault).not.toHaveBeenCalled();
+  });
+
   it('anchors pinch at the finger midpoint and suppresses pan through the final finger lift', () => {
     updates.length = 0;
     const { containerProps: handlers } = useCorkboardGestures({ initialViewport: { x: 1000, y: 1000, zoom: 1 } });

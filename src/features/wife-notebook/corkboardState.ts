@@ -22,6 +22,56 @@ export interface SavedCorkboardState {
 /** Screen gap (px) kept around the board in wall view so the detective office and lamp stay visible. */
 const WALL_VIEW_MARGIN_PX = 36;
 export const FOCUS_ZOOM = 1.0;
+/** Lowest zoom at which card text stays readable when a wall tap frames several cards. */
+const READABLE_MIN_ZOOM = 0.7;
+/** Screen space (px) covered by the status pill and pairing banner, the bottom dock, and the side gutters. */
+const FRAME_INSET = { top: 120, bottom: 110, side: 16 };
+
+export interface CardBox {
+  nodeId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Camera for entering focus view from a wall tap: all cards if they stay readable, else the tapped card
+ * with its nearest neighbour. Returns null when neither fits.
+ */
+export function frameCardsForFocus(
+  cards: readonly CardBox[],
+  board: { width: number; height: number },
+  tappedId?: string,
+): CorkboardViewport | null {
+  const frame = (group: readonly CardBox[]): CorkboardViewport | null => {
+    const left = Math.min(...group.map(c => c.x));
+    const right = Math.max(...group.map(c => c.x + c.width));
+    const top = Math.min(...group.map(c => c.y));
+    const bottom = Math.max(...group.map(c => c.y + c.height));
+    const zoom = Math.min(
+      FOCUS_ZOOM,
+      (board.width - FRAME_INSET.side * 2) / (right - left),
+      (board.height - FRAME_INSET.top - FRAME_INSET.bottom) / (bottom - top),
+    );
+    if (zoom < READABLE_MIN_ZOOM) return null;
+    // The visible area sits off the screen centre when the top and bottom insets differ.
+    const shift = (FRAME_INSET.top - FRAME_INSET.bottom) / 2;
+    return { x: (left + right) / 2, y: (top + bottom) / 2 - shift / zoom, zoom };
+  };
+
+  if (cards.length === 0) return null;
+  const all = frame(cards);
+  if (all) return all;
+  const tapped = cards.find(c => c.nodeId === tappedId);
+  if (!tapped) return null;
+  const distance = (c: CardBox) => Math.hypot(
+    c.x + c.width / 2 - tapped.x - tapped.width / 2,
+    c.y + c.height / 2 - tapped.y - tapped.height / 2,
+  );
+  const [nearest] = cards.filter(c => c !== tapped).sort((a, b) => distance(a) - distance(b));
+  return nearest ? frame([tapped, nearest]) : null;
+}
 
 export function isInsideBoard(point: { x: number; y: number }): boolean {
   return point.x >= 0 && point.y >= 0 && point.x <= CANVAS_WIDTH && point.y <= CANVAS_HEIGHT;

@@ -32,17 +32,22 @@ import { AnchoredOverlay } from '../shared/ui/AnchoredOverlay';
 import { getAppBadgeCount } from '../shared/data/appBadge';
 import {
   TUTORIAL_STEP_DELAY_MS,
+  TutorialHintButton,
   TutorialPopupGuide,
   createInitialTutorialState,
   dismissCurrentPopup,
+  deriveLevel0Pins,
   readLevel0Status,
+  replayTutorialHint,
   resolveNextTutorialStep,
   skipTutorialGuide,
   triggerTutorialStep,
   writeLevel0Status,
   type TutorialProgressState,
 } from '../features/tutorial';
-import { RetainedAppView } from './RetainedAppView';
+import { RetainedApp } from './RetainedAppView';
+
+const getSourceApp = (id: string) => APP_REGISTRY[id];
 
 export function GameRoot({ repository, initialCaseConfig, initialStage = 'startup' }: {
   repository?: GameStateRepository;
@@ -124,10 +129,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     () => buildCaseBriefing(caseConfig, caseTitle, activeHusband),
     [caseConfig, caseTitle, activeHusband],
   );
-  const startupPreloadAssets = useMemo(
-    () => [husbands[0].portraitUrl, husbandWallpaperUrl],
-    [husbands],
-  );
+  // The start button waits only for the next screen's picture. The wallpaper loads while the player picks a case.
+  const startupPreloadAssets = useMemo(() => [husbands[0].portraitUrl], [husbands]);
+  useEffect(() => {
+    if (flowStage === 'level-selector') new Image().src = husbandWallpaperUrl;
+  }, [flowStage]);
   const lockscreenConfig = useMemo(
     () => buildLockscreenConfig(caseConfig, husbandWallpaperUrl, (appId) => {
       const def = APP_REGISTRY[appId];
@@ -138,25 +144,42 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     [caseConfig],
   );
 
-  const returnHome = () => {
-    if (activeAppId !== 'home') appTransition('close', activeAppId, game.returnHome);
-  };
-  const launch = (id: AppId) => {
-    if (id === activeAppId) return;
+  // Stable callbacks let retained apps and the closed notebook skip updates that do not concern them.
+  const returnHome = useCallback(() => {
+    const current = game.getSnapshot().activeAppId;
+    if (current !== 'home') appTransition('close', current, game.returnHome);
+  }, [game]);
+  const launch = useCallback((id: AppId) => {
+    if (id === game.getSnapshot().activeAppId) return;
     if (disabledAppIds.includes(id)) {
       const def = getAppDefinition(id);
       game.notify(`${def?.displayName ?? id}: Tính năng đang phát triển cho các màn sau.`);
       return;
     }
     appTransition('open', id, () => game.launch(id));
-  };
+  }, [game, disabledAppIds]);
+  const requestUnlock = useCallback((id: string) => transition('sheet-in', () => game.requestUnlock(id)), [game]);
+  const openMessages = useCallback((threadId: string) => {
+    if (!enabledAppIds.has('messages')) return false;
+    transition('push', () => {
+      const sessionId = game.getSnapshot().appSessionId;
+      setMessageRoute(route => ({ sessionId, threadId, request: (route?.request ?? 0) + 1 }));
+      game.launch('messages');
+    });
+    return true;
+  }, [game, enabledAppIds]);
+  const closeNotebook = useCallback(() => setOpenNotebookCase(null), []);
+  const navigateToSource = useCallback((appId: AppId) => {
+    setOpenNotebookCase(null);
+    launch(appId);
+  }, [launch]);
 
   const [lockscreenReturnStage, setLockscreenReturnStage] = useState<'level-selector' | 'level-context'>('level-context');
   const isLevel0 = caseConfig.levelNumber === 0;
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
   const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
   const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
-  const [confrontStarted, setConfrontStarted] = useState(false);
+  const [confrontationActive, setConfrontationActive] = useState(false);
   const [levelCompleted, setLevelCompleted] = useState(false);
 
   useEffect(() => {
@@ -164,7 +187,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       setTutorialState(createInitialTutorialState());
       setAppViews({});
       setVerifiedLevel0Edges([]);
-      setConfrontStarted(false);
+      setConfrontationActive(false);
       setLevelCompleted(false);
     }
   }, [isLevel0, state.appSessionId]);
@@ -186,30 +209,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     ));
   }, []);
 
-  const hasMessagesPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.sourceApp === 'messages'
-        && item.evidence?.clueRefId !== 'CLUE-ZOLA-07'
-        && item.evidence?.recordId !== 'msg_l0_002_05',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasPhonePin = useMemo(
-    () => state.taggedSuspects.some(item => item.sourceApp === 'phone'),
-    [state.taggedSuspects],
-  );
-  const hasAlibiMessagePin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'msg_l0_002_05' || item.evidence?.clueRefId === 'CLUE-ZOLA-07',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasCafePhotoPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'photo_l0_001' || item.evidence?.clueRefId === 'CLUE-PHOT-05',
-    ),
-    [state.taggedSuspects],
-  );
+  const level0Pins = useMemo(() => deriveLevel0Pins(state.taggedSuspects), [state.taggedSuspects]);
 
   const nextTutorialStep = useMemo(() => {
     if (!isLevel0 || flowStage !== 'phone-home') return null;
@@ -219,32 +219,23 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       activeAppId,
       notebookOpen,
       messagesThreadId: appViews.messages?.detailId ?? null,
-      phoneTab: appViews.phone?.tab ?? 'calls',
       phoneContactId: appViews.phone?.detailId ?? null,
-      photosDetailId: appViews.photos?.detailId ?? null,
-      photosInfoOpen: appViews.photos?.tab === 'info',
-      hasMessagesPin,
-      hasPhonePin,
-      hasAlibiMessagePin,
-      hasCafePhotoPin,
+      ...level0Pins,
       aliasVerified: verifiedLevel0Edges.includes('edge_l0_alias_identity'),
       alibiVerified: verifiedLevel0Edges.includes('edge_l0_alibi_photo'),
-      confrontStarted,
+      confrontationActive,
       levelCompleted,
       goalDismissed,
-    });
+    }, tutorialState.seenSteps);
   }, [
     isLevel0,
     flowStage,
     activeAppId,
     notebookOpen,
     appViews,
-    hasMessagesPin,
-    hasPhonePin,
-    hasAlibiMessagePin,
-    hasCafePhotoPin,
+    level0Pins,
     verifiedLevel0Edges,
-    confrontStarted,
+    confrontationActive,
     levelCompleted,
     tutorialState.seenSteps,
     tutorialState.activeStep,
@@ -261,10 +252,13 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         return undefined;
       }
     }
-    const timer = window.setTimeout(() => {
+    // Wait while the pin dialog is open, so a hint never covers its "Ghim" button.
+    const timer = window.setInterval(() => {
+      if (document.querySelector('.ios-evidence-modal')) return;
+      window.clearInterval(timer);
       setTutorialState(prev => triggerTutorialStep(prev, nextTutorialStep));
     }, TUTORIAL_STEP_DELAY_MS);
-    return () => window.clearTimeout(timer);
+    return () => window.clearInterval(timer);
   }, [
     nextTutorialStep,
     tutorialState.guideSkipped,
@@ -437,20 +431,17 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   maxStrikes={caseConfig.allowedStrikes}
                   isMuted={isMuted}
                   onToggleMute={handleToggleMute}
-                  getSourceApp={id => APP_REGISTRY[id]}
+                  getSourceApp={getSourceApp}
                   taggedSuspects={state.taggedSuspects}
                   isOpen={notebookOpen}
-                  onClose={() => setOpenNotebookCase(null)}
+                  onClose={closeNotebook}
                   onReturnHome={() => {
                     setOpenNotebookCase(null);
                     returnHome();
                   }}
-                  onNavigateToSource={(appId) => {
-                    setOpenNotebookCase(null);
-                    launch(appId);
-                  }}
+                  onNavigateToSource={navigateToSource}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
-                  onConfront={isLevel0 ? () => setConfrontStarted(true) : undefined}
+                  onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
                   onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
                   onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
                   onConfrontationVictory={(stars, wifeTitle) => {
@@ -470,6 +461,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 />
                 </Suspense>
                 </AnchoredOverlay>
+                <TutorialHintButton
+                  visible={isLevel0 && flowStage === 'phone-home' && tutorialState.dismissedCurrentPopup
+                    && nextTutorialStep !== null && !confrontationActive && !levelCompleted}
+                  notebookOpen={notebookOpen}
+                  onPress={() => {
+                    if (nextTutorialStep) setTutorialState(prev => replayTutorialHint(prev, nextTutorialStep));
+                  }}
+                />
                 <TutorialPopupGuide
                   step={tutorialState.activeStep}
                   visible={isLevel0 && flowStage === 'phone-home' && !tutorialState.dismissedCurrentPopup}
@@ -489,7 +488,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     setTutorialState(createInitialTutorialState());
                     setAppViews({});
                     setVerifiedLevel0Edges([]);
-                    setConfrontStarted(false);
+                    setConfrontationActive(false);
                     setLevelCompleted(false);
                   }}
                 />
@@ -536,22 +535,20 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 />
               </>}
             >
-              {Object.values(APP_REGISTRY).map(({ appId, component: AppComponent }) => <RetainedAppView
-                key={appId} active={activeAppId === appId}>
-                <AppComponent key={appId === 'messages' ? currentMessageRoute?.request : undefined} caseData={contexts[appId]}
-                onTagSuspect={game.tag} onReturnHome={returnHome} onRequestUnlock={id => transition('sheet-in', () => game.requestUnlock(id))}
+              {Object.values(APP_REGISTRY).map(({ appId }) => <RetainedApp
+                key={appId}
+                appId={appId}
+                active={activeAppId === appId}
+                instanceKey={appId === 'messages' ? currentMessageRoute?.request : undefined}
+                caseData={contexts[appId]}
+                onTagSuspect={game.tag}
+                onReturnHome={returnHome}
+                onRequestUnlock={requestUnlock}
                 unlockedChallenges={state.unlockedChallenges}
                 initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
                 onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}
-                onOpenMessages={threadId => {
-                  if (!enabledAppIds.has('messages')) return false;
-                  transition('push', () => {
-                    setMessageRoute(route => ({ sessionId: state.appSessionId, threadId, request: (route?.request ?? 0) + 1 }));
-                    game.launch('messages');
-                  });
-                  return true;
-                }} />
-              </RetainedAppView>)}
+                onOpenMessages={openMessages}
+              />)}
             </PhoneShell>
           </motion.div>
         )}

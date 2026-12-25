@@ -450,7 +450,7 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
         >
           {/* Tagline sits in the dark band above the CTA so it never crosses the hero art */}
           <p className="max-w-xs text-ios-subheadline font-medium text-game-text [text-shadow:0_1px_8px_rgba(0,0,0,0.9)] md:max-w-sm md:text-ios-callout">
-            Chồng vừa ngủ say, cuộc điều tra bắt đầu
+            Điện thoại chồng vừa sáng, cuộc điều tra bắt đầu
           </p>
           <StartupActionArea
             progress={progress}

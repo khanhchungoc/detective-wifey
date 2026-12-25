@@ -59,6 +59,8 @@ export function useCardDrag({
   const [cardStack, setCardStack] = useState<string[]>([]);
   const cardDragRef = useRef<CardDrag | null>(null);
   const dragFrameRef = useRef<number | null>(null);
+  // Press inside the left swipe-back strip: never drags, but still selects if it stays a tap.
+  const edgeTapRef = useRef<{ pointerId: number; nodeId: string; x: number; y: number } | null>(null);
 
   const applyLiveCardDrag = (drag: CardDrag) => {
     const deltaX = drag.pendingX - drag.origX;
@@ -119,15 +121,21 @@ export function useCardDrag({
       const drag = cardDragRef.current;
       return drag && drag.nodeId === node.nodeId && drag.pointerId === e.pointerId ? drag : null;
     };
+    const isWithinTap = (e: PointerEvent, x: number, y: number) =>
+      Math.hypot(e.clientX - x, e.clientY - y) <= (e.pointerType === 'touch' ? 12 : 6);
     return {
       onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+        edgeTapRef.current = null;
         if (e.button !== 0 || isLocked()) return;
         // Don't drag if clicking action buttons
         if ((e.target as HTMLElement).closest('button')) return;
         // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
         const overlay = (e.currentTarget as HTMLElement).closest('[data-notebook-overlay]');
         const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
-        if (e.clientX - overlayLeft <= 44) return;
+        if (e.clientX - overlayLeft <= 44) {
+          edgeTapRef.current = { pointerId: e.pointerId, nodeId: node.nodeId, x: e.clientX, y: e.clientY };
+          return;
+        }
         e.stopPropagation();
         cancelCardDrag();
         const cardEl = e.currentTarget as HTMLElement;
@@ -173,6 +181,8 @@ export function useCardDrag({
         }
       },
       onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+        const tap = edgeTapRef.current;
+        if (tap?.pointerId === e.pointerId && !isWithinTap(e, tap.x, tap.y)) edgeTapRef.current = null;
         const drag = ownsPointer(e);
         if (!drag) return;
         if (isLocked()) {
@@ -187,9 +197,8 @@ export function useCardDrag({
         e.stopPropagation();
         const rawDx = e.clientX - drag.startX;
         const rawDy = e.clientY - drag.startY;
-        const moveThreshold = e.pointerType === 'touch' ? 12 : 6;
         if (!drag.hasMoved) {
-          if (Math.hypot(rawDx, rawDy) <= moveThreshold) return;
+          if (isWithinTap(e, drag.startX, drag.startY)) return;
           drag.hasMoved = true;
         }
         const currentZoom = viewportRef?.current.zoom ?? zoomRef.current;
@@ -204,6 +213,13 @@ export function useCardDrag({
         }
       },
       onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
+        const tap = edgeTapRef.current;
+        edgeTapRef.current = null;
+        if (tap?.pointerId === e.pointerId && tap.nodeId === node.nodeId && isWithinTap(e, tap.x, tap.y)) {
+          onSelectCard?.(node.nodeId);
+          onSelectNode(node.nodeId);
+          return;
+        }
         const drag = ownsPointer(e);
         if (!drag) return;
         if (isLocked()) {
@@ -228,6 +244,7 @@ export function useCardDrag({
         if (ownsPointer(e)) cancelCardDrag();
       },
       onPointerCancel: (e: PointerEvent<HTMLDivElement>) => {
+        edgeTapRef.current = null;
         if (ownsPointer(e)) cancelCardDrag();
       },
     };

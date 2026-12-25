@@ -221,7 +221,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
       >
         {/* Floating Date Badge */}
         <div className="flex justify-center my-1">
-          <span className="px-3 py-0.5 rounded-full bg-slate-900/70 backdrop-blur-md text-white text-ios-caption-1 font-medium shadow-xs">
+          <span className="px-3 py-0.5 rounded-full bg-slate-900/75 text-white text-ios-caption-1 font-medium shadow-xs">
             Lịch sử trò chuyện
           </span>
         </div>

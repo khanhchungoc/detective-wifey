@@ -85,7 +85,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-confrontation-title"
-      className="absolute inset-0 z-[75] flex items-center justify-center p-4 sm:p-5 bg-game-backdrop/90 backdrop-blur-md select-none font-sans animate-fadeIn"
+      className="absolute inset-0 z-[75] flex items-center justify-center p-4 sm:p-5 bg-game-backdrop/90 select-none font-sans animate-fadeIn"
       style={{ paddingTop: 'max(16px, var(--phone-system-top, 59px))' }}
       onClick={onCancel}
       {...swipeHandlers}
