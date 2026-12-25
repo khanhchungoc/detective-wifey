@@ -9,7 +9,7 @@ import type {
 } from '../../shared/contracts/game-flow';
 import wifeMinhThuUrl from './assets/wife-minh-thu.webp';
 // 3:4 head-and-shoulders dossier portrait (not the phone wallpaper).
-import husbandPortraitUrl from './assets/husband-01-dossier-portrait.webp';
+import husbandPortraitUrl from '../../shared/assets/husband-01-dossier-portrait.webp';
 
 /** Portrait assets per husband universe. Names and facts come from master data, never from here. */
 const PORTRAITS: Record<string, { husband: string; wife: string }> = {

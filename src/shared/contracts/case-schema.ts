@@ -78,6 +78,8 @@ interface ConfrontationChoiceBase {
   choiceId: string;
   slot: ConfrontationSlot;
   wifeLine: string;
+  /** Short neutral question printed on the choice card. The full wifeLine is still spoken once picked. */
+  cardLabel?: string;
   onFalse: ConfrontationReply<'smug'>;
 }
 

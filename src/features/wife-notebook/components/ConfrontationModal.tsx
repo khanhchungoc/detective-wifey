@@ -26,6 +26,7 @@ import {
   SNAP,
 } from '../confrontationMotion';
 import { useConfrontationDialogueTurn } from '../useConfrontationDialogueTurn';
+import type { ProofCardsByEdge } from '../confrontationProof';
 import { HusbandCharacterImage, type HusbandMood } from './HusbandCharacterImage';
 import { OverheadLampHighlight } from './OverheadLampHighlight';
 import type {
@@ -46,7 +47,10 @@ export interface ConfrontationModalProps {
   onSelectChoice?: (choiceId: string) => void;
   onContinueInvestigation: () => void;
   onForgiveAndAdvance?: () => void;
+  /** Leave out until the share card (US-017) exists: the button is hidden without it. */
   onShareRoastCard?: () => void;
+  /** Evidence to lay on the table, keyed by the edge IDs in `choice.proofEdgeIds`. */
+  proofCards?: ProofCardsByEdge;
   onClose: () => void;
 }
 
