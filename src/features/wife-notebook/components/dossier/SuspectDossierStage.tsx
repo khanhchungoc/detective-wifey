@@ -7,6 +7,7 @@ import {
 } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
+import { ActionButton } from '../ActionButton';
 import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import {
   clampPageIndex,
@@ -281,14 +282,9 @@ export const SuspectDossierStage: React.FC<SuspectDossierStageProps> = ({
         </div>
       )}
 
-      <button
-        type="button"
-        data-testid="confrontation-select-suspect-cta"
-        onClick={() => activeSuspect && onSelect(activeSuspect.id)}
-        className="flex min-h-[44px] w-full items-center justify-center rounded-[4px] bg-game-crimson px-5 py-2.5 text-center font-sans text-ios-footnote font-bold uppercase tracking-wider text-white transition-transform hover:bg-game-crimson-deep active:scale-[0.98] cursor-pointer"
-      >
+      <ActionButton data-testid="confrontation-select-suspect-cta" onClick={() => activeSuspect && onSelect(activeSuspect.id)}>
         Chọn đối chất
-      </button>
+      </ActionButton>
     </div>
   );
 };

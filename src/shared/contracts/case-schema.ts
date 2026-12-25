@@ -110,6 +110,8 @@ export interface ConfrontationEndingChoice extends ConfrontationReply {
   choiceId: string;
   slot: ConfrontationSlot;
   wifeLine: string;
+  /** Short decision printed on the card. The full wifeLine is spoken once picked. */
+  cardLabel?: string;
   /** Author-set outcome; choice IDs are generic, so the UI cannot infer it from the ID. */
   outcome: 'divorce' | 'forgive';
 }

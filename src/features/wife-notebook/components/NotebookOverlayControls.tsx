@@ -27,9 +27,11 @@ export interface NotebookOverlayControlsProps {
   onExecuteUndo: () => void;
 }
 
-const BAR_BUTTON =
-  'flex h-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-ios-footnote font-semibold transition-[transform,opacity] duration-100 active:scale-[0.97] active:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-paper motion-reduce:transition-none';
-const BAR_PRIMARY = `${BAR_BUTTON} bg-game-crimson-deep text-white`;
+/** 40px visible height with a 48px touch area. */
+const TOUCH =
+  'relative flex h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap text-ios-footnote before:absolute before:-inset-y-1 before:inset-x-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-paper';
+const PILL_BUTTON = `${TOUCH} min-w-11 px-3 transition-opacity active:opacity-60`;
+const FLOATING = 'rounded-full border border-game-paper/15 bg-game-backdrop/90 shadow-lg';
 
 /** Two push pins joined by a slack red investigation string. */
 const PinAndString: React.FC = () => (
@@ -62,22 +64,22 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
 
   return (
     <>
-      {/* One slim bar holds every control, so the rest of the screen belongs to the board.
-          Its left part changes with the task; Đối chất and close never move away. */}
+      {/* Three small floating pieces: board tools, the one main action, and close on its own. */}
       <div
-        className="corkboard-control-dock absolute inset-x-3 z-20 mx-auto flex max-w-[480px] items-center gap-1 rounded-xl border border-game-paper/15 bg-game-backdrop/95 p-1 font-sans text-game-paper shadow-lg"
-        style={{ bottom: 'max(8px, var(--phone-system-bottom, 12px))' }}
+        className="corkboard-control-dock pointer-events-none absolute inset-x-4 z-20 mx-auto flex max-w-[480px] items-center justify-between gap-2 font-sans text-game-paper"
+        style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
       >
+        <div className={`${FLOATING} pointer-events-auto flex items-center px-1`}>
         {isPairing ? (
           <>
-            <span role="status" className="min-w-0 flex-1 truncate pl-2 text-ios-footnote">Chạm thẻ thứ hai</span>
-            <button type="button" onClick={onCancelPairing} className={BAR_BUTTON}>Huỷ</button>
+            <span role="status" className="whitespace-nowrap pl-3 text-ios-footnote">Chạm thẻ thứ hai</span>
+            <button type="button" onClick={onCancelPairing} className={PILL_BUTTON}>Huỷ</button>
           </>
         ) : isStringSelected ? (
           <>
             <span role="status" className="sr-only">Đã chọn sợi dây</span>
-            <button type="button" onClick={onClearString} className={BAR_BUTTON}>Bỏ chọn</button>
-            <button type="button" onClick={onCutString} className={BAR_BUTTON}>
+            <button type="button" onClick={onClearString} className={PILL_BUTTON}>Bỏ chọn</button>
+            <button type="button" onClick={onCutString} className={PILL_BUTTON}>
               <IoCutOutline className="h-4 w-4" aria-hidden="true" /> Cắt dây
             </button>
           </>
@@ -88,24 +90,24 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
               onClick={onCenterCluster}
               aria-label={`Định vị bảng: ${placedCount} manh mối, ${verifiedKeyCount}/${requiredKeyCount} mắt xích quan trọng`}
               title="Định vị các manh mối trên bảng"
-              className={`${BAR_BUTTON} tabular-nums`}
+              className={`${PILL_BUTTON} tabular-nums`}
             >
               <PinAndString />
               {verifiedKeyCount}/{requiredKeyCount}
             </button>
-            <button type="button" onClick={onAutoArrange} title="Xếp gọn các manh mối" className={BAR_BUTTON}>
+            <button type="button" onClick={onAutoArrange} aria-label="Xếp gọn" title="Xếp gọn các manh mối" className={PILL_BUTTON}>
               <IoGridOutline className="h-4 w-4" aria-hidden="true" />
-              Xếp gọn
             </button>
           </>
         )}
+        </div>
 
         <button
           type="button"
           onClick={onOpenConfrontation}
           aria-label={isReady ? 'Đối chất - đủ chứng cứ' : 'Đối chất'}
           data-ready={isReady || undefined}
-          className={`${BAR_PRIMARY} ${isPairing ? '' : 'min-w-0 flex-1'}`}
+          className={`${TOUCH} game-btn-primary pointer-events-auto rounded-full px-5 text-white`}
         >
           {isReady && <IoCheckmarkCircle className="h-4 w-4" aria-hidden="true" />}
           Đối chất
@@ -126,9 +128,9 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           }}
           aria-label="Đóng sổ tay của vợ"
           title="Đóng sổ tay"
-          className={`${BAR_BUTTON} corkboard-close w-11 !px-0`}
+          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-10 active:opacity-60`}
         >
-          <IoCloseOutline className="h-6 w-6" aria-hidden="true" />
+          <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 

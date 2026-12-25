@@ -17,6 +17,7 @@
     "case:preview": "tsx scripts/case-preview.mjs"
   },
   "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
     "motion": "^14.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -2,7 +2,6 @@ import React from 'react';
 import type { EpilogueNotification } from '../../../shared/contracts/case-schema';
 import '../notebook.css';
 import './interrogation/interrogation.css';
-import type { ProofCardsByEdge } from '../confrontationProof';
 import type { ConfrontationEvaluationResult, ScriptedConfrontationState } from '../confrontationEngine';
 import { LegacyConfrontation } from './interrogation/LegacyConfrontation';
 import { ScriptedRoom } from './interrogation/ScriptedRoom';
@@ -21,8 +20,6 @@ export interface ConfrontationModalProps {
   onForgiveAndAdvance?: () => void;
   /** Leave out until the share card (US-017) exists: the button is hidden without it. */
   onShareRoastCard?: () => void;
-  /** Evidence to lay on the table, keyed by the edge IDs in `choice.proofEdgeIds`. */
-  proofCards?: ProofCardsByEdge;
   onClose: () => void;
 }
 

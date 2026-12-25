@@ -8,6 +8,14 @@
   }
 }
 
+/* One soft, light font for the whole notebook and interrogation. Only weights 400 and 500 are
+   loaded and synthesis is off, so no text on these screens can render heavier than 500. */
+.wife-notebook,
+.wife-notebook .font-sans {
+  font-family: Nunito, -apple-system, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+}
+
 .wife-notebook {
   color-scheme: dark;
   --notebook-bg: #080b0f;

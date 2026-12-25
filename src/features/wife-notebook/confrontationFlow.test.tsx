@@ -11,7 +11,6 @@ import {
   hasConfrontationScript,
 } from './confrontationEngine';
 import { ConfrontationModal } from './components/ConfrontationModal';
-import { selectTableCards } from './components/interrogation/proofCardSelection';
 import { HUSBAND_COMIC_ASSETS, HusbandCharacterImage } from './components/HusbandCharacterImage';
 import {
   TYPEWRITER_CHAR_MS,
@@ -181,14 +180,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     );
     expect(html).toContain('data-testid="confrontation-verdict-stamp"');
     expect(html).not.toContain('Tạo thẻ Roast khoe MXH');
-  });
-
-  it('lays at most two unique proof cards on the table', () => {
-    const card = (nodeId: string) => ({ nodeId, title: nodeId });
-    const proofCards = { e1: [card('a'), card('b')], e2: [card('b'), card('c')] };
-    expect(selectTableCards(['e1', 'e2'], proofCards).map(c => c.nodeId)).toEqual(['a', 'b']);
-    expect(selectTableCards(undefined, proofCards)).toEqual([]);
-    expect(selectTableCards(['missing'], proofCards)).toEqual([]);
   });
 
   it('getTypewriterStepMs scales cleanly and caps long lines at TYPEWRITER_MAX_DURATION_MS', () => {

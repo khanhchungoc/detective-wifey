@@ -5,7 +5,7 @@ import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
-import { ActionButton } from './ActionButton';
+import { ActionButton } from '../ActionButton';
 import { ScrollBox } from './ScrollBox';
 import { getAdvanceLabel, VERDICT_STAMP_LABELS } from './verdictLabels';
 
@@ -15,7 +15,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
   session,
   prefersReducedMotion,
 }) => (
-  <div className="relative rounded-[2px] bg-game-paper px-5 py-5 text-center shadow-lg short:py-4">
+  <div className="relative rounded-[2px] bg-game-paper px-5 py-4 text-center shadow-lg short:py-3">
     <PaperSurface worn={false} />
     <div className="relative">
       <motion.p
@@ -27,7 +27,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
       >
         {VERDICT_STAMP_LABELS[session.verdict]}
       </motion.p>
-      <div className="mt-4 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label="3 trên 3 sao">
+      <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label="3 trên 3 sao">
         {Array.from({ length: 3 }).map((_, idx) => (
           <IoStar key={idx} className="h-5 w-5" aria-hidden="true" />
         ))}
@@ -36,7 +36,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
         <p className={`${PAPER_TEXT_STRONG} mt-2 text-ios-headline`}>{session.wifeTitle}</p>
       )}
       {session.narrativeRoast && (
-        <p className={`${PAPER_TEXT} mt-3 border-t border-game-ink/15 pt-3 text-left text-ios-subheadline`}>
+        <p className={`${PAPER_TEXT} mt-3 border-t border-game-ink/15 pt-3 text-left text-ios-footnote`}>
           &ldquo;{session.narrativeRoast}&rdquo;
         </p>
       )}
@@ -50,7 +50,7 @@ export const VerdictPanel: React.FC<{
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
 }> = ({ session, prefersReducedMotion, onForgiveAndAdvance, onShareRoastCard }) => (
-  <div className="space-y-3 pt-4">
+  <div className="space-y-3 pt-2">
     <ScrollBox className="max-h-[38dvh] short:max-h-[42dvh]">
       <VerdictSheet session={session} prefersReducedMotion={prefersReducedMotion} />
     </ScrollBox>

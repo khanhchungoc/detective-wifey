@@ -45,8 +45,6 @@ export interface ActiveConfrontationChoice {
   wifeLine: string;
   /** Short card text; fall back to wifeLine when absent. */
   cardLabel?: string;
-  /** Connected board links that prove this line. Set only when the lead is verified. */
-  proofEdgeIds?: string[];
   wifeAudioId?: string;
   expectedHusbandAudioId?: string;
 }
@@ -172,7 +170,7 @@ function resolveBeatChoicePresentation(
 function toActiveChoices(
   items: ReadonlyArray<
     | ConfrontationBeatChoice
-    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string }
+    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string; cardLabel?: string }
   >,
   beatContext?: BeatChoiceDisplayContext,
 ): ActiveConfrontationChoice[] {
@@ -184,10 +182,6 @@ function toActiveChoices(
         slot: item.slot,
         wifeLine: presentation.wifeLine,
         cardLabel: item.cardLabel,
-        proofEdgeIds: presentation.matched
-          ? [...(item.requiredEdgeIds ?? []), ...(item.alternativeEdgeIds ?? [])].filter(edgeId =>
-              beatContext?.activeEdges.some(edge => edge.edgeId === edgeId))
-          : undefined,
         wifeAudioId: presentation.wifeAudioId,
         expectedHusbandAudioId: presentation.expectedHusbandAudioId,
       };
@@ -196,6 +190,7 @@ function toActiveChoices(
       choiceId: item.choiceId,
       slot: item.slot,
       wifeLine: item.wifeLine,
+      cardLabel: item.cardLabel,
       wifeAudioId: `${item.choiceId}_wife`,
       expectedHusbandAudioId: `${item.choiceId}_husband`,
     };

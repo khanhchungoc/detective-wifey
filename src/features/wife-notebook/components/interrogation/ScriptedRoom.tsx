@@ -6,11 +6,8 @@ import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
-import type { ProofCard, ProofCardsByEdge } from '../../confrontationProof';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
-import { EvidenceTable } from './EvidenceTable';
 import { FailedPanel } from './FailedPanel';
-import { selectTableCards } from './proofCardSelection';
 import { QuestionCard } from './QuestionCards';
 import { RoomHeader } from './RoomHeader';
 import { RoomLamp } from './RoomLamp';
@@ -29,7 +26,6 @@ export interface ScriptedRoomProps {
   onSelectChoice?: (choiceId: string) => void;
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
-  proofCards?: ProofCardsByEdge;
   onBack: () => void;
 }
 
@@ -73,7 +69,7 @@ const Deck: React.FC<
             initial={{ opacity: 0 }}
             animate={{ opacity: isDeckReady ? 1 : 0, transition: prefersReducedMotion ? REDUCED_FADE : SNAP }}
             exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
-            className={`flex max-h-[38dvh] flex-col gap-2.5 overflow-y-auto py-3 short:gap-2 ${
+            className={`flex max-h-[38dvh] flex-col gap-2 overflow-y-auto py-2 ${
               displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[28dvh]'
             }`}
           >
@@ -138,7 +134,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   const { session, maxStrikes, epilogueNotification } = props;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [isEpilogueDismissed, setIsEpilogueDismissed] = useState(false);
-  const [tableCards, setTableCards] = useState<ProofCard[]>([]);
   const turn = useConfrontationDialogueTurn({
     isOpen: true,
     session,
@@ -148,17 +143,12 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   });
   const choices = useShuffledChoices(session);
 
-  const selectChoice = (choice: ActiveConfrontationChoice) => {
-    setTableCards(selectTableCards(choice.proofEdgeIds, props.proofCards));
-    turn.handleChoiceSelect(choice);
-  };
-
   const { dialogRef } = useRoomKeyboard({
     turn,
     choices,
     beatIndex: session.beatIndex,
     isEnabled: Boolean(props.onSelectChoice),
-    onSelect: selectChoice,
+    onSelect: turn.handleChoiceSelect,
     onBack: props.onBack,
   });
   const swipeHandlers = useSwipeBack({ onBack: props.onBack, enabled: true });
@@ -222,10 +212,9 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
                 mood={turn.displayMood}
                 husbandName={session.husbandName}
                 hitTrigger={turn.displayHitSeq}
-                className="max-h-[360px] max-w-[380px]"
+                className="max-h-[520px] max-w-[460px]"
               />
             </div>
-            <EvidenceTable cards={tableCards} prefersReducedMotion={prefersReducedMotion} />
           </div>
           <Transcript
             turnKey={getTurnKey(session, turn)}
@@ -243,7 +232,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
 
         <footer className="relative z-20 shrink-0 px-4">
           {topicLabel && (
-            <p className="truncate pt-4 font-sans text-ios-footnote font-semibold text-game-text-secondary">
+            <p className="truncate pt-3 font-sans text-ios-footnote font-semibold text-game-text-secondary">
               {topicLabel}
             </p>
           )}
@@ -262,7 +251,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               choices={choices}
               usedStrikes={usedStrikes}
               prefersReducedMotion={prefersReducedMotion}
-              onSelect={selectChoice}
+              onSelect={turn.handleChoiceSelect}
             />
           </div>
         </footer>

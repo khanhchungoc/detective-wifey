@@ -1,6 +1,6 @@
 import React from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
-import { ActionButton } from './ActionButton';
+import { ActionButton } from '../ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 
 /** False branch: no accusation actions, only the way back to the investigation. */

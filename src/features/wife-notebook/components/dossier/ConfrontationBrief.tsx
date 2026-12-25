@@ -114,11 +114,11 @@ export const ConfrontationBrief: React.FC<ConfrontationBriefProps> = ({
     <div style={husbandFolderClipStyle(caseIndex)} className="relative shrink-0 rounded-[4px] bg-game-manila">
       <PaperSurface />
       <div className="relative flex h-7 w-[44%] min-w-[7.25rem] items-center justify-center px-3 text-ios-footnote">
-        <span className={PAPER_TEXT}>{`Hồ sơ #${String(caseIndex + 1).padStart(2, '0')}`}</span>
+        <span className={PAPER_TEXT}>{`HỒ SƠ #${String(caseIndex + 1).padStart(2, '0')}`}</span>
       </div>
       <CoffeeRing className="absolute -right-4 top-6 h-20 w-20 rotate-12" />
 
-      <div className="relative flex flex-col gap-4 px-5 pb-5 pt-4">
+      <div className="relative flex flex-col gap-4 px-4 pb-4 pt-4">
         <FaceOff husbandName={husbandName} suspect={suspect} />
 
         <section className="border-t border-game-manila-edge pt-4">
@@ -129,7 +129,7 @@ export const ConfrontationBrief: React.FC<ConfrontationBriefProps> = ({
               renderCard={bridge => {
                 const sharedFact = findSharedPhone(bridge.sourceSnippet, bridge.targetSnippet);
                 return (
-                  <article className="dossier-evidence-card w-full rounded-[3px] p-5">
+                  <article className="dossier-evidence-card w-full rounded-[3px] p-4">
                     <h5 className={`${PAPER_TEXT} text-ios-footnote`}>{bridge.relationshipLabel || 'Mắt xích liên kết'}</h5>
                     {sharedFact && (
                       <p className="mt-0.5 font-sans text-ios-title-3 font-semibold tabular-nums text-game-crimson-deep">{sharedFact}</p>
@@ -147,7 +147,7 @@ export const ConfrontationBrief: React.FC<ConfrontationBriefProps> = ({
               items={verifiedCluesList}
               getKey={clue => clue.id}
               renderCard={clue => (
-                <article className="dossier-evidence-card w-full rounded-[3px] p-5">
+                <article className="dossier-evidence-card w-full rounded-[3px] p-4">
                   <EvidenceEnd appId={clue.sourceApp} title={clue.title} snippet={clue.snippet} getSourceApp={getSourceApp} />
                 </article>
               )}

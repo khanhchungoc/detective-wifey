@@ -167,6 +167,7 @@
       "outcome": "divorce",
       "slot": "left",
       "wifeLine": "Tôi đang bầu 8 tuần mà anh đi làm Sugar Baby cho người ta. Cầm chiếc đồng hồ 18 triệu rưỡi của anh mà sang Indochina Plaza ở luôn với phú bà đi.",
+      "cardLabel": "Mời anh dọn ra ngoài",
       "husbandLine": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh lúc con mình mới 8 tuần!",
       "husbandMood": "broken"
     },
@@ -175,6 +176,7 @@
       "outcome": "forgive",
       "slot": "right",
       "wifeLine": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con.",
+      "cardLabel": "Cho anh một cơ hội cuối",
       "husbandLine": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
       "husbandMood": "broken"
     }

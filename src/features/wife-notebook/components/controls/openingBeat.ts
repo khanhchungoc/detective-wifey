@@ -10,7 +10,7 @@ const VISIBLE_RATIO = 0.98;
 const MIN_READABLE_ZOOM = 0.9;
 const CARD = { width: 210, height: 150 };
 /** Screen space kept free around the cluster for the status bar and the bottom bar. */
-const CHROME = { x: 24, y: 150 };
+const CHROME = { x: 24, y: 130 };
 /** Left strip owned by the swipe-back gesture. */
 const SWIPE_BACK_EDGE_PX = 44;
 

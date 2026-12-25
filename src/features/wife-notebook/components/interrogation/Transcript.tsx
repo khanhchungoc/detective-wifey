@@ -72,7 +72,7 @@ const Line: React.FC<{
 };
 
 const TranscriptLines: React.FC<TranscriptProps> = (props) => {
-  const wifeText = `${PAPER_TEXT_SOFT} text-ios-subheadline`;
+  const wifeText = `${PAPER_TEXT_SOFT} text-ios-footnote`;
   if (props.turnStage === 'wife' && props.activeWifeLine) {
     return (
       <Line
@@ -97,8 +97,8 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
   return (
     <>
       {props.lastWifeLine && (
-        <div className="border-b border-game-ink/15 pb-2.5">
-          <ScrollBox className="max-h-[7.5rem] short:max-h-[2.5rem]">
+        <div className="border-b border-game-ink/15 pb-2">
+          <ScrollBox className="max-h-[7.5rem] short:max-h-[2.25rem]">
             <p className={`${wifeText} select-text`}>
               <span>Vợ : </span>
               &ldquo;{props.lastWifeLine}&rdquo;
@@ -113,7 +113,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
         isTyping={props.isTyping}
         testId="confrontation-husband-line"
         boxClassName="max-h-[9.625rem] short:max-h-[6.875rem]"
-        textClassName={`${PAPER_TEXT} text-ios-callout`}
+        textClassName={`${PAPER_TEXT} text-ios-subheadline`}
         speakerClassName="text-game-crimson-deep"
       />
     </>
@@ -134,11 +134,11 @@ export const Transcript: React.FC<TranscriptProps> = (props) => (
       }}
       className="relative z-20 w-full shrink-0 px-4 pt-1"
     >
-      <div className="relative px-5 py-4 short:py-3">
+      <div className="relative px-5 py-3">
         <span className="interrogation-torn absolute inset-0 bg-game-paper">
           <PaperSurface worn={false} />
         </span>
-        <div className="relative space-y-2.5">
+        <div className="relative space-y-2">
           <TranscriptLines {...props} />
         </div>
       </div>

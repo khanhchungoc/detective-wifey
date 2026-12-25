@@ -27,7 +27,6 @@ import { CorkboardCanvas } from './components/CorkboardCanvas';
 import { NotebookOverlayControls } from './components/NotebookOverlayControls';
 import { ConfrontationConfirmModal } from './components/ConfrontationConfirmModal';
 import { ConfrontationModal } from './components/ConfrontationModal';
-import { buildProofCards } from './confrontationProof';
 import { EvidenceContextModal } from './components/EvidenceContextModal';
 import './notebook.css';
 import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } from './types';
@@ -454,11 +453,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     [edges, knowledgeGraph],
   );
 
-  const proofCards = useMemo(
-    () => buildProofCards(edges, placedNodes, getSourceApp),
-    [edges, placedNodes, getSourceApp],
-  );
-
   const rideRouteLookup = useMemo(
     () => buildRideRouteLookup(caseConfig?.appsData?.['ride-hailing']),
     [caseConfig?.appsData],
@@ -560,7 +554,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onSelectChoice={confrontation.handleSelectConfrontationChoice}
           onContinueInvestigation={confrontation.handleCloseConfrontation}
           onForgiveAndAdvance={confrontation.handleForgiveAndAdvance}
-          proofCards={proofCards}
           onClose={confrontation.handleCloseConfrontation}
         />
       )}

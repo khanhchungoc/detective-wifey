@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { IoFolderOpenOutline } from 'react-icons/io5';
+import { IoJournalOutline } from 'react-icons/io5';
 import {
   NOTEBOOK_CLOSE_DURATION_MS,
   NOTEBOOK_OPEN_DURATION_MS,
@@ -284,7 +284,7 @@ export function NotebookTab({
         aria-hidden="true"
         className="pointer-events-none relative flex h-full w-7 items-center justify-center rounded-l-lg rounded-r-none border border-r-0 border-game-manila-edge bg-game-manila text-game-ink shadow-[-3px_4px_12px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
       >
-        <IoFolderOpenOutline className="h-5 w-5" />
+        <IoJournalOutline className="h-5 w-5" />
         <span
           data-evidence-badge
           className={`absolute -left-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ios-caption-2 font-semibold leading-none tabular-nums ring-2 ring-game-manila ${

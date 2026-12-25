@@ -89,12 +89,12 @@ describe('confrontation evidence review', () => {
     expect(html).toContain('Khớp danh tính');
     expect(html).not.toContain('Bằng chứng (');
     expect(html).not.toContain('manh mối');
-    expect(html).toContain('VÀO VIỆC!');
+    expect(html).toContain('Vào việc!');
     expect(html).toContain('Điều tra thêm');
     expect(html).not.toContain('underline');
     expect(html).not.toContain('TÔI BIẾT HẾT RỒI');
-    const ctaMatch = html.match(/data-testid="confrontation-confirm-cta"[\s\S]*?<\/button>/);
-    expect(ctaMatch?.[0]).toContain('justify-center');
+    const ctaMatch = html.match(/<button[^>]*data-testid="confrontation-confirm-cta"[\s\S]*?<\/button>/);
+    expect(ctaMatch?.[0]).toContain('game-btn-primary');
     expect(ctaMatch?.[0]).not.toContain('#01');
     expect(ctaMatch?.[0]).not.toContain('<svg');
     expect(html).toContain('src="/zola.svg"');

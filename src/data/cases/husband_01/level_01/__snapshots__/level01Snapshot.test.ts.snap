@@ -8219,6 +8219,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     ],
     "ending": [
       {
+        "cardLabel": "Ký đơn ly hôn",
         "choiceId": "choice_011",
         "husbandLine": "Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!",
         "husbandMood": "broken",
@@ -8227,6 +8228,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
         "wifeLine": "Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi.",
       },
       {
+        "cardLabel": "Cho anh một cơ hội cuối",
         "choiceId": "choice_012",
         "husbandLine": "Anh chặn ngay. Anh thề với em và con, không có lần sau.",
         "husbandMood": "broken",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildProofCards, findSharedPhone } from './confrontationProof';
+import { findSharedPhone } from './confrontationProof';
 import { getEstimatedCardHeight, placeNewNodesBelow } from './graphEngine';
-import type { CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
+import type { CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 
 const ORDER_TEXT = 'Sản phẩm: 1 Set váy lụa công sở - be, size S\nĐịa chỉ: Sảnh Technosoft, tầng 1, tòa Minh An, 28 Duy Tân, Hà Nội\nSố điện thoại: 0988886677\nThành tiền: 489.000đ';
@@ -13,24 +13,12 @@ const order = node('order', 'ecommerce', 'Nguyễn Thị Thu Hương', ORDER_TEX
 const call = node('call', 'phone', 'Khoa BE', '0988886677\nCuộc gọi đi · 1 phút 36 giây');
 const receipt = node('receipt', 'banking', 'Giao dịch: COM NIEU PHO CO', '- 640.000 đ\nThanh toan the');
 
-describe('proof cards', () => {
-  it('names the phone number that both linked cards share', () => {
+describe('shared phone number', () => {
+  it('finds the number that both linked cards show', () => {
     expect(findSharedPhone(ORDER_TEXT, '0988886677\nCuộc gọi đi')).toBe('0988886677');
     expect(findSharedPhone('0988886677', '0912345678')).toBeUndefined();
     expect(findSharedPhone('00988886677', '0988886677')).toBeUndefined();
     expect(findSharedPhone(undefined, '0988886677')).toBeUndefined();
-
-    const edge = { edgeId: 'e1', sourceNodeId: 'order', targetNodeId: 'call' } as CaseGraphEdge;
-    const cards = buildProofCards([edge], [order, call].map(n => ({ ...n, x: 0, y: 0 })) as PlacedNode[]).e1;
-    expect(cards.map(card => [card.title, card.sharedFact])).toEqual([
-      ['Nguyễn Thị Thu Hương', '0988886677'],
-      ['Khoa BE', '0988886677'],
-    ]);
-  });
-
-  it('skips a card that is no longer on the board', () => {
-    const edge = { edgeId: 'e1', sourceNodeId: 'order', targetNodeId: 'gone' } as CaseGraphEdge;
-    expect(buildProofCards([edge], [{ ...order, x: 0, y: 0 } as PlacedNode]).e1).toHaveLength(1);
   });
 });
 

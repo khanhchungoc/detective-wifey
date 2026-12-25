@@ -4,6 +4,7 @@ import { IoChevronBackOutline, IoCloseOutline, IoWarningOutline } from 'react-ic
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import '../notebook.css';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../confrontationEngine';
+import { ActionButton } from './ActionButton';
 import { ConfrontationBrief, type GetSourceApp } from './dossier/ConfrontationBrief';
 import { SuspectDossierStage } from './dossier/SuspectDossierStage';
 
@@ -96,35 +97,27 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
         onClick={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
       >
-        {/* Main Sealed Dark Casefile Container */}
-        <div className="dossier-folder-sheet relative flex min-h-0 flex-1 flex-col gap-4 sm:gap-5 overflow-y-auto overflow-x-hidden rounded-[8px] border border-white/10 p-5 sm:p-6 text-game-text">
-          <header className="flex items-center gap-2 border-b border-slate-800 pb-3 shrink-0">
+        {/* Header and buttons stay in place; only the case file between them scrolls. */}
+        <div className="dossier-folder-sheet relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 text-game-text">
+          <header className="flex shrink-0 items-center gap-1 py-2 pl-4 pr-2">
             {!isStep1 && hasSuspectList && (
               <button
                 type="button"
                 onClick={handleResetSuspect}
                 aria-label="Chọn nghi phạm khác"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-slate-300 hover:bg-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-game-crimson"
+                className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-game-crimson"
               >
                 <IoChevronBackOutline className="h-5 w-5" />
               </button>
             )}
-            <div className="min-w-0 flex-1">
-              <span className="block font-sans text-ios-caption-2 font-bold uppercase tracking-[0.14em] text-game-crimson truncate">
-                {isStep1 ? 'HỒ SƠ NGHI PHẠM' : 'HỒ SƠ ĐỐI CHẤT'}
-              </span>
-              <h3
-                id="confirm-confrontation-title"
-                className={isStep1 ? 'text-sm sm:text-base font-bold tracking-tight text-game-text' : 'sr-only'}
-              >
-                {isStep1 ? 'Chọn nghi phạm' : 'Xác nhận đối chất'}
-              </h3>
-            </div>
+            <h3 id="confirm-confrontation-title" className="min-w-0 flex-1 truncate text-ios-headline text-game-text">
+              {isStep1 ? 'Chọn nghi phạm' : 'Xác nhận đối chất'}
+            </h3>
             <button
               type="button"
               onClick={onCancel}
               aria-label="Đóng"
-              className="ml-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] text-slate-300 hover:bg-slate-800 hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-game-crimson"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-300 hover:bg-slate-800 hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-game-crimson"
             >
               <IoCloseOutline className="h-5 w-5" />
             </button>
@@ -132,64 +125,47 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
 
           {isStep1 ? (
             hasSuspectList ? (
-              <SuspectDossierStage
-                suspects={suspectsOnBoard}
-                reduced={reduced}
-                onSelect={handleSelectSuspect}
-              />
+              <div className="min-h-0 overflow-y-auto overflow-x-hidden px-4 pb-4">
+                <SuspectDossierStage
+                  suspects={suspectsOnBoard}
+                  reduced={reduced}
+                  onSelect={handleSelectSuspect}
+                />
+              </div>
             ) : (
-              <div className="py-8 px-2 text-center space-y-4">
-                <p className="font-sans text-sm text-slate-400">
+              <div className="space-y-6 px-4 pb-4 pt-6 text-center">
+                <p className="text-ios-subheadline text-game-text-secondary">
                   Chưa có nghi phạm. Hãy ghim một người lên bảng điều tra trước.
                 </p>
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2 font-sans text-ios-caption-1 font-bold uppercase tracking-wider text-game-crimson transition-colors hover:bg-game-crimson/10 cursor-pointer"
-                >
-                  Điều tra thêm
-                </button>
+                <ActionButton variant="secondary" onClick={onCancel}>Điều tra thêm</ActionButton>
               </div>
             )
           ) : (
             <>
-              <ConfrontationBrief
-                key={currentSuspectId}
-                suspect={selectedSuspect}
-                caseIndex={suspectsOnBoard.indexOf(selectedSuspect)}
-                husbandName={husbandName}
-                preflight={preflight}
-                getSourceApp={getSourceApp}
-              />
+              <div className="min-h-0 overflow-y-auto overflow-x-hidden px-4">
+                <ConfrontationBrief
+                  key={currentSuspectId}
+                  suspect={selectedSuspect}
+                  caseIndex={suspectsOnBoard.indexOf(selectedSuspect)}
+                  husbandName={husbandName}
+                  preflight={preflight}
+                  getSourceApp={getSourceApp}
+                />
+              </div>
 
-              {preflight.successRate < 100 && (
-                <p
-                  role="alert"
-                  className="flex items-center justify-center gap-2 rounded-[4px] border border-dashed border-game-crimson/55 bg-game-crimson/10 px-3.5 py-2.5 font-sans text-ios-caption-2 font-semibold text-game-text shrink-0"
-                >
-                  <IoWarningOutline aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-game-crimson" />
-                  {levelNumber === 0
-                    ? 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt nghi ngờ.'
-                    : 'Đối chất thất bại: mất 1 lượt nghi ngờ.'}
-                </p>
-              )}
-
-              <footer className="flex flex-col items-center gap-2 pt-1 shrink-0">
-                <button
-                  type="button"
-                  data-testid="confrontation-confirm-cta"
-                  onClick={handleConfirm}
-                  className="flex min-h-[48px] w-full items-center justify-center rounded-[4px] bg-game-crimson px-5 py-3 text-center font-sans text-ios-footnote font-bold uppercase tracking-wider text-white transition-transform hover:bg-game-crimson-deep active:scale-[0.98] cursor-pointer"
-                >
-                  <span>{confrontLabel.toLocaleUpperCase('vi')}!</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2 font-sans text-ios-caption-2 font-bold uppercase tracking-wider text-slate-400 transition-colors hover:bg-slate-800/60 hover:text-slate-200 cursor-pointer"
-                >
-                  Điều tra thêm
-                </button>
+              <footer className="shrink-0 space-y-3 p-4">
+                {preflight.successRate < 100 && (
+                  <p role="alert" className="flex items-center justify-center gap-1.5 text-center text-ios-footnote text-game-text-secondary">
+                    <IoWarningOutline aria-hidden="true" className="h-4 w-4 shrink-0 text-game-amber" />
+                    {levelNumber === 0
+                      ? 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt nghi ngờ.'
+                      : 'Đối chất thất bại: mất 1 lượt nghi ngờ.'}
+                  </p>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <ActionButton variant="secondary" onClick={onCancel}>Điều tra thêm</ActionButton>
+                  <ActionButton data-testid="confrontation-confirm-cta" onClick={handleConfirm}>{confrontLabel}!</ActionButton>
+                </div>
               </footer>
             </>
           )}
