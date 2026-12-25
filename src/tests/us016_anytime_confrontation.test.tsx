@@ -2,7 +2,7 @@ import React from 'react';
 import '../data/cases/husband_01/level_01'; // registers contact photo names
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
+import { IoCloseOutline } from 'react-icons/io5';
 import {
   evaluateConfrontation,
   calculateConfrontationPreflight,
@@ -523,7 +523,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   });
 
   describe('WifeNotebookModal Dock Confrontation Button', () => {
-    it('AC 1: Renders full-bleed corkboard with floating stats overlay and split bottom dock (Xếp gọn + Đối chất on left, right-arrow Back on right)', () => {
+    it('AC 1: Renders full-bleed corkboard with small bottom controls (tally, Xếp gọn, Đối chất, Close)', () => {
       const html = renderToStaticMarkup(
         <WifeNotebookModal
           caseTitle="Cơn ghen lúc nửa đêm"
@@ -536,7 +536,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('<header');
-      expect(html).toContain('corkboard-stats-overlay');
+      expect(html).toContain('Định vị bảng');
       expect(html).toContain('Đóng sổ tay của vợ');
       expect(html).not.toContain('notebook-wood-frame');
       expect(html).toContain('Xếp gọn');
@@ -552,10 +552,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(backIndex).toBeGreaterThan(confrontIndex);
 
       const backButtonHtml = dockHtml.slice(backIndex);
-      const forwardIconSvg = renderToStaticMarkup(<IoChevronForward className="h-4 w-4" aria-hidden="true" />);
-      const backIconSvg = renderToStaticMarkup(<IoChevronBack className="h-4 w-4" aria-hidden="true" />);
-      expect(backButtonHtml).toContain(forwardIconSvg);
-      expect(backButtonHtml).not.toContain(backIconSvg);
+      expect(backButtonHtml).toContain(renderToStaticMarkup(<IoCloseOutline className="h-5 w-5" aria-hidden="true" />));
     });
   });
 
@@ -725,7 +722,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('4/10 manh mối');
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
-      expect(html).toContain('VÀO VIỆC!');
+      expect(html).toContain('Vào việc!');
       expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
       expect(html).toContain('Điều tra thêm');
 
@@ -756,7 +753,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(html).not.toContain('10/10 manh mối');
       expect(html).not.toContain('Tỉ lệ thành công');
-      expect(html).toContain('VÀO VIỆC!');
+      expect(html).toContain('Vào việc!');
       expect(html).toContain('Bằng chứng');
 
       // Invariant: Zero red strings in the popup as requested
@@ -946,7 +943,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('Không áp dụng');
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
-      expect(html).toContain('VÀO VIỆC!');
+      expect(html).toContain('Vào việc!');
       expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
 
       // Hides exact percentages

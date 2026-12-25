@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useReducer, useRef, useState } from 'rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   IoChevronBackOutline,
-  IoChevronForwardOutline,
   IoPhonePortraitOutline,
 } from 'react-icons/io5';
 import type { CaseBriefingData } from '../../shared/contracts/game-flow';
@@ -13,8 +12,8 @@ import {
   type SpeechAudioPlayer,
 } from '../../shared/audio/speechAudioPlayer';
 import { hasIntroAudioManifest, introAudioPlayer } from './introAudio';
-import startupHeroUrl from './assets/startup-hero.webp';
-import { CTA_PRIMARY, CTA_SECONDARY } from './case-files/ctaStyles';
+import { CTA_PRIMARY } from './case-files/ctaStyles';
+import { EASE_OUT_CINEMATIC, renderLevelContextIntro } from './LevelContextIntro';
 import {
   INK_TEXT,
   INK_TEXT_SOFT,
@@ -90,8 +89,6 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   revealedCharCount?: number;
   onRevealBeat?: () => void;
 }
-
-const EASE_OUT_CINEMATIC = [0.22, 1, 0.36, 1] as const;
 
 export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfaceProps> = ({
   briefing,
@@ -313,8 +310,6 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   const isIntroPhase = flowState.phase === 'intro' && totalBeats > 0;
   const safeIndex = Math.min(flowState.beatIndex, Math.max(totalBeats - 1, 0));
   const currentBeat = isIntroPhase ? briefing.introBeats[safeIndex] : null;
-  const isFirstBeat = safeIndex === 0;
-  const isLastBeat = safeIndex === totalBeats - 1;
   const beatChars = currentBeat ? Array.from(currentBeat.line) : [];
   const effectiveRevealed =
     revealedCharCount === undefined
@@ -322,197 +317,23 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
       : Math.max(0, Math.min(beatChars.length, revealedCharCount));
   const visibleLine = currentBeat ? beatChars.slice(0, effectiveRevealed).join('') : '';
   const hiddenSuffix = currentBeat ? beatChars.slice(effectiveRevealed).join('') : '';
-  const showWife = currentBeat?.speakerRole === 'wife' && Boolean(wifeProfile?.portraitUrl);
-  const portraitUrl = showWife && wifeProfile ? wifeProfile.portraitUrl : briefing.husbandPortraitUrl;
-  const portraitName = showWife && wifeProfile ? wifeProfile.displayName : husbandDisplayName;
-  const portraitCaption = showWife && wifeProfile ? wifeProfile.occupation : briefing.husbandOccupation;
-
   return (
     <AnimatePresence mode="wait">
       {isIntroPhase && currentBeat ? (
-        <motion.section
-          key="intro"
-          data-briefing-phase="intro"
-          aria-label={`Mở đầu màn ${briefing.levelNumber}`}
-          initial={prefersReducedMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: 'easeOut' }}
-          className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-game-backdrop text-game-text"
-        >
-          {/* Full-bleed atmospheric bedroom backdrop */}
-          <img
-            src={startupHeroUrl}
-            alt=""
-            aria-hidden="true"
-            data-intro-backdrop="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-35 blur-[2px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-game-backdrop/80 via-game-backdrop/45 to-game-backdrop/95"
-          />
-
-          {/* Quiet midnight top navigation */}
-          <header className="relative z-10 shrink-0 px-4 py-2 md:px-6 md:py-3">
-            <div className="mx-auto flex w-full max-w-4xl items-center justify-between">
-              <button
-                type="button"
-                onClick={onBack}
-                aria-label="Chọn màn"
-                className="touch-target-min inline-flex items-center justify-center rounded-lg text-game-text-secondary transition-colors hover:text-game-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson"
-              >
-                <IoChevronBackOutline className="h-5 w-5 shrink-0" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onSkipIntro}
-                className={CTA_SECONDARY}
-              >
-                Bỏ qua
-              </button>
-            </div>
-          </header>
-
-          {/* Portrait follows the speaker; smaller so the dialogue line is the focus */}
-          <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center px-4 py-2">
-            <div
-              data-intro-portrait-stage="true"
-              className="relative aspect-[3/4] h-[38dvh] max-h-72 overflow-hidden rounded-2xl border border-white/15 bg-game-dossier shadow-2xl"
-            >
-              <AnimatePresence initial={false}>
-                <motion.img
-                  key={portraitUrl}
-                  src={portraitUrl}
-                  alt={portraitName}
-                  data-intro-portrait={currentBeat.speakerRole}
-                  initial={prefersReducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: 'easeOut' }}
-                  className="absolute inset-0 h-full w-full object-cover object-center"
-                />
-              </AnimatePresence>
-
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-game-backdrop via-game-backdrop/85 to-transparent px-4 pb-3 pt-12 text-center">
-                <p className="font-sans text-ios-subheadline font-semibold leading-snug text-game-text">
-                  {portraitName}
-                </p>
-                <p className="mt-0.5 font-sans text-ios-caption-1 font-normal text-game-text-secondary">
-                  {portraitCaption}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Flat Bottom Dialogue Footer Band (No Nested Floating Card) */}
-          <div
-            data-intro-dialogue-card="true"
-            className="relative z-10 w-full shrink-0 border-t border-white/10 bg-game-backdrop/95 px-4 pt-4 pb-5 md:px-6 md:py-5"
-          >
-            <div className="mx-auto w-full max-w-4xl">
-              <div className="border-l-2 border-game-crimson pl-3.5 md:pl-4">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-dossier text-ios-caption-1 font-bold uppercase tracking-widest text-game-crimson">
-                    {currentBeat.speaker}
-                  </span>
-
-                  <div
-                    role="group"
-                    aria-label={`Đoạn ${safeIndex + 1} trên ${totalBeats}`}
-                    data-beat-progress={`${safeIndex + 1}/${totalBeats}`}
-                    className="flex items-center gap-1.5"
-                  >
-                    {briefing.introBeats.map((beat, index) => {
-                      const isActive = index === safeIndex;
-                      const isPast = index < safeIndex;
-                      return (
-                        <span
-                          key={beat.beatId}
-                          aria-hidden="true"
-                          data-beat-indicator={isActive ? 'active' : isPast ? 'past' : 'upcoming'}
-                          className={
-                            isActive
-                              ? 'h-1.5 w-1.5 rounded-full bg-game-crimson'
-                              : isPast
-                                ? 'h-0.5 w-3 rounded-full bg-game-text-secondary/60'
-                                : 'h-0.5 w-3 rounded-full bg-white/20'
-                          }
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div
-                  className="mt-2 min-h-[4.25rem] md:min-h-[4.75rem]"
-                  onClick={onRevealBeat && effectiveRevealed < beatChars.length ? onRevealBeat : undefined}
-                >
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={currentBeat.beatId}
-                      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 0.2,
-                        ease: EASE_OUT_CINEMATIC,
-                      }}
-                      className="font-sans text-ios-title-3 font-normal leading-snug text-game-text"
-                    >
-                      {visibleLine}
-                      {hiddenSuffix ? (
-                        <span className="invisible" aria-hidden="true">
-                          {hiddenSuffix}
-                        </span>
-                      ) : null}
-                    </motion.p>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between gap-3">
-                <motion.button
-                  type="button"
-                  data-intro-prev-button="true"
-                  disabled={isFirstBeat}
-                  onClick={(e) => {
-                    e?.stopPropagation();
-                    if (!isFirstBeat) {
-                      onPrevBeat?.();
-                    }
-                  }}
-                  whileTap={isFirstBeat ? undefined : tapFeedback}
-                  transition={{ duration: 0.12 }}
-                  className={
-                    isFirstBeat
-                      ? `${CTA_SECONDARY} cursor-not-allowed opacity-40`
-                      : CTA_SECONDARY
-                  }
-                >
-                  <IoChevronBackOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Trước</span>
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  data-intro-advance-card="true"
-                  onClick={(e) => {
-                    e?.stopPropagation();
-                    onAdvanceBeat();
-                  }}
-                  whileTap={tapFeedback}
-                  transition={{ duration: 0.12 }}
-                  className={CTA_PRIMARY}
-                >
-                  <span>{isLastBeat ? 'Xem hồ sơ' : 'Tiếp'}</span>
-                  <IoChevronForwardOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </motion.button>
-              </div>
-            </div>
-          </div>
-        </motion.section>
+        renderLevelContextIntro({
+          briefing,
+          beat: currentBeat,
+          beatIndex: safeIndex,
+          visibleLine,
+          hiddenSuffix,
+          canReveal: effectiveRevealed < beatChars.length,
+          prefersReducedMotion,
+          onBack,
+          onSkipIntro,
+          onPrevBeat,
+          onAdvanceBeat,
+          onRevealBeat,
+        })
       ) : (
         <motion.section
           key="briefing"

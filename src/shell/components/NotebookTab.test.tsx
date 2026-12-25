@@ -12,10 +12,20 @@ vi.mock('react', async importOriginal => ({
 
 describe('evidence board overlay trigger button', () => {
   beforeEach(() => {
-    vi.stubGlobal('window', { matchMedia: () => ({ matches: true }) });
+    stored = new Map();
+    vi.stubGlobal('window', {
+      matchMedia: () => ({ matches: true }),
+      localStorage: {
+        getItem: (key: string) => stored.get(key) ?? null,
+        setItem: (key: string, value: string) => { stored.set(key, value); },
+      },
+    });
     vi.stubGlobal('getComputedStyle', () => ({ transform: 'none' }));
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  const KEY = 'detective:v2:notebook_tab_position';
+  let stored = new Map<string, string>();
 
   function setup(overrides: Partial<ComponentProps<typeof NotebookTab>> = {}) {
     const onOpen = vi.fn();
@@ -35,7 +45,10 @@ describe('evidence board overlay trigger button', () => {
       if (cancel) tab.props.onPointerCancel?.(releaseEvent); else tab.props.onPointerUp?.(releaseEvent);
       tab.props.onClick?.(releaseEvent);
     };
-    return { onOpen, button, down, move, release };
+    const press = (key: string) => tab.props.onKeyDown?.({
+      key, currentTarget: button, preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    } as unknown as React.KeyboardEvent<HTMLButtonElement>);
+    return { onOpen, button, down, move, release, press };
   }
 
   it('opens on a short tap', () => {
@@ -75,12 +88,37 @@ describe('evidence board overlay trigger button', () => {
     }
   });
 
+  it('moves with arrow keys, saves the spot and clamps it to the travel range', () => {
+    stored.set(KEY, '0.05');
+    const tab = setup();
+    tab.press('ArrowUp');
+    expect(stored.get(KEY)).toBe('0');
+    tab.press('ArrowUp');
+    expect(stored.get(KEY)).toBe('0');
+    tab.press('ArrowDown');
+    expect(stored.get(KEY)).toBe('0.1');
+  });
+
+  it('clamps a corrupt saved position and saves where a drag ends', () => {
+    stored.set(KEY, '7');
+    const high = setup();
+    high.press('ArrowDown');
+    expect(stored.get(KEY)).toBe('1');
+
+    const dragged = setup();
+    dragged.down();
+    dragged.move(300, -900, 40);
+    dragged.release(300, -900);
+    expect(stored.get(KEY)).toBe('0');
+    expect((dragged.button.style as { transform?: string }).transform).toBe('translate3d(344px, 67px, 0)');
+  });
+
   it('renders compact edge-docked icon tab with badge count and accessible case label', () => {
     const html = renderToStaticMarkup(<NotebookTab open={false} evidenceCount={8} caseNumber={1} onOpen={vi.fn()} />);
     expect(html).toContain('data-evidence-badge');
     expect(html).toContain('>8<');
     expect(html).toContain('Vụ án 01');
     expect(html).toContain('rounded-r-none');
-    expect(html).toContain('bg-[#EF4444]');
+    expect(html).toContain('bg-game-crimson-deep');
   });
 });

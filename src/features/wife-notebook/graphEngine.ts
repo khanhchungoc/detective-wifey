@@ -16,6 +16,8 @@ export const MAX_ZOOM = 2.0;
  * Column 2: 1016 (center 1104)
  */
 export const CARD_WIDTH = 176;
+export const PIN_OFFSET_X = CARD_WIDTH / 2;
+export const PIN_OFFSET_Y = 3;
 export const COLUMN_GAP = 28;
 export const CORKBOARD_ROW_HEIGHT = 188;
 export const CORKBOARD_VERTICAL_GAP = 32;
@@ -51,6 +53,16 @@ export function getRowColumnPositions(count: number, clusterCenterX: number): nu
   return positions;
 }
 
+const CHARS_PER_LINE = 18;
+const LINE_HEIGHT = 18;
+
+/** Visual lines that one evidence text needs at the card's 13px text size. */
+function estimateTextHeight(text: string): number {
+  const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0);
+  // Long entries clamp to 3 lines plus an ellipsis line and "Xem thêm".
+  return lines > 4 ? 4 * LINE_HEIGHT + 20 : lines * LINE_HEIGHT;
+}
+
 /**
  * Computes an estimated card height to prevent row overlap.
  */
@@ -59,17 +71,19 @@ export function getEstimatedCardHeight(node: CaseGraphNode): number {
   const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || msgCount === 0);
   if (isPureMediaCard) {
     const headerHeight = node.conversationId ? 34 : 0;
-    const metaHeight = node.subtitle || node.eventDate || node.eventTime ? 44 : 8;
-    const captionExtra = msgCount > 0 ? Math.min(msgCount, 2) * 32 : 0;
+    const metaHeight = node.subtitle || node.eventDate || node.eventTime ? 52 : 8;
+    const captionExtra = msgCount > 0 ? Math.min(msgCount, 2) * 40 : 0;
     // Polaroid media frame uses a compact 4:3 crop (~122px tall inside CARD_WIDTH = 176px).
     return 20 + headerHeight + 122 + metaHeight + captionExtra;
   }
-  if (msgCount > 0) {
-    const mediaCount = node.messages!.filter(m => Boolean(m.imageSrc)).length;
-    const inlineMediaExtra = (mediaCount > 0 ? Math.min(mediaCount, 3) : (node.imageSrc ? 1 : 0)) * 56;
-    return Math.max(100, 75 + Math.min(msgCount, 4) * 28) + inlineMediaExtra;
-  }
-  return node.subtitle ? 120 : 80;
+  const texts = msgCount > 0 ? node.messages!.map(message => message.text) : node.subtitle ? [node.subtitle] : [];
+  if (texts.length === 0) return 80;
+  // Pin, title and padding, plus a wrapped title.
+  const chrome = 78 + (node.label.length > CHARS_PER_LINE ? 16 : 0);
+  const body = texts.slice(0, 4).reduce((sum, text) => sum + 18 + estimateTextHeight(text), (Math.min(texts.length, 4) - 1) * 10);
+  const mediaCount = node.messages?.filter(m => Boolean(m.imageSrc)).length || (node.imageSrc ? 1 : 0);
+  const rideMap = node.sourceAppId === 'ride-hailing' ? 90 : 0;
+  return Math.max(120, chrome + body + Math.min(mediaCount, 3) * 56 + rideMap);
 }
 
 /**
@@ -157,8 +171,9 @@ export function placeNewNodesBelow(
         });
       }
 
+      const rowHeight = Math.max(...remainingNewNodes.slice(idx, idx + nodesInThisRow).map(getEstimatedCardHeight));
       idx += nodesInThisRow;
-      baseY += CORKBOARD_ROW_HEIGHT;
+      baseY += Math.max(CORKBOARD_ROW_HEIGHT, rowHeight + CORKBOARD_VERTICAL_GAP);
     }
   }
 
@@ -433,8 +448,14 @@ export function calculateYarnStringCurve(
   const cy = my + sag;
   const pathD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
 
-  return { cx, cy, pathD, dist, sag };
+  // Lowest-energy middle of the string, where the match stamp lands.
+  const mid = [mx, my + sag / 2] as const;
+  return { cx, cy, pathD, dist, sag, mid };
 }
+
+const STRING_SAMPLES = 32;
+/** Pin and title strip at the top of a card. */
+const CARD_TITLE_HEIGHT = 48;
 
 type CardDimension = { width?: number; height?: number };
 
@@ -472,25 +493,25 @@ export function autoArrangeNodes(
       if (!packed.has(source) || !packed.has(target)) continue;
       const a = positions[source];
       const b = positions[target];
-      const y1 = a.y - sizes[source].height / 2 + 3;
-      const y2 = b.y - sizes[target].height / 2 + 3;
-      const { sag } = calculateYarnStringCurve(a.x, y1, b.x, y2, contradiction);
+      const y1 = a.y - sizes[source].height / 2 + PIN_OFFSET_Y;
+      const y2 = b.y - sizes[target].height / 2 + PIN_OFFSET_Y;
+      const { cx, cy } = calculateYarnStringCurve(a.x, y1, b.x, y2, contradiction);
+      const points = Array.from({ length: STRING_SAMPLES + 1 }, (_, step) => {
+        const t = step / STRING_SAMPLES;
+        const at = (from: number, bend: number, to: number) => (1 - t) ** 2 * from + 2 * t * (1 - t) * bend + t * t * to;
+        return [at(a.x, cx, b.x), at(y1, cy, y2)];
+      });
       for (let i = 0; i < nodes.length; i++) {
-        if (!packed.has(i) || i === source || i === target) continue;
+        if (!packed.has(i)) continue;
+        // A string always touches its own two cards; it counts only when it runs over their text.
+        const isLinkedCard = i === source || i === target;
         const { width, height, padX, padY } = sizes[i];
-        const left = positions[i].x - width / 2 - padX;
-        const right = positions[i].x + width / 2 + padX;
-        const top = positions[i].y - height / 2 - padY;
-        const bottom = positions[i].y + height / 2 + padY;
-        // The quadratic yarn has linear X; test its exact Y range while X is inside the card.
-        const dx = b.x - a.x;
-        if (dx === 0 && (a.x < left || a.x > right)) continue;
-        const t1 = dx === 0 ? 0 : Math.max(0, Math.min((left - a.x) / dx, (right - a.x) / dx));
-        const t2 = dx === 0 ? 1 : Math.min(1, Math.max((left - a.x) / dx, (right - a.x) / dx));
-        if (t1 > t2) continue;
-        const y = (t: number) => y1 + (y2 - y1 + 2 * sag) * t - 2 * sag * t * t;
-        const peak = Math.max(t1, Math.min(t2, (y2 - y1 + 2 * sag) / (4 * sag)));
-        if (Math.min(y(t1), y(t2)) <= bottom && y(peak) >= top) crossings++;
+        const halfX = width / 2 + padX;
+        const halfY = height / 2 + padY;
+        const top = positions[i].y - (isLinkedCard ? height / 2 - CARD_TITLE_HEIGHT : halfY);
+        if (points.some(([x, y]) => Math.abs(x - positions[i].x) <= halfX && y >= top && y <= positions[i].y + halfY)) {
+          crossings += isLinkedCard ? 0.5 : 1;
+        }
       }
     }
     return crossings;

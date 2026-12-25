@@ -247,7 +247,8 @@ it('renders embedded A -> B Cau Giay route maps and 1-line pickup/dropoff rows f
   expect(modalHtml).toContain('<path ');
   expect(modalHtml).toContain('Điểm đón:');
   expect(modalHtml).toContain('Điểm đến:');
-  expect(modalHtml).toContain('truncate');
+  // Pickup and dropoff wrap; a place name is never cut off.
+  expect(modalHtml).not.toContain('truncate');
   expect(modalHtml).toContain('Indochina Plaza · 241 Xuân Thủy');
   expect(modalHtml).toContain('Chung cư An Bình');
   expect(modalHtml).toContain('Technosoft · 28 Duy Tân');

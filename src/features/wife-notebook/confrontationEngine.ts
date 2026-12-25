@@ -43,6 +43,8 @@ export interface ActiveConfrontationChoice {
   choiceId: string;
   slot: ConfrontationSlot;
   wifeLine: string;
+  /** Short card text; fall back to wifeLine when absent. */
+  cardLabel?: string;
   wifeAudioId?: string;
   expectedHusbandAudioId?: string;
 }
@@ -168,7 +170,7 @@ function resolveBeatChoicePresentation(
 function toActiveChoices(
   items: ReadonlyArray<
     | ConfrontationBeatChoice
-    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string }
+    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string; cardLabel?: string }
   >,
   beatContext?: BeatChoiceDisplayContext,
 ): ActiveConfrontationChoice[] {
@@ -179,6 +181,7 @@ function toActiveChoices(
         choiceId: item.choiceId,
         slot: item.slot,
         wifeLine: presentation.wifeLine,
+        cardLabel: item.cardLabel,
         wifeAudioId: presentation.wifeAudioId,
         expectedHusbandAudioId: presentation.expectedHusbandAudioId,
       };
@@ -187,6 +190,7 @@ function toActiveChoices(
       choiceId: item.choiceId,
       slot: item.slot,
       wifeLine: item.wifeLine,
+      cardLabel: item.cardLabel,
       wifeAudioId: `${item.choiceId}_wife`,
       expectedHusbandAudioId: `${item.choiceId}_husband`,
     };

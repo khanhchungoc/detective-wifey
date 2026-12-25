@@ -67,11 +67,19 @@ describe('ContactAvatar', () => {
     });
   });
 
+  it('crops the wife slot to her face, away from the man beside her', () => {
+    const wife = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={6} />);
+    const neighbour = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={5} />);
+    expect(wife).toContain('background-size:836%');
+    expect(neighbour).toContain('background-size:400% 400%');
+    expect(renderToStaticMarkup(<ContactAvatarPhotoPreview name="Vợ" avatarIndex={6} />)).not.toContain('x="-600"');
+  });
+
   it('renders fullscreen aspect-preserving previews for persona, community, and standalone photo avatars', () => {
-    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={6} />);
+    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={5} />);
     expect(spriteHtml).toContain('viewBox="0 0 300 300"');
     expect(spriteHtml).toContain('preserveAspectRatio="xMidYMid meet"');
-    expect(spriteHtml).toContain('x="-600"');
+    expect(spriteHtml).toContain('x="-300"');
     expect(spriteHtml).toContain('y="-300"');
 
     const communityHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Ngọc Bích Hồng" avatarIndex={27} />);

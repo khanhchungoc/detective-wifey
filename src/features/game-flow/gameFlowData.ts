@@ -9,7 +9,7 @@ import type {
 } from '../../shared/contracts/game-flow';
 import wifeMinhThuUrl from './assets/wife-minh-thu.webp';
 // 3:4 head-and-shoulders dossier portrait (not the phone wallpaper).
-import husbandPortraitUrl from './assets/husband-01-dossier-portrait.webp';
+import husbandPortraitUrl from '../../shared/assets/husband-01-dossier-portrait.webp';
 
 /** Portrait assets per husband universe. Names and facts come from master data, never from here. */
 const PORTRAITS: Record<string, { husband: string; wife: string }> = {
@@ -112,6 +112,18 @@ export function buildLevelCards(
   });
 
   return hasLevelZero ? cards : [fallbackGuideCard, ...cards];
+}
+
+/** The wife's margin note on each level file, by level number. No spoilers: never the culprit, solution or clue app. */
+const WIFE_NOTES: Record<number, string> = {
+  0: 'Tăng ca mà về vẫn tươi tỉnh thế? Cho em xin bí quyết.',
+  1: 'Lần đầu tiên trong đời quên điện thoại. Lạ chưa?',
+  2: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
+  3: 'Chưa đến lượt đâu. Anh cứ ngủ ngon đi đã.',
+};
+
+export function wifeNoteFor(levelNumber: number): string | undefined {
+  return WIFE_NOTES[levelNumber];
 }
 
 export const BRIEFING_HOOK_QUESTION = 'Bạn có đủ tỉnh táo để tìm ra bằng chứng?';

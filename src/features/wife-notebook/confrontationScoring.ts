@@ -260,6 +260,30 @@ export function getKeyConnectionProgress(
 }
 
 /**
+ * Evidence card ids that are tied to the accused: the pinned identity cards, both ends of every link that
+ * unmasks them on its own (same rule as the suspect picker), and everything reachable from those.
+ */
+function collectLinkedNodeIds(
+  seedIds: ReadonlySet<string>,
+  edges: readonly CaseGraphEdge[],
+  placedNodeIds: ReadonlySet<string>,
+): Set<string> {
+  const linked = new Set(seedIds);
+  const pending = [...linked];
+  for (const nodeId of pending) {
+    for (const edge of edges) {
+      const otherId = edge.sourceNodeId === nodeId ? edge.targetNodeId
+        : edge.targetNodeId === nodeId ? edge.sourceNodeId : undefined;
+      if (otherId && placedNodeIds.has(otherId) && !linked.has(otherId)) {
+        linked.add(otherId);
+        pending.push(otherId);
+      }
+    }
+  }
+  return linked;
+}
+
+/**
  * Computes preflight details and RNG success probability based on clues found.
  *
  * Rules:
@@ -343,23 +367,26 @@ export function calculateConfrontationPreflight({
   const placedNodeIds = new Set(placedNodes.map(node => node.nodeId));
   const unmasksToAccused = (nodeId: string) =>
     knowledgeGraph?.nodes.find(n => n.nodeId === nodeId)?.unmasksToSuspectId?.includes(effectiveSuspectId) ?? false;
-  const connectedNodeIds = new Set(placedNodes.filter(node =>
+  const identityNodeIds = placedNodes.filter(node =>
     (node.type === 'suspect' || node.type === 'alias' || node.isExplicitConversationPin) && (
       node.suspectId === effectiveSuspectId || node.nodeId === effectiveSuspectId ||
       node.nodeId === `node_${effectiveSuspectId}` || unmasksToAccused(node.nodeId) ||
       ((node.type === 'suspect' || node.type === 'alias') && node.label === accusedSuspectName)),
-  ).map(node => node.nodeId));
-  const pending = [...connectedNodeIds];
-  for (const nodeId of pending) {
-    for (const edge of canonicalActiveEdges) {
-      const otherId = edge.sourceNodeId === nodeId ? edge.targetNodeId
-        : edge.targetNodeId === nodeId ? edge.sourceNodeId : undefined;
-      if (otherId && placedNodeIds.has(otherId) && !connectedNodeIds.has(otherId)) {
-        connectedNodeIds.add(otherId);
-        pending.push(otherId);
-      }
-    }
-  }
+  ).map(node => node.nodeId);
+  const connectedNodeIds = collectLinkedNodeIds(new Set(identityNodeIds), canonicalActiveEdges, placedNodeIds);
+
+  // A link between two plain records (order and phone number) names the culprit with no suspect card on it.
+  // Listing only: the clue count and the score keep using connectedNodeIds.
+  // The picker rule only answers for listed suspects, so ask with the accused listed.
+  const accusedListed = [...taggedSuspects, { suspectId: effectiveSuspectId } as TaggedEvidenceItem];
+  const identifyingNodeIds = isWrongSuspect ? [] : canonicalActiveEdges
+    .filter(edge => placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId) &&
+      getSuspectsOnBoard({ placedNodes, taggedSuspects: accusedListed, caseConfig, knowledgeGraph, edges: [edge] })
+        .some(suspect => suspect.id === effectiveSuspectId && suspect.isUnmasked))
+    .flatMap(edge => [edge.sourceNodeId, edge.targetNodeId]);
+  const listedNodeIds = collectLinkedNodeIds(
+    new Set([...connectedNodeIds, ...identifyingNodeIds]), canonicalActiveEdges, placedNodeIds,
+  );
 
   const PHONE_NUMBER_PATTERN = /(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)/;
 
@@ -447,7 +474,7 @@ export function calculateConfrontationPreflight({
       !isNodeForDifferentSuspect(sourceNode) &&
       !isNodeForDifferentSuspect(targetNode);
     const isConnectedToSuspect =
-      (connectedNodeIds.has(edge.sourceNodeId) && connectedNodeIds.has(edge.targetNodeId)) ||
+      (listedNodeIds.has(edge.sourceNodeId) && listedNodeIds.has(edge.targetNodeId)) ||
       isCulpritAlibiContradiction;
 
     verifiedStringsList.push({

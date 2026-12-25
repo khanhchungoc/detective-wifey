@@ -16,22 +16,18 @@ function countCrossings(nodes: PlacedNode[], edges: CaseGraphEdge[], height = 12
   for (const edge of edges) {
     const source = nodes.find(n => n.nodeId === edge.sourceNodeId)!;
     const target = nodes.find(n => n.nodeId === edge.targetNodeId)!;
-    const x1 = source.x + 105;
+    const x1 = source.x + 88;
     const y1 = source.y + 3;
-    const x2 = target.x + 105;
+    const x2 = target.x + 88;
     const y2 = target.y + 3;
     const { cx, cy } = calculateYarnStringCurve(x1, y1, x2, y2, false);
+    const points = Array.from({ length: 65 }, (_, i) => i / 64).map(t => [
+      (1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2,
+      (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2,
+    ]);
     for (const node of nodes) {
       if (node === source || node === target) continue;
-      for (let step = 0; step <= 200; step++) {
-        const t = step / 200;
-        const x = (1 - t) ** 2 * x1 + 2 * (1 - t) * t * cx + t * t * x2;
-        const y = (1 - t) ** 2 * y1 + 2 * (1 - t) * t * cy + t * t * y2;
-        if (x >= node.x && x <= node.x + 210 && y >= node.y && y <= node.y + height) {
-          crossings++;
-          break;
-        }
-      }
+      if (points.some(([x, y]) => x >= node.x && x <= node.x + 176 && y >= node.y && y <= node.y + height)) crossings++;
     }
   }
   return crossings;

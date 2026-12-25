@@ -58,6 +58,14 @@ const standaloneAvatarByIndex: Record<number, string> = {
   29: tranKieuOanhAvatar,
 };
 
+/**
+ * Slots whose cell shows more than the person. Square crop as fractions of the sheet.
+ * Slot 6 is the wife's couple photo: cropped to her face, because the man beside her is not the husband art.
+ */
+const spriteCropByIndex: Record<number, { x: number; y: number; size: number }> = {
+  6: { x: 770 / 1254, y: 378 / 1254, size: 150 / 1254 },
+};
+
 export type ResolvedContactAvatar =
   | { kind: 'photo'; src: string }
   | { kind: 'sprite'; src: string; column: number; row: number; index: number }
@@ -196,13 +204,16 @@ export function ContactAvatar({ name, avatarIndex, isGroup = false, size = 44, s
     );
   }
 
+  const crop = spriteCropByIndex[resolved.index];
   const style: CSSProperties = {
     ...dimensions,
     backgroundColor: '#E5E5EA',
     backgroundImage: `url(${resolved.src})`,
     backgroundRepeat: 'no-repeat',
-    backgroundSize: '400% 400%',
-    backgroundPosition: `${(resolved.column / 3) * 100}% ${(resolved.row / 3) * 100}%`,
+    backgroundSize: crop ? `${100 / crop.size}% ${100 / crop.size}%` : '400% 400%',
+    backgroundPosition: crop
+      ? `${(crop.x / (1 - crop.size)) * 100}% ${(crop.y / (1 - crop.size)) * 100}%`
+      : `${(resolved.column / 3) * 100}% ${(resolved.row / 3) * 100}%`,
   };
 
   return <span aria-hidden="true" className={classes} style={style} />;
@@ -240,10 +251,15 @@ export function ContactAvatarPhotoPreview({
 
   if (resolved.kind === 'sprite') {
     const tileSize = 300;
+    const sheetSize = tileSize * 4;
+    const crop = spriteCropByIndex[resolved.index];
+    const view = crop
+      ? { x: crop.x * sheetSize, y: crop.y * sheetSize, size: crop.size * sheetSize }
+      : { x: resolved.column * tileSize, y: resolved.row * tileSize, size: tileSize };
     return (
       <div className={`relative flex items-center justify-center overflow-hidden bg-transparent ${className}`}>
         <svg
-          viewBox={`0 0 ${tileSize} ${tileSize}`}
+          viewBox={`0 0 ${view.size} ${view.size}`}
           preserveAspectRatio="xMidYMid meet"
           className="w-full h-full max-w-full max-h-full pointer-events-none"
           role="img"
@@ -251,16 +267,16 @@ export function ContactAvatarPhotoPreview({
         >
           <defs>
             <clipPath id={clipId}>
-              <rect x="0" y="0" width={tileSize} height={tileSize} />
+              <rect x="0" y="0" width={view.size} height={view.size} />
             </clipPath>
           </defs>
           <image
             href={resolved.src}
             xlinkHref={resolved.src}
-            x={-resolved.column * tileSize}
-            y={-resolved.row * tileSize}
-            width={tileSize * 4}
-            height={tileSize * 4}
+            x={-view.x}
+            y={-view.y}
+            width={sheetSize}
+            height={sheetSize}
             preserveAspectRatio="none"
             clipPath={`url(#${clipId})`}
           />

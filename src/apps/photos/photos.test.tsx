@@ -98,7 +98,6 @@ describe('case-supplied photo library', () => {
       onSelectEdge: vi.fn(),
       onSeverEdge: vi.fn(),
       onNavigateToSource: vi.fn(),
-      onCancelPairing: vi.fn(),
     }));
     expect(boardHtml).toContain(`data-pinned-photo="${nodes[0].nodeId}"`);
     expect(boardHtml).toContain('<img ');

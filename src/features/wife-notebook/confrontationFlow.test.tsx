@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
 import { case02Fixture as case02, case03Fixture as case03 } from '../../tests/helpers/caseFixtures';
@@ -18,6 +18,12 @@ import {
   getTypewriterStepMs,
 } from './confrontationMotion';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
+
+const motionPrefs = vi.hoisted(() => ({ reduced: false }));
+vi.mock('motion/react', async importOriginal => ({
+  ...(await importOriginal<typeof import('motion/react')>()),
+  useReducedMotion: () => motionPrefs.reduced,
+}));
 
 const VERIFIED_EDGES_ALL: CaseGraphEdge[] = [
   {
@@ -50,6 +56,10 @@ const RAW_EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]
 const EM_DASH_REGEX = /[\u2014\u2013]/;
 
 describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
+  afterEach(() => {
+    motionPrefs.reduced = false;
+  });
+
   it('Beat 1 (opening): exposes 1 common opening choice, returns confident reply, and advances to Beat 2', () => {
     const initial = createScriptedConfrontation({
       caseConfig: case01,
@@ -129,12 +139,16 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(beatHtml).toContain(state.lastWifeLine!);
     expect(beatHtml).toContain(state.husbandLine!);
     expect(beatHtml).toContain('data-testid="confrontation-husband-line"');
-    expect(beatHtml).toContain('bg-darkroom-bg');
-    expect(beatHtml).toContain('bg-darkroom-choice-surface');
-    expect(beatHtml).toContain('text-darkroom-text-muted');
-    expect(beatHtml).toContain('text-darkroom-text-dialogue');
-    expect(beatHtml).not.toContain('text-[#F8FAFC]');
-    expect(beatHtml).not.toContain('text-ios-subheadline font-medium');
+    // Paper transcript and question cards, never truncated, no gradients or raw hex.
+    expect(beatHtml).toContain('interrogation-torn');
+    expect(beatHtml).toContain('interrogation-card');
+    expect(beatHtml).not.toContain('font-dossier');
+    expect(beatHtml).not.toContain('line-clamp');
+    expect(beatHtml).not.toContain('bg-gradient');
+    expect(beatHtml).not.toContain('text-[#');
+    for (const choice of state.choices) {
+      expect(beatHtml).toContain(`data-choice-id="${choice.choiceId}"`);
+    }
     expect(beatHtml).not.toContain('Khoanh tay, tự tin');
     expect(beatHtml).not.toContain('HỒ SƠ #01');
     expect(beatHtml).not.toContain('BƯỚC ');
@@ -145,6 +159,27 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(beatHtml).not.toContain('font-mono');
     expect(RAW_EMOJI_REGEX.test(beatHtml)).toBe(false);
     expect(EM_DASH_REGEX.test(beatHtml)).toBe(false);
+  });
+
+  it('hides the roast button without a share handler', () => {
+    let state = createScriptedConfrontation({
+      caseConfig: case01,
+      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+      activeEdges: VERIFIED_EDGES_ALL,
+      currentStrikes: 5,
+    })!;
+    for (const choiceId of ['choice_001', 'choice_003', 'choice_006', 'choice_009', 'choice_012']) {
+      state = advanceScriptedConfrontation(state, choiceId, {
+        caseConfig: case01,
+        knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
+        activeEdges: VERIFIED_EDGES_ALL,
+      });
+    }
+    const html = renderToStaticMarkup(
+      <ConfrontationModal isOpen session={state} maxStrikes={5} onContinueInvestigation={vi.fn()} onClose={vi.fn()} />,
+    );
+    expect(html).toContain('data-testid="confrontation-verdict-stamp"');
+    expect(html).not.toContain('Tạo thẻ Roast khoe MXH');
   });
 
   it('getTypewriterStepMs scales cleanly and caps long lines at TYPEWRITER_MAX_DURATION_MS', () => {
@@ -444,7 +479,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     // Without an epilogue the result screen shows no banner.
     expect(resolvedHtml).not.toContain('role="alert"');
 
-    // Epilogue banner appears only once the ending choice has resolved.
+    // Epilogue banner waits for the verdict stamp; with reduced motion it shows at once.
     expect(case01.epilogueNotification).toBeTruthy();
     const render = (session: typeof state) => renderToStaticMarkup(
       <ConfrontationModal
@@ -457,6 +492,8 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
         onClose={vi.fn()}
       />,
     );
+    expect(render(divorced)).not.toContain('role="alert"');
+    motionPrefs.reduced = true;
     expect(render(state)).not.toContain('role="alert"');
     const epilogueHtml = render(divorced);
     expect(epilogueHtml).toContain('role="alert"');

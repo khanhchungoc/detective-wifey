@@ -167,6 +167,11 @@ export function paperEdgeMaskStyle(
   return style;
 }
 
+/** Tab height in px. It stays fixed while the folder body stretches. */
+const FOLDER_TAB_H = 30;
+/** Label box that matches the flat part of the tab drawn by `husbandFolderClipStyle`, so the text sits in its centre. */
+export const FOLDER_TAB_LABEL = 'relative flex h-[30px] w-[40.5%] shrink-0 pt-1 items-center justify-center whitespace-nowrap';
+
 /** Build a single continuous deckled cardstock path for a manila folder with a top-left index tab. */
 function buildDeckledFolderPath(
   w: number,
@@ -175,7 +180,7 @@ function buildDeckledFolderPath(
   amp: number,
   seed: number,
 ): string {
-  const tabH = 30;
+  const tabH = FOLDER_TAB_H;
   const tabW = 148;
   const cTR = 5.5;
   const cBR = 5;
@@ -301,7 +306,11 @@ export function husbandFolderClipStyle(variant = 0): React.CSSProperties {
     .split('L')
     .map((pair) => {
       const [x, y] = pair.split(' ').map(Number);
-      return `${((x / W) * 100).toFixed(2)}% ${((y / H) * 100).toFixed(2)}%`;
+      const left = `${((x / W) * 100).toFixed(2)}%`;
+      if (y <= FOLDER_TAB_H) return `${left} ${y.toFixed(1)}px`;
+      // Below the tab: stretch over the remaining height only.
+      const share = (y - FOLDER_TAB_H) / (H - FOLDER_TAB_H);
+      return `${left} calc(${(share * 100).toFixed(2)}% + ${(FOLDER_TAB_H * (1 - share)).toFixed(1)}px)`;
     })
     .join(', ');
 
