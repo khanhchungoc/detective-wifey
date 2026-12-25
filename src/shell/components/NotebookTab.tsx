@@ -278,16 +278,15 @@ export function NotebookTab({
         else onOpen();
       }}
     >
-      {/* Slim manila case-file tab; the button around it stays wider than 44px for touch. */}
       <span
         data-tab-surface
         aria-hidden="true"
-        className="pointer-events-none relative flex h-full w-7 items-center justify-center rounded-l-lg rounded-r-none border border-r-0 border-game-manila-edge bg-game-manila text-game-ink shadow-[-3px_4px_12px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
+        className="pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-game-backdrop/95 text-game-text shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
       >
-        <IoJournalOutline className="h-5 w-5" />
+        <IoJournalOutline className="h-[22px] w-[22px]" />
         <span
           data-evidence-badge
-          className={`absolute -left-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ios-caption-2 font-semibold leading-none tabular-nums ring-2 ring-game-manila ${
+          className={`absolute -left-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ios-caption-2 font-semibold leading-none tabular-nums ring-2 ring-game-backdrop ${
             evidenceCount > 0 ? 'bg-game-crimson-deep text-white' : 'bg-game-ink-secondary text-white'
           }`}
         >

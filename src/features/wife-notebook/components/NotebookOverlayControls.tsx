@@ -64,12 +64,11 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
 
   return (
     <>
-      {/* Three small floating pieces: board tools, the one main action, and close on its own. */}
+      {/* Board tools: top right, opposite the tutorial hint button. */}
       <div
-        className="corkboard-control-dock pointer-events-none absolute inset-x-4 z-20 mx-auto flex max-w-[480px] items-center justify-between gap-2 font-sans text-game-paper"
-        style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
+        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex items-center px-1 font-sans text-game-paper`}
+        style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 4px)' }}
       >
-        <div className={`${FLOATING} pointer-events-auto flex items-center px-1`}>
         {isPairing ? (
           <>
             <span role="status" className="whitespace-nowrap pl-3 text-ios-footnote">Chạm thẻ thứ hai</span>
@@ -100,14 +99,19 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
             </button>
           </>
         )}
-        </div>
+      </div>
 
+      {/* The one main action in the centre, and close on its own. */}
+      <div
+        className="corkboard-control-dock pointer-events-none absolute inset-x-4 z-20 mx-auto grid max-w-[480px] grid-cols-[1fr_auto_1fr] items-center font-sans text-game-paper"
+        style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
+      >
         <button
           type="button"
           onClick={onOpenConfrontation}
           aria-label={isReady ? 'Đối chất - đủ chứng cứ' : 'Đối chất'}
           data-ready={isReady || undefined}
-          className={`${TOUCH} game-btn-primary pointer-events-auto rounded-full px-5 text-white`}
+          className={`${TOUCH} game-btn-primary pointer-events-auto col-start-2 rounded-full px-6 text-white`}
         >
           {isReady && <IoCheckmarkCircle className="h-4 w-4" aria-hidden="true" />}
           Đối chất
@@ -128,7 +132,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           }}
           aria-label="Đóng sổ tay của vợ"
           title="Đóng sổ tay"
-          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-10 active:opacity-60`}
+          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-10 justify-self-end active:opacity-60`}
         >
           <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
         </button>

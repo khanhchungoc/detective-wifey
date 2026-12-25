@@ -6,7 +6,7 @@ import {
   IoGlassesOutline,
 } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
-import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
+import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
 import { ActionButton } from '../ActionButton';
 import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import {
@@ -90,7 +90,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
 
         <div
           data-case-folder-tab="true"
-          className="relative flex h-8 w-[44%] min-w-[7.25rem] shrink-0 items-center justify-center px-3 text-ios-caption-1 uppercase tracking-wider text-game-ink"
+          className={`${FOLDER_TAB_LABEL} text-ios-footnote text-game-ink`}
         >
           <span className={`relative ${PAPER_TEXT}`}>{caseCode}</span>
         </div>

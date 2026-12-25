@@ -24,7 +24,7 @@ timestamp: "2026-12-15"
 | **Slogan / Tagline** | *"Lưới trời lồng lộng - Tay vợ khó thoát"* |
 | **Real-World Parody** | Detective Case Dossier / Marital Journal |
 | **Visual Persona** | Cold War Darkroom Evidence Board (inspired by *COD: Black Ops Cold War*). Styled like a darkroom slate chalkboard under overhead fluorescent light with dusty eraser wipes, wife-detective chalk doodles, cool-gray physical paper evidence cards pinned with yellow masking tape and steel/crimson pins, and red/yellow yarn connections. |
-| **Architectural Role** | Omnipresent right-edge case-file tab on the virtual phone shell (`NotebookTab`: 28px visible manila tab inside a `46x52px` touch area, `IoFolderOpenOutline`, evidence counter badge). The player drags it vertically (or uses `ArrowUp`/`ArrowDown`), and the position persists in `localStorage`. Also accessible from the phone shell Notification Dropdown (`US-038`). |
+| **Architectural Role** | Omnipresent right-edge case-file tab on the virtual phone shell (`NotebookTab`: dark `46x52px` tab that matches the dark board, `IoJournalOutline`, evidence counter badge). The player drags it vertically (or uses `ArrowUp`/`ArrowDown`), and the position persists in `localStorage`. Also accessible from the phone shell Notification Dropdown (`US-038`). |
 
 ---
 
@@ -109,7 +109,7 @@ timestamp: "2026-12-15"
 
 ### 3.2. Detective Corkboard Node Canvas & "Giác Quan Thứ 6" Hint Header (`WifeNotebookModal` - US-015, US-022, US-033)
 
-> **Layout**: Fullscreen overlay (`z-50`) with a full-bleed 2D red-string chalkboard (`CorkboardCanvas`). Three small floating controls sit at the bottom edge, so the rest of the screen is board: a tools pill (key-link tally that recentres the board, icon-only auto-arrange), the main `[Đối chất]` button (shows a check icon when all key links are verified), and a separate round close button. While a card or a string is selected, the pill shows `Chạm thẻ thứ hai` / `[Huỷ]` or `[Bỏ chọn]` / `[Cắt dây]`. `[Đối chất]` and close never disappear.
+> **Layout**: Fullscreen overlay (`z-50`) with a full-bleed 2D red-string chalkboard (`CorkboardCanvas`). A small tools pill sits at the top right (key-link tally that recentres the board, icon-only auto-arrange), opposite the tutorial hint button. The main `[Đối chất]` button is centred at the bottom (it shows a check icon when all key links are verified). A separate round close button sits at the bottom right. While a card or a string is selected, the pill shows `Chạm thẻ thứ hai` / `[Huỷ]` or `[Bỏ chọn]` / `[Cắt dây]`. `[Đối chất]` and close never disappear.
 > **Opening view**: With at least one clue and no saved view, the wall shows for `700ms`, then the camera flies to the clue cluster (zoom `0.9` to `1.0`). A pointer on the board cancels the flight. Reduced motion opens in focus view. A saved view always wins.
 
 ```
@@ -147,7 +147,7 @@ timestamp: "2026-12-15"
   * **Path (`calculateYarnStringCurve`)**: The string runs straight from pin to pin with only a slight gravity sag. It never bends around a card. `[Xếp gọn]` prefers layouts where strings do not cross card text.
   * **Selected State**: Preserves the edge's type color while increasing stroke weight (`2.75`) and opacity (`0.85`).
 * **Evidence Cards**: Every source uses the same cream paper card with a yellow title note and the source app badge. The actions of the selected card hang below it as paper tabs.
-* **Pairing & Match Feedback**: The first pin turns amber and the bottom pill asks for the second card. A new verified key connection stamps `KHỚP` for `1.6s` and is announced to screen readers.
+* **Pairing & Match Feedback**: The first pin turns amber and the top pill asks for the second card. A new verified key connection shows a small cream `Khớp` tag with a green check for `1.6s` and is announced to screen readers.
 * **Crisp Canvas Zoom Architecture (`CorkboardCanvas`)**:
   * **Decoupled Pan & Zoom**: Panning uses `transform: translate(...)` on the outer camera wrapper, while zooming (`0.5x`-`2.0x`) uses CSS `zoom` on the inner `1800×1800` virtual plane - **never** `transform: scale(...)` on the plane containing tilted (`rotate(...)`) evidence cards. Combining `transform: scale(...)` with nested card `rotate(...)` causes the browser to rasterize cards at `1x` and upscale them as blurry bitmaps when zoomed in; CSS `zoom` ensures text, borders, and SVG yarn strings re-rasterize crisply at the target DPI.
 * **"Giác Quan Thứ 6" (Sixth Sense) Hint States ([wireframe-sixth-sense.md](../../../../requirements/output/epic-02-investigation-suspicion-mechanics/wireframes/wireframe-sixth-sense.md))**:

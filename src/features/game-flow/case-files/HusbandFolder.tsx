@@ -10,7 +10,7 @@ import {
   RedactionBar,
   RubberStamp,
   Staple,
-  husbandFolderClipStyle,
+  FOLDER_TAB_LABEL, husbandFolderClipStyle,
 } from './FolderParts';
 import { husbandCardOpacity, husbandCardTransform, husbandCardZIndex } from './usePager';
 
@@ -80,7 +80,7 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
 
         <div
           data-case-folder-tab="true"
-          className="relative flex h-8 w-[41%] min-w-[7.5rem] shrink-0 items-center justify-center px-3 text-ios-caption-1 uppercase tracking-wider text-game-ink"
+          className={`${FOLDER_TAB_LABEL} text-ios-caption-1 uppercase tracking-wider text-game-ink`}
         >
           <span className={`relative ${INK_TEXT}`}>{caseCode}</span>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { RubberStamp } from '../../../../shared/ui/DossierFolderParts';
+import { IoCheckmarkCircle } from 'react-icons/io5';
 import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
 import { POP, REDUCED_FADE, SNAP } from '../../confrontationMotion';
@@ -16,7 +16,7 @@ interface KeyMatchProps {
   nodeMap: ReadonlyMap<string, PlacedNode>;
 }
 
-/** "KHOP" stamp and string snap when a link becomes a verified key while the board is mounted. */
+/** Small "Khớp" tag and string snap when a link becomes a verified key while the board is mounted. */
 export function KeyMatch({ verifiedKeyEdgeIds, edges, nodeMap }: KeyMatchProps) {
   const reduced = Boolean(useReducedMotion());
   const previousRef = useRef<ReadonlySet<string> | null>(null);
@@ -74,11 +74,14 @@ export function KeyMatch({ verifiedKeyEdgeIds, edges, nodeMap }: KeyMatchProps) 
           >
             <motion.div
               key={matchedId}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 2.8, rotate: -9 }}
-              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1.8, rotate: -9 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, scale: 1 }}
               transition={reduced ? REDUCED_FADE : POP}
             >
-              <RubberStamp tone="red" className="bg-game-film-frame !opacity-100 shadow-lg">Khớp</RubberStamp>
+              <span className="flex items-center gap-1 rounded-full bg-game-paper py-1 pl-1.5 pr-2.5 font-sans text-ios-footnote text-game-ink shadow-md">
+                <IoCheckmarkCircle className="h-4 w-4 text-game-emerald" />
+                Khớp
+              </span>
             </motion.div>
           </div>
         </>

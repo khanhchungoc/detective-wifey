@@ -2,7 +2,7 @@ import React from 'react';
 import { IoDocumentTextOutline } from 'react-icons/io5';
 import husbandPortrait from '../../../../shared/assets/husband-01-dossier-portrait.webp';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
-import { CoffeeRing, PaperSurface, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
+import { CoffeeRing, PaperSurface, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import type { AppDefinition } from '../../../../shared/contracts/app-contracts';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../../confrontationEngine';
@@ -113,7 +113,7 @@ export const ConfrontationBrief: React.FC<ConfrontationBriefProps> = ({
   return (
     <div style={husbandFolderClipStyle(caseIndex)} className="relative shrink-0 rounded-[4px] bg-game-manila">
       <PaperSurface />
-      <div className="relative flex h-7 w-[44%] min-w-[7.25rem] items-center justify-center px-3 text-ios-footnote">
+      <div className={`${FOLDER_TAB_LABEL} text-ios-footnote`}>
         <span className={PAPER_TEXT}>{`HỒ SƠ #${String(caseIndex + 1).padStart(2, '0')}`}</span>
       </div>
       <CoffeeRing className="absolute -right-4 top-6 h-20 w-20 rotate-12" />
