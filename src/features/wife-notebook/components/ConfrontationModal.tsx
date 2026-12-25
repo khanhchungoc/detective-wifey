@@ -743,15 +743,17 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
                         )}
                       </motion.div>
 
-                      <button
-                        type="button"
-                        disabled={!isDeckReady}
-                        onClick={onShareRoastCard}
-                        className="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.97] active:opacity-75 transition-[transform,opacity] duration-[85ms] text-white font-sans text-ios-subheadline font-semibold flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-                      >
-                        <IoShareSocialOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Tạo thẻ Roast khoe MXH</span>
-                      </button>
+                      {onShareRoastCard && (
+                        <button
+                          type="button"
+                          disabled={!isDeckReady}
+                          onClick={onShareRoastCard}
+                          className="w-full min-h-[48px] rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.97] active:opacity-75 transition-[transform,opacity] duration-[85ms] text-white font-sans text-ios-subheadline font-semibold flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                        >
+                          <IoShareSocialOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Tạo thẻ Roast khoe MXH</span>
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -960,14 +962,16 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
 
           {stars === 3 && (
             <>
-              <button
-                type="button"
-                onClick={onShareRoastCard}
-                className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.97] active:opacity-75 text-white font-sans text-ios-subheadline font-semibold flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 transition-[transform,opacity] duration-[85ms] cursor-pointer"
-              >
-                <IoShareSocialOutline className="h-5 w-5" />
-                <span>Tạo thẻ Roast khoe MXH</span>
-              </button>
+              {onShareRoastCard && (
+                <button
+                  type="button"
+                  onClick={onShareRoastCard}
+                  className="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 active:scale-[0.97] active:opacity-75 text-white font-sans text-ios-subheadline font-semibold flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 transition-[transform,opacity] duration-[85ms] cursor-pointer"
+                >
+                  <IoShareSocialOutline className="h-5 w-5" />
+                  <span>Tạo thẻ Roast khoe MXH</span>
+                </button>
+              )}
 
               <button
                 type="button"

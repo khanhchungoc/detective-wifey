@@ -180,6 +180,8 @@ const CorkboardContents = memo(function CorkboardContents({
     }>;
   } | null>(null);
   const dragFrameRef = useRef<number | null>(null);
+  // Press inside the left swipe-back strip: never drags, but still selects if it stays a tap.
+  const edgeTapRef = useRef<{ pointerId: number; nodeId: string; x: number; y: number } | null>(null);
 
   const applyLiveCardDrag = (drag: NonNullable<typeof cardDragRef.current>) => {
     const deltaX = drag.pendingX - drag.origX;
@@ -278,13 +280,17 @@ const CorkboardContents = memo(function CorkboardContents({
               key={node.nodeId}
               data-node-id={node.nodeId}
               onPointerDown={e => {
+                edgeTapRef.current = null;
                 if (e.button !== 0 || isPinching || mode === 'wall' || isAnimatingRef?.current) return;
                 // Don't drag if clicking action buttons
                 if ((e.target as HTMLElement).closest('button')) return;
                 // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
                 const overlay = (e.currentTarget as HTMLElement).closest('[data-notebook-overlay]');
                 const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
-                if (e.clientX - overlayLeft <= 44) return;
+                if (e.clientX - overlayLeft <= 44) {
+                  edgeTapRef.current = { pointerId: e.pointerId, nodeId: node.nodeId, x: e.clientX, y: e.clientY };
+                  return;
+                }
                 e.stopPropagation();
                 cancelCardDrag();
                 const cardEl = e.currentTarget as HTMLElement;
@@ -330,6 +336,11 @@ const CorkboardContents = memo(function CorkboardContents({
                 }
               }}
               onPointerMove={e => {
+                const tap = edgeTapRef.current;
+                if (tap && tap.pointerId === e.pointerId
+                  && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > (e.pointerType === 'touch' ? 12 : 6)) {
+                  edgeTapRef.current = null;
+                }
                 const drag = cardDragRef.current;
                 if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
                 if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
@@ -364,6 +375,14 @@ const CorkboardContents = memo(function CorkboardContents({
                 }
               }}
               onPointerUp={e => {
+                const tap = edgeTapRef.current;
+                edgeTapRef.current = null;
+                if (tap && tap.pointerId === e.pointerId && tap.nodeId === node.nodeId
+                  && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= (e.pointerType === 'touch' ? 12 : 6)) {
+                  onSelectCard?.(node.nodeId);
+                  onSelectNode(node.nodeId);
+                  return;
+                }
                 const drag = cardDragRef.current;
                 if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
                 if (isPinching || mode === 'wall' || isAnimatingRef?.current) {
@@ -390,6 +409,7 @@ const CorkboardContents = memo(function CorkboardContents({
                 cancelCardDrag();
               }}
               onPointerCancel={e => {
+                edgeTapRef.current = null;
                 const drag = cardDragRef.current;
                 if (!drag || drag.nodeId !== node.nodeId || drag.pointerId !== e.pointerId) return;
                 cancelCardDrag();

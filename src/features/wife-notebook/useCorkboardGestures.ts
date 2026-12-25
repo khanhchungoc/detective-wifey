@@ -405,6 +405,8 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   // Capture touch pointers before card drag handlers. One owner for the entire pinch,
   // including the remaining finger after the first finger lifts.
   const handleTouchPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // A new press is a new gesture. A touch pan emits no click, so its `moved` flag would swallow this tap.
+    if (e.isPrimary !== false) dragStart.current.moved = false;
     if (animationFrameRef.current !== null) return;
     const target = e.target as HTMLElement;
     if (e.button === 0 && !multiTouch.current && !lockedRef.current && !target.closest('button, .corkboard-control-dock, .corkboard-drawer')) {

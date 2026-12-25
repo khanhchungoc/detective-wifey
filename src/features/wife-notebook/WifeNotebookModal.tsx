@@ -52,7 +52,8 @@ export interface WifeNotebookModalProps {
   onToggleMute?: () => void;
   onClose: () => void;
   onNavigateToSource?: (appId: AppId, recordRefId?: string) => void;
-  onConfront?: () => void;
+  /** Reports when the confirm or confrontation screen opens and closes. */
+  onConfrontationActiveChange?: (active: boolean) => void;
   onReturnHome?: () => void;
   onUpdateTaggedSuspects?: (suspects: TaggedEvidenceItem[]) => void;
   onApplyConfrontationStrike?: () => void;
@@ -76,7 +77,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   onToggleMute,
   onClose,
   onNavigateToSource,
-  onConfront,
+  onConfrontationActiveChange,
   onReturnHome: _onReturnHome,
   onUpdateTaggedSuspects,
   onApplyConfrontationStrike,
@@ -264,13 +265,17 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     unmaskedSuspectIds,
     currentStrikes,
     maxStrikes,
-    onConfront,
     onClose,
     onApplyConfrontationStrike,
     onConfrontationVictory,
     onNextLevel,
     onCaught,
   });
+
+  const confrontationActive = confrontation.isConfirmingConfrontation || confrontation.isConfronting;
+  useEffect(() => {
+    onConfrontationActiveChange?.(confrontationActive);
+  }, [confrontationActive, onConfrontationActiveChange]);
 
   // Flush position after close slide completes so storage serialization never stalls frame 1.
   const prevIsOpen = useRef(isOpen);
@@ -550,9 +555,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onSelectChoice={confrontation.handleSelectConfrontationChoice}
           onContinueInvestigation={confrontation.handleCloseConfrontation}
           onForgiveAndAdvance={confrontation.handleForgiveAndAdvance}
-          onShareRoastCard={() => {
-            // US-017 shareable card hook
-          }}
           onClose={confrontation.handleCloseConfrontation}
         />
       )}

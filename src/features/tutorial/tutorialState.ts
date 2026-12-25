@@ -7,59 +7,71 @@ export interface Level0TutorialContext {
   activeAppId: string;
   notebookOpen: boolean;
   messagesThreadId: string | null;
-  phoneTab: string;
   phoneContactId: string | null;
-  photosDetailId: string | null;
-  photosInfoOpen: boolean;
   hasMessagesPin: boolean;
   hasPhonePin: boolean;
-  hasAlibiMessagePin: boolean;
-  hasCafePhotoPin: boolean;
+  hasUnrelatedPin: boolean;
   aliasVerified: boolean;
   alibiVerified: boolean;
-  confrontStarted: boolean;
+  /** True only while the confirm or confrontation screen is open. */
+  confrontationActive: boolean;
   levelCompleted: boolean;
   goalDismissed: boolean;
 }
 
-export function resolveNextTutorialStep(ctx: Level0TutorialContext): TutorialStepId | null {
+export interface Level0PinnedTag {
+  sourceApp: string;
+  conversationId?: string;
+  evidence?: { recordId?: string; conversationId?: string };
+  messages?: readonly { recordId: string }[];
+}
+
+const MESSAGE_CLUE = /^(thread_l0_001|msg_l0_001_)/;
+const PHONE_CLUE = /^(contact_l0_001|call_l0_001)$/;
+/** Belongs to the second contradiction, so it is not a wrong pin. */
+const RELATED_CLUE = /^(msg_l0_002_05|thread_l0_002|photo_l0_001)/;
+
+export function deriveLevel0Pins(tags: readonly Level0PinnedTag[]) {
+  const pins = { hasMessagesPin: false, hasPhonePin: false, hasUnrelatedPin: false };
+  for (const tag of tags) {
+    const ids = [
+      tag.conversationId,
+      tag.evidence?.recordId,
+      tag.evidence?.conversationId,
+      ...(tag.messages ?? []).map(message => message.recordId),
+    ].filter((id): id is string => Boolean(id));
+    const isMessage = ids.some(id => MESSAGE_CLUE.test(id));
+    const isPhone = ids.some(id => PHONE_CLUE.test(id));
+    pins.hasMessagesPin ||= isMessage;
+    pins.hasPhonePin ||= isPhone;
+    pins.hasUnrelatedPin ||= !isMessage && !isPhone && !ids.some(id => RELATED_CLUE.test(id));
+  }
+  return pins;
+}
+
+export function resolveNextTutorialStep(
+  ctx: Level0TutorialContext,
+  seenSteps: readonly TutorialStepId[] = [],
+): TutorialStepId | null {
   if (ctx.levelCompleted) return 'complete';
-  if (ctx.confrontStarted) return 'confrontation_rules';
+  if (ctx.confrontationActive) return 'confrontation_rules';
   if (!ctx.goalDismissed) return null;
 
+  const missingAliasPin = !ctx.hasMessagesPin || !ctx.hasPhonePin;
+  if (ctx.hasUnrelatedPin && missingAliasPin && !seenSteps.includes('wrong_clue')) return 'wrong_clue';
+
   if (!ctx.hasMessagesPin) {
-    if (ctx.activeAppId !== 'messages') return 'open_messages';
-    if (ctx.messagesThreadId !== 'thread_l0_001') return 'open_tung_thread';
-    return 'pin_message';
+    return ctx.activeAppId === 'messages' && ctx.messagesThreadId === 'thread_l0_001'
+      ? 'pin_message'
+      : 'open_messages';
   }
-
   if (!ctx.hasPhonePin) {
-    if (ctx.activeAppId !== 'phone') return 'open_phone';
-    if (ctx.phoneContactId === 'contact_l0_001') return 'pin_contact_note';
-    if (ctx.phoneTab !== 'contacts') return 'open_contacts_tab';
-    return 'open_contact_detail';
+    return ctx.activeAppId === 'phone' && ctx.phoneContactId === 'contact_l0_001'
+      ? 'pin_contact_note'
+      : 'find_contact';
   }
-
-  if (!ctx.aliasVerified) {
-    if (!ctx.notebookOpen) return 'open_notebook';
-    return 'connect_alias';
-  }
-
-  if (!ctx.hasAlibiMessagePin) {
-    if (!ctx.notebookOpen && ctx.activeAppId === 'messages' && ctx.messagesThreadId === 'thread_l0_002') {
-      return 'pin_alibi_message';
-    }
-    return 'open_wife_messages';
-  }
-
-  if (!ctx.hasCafePhotoPin) {
-    if (ctx.activeAppId !== 'photos') return 'open_photos';
-    if (ctx.photosDetailId !== 'photo_l0_001') return 'open_cafe_photo';
-    if (!ctx.photosInfoOpen) return 'open_photo_info';
-    return 'pin_photo_location';
-  }
-
-  if (!ctx.alibiVerified) return 'connect_alibi_pair';
+  if (!ctx.aliasVerified) return ctx.notebookOpen ? 'connect_alias' : 'open_notebook';
+  if (!ctx.alibiVerified) return 'find_contradiction';
   return 'start_confrontation';
 }
 
@@ -123,6 +135,20 @@ export function triggerTutorialStep(
     activeStep: step,
     dismissedCurrentPopup: false,
     seenSteps: [...state.seenSteps, step],
+  };
+}
+
+/** Reopens a hint on request, even if it was already seen or the guide was skipped. */
+export function replayTutorialHint(
+  state: TutorialProgressState,
+  step: TutorialStepId,
+): TutorialProgressState {
+  return {
+    ...state,
+    activeStep: step,
+    dismissedCurrentPopup: false,
+    guideSkipped: false,
+    seenSteps: state.seenSteps.includes(step) ? state.seenSteps : [...state.seenSteps, step],
   };
 }
 

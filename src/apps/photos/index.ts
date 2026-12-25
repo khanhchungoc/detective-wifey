@@ -9,7 +9,7 @@ const LazyPhotosApp = lazy(loadPhotosApp);
 export const appDefinition: AppDefinition = {
   appId: 'photos',
   dataKeys: ['photos'],
-  displayName: 'Photos',
+  displayName: 'Ảnh',
   icon: IoImages,
   iconAsset: photosIcon,
   themeGradient: 'from-amber-400 via-rose-500 to-indigo-600',

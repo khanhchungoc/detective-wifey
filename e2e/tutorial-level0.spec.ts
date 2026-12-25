@@ -124,7 +124,7 @@ test.describe('Level 0 tutorial popup motion', () => {
     ).toBe(true);
     expect(
       openCoachFrames.some(frame => frame.cardTransform !== 'none'),
-      'coach popup slides up on open',
+      'coach popup slides in from the top on open',
     ).toBe(true);
 
     await installPopupProbe(page, 'open_messages');
@@ -138,25 +138,11 @@ test.describe('Level 0 tutorial popup motion', () => {
     ).toBe(true);
     expect(
       closeCoachFrames.some(frame => frame.cardTransform !== 'none'),
-      'coach popup slides down on close',
+      'coach popup slides back to the top on close',
     ).toBe(true);
 
-    // Launch Messages -> delays ~1.5s before Step 3 (open_tung_thread) appears.
-    await installPopupProbe(page, 'open_tung_thread');
+    // Opening Messages alone shows no new card: the next step needs the "Tùng Gara" thread.
     await launchApp(page, 'messages');
-    const tungCoach = page.locator('[data-tutorial-step="open_tung_thread"]');
-    await expect(tungCoach).toHaveCount(0);
-    await expect(tungCoach).toBeVisible({ timeout: 4000 });
-    await expect.poll(async () => tungCoach.evaluate(el => Number(getComputedStyle(el).opacity))).toBe(1);
-
-    const openTungFrames = await readPopupFrames(page, 'open_tung_thread');
-    expect(
-      openTungFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
-      'open_tung_thread popup animates opacity on open',
-    ).toBe(true);
-
-    await tungCoach.getByRole('button', { name: 'Đã hiểu' }).click();
-    await expect(tungCoach).toHaveCount(0);
 
     // Open "Tùng Gara" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
     await installPopupProbe(page, 'pin_message');
@@ -181,6 +167,11 @@ test.describe('Level 0 tutorial popup motion', () => {
       closePinFrames.some(frame => frame.cardOpacity > 0 && frame.cardOpacity < 1),
       'pin_message popup animates opacity on skip close',
     ).toBe(true);
+
+    // A skipped guide can be shown again.
+    await page.getByRole('button', { name: 'Xem lại gợi ý' }).click();
+    await expect(pinCoach).toBeVisible();
+    await expect(pinCoach).toHaveAttribute('data-tutorial-placement', 'top');
 
     expect(errors).toEqual([]);
   });

@@ -3,7 +3,7 @@
     {
       "choiceId": "choice_l0_01",
       "slot": "left",
-      "wifeLine": "{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
+      "wifeLine": "{{husband.shortName}}, tối nay anh thật sự đi đâu? Tùng Gara là ai?",
       "husbandLine": "Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!",
       "husbandMood": "confident"
     }
@@ -17,6 +17,7 @@
           "choiceId": "choice_l0_03",
           "slot": "up",
           "wifeLine": "Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?",
+          "unverifiedWifeLine": "Tùng Gara thật ra là ai? Thợ sửa xe gì mà giữ áo khoác của anh?",
           "requiredEdgeIds": [
             "edge_l0_alias_identity"
           ],
@@ -48,6 +49,7 @@
           "choiceId": "choice_l0_05",
           "slot": "up",
           "wifeLine": "20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?",
+          "unverifiedWifeLine": "Tối nay anh có thật sự ngồi ở công ty không?",
           "requiredEdgeIds": [
             "edge_l0_alibi_photo"
           ],
@@ -69,7 +71,7 @@
       "outcome": "forgive",
       "slot": "left",
       "wifeLine": "Lần đầu cảnh cáo. Chặn số ngay!",
-      "husbandLine": "Anh xóa ngay đây vợ ơi...",
+      "husbandLine": "Anh chặn số ngay đây, vợ nhìn này. Anh xin lỗi...",
       "husbandMood": "broken"
     },
     {
@@ -77,7 +79,7 @@
       "outcome": "forgive",
       "slot": "right",
       "wifeLine": "Đừng để tôi bắt được lần nữa.",
-      "husbandLine": "Anh xóa ngay đây vợ ơi...",
+      "husbandLine": "Anh hứa, không có lần sau đâu vợ ơi...",
       "husbandMood": "broken"
     }
   ]
