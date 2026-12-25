@@ -31,7 +31,7 @@ export interface NotebookOverlayControlsProps {
 const TOUCH =
   'relative flex h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap text-ios-footnote before:absolute before:-inset-y-1 before:inset-x-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-paper';
 const PILL_BUTTON = `${TOUCH} min-w-11 px-3 transition-opacity active:opacity-60`;
-const FLOATING = 'rounded-full border border-game-paper/15 bg-game-backdrop/90 shadow-lg';
+const FLOATING = 'rounded-xl border border-game-paper/15 bg-game-backdrop/90 shadow-lg';
 
 /** Two push pins joined by a slack red investigation string. */
 const PinAndString: React.FC = () => (
@@ -111,7 +111,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           onClick={onOpenConfrontation}
           aria-label={isReady ? 'Đối chất - đủ chứng cứ' : 'Đối chất'}
           data-ready={isReady || undefined}
-          className={`${TOUCH} game-btn-primary pointer-events-auto col-start-2 rounded-full px-6 text-white`}
+          className={`${TOUCH} game-btn-primary pointer-events-auto col-start-2 rounded-xl px-6 text-white`}
         >
           {isReady && <IoCheckmarkCircle className="h-4 w-4" aria-hidden="true" />}
           Đối chất

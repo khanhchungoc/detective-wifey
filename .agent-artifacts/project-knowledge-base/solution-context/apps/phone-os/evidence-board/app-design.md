@@ -109,7 +109,7 @@ timestamp: "2026-12-15"
 
 ### 3.2. Detective Corkboard Node Canvas & "Giác Quan Thứ 6" Hint Header (`WifeNotebookModal` - US-015, US-022, US-033)
 
-> **Layout**: Fullscreen overlay (`z-50`) with a full-bleed 2D red-string chalkboard (`CorkboardCanvas`). A small tools pill sits at the top right (key-link tally that recentres the board, icon-only auto-arrange), opposite the tutorial hint button. The main `[Đối chất]` button is centred at the bottom (it shows a check icon when all key links are verified). A separate round close button sits at the bottom right. While a card or a string is selected, the pill shows `Chạm thẻ thứ hai` / `[Huỷ]` or `[Bỏ chọn]` / `[Cắt dây]`. `[Đối chất]` and close never disappear.
+> **Layout**: Fullscreen overlay (`z-50`) with a full-bleed 2D red-string chalkboard (`CorkboardCanvas`). A small tools bar sits at the top right (key-link tally that recentres the board, icon-only auto-arrange), opposite the tutorial hint button. The main `[Đối chất]` button is centred at the bottom (it shows a check icon when all key links are verified). A separate square close button sits at the bottom right. All of them use the `rounded-xl` corners of the common game buttons. While a card or a string is selected, the tools bar shows `Chạm thẻ thứ hai` / `[Huỷ]` or `[Bỏ chọn]` / `[Cắt dây]`. `[Đối chất]` and close never disappear.
 > **Opening view**: With at least one clue and no saved view, the wall shows for `700ms`, then the camera flies to the clue cluster (zoom `0.9` to `1.0`). A pointer on the board cancels the flight. Reduced motion opens in focus view. A saved view always wins.
 
 ```
@@ -147,7 +147,7 @@ timestamp: "2026-12-15"
   * **Path (`calculateYarnStringCurve`)**: The string runs straight from pin to pin with only a slight gravity sag. It never bends around a card. `[Xếp gọn]` prefers layouts where strings do not cross card text.
   * **Selected State**: Preserves the edge's type color while increasing stroke weight (`2.75`) and opacity (`0.85`).
 * **Evidence Cards**: Every source uses the same cream paper card with a yellow title note and the source app badge. The actions of the selected card hang below it as paper tabs.
-* **Pairing & Match Feedback**: The first pin turns amber and the top pill asks for the second card. A new verified key connection shows a small cream `Khớp` tag with a green check for `1.6s` and is announced to screen readers.
+* **Pairing & Match Feedback**: The first pin turns amber and the top bar asks for the second card. A new verified key connection shows a small cream `Khớp` tag with a green check for `1.6s` and is announced to screen readers.
 * **Crisp Canvas Zoom Architecture (`CorkboardCanvas`)**:
   * **Decoupled Pan & Zoom**: Panning uses `transform: translate(...)` on the outer camera wrapper, while zooming (`0.5x`-`2.0x`) uses CSS `zoom` on the inner `1800×1800` virtual plane - **never** `transform: scale(...)` on the plane containing tilted (`rotate(...)`) evidence cards. Combining `transform: scale(...)` with nested card `rotate(...)` causes the browser to rasterize cards at `1x` and upscale them as blurry bitmaps when zoomed in; CSS `zoom` ensures text, borders, and SVG yarn strings re-rasterize crisply at the target DPI.
 * **"Giác Quan Thứ 6" (Sixth Sense) Hint States ([wireframe-sixth-sense.md](../../../../requirements/output/epic-02-investigation-suspicion-mechanics/wireframes/wireframe-sixth-sense.md))**:
