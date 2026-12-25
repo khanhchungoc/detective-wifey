@@ -550,7 +550,9 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       expect(selectedHtml).toContain('28/09 · 12:10');
       expect(selectedHtml).toContain('Em đang đợi.');
       // Selected text must have feather fade mask applied
-      expect(selectedHtml).toContain('mask-image:linear-gradient');
+      // Actions hang below the card, so the title is never faded out under them.
+      expect(selectedHtml).not.toContain('mask-image');
+      expect(selectedHtml).toContain('top-full');
     });
 
     it('auto-places a tagged clue onto the open bottom row of the wide board, re-centered under the cluster', () => {

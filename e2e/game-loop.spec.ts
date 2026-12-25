@@ -187,11 +187,13 @@ test.describe('Level 1 main game loop', () => {
     await choose(interrogation, 'choice_009');
     await choose(interrogation, 'choice_012');
 
-    // Win outcome: verdict roast, share and advance actions, and no failure warning.
+    // Win outcome: verdict roast, advance action, and no failure warning.
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toBeVisible();
     // Epilogue hook into Level 2 appears once after the ending.
     await expect(page.getByText(/Anh chan so em that a/)).toBeVisible();
-    await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toBeVisible();
+    // The share card (US-017) does not exist yet, so its button must stay hidden.
+    await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
+    await expect(interrogation.getByRole('button', { name: /Qua màn/ })).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-return-investigate')).toHaveCount(0);
 
     // Winning unlocks Level 2 in saved progress.

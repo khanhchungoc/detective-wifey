@@ -5,6 +5,7 @@ import type { PlacedNode } from './types';
 import { calculateConfrontationPreflight } from './confrontationEngine';
 import { CONFRONTATION_LABELS, ConfrontationConfirmModal, getDeckTrackOffsetPct, resolveSwipeStep } from './components/ConfrontationConfirmModal';
 import { case01 } from '../../data/cases';
+import { loadCase } from '../case-runtime';
 import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
@@ -82,7 +83,7 @@ describe('confrontation evidence review', () => {
     expect(html).toContain('overflow-x-hidden');
     expect(html).not.toContain('FILE 01');
     expect(html).not.toContain('border-l-[6px]');
-    expect(html).toContain('background-position:60% 31%');
+    expect(html).toContain('husband-01-dossier-portrait');
     expect(html).toContain('Chat');
     expect(html).toContain('Receipt');
     expect(html).toContain('Khớp danh tính');
@@ -283,5 +284,58 @@ describe('confrontation evidence review', () => {
       accusedSuspectId: 'suspect_02',
     });
     expect(wrongPf.verifiedStringsList[0].isConnectedToSuspect).toBe(false);
+  });
+});
+
+describe('dossier lists every link that proves the accused', () => {
+  const graphs = {
+    level0: loadCase('case_00'),
+    level1: { ...loadCase('case_01'), knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH },
+    level2: loadCase('case_02'),
+  };
+  const run = (level: keyof typeof graphs, edgeIds: string[], accusedSuspectId: string, extraNodeIds: string[] = []) => {
+    const caseConfig = graphs[level];
+    const knowledgeGraph = caseConfig.knowledgeGraph!;
+    const activeEdges = knowledgeGraph.edges
+      .filter(item => edgeIds.includes(item.edgeId))
+      .map(item => ({ ...item, isCanonical: true }));
+    const nodeIds = new Set([...extraNodeIds, ...activeEdges.flatMap(item => [item.sourceNodeId, item.targetNodeId])]);
+    const placedNodes = knowledgeGraph.nodes.filter(node => nodeIds.has(node.nodeId)).map(node => ({ ...node, x: 0, y: 0 }));
+    const preflight = calculateConfrontationPreflight({
+      caseConfig, knowledgeGraph, activeEdges, placedNodes, accusedSuspectId,
+    });
+    return {
+      preflight,
+      listed: preflight.verifiedStringsList.filter(item => item.isConnectedToSuspect).map(item => item.id).sort(),
+    };
+  };
+  const LEVEL_1_KEYS = ['edge_alibi_contradiction', 'edge_order_name', 'edge_order_phone'];
+  // The "Khoa BE" call puts the culprit in the picker without being part of any key link.
+  const call = ['node_record_phone_call'];
+
+  it('Level 1: all three key links for the culprit, without changing the score', () => {
+    const { listed, preflight } = run('level1', LEVEL_1_KEYS, 'suspect_01', call);
+    expect(listed).toEqual(LEVEL_1_KEYS);
+    expect(preflight.successRate).toBe(100);
+    expect(preflight.potentialStars).toBe(3);
+  });
+
+  it('Level 1: a wrong suspect gets none of them', () => {
+    expect(run('level1', LEVEL_1_KEYS, 'suspect_04', call).listed).toEqual([]);
+  });
+
+  it.each([
+    [['edge_order_phone']],
+    [['edge_order_name']],
+    [['edge_order_phone', 'edge_alibi_contradiction']],
+  ])('Level 1: a partial board lists exactly %j', edgeIds => {
+    expect(run('level1', edgeIds, 'suspect_01', call).listed).toEqual([...edgeIds].sort());
+  });
+
+  it.each([
+    ['level0', ['edge_l0_alias_identity', 'edge_l0_alibi_photo']],
+    ['level2', ['edge_l2_sg1_mask', 'edge_l2_sg2_subaccount', 'edge_l2_sg3_gift', 'edge_l2_sg4_alibi']],
+  ] as const)('%s: all key links for the culprit', (level, edgeIds) => {
+    expect(run(level, [...edgeIds], 'suspect_01').listed).toEqual([...edgeIds].sort());
   });
 });

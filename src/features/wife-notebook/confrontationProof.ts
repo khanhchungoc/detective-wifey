@@ -8,6 +8,8 @@ export interface ProofCard {
   title: string;
   /** Message text, amount or phone number that carries the proof. */
   snippet?: string;
+  /** Phone number printed on both linked cards: the reason why they match. */
+  sharedFact?: string;
   imageSrc?: string;
   sourceAppId?: string;
   sourceAppName?: string;
@@ -19,6 +21,14 @@ export interface ProofCard {
 export type ProofCardsByEdge = Readonly<Record<string, readonly ProofCard[]>>;
 
 type SourceAppLookup = (id: string) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset'> | undefined;
+
+const PHONE_NUMBER = /(?<!\d)0\d{9}(?!\d)/g;
+
+/** Phone number that appears in both texts, or undefined. */
+export function findSharedPhone(first = '', second = ''): string | undefined {
+  const numbers = new Set(second.match(PHONE_NUMBER));
+  return first.match(PHONE_NUMBER)?.find(number => numbers.has(number));
+}
 
 export function buildProofCards(
   edges: readonly CaseGraphEdge[],
@@ -42,6 +52,10 @@ export function buildProofCards(
     }];
   };
   return Object.fromEntries(
-    edges.map(edge => [edge.edgeId, [...toCard(edge.sourceNodeId), ...toCard(edge.targetNodeId)]]),
+    edges.map(edge => {
+      const cards = [...toCard(edge.sourceNodeId), ...toCard(edge.targetNodeId)];
+      const sharedFact = findSharedPhone(cards[0]?.snippet, cards[1]?.snippet);
+      return [edge.edgeId, cards.map(card => ({ ...card, sharedFact }))];
+    }),
   );
 }

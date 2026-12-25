@@ -6,6 +6,7 @@ import {
   IoStarOutline,
 } from "react-icons/io5";
 import type { LevelCardItem } from "../../../shared/contracts/game-flow";
+import { wifeNoteFor } from "../gameFlowData";
 import {
   AttachedPhoto,
   CoffeeRing,
@@ -65,6 +66,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
   const comingSoon = Boolean(level.comingSoon);
   const locked = !level.unlocked && !isGuide && !comingSoon;
   const stars = clamp(level.bestStars ?? 0, 0, 3);
+  const wifeNote = wifeNoteFor(level.levelNumber);
   const paperTone = isGuide ? "bg-game-paper-slip" : "bg-game-manila";
 
   return (
@@ -200,7 +202,25 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             )}
           </div>
 
-          <div className="relative mt-auto flex flex-col gap-2">
+          {/* Takes the leftover ruled lines only, so it can never collide with the photo or the CTA. */}
+          <div className="relative flex min-h-0 flex-1 items-center overflow-hidden">
+            {wifeNote && !lockedFeedback && (
+              <p
+                data-wife-note="true"
+                className={`relative mx-1 max-w-[15rem] -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:text-ios-footnote ${
+                  index % 2 === 1 ? "mr-20" : ""
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 left-1/2 h-3.5 w-12 -translate-x-1/2 rotate-2 bg-game-tape/70"
+                />
+                {wifeNote}
+              </p>
+            )}
+          </div>
+
+          <div className="relative flex flex-col gap-2">
             {locked && (
               <p
                 className={`flex items-center gap-2 text-ios-footnote ${INK_TEXT}`}

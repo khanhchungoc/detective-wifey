@@ -1,0 +1,237 @@
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
+import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnRoute, clampCardPosition } from '../../graphEngine';
+import type { CorkboardViewport, PlacedNode } from '../../types';
+
+interface CardDragOptions {
+  edges: CaseGraphEdge[];
+  nodeMap: ReadonlyMap<string, PlacedNode>;
+  isKeyEdge: (edge: CaseGraphEdge) => boolean;
+  svgRef: RefObject<SVGSVGElement | null>;
+  zoomRef: RefObject<number>;
+  viewportRef?: RefObject<CorkboardViewport>;
+  isAnimatingRef?: RefObject<boolean>;
+  isPinching: boolean;
+  mode: 'wall' | 'focus';
+  onSelectNode: (nodeId: string) => void;
+  onSelectCard?: (nodeId: string | null) => void;
+  onMoveNode: (nodeId: string, x: number, y: number) => void;
+}
+
+interface CardDrag {
+  pointerId: number;
+  nodeId: string;
+  element: HTMLElement;
+  tiltDeg: number;
+  startX: number;
+  startY: number;
+  origX: number;
+  origY: number;
+  pendingX: number;
+  pendingY: number;
+  hasMoved: boolean;
+  connectedEdges: Array<{
+    isSource: boolean;
+    otherX: number;
+    otherY: number;
+    isKeyString: boolean;
+    paths: SVGPathElement[];
+  }>;
+}
+
+/** Card dragging: GPU transform plus connected SVG paths written directly, with 0 React re-renders per move. */
+export function useCardDrag({
+  edges,
+  nodeMap,
+  isKeyEdge,
+  svgRef,
+  zoomRef,
+  viewportRef,
+  isAnimatingRef,
+  isPinching,
+  mode,
+  onSelectNode,
+  onSelectCard,
+  onMoveNode,
+}: CardDragOptions) {
+  // Active dragging node ID for cursor and rotation styling
+  const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const [cardStack, setCardStack] = useState<string[]>([]);
+  const cardDragRef = useRef<CardDrag | null>(null);
+  const dragFrameRef = useRef<number | null>(null);
+
+  const applyLiveCardDrag = (drag: CardDrag) => {
+    const deltaX = drag.pendingX - drag.origX;
+    const deltaY = drag.pendingY - drag.origY;
+    drag.element.style.willChange = 'transform';
+    drag.element.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1.04)`;
+
+    for (const conn of drag.connectedEdges) {
+      const x1 = (conn.isSource ? drag.pendingX : conn.otherX) + PIN_OFFSET_X;
+      const y1 = (conn.isSource ? drag.pendingY : conn.otherY) + PIN_OFFSET_Y;
+      const x2 = (conn.isSource ? conn.otherX : drag.pendingX) + PIN_OFFSET_X;
+      const y2 = (conn.isSource ? conn.otherY : drag.pendingY) + PIN_OFFSET_Y;
+      const { pathD } = calculateYarnRoute(x1, y1, x2, y2, conn.isKeyString);
+      for (const pathEl of conn.paths) pathEl.setAttribute('d', pathD);
+    }
+  };
+
+  const resetLiveCardDragVisuals = (drag: CardDrag) => {
+    drag.element.style.willChange = '';
+    drag.element.style.transform = `rotate(${drag.tiltDeg}deg)`;
+  };
+
+  const stopFrame = () => {
+    if (dragFrameRef.current !== null) {
+      cancelAnimationFrame(dragFrameRef.current);
+      dragFrameRef.current = null;
+    }
+  };
+
+  const flushDragMove = () => {
+    stopFrame();
+    const drag = cardDragRef.current;
+    if (drag) {
+      resetLiveCardDragVisuals(drag);
+      if (drag.hasMoved) onMoveNode(drag.nodeId, drag.pendingX, drag.pendingY);
+    }
+  };
+
+  const cancelCardDrag = () => {
+    stopFrame();
+    if (cardDragRef.current) resetLiveCardDragVisuals(cardDragRef.current);
+    cardDragRef.current = null;
+    setActiveDragId(null);
+  };
+
+  useEffect(() => () => {
+    if (dragFrameRef.current !== null) cancelAnimationFrame(dragFrameRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (isPinching || mode === 'wall') cancelCardDrag();
+  }, [isPinching, mode]);
+
+  const isLocked = () => isPinching || mode === 'wall' || Boolean(isAnimatingRef?.current);
+
+  const getDragHandlers = (node: PlacedNode, tiltDeg: number) => {
+    const ownsPointer = (e: PointerEvent) => {
+      const drag = cardDragRef.current;
+      return drag && drag.nodeId === node.nodeId && drag.pointerId === e.pointerId ? drag : null;
+    };
+    return {
+      onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+        if (e.button !== 0 || isLocked()) return;
+        // Don't drag if clicking action buttons
+        if ((e.target as HTMLElement).closest('button')) return;
+        // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
+        const overlay = (e.currentTarget as HTMLElement).closest('[data-notebook-overlay]');
+        const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
+        if (e.clientX - overlayLeft <= 44) return;
+        e.stopPropagation();
+        cancelCardDrag();
+        const cardEl = e.currentTarget as HTMLElement;
+        setActiveDragId(node.nodeId);
+        setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
+        const connectedEdges: CardDrag['connectedEdges'] = [];
+        const svgEl = svgRef.current;
+        if (svgEl) {
+          for (const edge of edges) {
+            if (edge.sourceNodeId !== node.nodeId && edge.targetNodeId !== node.nodeId) continue;
+            const isSource = edge.sourceNodeId === node.nodeId;
+            const otherNode = nodeMap.get(isSource ? edge.targetNodeId : edge.sourceNodeId);
+            if (!otherNode) continue;
+            const group = svgEl.querySelector<SVGGElement>(`[data-edge-id="${CSS.escape ? CSS.escape(edge.edgeId) : edge.edgeId}"]`);
+            if (!group) continue;
+            connectedEdges.push({
+              isSource,
+              otherX: otherNode.x,
+              otherY: otherNode.y,
+              isKeyString: isKeyEdge(edge),
+              paths: Array.from(group.querySelectorAll<SVGPathElement>('path')),
+            });
+          }
+        }
+        cardDragRef.current = {
+          pointerId: e.pointerId,
+          nodeId: node.nodeId,
+          element: cardEl,
+          tiltDeg,
+          startX: e.clientX,
+          startY: e.clientY,
+          origX: node.x,
+          origY: node.y,
+          pendingX: node.x,
+          pendingY: node.y,
+          hasMoved: false,
+          connectedEdges,
+        };
+        try {
+          cardEl.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if pointer capture is unavailable
+        }
+      },
+      onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+        const drag = ownsPointer(e);
+        if (!drag) return;
+        if (isLocked()) {
+          cancelCardDrag();
+          return;
+        }
+        // Cancel any orphaned drag if the primary mouse button is no longer held (e.g. double-tap intercepted pointerup)
+        if (e.pointerType === 'mouse' && typeof e.buttons === 'number' && (e.buttons & 1) === 0) {
+          cancelCardDrag();
+          return;
+        }
+        e.stopPropagation();
+        const rawDx = e.clientX - drag.startX;
+        const rawDy = e.clientY - drag.startY;
+        const moveThreshold = e.pointerType === 'touch' ? 12 : 6;
+        if (!drag.hasMoved) {
+          if (Math.hypot(rawDx, rawDy) <= moveThreshold) return;
+          drag.hasMoved = true;
+        }
+        const currentZoom = viewportRef?.current.zoom ?? zoomRef.current;
+        const clamped = clampCardPosition(drag.origX + rawDx / currentZoom, drag.origY + rawDy / currentZoom);
+        drag.pendingX = clamped.x;
+        drag.pendingY = clamped.y;
+        if (dragFrameRef.current === null) {
+          dragFrameRef.current = requestAnimationFrame(() => {
+            dragFrameRef.current = null;
+            if (cardDragRef.current) applyLiveCardDrag(cardDragRef.current);
+          });
+        }
+      },
+      onPointerUp: (e: PointerEvent<HTMLDivElement>) => {
+        const drag = ownsPointer(e);
+        if (!drag) return;
+        if (isLocked()) {
+          cancelCardDrag();
+          return;
+        }
+        flushDragMove();
+        cardDragRef.current = null;
+        setActiveDragId(null);
+        try {
+          (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+        if (!drag.hasMoved) {
+          // Click / tap selects card and handles pairing
+          onSelectCard?.(node.nodeId);
+          onSelectNode(node.nodeId);
+        }
+      },
+      onLostPointerCapture: (e: PointerEvent<HTMLDivElement>) => {
+        if (ownsPointer(e)) cancelCardDrag();
+      },
+      onPointerCancel: (e: PointerEvent<HTMLDivElement>) => {
+        if (ownsPointer(e)) cancelCardDrag();
+      },
+    };
+  };
+
+  return { activeDragId, cardStack, getDragHandlers };
+}

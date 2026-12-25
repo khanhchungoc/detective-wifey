@@ -495,7 +495,7 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     });
 
     it('fills a row of up to 6 cards across the wide board before wrapping to the next row', async () => {
-      const { placeNewNodesBelow, CARD_WIDTH, CORKBOARD_COLUMNS_X, CORKBOARD_ROW_HEIGHT, INITIAL_BASE_Y, MAX_ROW_COLUMNS, CANVAS_WIDTH } = await import('./graphEngine');
+      const { placeNewNodesBelow, CARD_WIDTH, CORKBOARD_COLUMNS_X, CORKBOARD_VERTICAL_GAP, getEstimatedCardHeight, INITIAL_BASE_Y, MAX_ROW_COLUMNS, CANVAS_WIDTH } = await import('./graphEngine');
       const many = Array.from({ length: MAX_ROW_COLUMNS + 1 }, (_, i) => ({ ...mockNodes[0], nodeId: `n${i}`, label: `N${i}` }));
       const placed = placeNewNodesBelow([], many);
 
@@ -506,7 +506,8 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       expect(Math.max(...firstRow.map(n => n.x)) + CARD_WIDTH).toBeLessThanOrEqual(CANVAS_WIDTH - 30);
       // 7th card wraps to row 1, centered on the middle column
       expect(placed[6].x).toBe(CORKBOARD_COLUMNS_X[1]);
-      expect(placed[6].y).toBe(INITIAL_BASE_Y + CORKBOARD_ROW_HEIGHT);
+      const tallest = Math.max(...many.slice(0, MAX_ROW_COLUMNS).map(getEstimatedCardHeight));
+      expect(placed[6].y).toBeGreaterThanOrEqual(INITIAL_BASE_Y + tallest + CORKBOARD_VERTICAL_GAP);
     });
 
     it('places 2 new clues side by side on the same row, centered under the cluster', async () => {

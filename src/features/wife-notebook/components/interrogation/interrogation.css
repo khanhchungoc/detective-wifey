@@ -1,0 +1,62 @@
+/* Interrogation room: same physical world as the case files (lamp, paper, ink). */
+
+.interrogation-wash {
+  --wash: rgba(245, 241, 232, 0.16);
+  background: radial-gradient(ellipse 78% 76% at 50% 0%, var(--wash) 0%, rgba(8, 11, 15, 0.08) 55%, transparent 88%);
+}
+.interrogation-wash[data-mood='smug'] { --wash: rgba(251, 191, 36, 0.18); }
+.interrogation-wash[data-mood='surprised'],
+.interrogation-wash[data-mood='nervous'] { --wash: rgba(251, 146, 60, 0.22); }
+.interrogation-wash[data-mood='broken'] { --wash: rgba(225, 29, 72, 0.24); }
+
+.interrogation-beam-top { stop-color: var(--game-paper); stop-opacity: 0.18; }
+.interrogation-beam-mid { stop-color: var(--game-paper-border); stop-opacity: 0.07; }
+.interrogation-beam-end { stop-color: var(--game-backdrop); stop-opacity: 0; }
+
+.interrogation-bulb {
+  box-shadow: 0 0 16px 4px rgba(245, 241, 232, 0.45), 0 8px 28px 8px rgba(201, 191, 174, 0.2);
+}
+
+/* Torn top and bottom edge. Static clip, only on the paper layer so text is never cut. */
+.interrogation-torn {
+  clip-path: polygon(
+    0 3px, 6% 0, 13% 4px, 22% 1px, 31% 4px, 40% 0, 49% 3px, 58% 1px, 67% 4px, 76% 0, 85% 3px, 93% 1px, 100% 4px,
+    100% calc(100% - 3px), 94% 100%, 86% calc(100% - 4px), 77% calc(100% - 1px), 68% calc(100% - 4px),
+    59% 100%, 50% calc(100% - 3px), 41% calc(100% - 1px), 32% calc(100% - 4px), 23% 100%,
+    14% calc(100% - 3px), 7% calc(100% - 1px), 0 calc(100% - 4px)
+  );
+}
+
+.interrogation-scroll {
+  overscroll-behavior: contain;
+}
+.interrogation-scroll[data-more='true'] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), rgba(0, 0, 0, 0.2));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), rgba(0, 0, 0, 0.2));
+}
+
+/* Question cards: paper states. Motion owns transform, so CSS must not transition it. */
+.confrontation-choice.interrogation-card {
+  transition: background-color 110ms ease, box-shadow 110ms ease;
+}
+.confrontation-choice.interrogation-card:hover {
+  background-color: var(--game-film-frame);
+  color: var(--game-ink-primary);
+}
+.confrontation-choice.interrogation-card:focus-visible {
+  background-color: var(--game-film-frame);
+  box-shadow: 0 0 0 2px var(--game-backdrop), 0 0 0 5px var(--game-amber);
+}
+.confrontation-choice.interrogation-card:active {
+  background-color: var(--game-paper-border);
+  color: var(--game-ink-primary);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.35);
+}
+.confrontation-choice.interrogation-card .confrontation-keycap,
+.confrontation-choice.interrogation-card:hover .confrontation-keycap,
+.confrontation-choice.interrogation-card:active .confrontation-keycap,
+.confrontation-choice.interrogation-card:focus-visible .confrontation-keycap {
+  background-color: transparent;
+  color: var(--game-crimson-deep);
+  border-color: transparent;
+}

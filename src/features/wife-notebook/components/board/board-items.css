@@ -1,0 +1,155 @@
+/* Evidence board items: shared paper card, one printed decoration per source, yarn overlays. */
+
+/* Tilt around the pin so strings stay knotted to it. */
+.corkboard-node-card.board-card {
+  transform-origin: 50% 3px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.corkboard-node-card.board-card.board-card--lifted {
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.68), 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Keep the Tailwind ring visible on selected and flagged cards. */
+.corkboard-node-card.board-card.ring-1,
+.corkboard-node-card.board-card.ring-2 {
+  box-shadow: var(--tw-ring-shadow), 0 14px 30px rgba(0, 0, 0, 0.62);
+}
+
+.board-pin {
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.6) 0 12%, var(--game-crimson) 34%, var(--game-crimson-deep) 62%, #590d1c 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+.board-card__heading {
+  color: var(--game-ink-secondary);
+  border-bottom: 1px dashed var(--game-ink-secondary);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+
+/* Till receipt: white thermal paper with a torn zigzag foot. */
+.corkboard-node-card.board-card--receipt {
+  background-color: var(--game-film-frame);
+  border-bottom-color: transparent;
+  border-radius: 2px 2px 0 0;
+}
+
+.board-card--receipt::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 100%;
+  height: 7px;
+  background:
+    linear-gradient(-45deg, transparent 5px, var(--game-film-frame) 0) left bottom / 10px 10px repeat-x,
+    linear-gradient(45deg, transparent 5px, var(--game-film-frame) 0) left bottom / 10px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* Shipping label: white sticker on kraft with a solid header strip and a printed barcode. */
+.corkboard-node-card.board-card--shipping {
+  background-color: var(--game-film-frame);
+  border-color: var(--game-ink-secondary);
+}
+
+.board-card--shipping .board-card__heading {
+  margin-left: -8px;
+  margin-right: -8px;
+  color: var(--game-text-primary);
+  background: var(--game-ink-primary);
+  border-bottom: 0;
+  padding: 2px 4px;
+}
+
+.board-barcode {
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--game-ink-primary) 0 2px,
+    transparent 2px 3px,
+    var(--game-ink-primary) 3px 4px,
+    transparent 4px 7px,
+    var(--game-ink-primary) 7px 10px,
+    transparent 10px 12px,
+    var(--game-ink-primary) 12px 13px,
+    transparent 13px 17px
+  );
+}
+
+/* Phone message pad: pink carbon slip with a ruled heading. */
+.corkboard-node-card.board-card--call {
+  background-color: #f3d9d5;
+}
+
+.board-card--call .board-card__heading {
+  border-bottom: 3px double var(--game-crimson-deep);
+  color: var(--game-ink-primary);
+  text-transform: none;
+}
+
+/* Chat printout: cool printer paper with sprocket holes and printed bubbles. */
+.corkboard-node-card.board-card--chat {
+  background-color: var(--game-paper-slip);
+}
+
+.board-card--chat::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 6px;
+  right: 1px;
+  width: 4px;
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.35) 1.5px, transparent 2px) 0 0 / 4px 11px repeat-y;
+  pointer-events: none;
+}
+
+.board-bubble {
+  border: 1px solid var(--game-ink-secondary);
+  border-radius: 8px 8px 8px 1px;
+  background: var(--game-film-frame);
+  padding: 2px 6px 4px;
+}
+
+.board-bubble--out {
+  margin-left: 8px;
+  border-radius: 8px 8px 1px 8px;
+  background: var(--game-paper);
+}
+
+/* Paper tab hanging under the selected card. */
+.board-tab {
+  border: 1px solid var(--game-ink-secondary);
+  border-top-color: var(--game-tape);
+  border-top-width: 3px;
+  border-radius: 0 0 7px 7px;
+  background: var(--game-paper);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.board-note {
+  background-color: var(--game-sticky-note);
+  background-image: linear-gradient(176deg, rgba(140, 108, 28, 0.1), rgba(255, 248, 205, 0.2) 40%, rgba(120, 92, 22, 0.12));
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+/* Evidence tag with a punched hole. */
+.board-tag {
+  background-color: var(--game-paper);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+}
+
+.board-tag::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--game-canvas);
+  box-shadow: 0 0 0 2px var(--game-tape);
+}

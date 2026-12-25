@@ -11,6 +11,7 @@ import {
   type SavedCorkboardState,
 } from './corkboardState';
 import { useCorkboardGestures } from './useCorkboardGestures';
+import { frameClueCluster, watchOpeningBeat, OPENING_BEAT_MS } from './components/controls/openingBeat';
 import chalkboardBoardUrl from './assets/chalkboard-board.webp';
 import detectiveOfficeWallUrl from './assets/detective-office-wall.webp';
 import type { PlacedNode, CorkboardViewport } from './types';
@@ -33,8 +34,9 @@ export function useCorkboardViewport({
   onDismissSelection,
 }: UseCorkboardViewportParams) {
   const [boardMode, setBoardMode] = useState<CorkboardMode>(() => loadSavedCorkboard(caseId)?.mode ?? 'wall');
-  const boardModeRef = useRef(boardMode);
-  boardModeRef.current = boardMode;
+  // Stays undefined until a view is saved, chosen by the player or reached by the opening flight,
+  // so a board that was never looked at does not persist 'wall' as the player's choice.
+  const boardModeRef = useRef<CorkboardMode | undefined>(loadSavedCorkboard(caseId)?.mode);
 
   const hasRestoredCards = Boolean(
     savedState?.viewport &&
@@ -117,11 +119,41 @@ export function useCorkboardViewport({
     animateTo(computeWallViewport(boardRef.current), flightMs);
   }, [animateTo, boardRef, flightMs, onDismissSelection]);
 
-  const enterFocusView = useCallback((point: { x: number; y: number }) => {
+  const enterFocusView = useCallback((point: { x: number; y: number }, zoom = FOCUS_ZOOM) => {
     setBoardMode('focus');
     boardModeRef.current = 'focus';
-    animateTo({ x: point.x, y: point.y, zoom: FOCUS_ZOOM }, flightMs);
+    animateTo({ x: point.x, y: point.y, zoom }, flightMs);
   }, [animateTo, flightMs]);
+
+  // Opening view: show the wall for a beat, then fly to the clues (reduced motion: no beat).
+  const openingFlightRef = useRef(() => {});
+  openingFlightRef.current = () => {
+    const board = boardRef.current;
+    if (!board || boardModeRef.current) return;
+    const cards = new Map(
+      Array.from(board.querySelectorAll<HTMLElement>('[data-node-id]'), card => [card.dataset.nodeId, card]),
+    );
+    const target = frameClueCluster(
+      placedNodes,
+      nodeId => {
+        const el = cards.get(nodeId);
+        return el ? { width: el.offsetWidth, height: el.offsetHeight } : undefined;
+      },
+      { width: board.clientWidth || window.innerWidth, height: board.clientHeight || window.innerHeight },
+    );
+    enterFocusView(target, target.zoom);
+  };
+  const hasClues = placedNodes.length > 0;
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || !hasClues || boardModeRef.current) return;
+    return watchOpeningBeat(
+      board,
+      prefersReducedMotion ? 0 : OPENING_BEAT_MS,
+      () => openingFlightRef.current(),
+      () => { boardModeRef.current = 'wall'; },
+    );
+  }, [boardRef, hasClues, prefersReducedMotion]);
 
   // Focus view: tapping the wall around the board, double-tapping the board, or pinching out at min zoom puts it back on the wall.
   const tapBackgroundRef = useRef<(point: { x: number; y: number }) => void>(() => {});
@@ -196,7 +228,7 @@ export function useCorkboardViewport({
   const hasInitializedViewport = useRef(hasRestoredCards && boardMode === 'focus');
   useLayoutEffect(() => {
     if (hasInitializedViewport.current) return;
-    if (boardModeRef.current === 'wall') {
+    if (boardMode === 'wall') {
       hasInitializedViewport.current = true;
       setViewport(computeWallViewport(boardRef.current));
       return;

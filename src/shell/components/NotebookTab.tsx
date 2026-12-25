@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { IoJournalOutline } from 'react-icons/io5';
+import { IoFolderOpenOutline } from 'react-icons/io5';
 import {
   NOTEBOOK_CLOSE_DURATION_MS,
   NOTEBOOK_OPEN_DURATION_MS,
@@ -15,6 +15,27 @@ import {
 const transform = (point: FloatingPoint) => `translate3d(${point.x}px, ${point.y}px, 0)`;
 const OVERLAY_EDGE_INSET = 12;
 const OVERLAY_BOTTOM_CLEARANCE = 74;
+const POSITION_STORAGE_KEY = 'detective:v2:notebook_tab_position';
+/** Share of the vertical travel moved by one arrow key press. */
+const KEY_STEP = 0.1;
+
+/** Height of the tab as a 0..1 share of its travel, so a saved spot fits every screen size. */
+function loadFraction(): number {
+  try {
+    const value = Number.parseFloat(window.localStorage.getItem(POSITION_STORAGE_KEY) ?? '');
+    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+  } catch {
+    return 1;
+  }
+}
+
+function saveFraction(fraction: number): void {
+  try {
+    window.localStorage.setItem(POSITION_STORAGE_KEY, String(fraction));
+  } catch {
+    // Storage is unavailable: the position lasts for this visit only.
+  }
+}
 
 export function NotebookTab({
   open,
@@ -32,7 +53,7 @@ export function NotebookTab({
   onClose?: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
-  const position = useRef<{ fraction: number }>({ fraction: 1 });
+  const position = useRef<{ fraction: number }>({ fraction: loadFraction() });
   const bounds = useRef<FloatingBounds>({ left: 0, right: 0, top: 0, bottom: 0 });
   const settling = useRef<Animation | null>(null);
   const frame = useRef<number | null>(null);
@@ -149,6 +170,7 @@ export function NotebookTab({
     const point = cancelled ? active.point : clampFloatingPoint({ x: bounds.current.right, y: active.origin.y + dy }, bounds.current);
     const dock = projectFloatingDock(point, velocity, bounds.current, !cancelled && !reduced);
     position.current = { fraction: dock.fraction };
+    if (!cancelled) saveFraction(dock.fraction);
     const dockedPoint = floatingDockPosition('right', dock.fraction, bounds.current);
     const to = transform(dockedPoint);
     button.dataset.dockY = String(dockedPoint.y);
@@ -158,6 +180,19 @@ export function NotebookTab({
       settling.current = button.animate([{ transform: from }, { transform: to }],
         { duration: FLOATING_SETTLE_MS, easing: NOTEBOOK_SLIDE_EASING });
     }
+  };
+
+  const moveByKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const direction = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+    if (!direction) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const fraction = Math.min(1, Math.max(0, position.current.fraction + direction * KEY_STEP));
+    position.current = { fraction };
+    saveFraction(fraction);
+    const docked = floatingDockPosition('right', fraction, bounds.current);
+    event.currentTarget.dataset.dockY = String(docked.y);
+    event.currentTarget.style.transform = transform(docked);
   };
 
   const formattedCase = String(Math.max(1, caseNumber)).padStart(2, '0');
@@ -175,8 +210,10 @@ export function NotebookTab({
       aria-expanded={open}
       tabIndex={isDisabled ? -1 : 0}
       aria-hidden={isDisabled}
-      title="Sổ tay điều tra - Chạm để mở bảng manh mối, kéo dọc để di chuyển"
-      className="group absolute left-0 top-0 z-[80] flex cursor-grab items-center justify-center text-white active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 transition-opacity duration-200"
+      title="Sổ tay điều tra - Chạm để mở bảng manh mối, kéo dọc hoặc dùng phím mũi tên để di chuyển"
+      onKeyDown={moveByKey}
+      aria-keyshortcuts="ArrowUp ArrowDown"
+      className="group absolute left-0 top-0 z-[80] flex cursor-grab items-center justify-end active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber transition-opacity duration-200"
       style={{
         width: NOTEBOOK_TAB_WIDTH,
         height: NOTEBOOK_TAB_HEIGHT,
@@ -241,16 +278,17 @@ export function NotebookTab({
         else onOpen();
       }}
     >
+      {/* Slim manila case-file tab; the button around it stays wider than 44px for touch. */}
       <span
         data-tab-surface
         aria-hidden="true"
-        className="pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-[#0B1017]/95 shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
+        className="pointer-events-none relative flex h-full w-7 items-center justify-center rounded-l-lg rounded-r-none border border-r-0 border-game-manila-edge bg-game-manila text-game-ink shadow-[-3px_4px_12px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
       >
-        <IoJournalOutline className="h-[22px] w-[22px] text-[#F1F5F9]" />
+        <IoFolderOpenOutline className="h-5 w-5" />
         <span
           data-evidence-badge
-          className={`absolute -left-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ios-caption-2 font-semibold leading-none tabular-nums ring-2 ring-[#0B1017] ${
-            evidenceCount > 0 ? 'bg-[#EF4444] text-white' : 'bg-slate-700 text-slate-200'
+          className={`absolute -left-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ios-caption-2 font-semibold leading-none tabular-nums ring-2 ring-game-manila ${
+            evidenceCount > 0 ? 'bg-game-crimson-deep text-white' : 'bg-game-ink-secondary text-white'
           }`}
         >
           {evidenceCount}
