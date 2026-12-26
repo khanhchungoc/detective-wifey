@@ -1,29 +1,21 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appTransition, handoffLift, handoffSwipe, launcherFlight, navigationMotion, transition } from './transition';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('motion navigation safety', () => {
-  it('closes an app in one movement, because a middle stop looks like a hang', () => {
-    const css = readFileSync(new URL('./motion.css', import.meta.url), 'utf8');
-    for (const name of ['ios-app-sling', 'ios-icon-sling']) {
-      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))![1];
-      expect(body).not.toMatch(/\d%/);
-      expect(css).toContain(`${name} var(--ios-app-close-duration) var(--ease-ios-spring) both`);
-    }
-  });
-
   it('contracts the entire app surface, including system-bar backgrounds, into its icon', async () => {
     const properties = new Map<string, string>();
     const bounds = { x: 0, y: 0, width: 390, height: 844 };
     const icon = { getBoundingClientRect: () => ({ x: 20, y: 180, width: 60, height: 60 }) };
     const rules = { textContent: '' };
+    const cancel = vi.fn();
+    const animate = vi.fn((..._args: [Keyframe[], KeyframeAnimationOptions]) => ({ cancel }));
     let commit = () => {};
     let finish = () => {};
     vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
     vi.stubGlobal('document', {
-      documentElement: { dataset: {}, style: {
+      documentElement: { dataset: {}, animate, style: {
         setProperty: (name: string, value: string) => properties.set(name, value),
         removeProperty: (name: string) => properties.delete(name),
       } },
@@ -43,59 +35,21 @@ describe('motion navigation safety', () => {
     expect(Number(properties.get('--app-scale-y'))).toBeCloseTo(60 / 844);
     expect(properties.get('--app-origin-x')).toBe('12.82%');
     expect(properties.get('--app-origin-y')).toBe('24.88%');
-    expect(properties.get('--app-close-dx')).toBe('-145px');
-    expect(properties.get('--app-close-dy')).toBe('-212px');
-    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo(60 / 390);
-    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo(60 / 844);
-    expect(properties.get('--icon-close-start-dx')).toBe('145px');
-    expect(properties.get('--icon-close-start-dy')).toBe('212px');
-    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(390 / 60);
-    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(844 / 60);
     expect(properties.has('--app-x0')).toBe(false);
     expect(properties.has('--icon-x0')).toBe(false);
     commit();
     finish();
     await Promise.resolve();
     await Promise.resolve();
-    expect(properties.has('--app-close-dx')).toBe(false);
-    expect(properties.has('--icon-close-sx')).toBe(false);
+    expect(animate.mock.calls.map(call => call[1].pseudoElement)).toEqual([
+      '::view-transition-image-pair(phone-app)', '::view-transition-image-pair(phone-app-icon)',
+    ]);
+    const [appFrames, iconFrames] = animate.mock.calls.map(call => call[0]);
+    expect(appFrames[0].transform).toBe('translate3d(0px, 0px, 0) scale(1, 1)');
+    expect(iconFrames[0].transform).toBe(`translate3d(145px, 212px, 0) scale(${390 / 60}, ${844 / 60})`);
+    expect(cancel).toHaveBeenCalledTimes(2);
   });
 
-  it('computes lift-compensated relative close variables so lifted card and icon stay locked', async () => {
-    const properties = new Map<string, string>();
-    const bounds = { x: 0, y: 56, width: 390, height: 844 };
-    const icon = { getBoundingClientRect: () => ({ x: 120, y: 780, width: 60, height: 60 }) };
-    let commit = () => {};
-    let finish = () => {};
-    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
-    vi.stubGlobal('document', {
-      documentElement: { dataset: {}, style: {
-        setProperty: (name: string, value: string) => properties.set(name, value),
-        removeProperty: (name: string) => properties.delete(name),
-      } },
-      querySelector: (selector: string) => selector === '[data-app-transition-bounds]' ? { getBoundingClientRect: () => bounds } : null,
-      querySelectorAll: (selector: string) => selector === '[data-launch-app]'
-        ? [{ dataset: { launchApp: 'internet-messaging' }, querySelector: () => icon }] : [],
-      startViewTransition: (callback: () => void) => {
-        commit = callback;
-        return { skipTransition: vi.fn(), ready: Promise.resolve(), finished: new Promise<void>(resolve => { finish = resolve; }) };
-      },
-    });
-    handoffLift({ x: 10, y: -120, scale: 0.75 }, vi.fn(), () => appTransition('close', 'internet-messaging', () => {}));
-    await Promise.resolve();
-    // dx = (120 + 30) - (0 + 195) = -45, dy = (780 + 30) - (56 + 422) = 332
-    expect(Number.parseFloat(properties.get('--app-close-dx') ?? '')).toBeCloseTo((-45 - 10) / 0.75);
-    expect(Number.parseFloat(properties.get('--app-close-dy') ?? '')).toBeCloseTo((332 - -120) / 0.75);
-    expect(Number(properties.get('--app-close-sx'))).toBeCloseTo((60 / 390) / 0.75);
-    expect(Number(properties.get('--app-close-sy'))).toBeCloseTo((60 / 844) / 0.75);
-    expect(Number.parseFloat(properties.get('--icon-close-start-dx') ?? '')).toBeCloseTo(10 - -45);
-    expect(Number.parseFloat(properties.get('--icon-close-start-dy') ?? '')).toBeCloseTo(-120 - 332);
-    expect(Number(properties.get('--icon-close-sx'))).toBeCloseTo(0.75 / (60 / 390));
-    expect(Number(properties.get('--icon-close-sy'))).toBeCloseTo(0.75 / (60 / 844));
-    commit();
-    finish();
-    await Promise.resolve();
-  });
   it('moves neighboring icons outward from the tapped icon and holds the origin still', () => {
     expect(launcherFlight(50, 50, 50, 50, 390, 844)).toEqual({ x: 0, y: 0 });
     expect(launcherFlight(0, 50, 50, 50, 390, 844).x).toBeLessThan(-390);

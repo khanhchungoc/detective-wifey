@@ -83,6 +83,13 @@ test.describe('App switch animation', () => {
     expect(Math.abs(last.app.sw - icon.width)).toBeLessThan(16);
     expect(Math.abs(last.app.sh - icon.height)).toBeLessThan(16);
 
+    // The throw: the card rises above the release point before it falls to the dock.
+    expect(Math.min(...samples.map(s => s.app.cy))).toBeLessThan(samples[0].app.cy - 10);
+
+    // A finished flight must not stay attached, or it would distort the next opening.
+    expect(await page.evaluate(() => document.getAnimations()
+      .filter(a => (a.effect as KeyframeEffect).pseudoElement?.includes('phone-app')).length)).toBe(0);
+
     expect(errors).toEqual([]);
   });
 

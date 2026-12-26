@@ -7,7 +7,7 @@
   --ios-sheet-open-duration: .28s;
   --ios-sheet-close-duration: .24s;
   --ios-app-open-duration: .4s;
-  --ios-app-close-duration: .42s;
+  --ios-app-close-duration: .6s;
   --ios-app-duration: var(--ios-app-open-duration);
   --ios-app-fade-duration: .10s;
   --ios-motion-blur-radius: 0px;
@@ -27,14 +27,6 @@
 @property --app-origin-x { syntax: '*'; inherits: false; }
 @property --app-origin-y { syntax: '*'; inherits: false; }
 @property --dock-origin-x { syntax: '*'; inherits: false; }
-@property --app-close-dx { syntax: '*'; inherits: false; }
-@property --app-close-dy { syntax: '*'; inherits: false; }
-@property --app-close-sx { syntax: '*'; inherits: false; }
-@property --app-close-sy { syntax: '*'; inherits: false; }
-@property --icon-close-start-dx { syntax: '*'; inherits: false; }
-@property --icon-close-start-dy { syntax: '*'; inherits: false; }
-@property --icon-close-sx { syntax: '*'; inherits: false; }
-@property --icon-close-sy { syntax: '*'; inherits: false; }
 @property --swipe-distance { syntax: '*'; inherits: false; }
 ::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) {
   --app-dx: inherit;
@@ -44,14 +36,6 @@
   --app-origin-x: inherit;
   --app-origin-y: inherit;
   --dock-origin-x: inherit;
-  --app-close-dx: inherit;
-  --app-close-dy: inherit;
-  --app-close-sx: inherit;
-  --app-close-sy: inherit;
-  --icon-close-start-dx: inherit;
-  --icon-close-start-dy: inherit;
-  --icon-close-sx: inherit;
-  --icon-close-sy: inherit;
   --swipe-distance: inherit;
 }
 /* Keep launcher icons visible beneath the dimmed scrim so swiping back to home reveals the home screen */
@@ -101,7 +85,7 @@ html:is([data-motion='sheet-in'], [data-motion='sheet-out'])::view-transition-ne
 ::view-transition-group(phone-app) { z-index: 10; }
 /* Closing card keeps a static corner clip (compositor-only, scales down with the card);
    opening card animates clip-path from squircle (22.5%) to square (0%) so corners end pointy. */
-::view-transition-old(phone-app) { border-radius: var(--app-card-radius); }
+::view-transition-old(phone-app) { border-radius: var(--app-card-radius); overflow: clip; }
 /* Close morph: detached icon ghost rides the card's path and fades in to 1 while the real
    dock/grid icon stays hidden underneath until transition cleanup, preventing premature pop-in. */
 ::view-transition-group(phone-app-icon) { z-index: 11; animation: none; }
@@ -151,16 +135,6 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
 @keyframes ios-app-radius-in {
   from { border-radius: var(--app-card-radius); }
   to { border-radius: 0px; }
-}
-/* Close: one movement from the screen (or finger pose) to the icon. Do not add a middle stop: a stop between two
-   eased halves drops the speed to zero there, and the app seems to hang. One transform avoids WebKit desync. */
-@keyframes ios-app-sling {
-  from { transform: translate3d(0px, 0px, 0) scale(1, 1); }
-  to { transform: translate3d(var(--app-close-dx, 0px), var(--app-close-dy, 0px), 0) scale(var(--app-close-sx, .96), var(--app-close-sy, .96)); }
-}
-@keyframes ios-icon-sling {
-  from { transform: translate3d(var(--icon-close-start-dx, 0px), var(--icon-close-start-dy, 0px), 0) scale(var(--icon-close-sx, 1), var(--icon-close-sy, 1)); }
-  to { transform: translate3d(0px, 0px, 0) scale(1, 1); }
 }
 @keyframes ios-app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ios-app-fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -225,13 +199,11 @@ html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-
 html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-app-icon) {
   animation: none;
 }
-html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app) {
-  transform-origin: 50% 50%;
-  animation: ios-app-sling var(--ios-app-close-duration) var(--ease-ios-spring) both;
-}
+/* The close flight itself is a sampled spring: closeFlight.ts plays it on these two image pairs. */
+html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app),
 html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app-icon) {
   transform-origin: 50% 50%;
-  animation: ios-icon-sling var(--ios-app-close-duration) var(--ease-ios-spring) both;
+  animation: none;
 }
 html[data-motion='close']::view-transition-old(phone-app) {
   /* Crossfade smoothly into the flying uniform app icon, leaving the resting icon intact underneath. */

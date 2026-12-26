@@ -103,6 +103,8 @@ export interface SwipeHomeEngine extends SwipeHomeHandlers {
 export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEngine {
   let startCoords: { x: number; y: number; time: number; containerBottom?: number } | null = null;
   let lastCoords: { x: number; y: number; time: number } | null = null;
+  let speedPoint: { x: number; y: number; time: number } | null = null;
+  let velocity = { x: 0, y: 0 };
   let lastTriggered = 0;
   let surface: HTMLElement | null = null;
   let settling: Animation | undefined;
@@ -221,11 +223,23 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
     lifted = false;
     startCoords = { x: clientX, y: clientY, time: Date.now(), containerBottom };
     lastCoords = null;
+    speedPoint = null;
+    velocity = { x: 0, y: 0 };
   };
 
   const trackMove = (clientX: number, clientY: number) => {
     if (!startCoords) return;
-    lastCoords = { x: clientX, y: clientY, time: Date.now() };
+    const now = Date.now();
+    lastCoords = { x: clientX, y: clientY, time: now };
+    const previous = speedPoint ?? startCoords;
+    const elapsed = now - previous.time;
+    if (elapsed > 0) {
+      velocity = {
+        x: velocity.x * 0.4 + ((clientX - previous.x) / elapsed) * 1000 * 0.6,
+        y: velocity.y * 0.4 + ((clientY - previous.y) / elapsed) * 1000 * 0.6,
+      };
+      speedPoint = lastCoords;
+    }
     if (!surface || reducedMotion) return;
     const upward = Math.max(0, startCoords.y - clientY);
     if (!lifted && upward <= 4) return;
@@ -271,7 +285,9 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
       lastTriggered = endTime;
       const draggedSurface = surface;
       const wasLifted = lifted;
-      const pose = { x: tx, y: ty, scale };
+      // A finger that rested before release has no speed, so the card gets only the smallest throw.
+      const rested = !lastCoords || endTime - lastCoords.time > 80;
+      const pose = { x: tx, y: ty, scale, vx: rested ? 0 : velocity.x, vy: rested ? 0 : velocity.y };
       stopFrame();
       // The outgoing snapshot must hold the last finger pose.
       if (draggedSurface && wasLifted) paint();
@@ -292,7 +308,7 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
         draggedSurface.style.borderRadius = '';
       };
       if (draggedSurface && wasLifted) {
-        // Close keyframe replays the finger pose, then flies the card into its icon.
+        // The close flight starts from the finger pose and speed, then lands on the icon.
         handoffLift(pose, release, () => options.onHome());
       } else {
         release();
