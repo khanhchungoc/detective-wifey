@@ -29,4 +29,6 @@ export interface TutorialPopupGuideProps {
   onSkipGuide: () => void;
   onEnterLevel1?: () => void;
   onReplayLevel0?: () => void;
+  /** Adds "close the notebook first" to the steps that happen on the phone. */
+  notebookOpen?: boolean;
 }

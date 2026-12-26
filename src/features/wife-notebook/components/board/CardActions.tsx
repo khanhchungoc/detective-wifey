@@ -33,7 +33,8 @@ function Tab({ label, title, onPress, children }: { label: string; title: string
 export function CardActions({ visible, onInspect, onNavigate, onDelete, deleteTitle, navigateTitle }: CardActionsProps) {
   return (
     <div
-      className={`absolute right-0 top-full z-20 flex ${visible ? '' : 'invisible pointer-events-none'}`}
+      // display: none, so the notebook's Tab order never stops on tabs that cannot take focus.
+      className={`absolute right-0 top-full z-20 ${visible ? 'flex' : 'hidden'}`}
       inert={!visible}
     >
       {onInspect && (

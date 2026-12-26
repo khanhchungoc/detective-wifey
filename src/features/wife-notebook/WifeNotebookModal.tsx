@@ -4,7 +4,6 @@ import {
   createEdgeBetweenNodes,
   evaluateUnmaskedSuspects,
   evaluateContradictions,
-  autoArrangeNodes,
   placeNewNodesBelow,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
@@ -20,6 +19,7 @@ import {
   restoreCorkboardState,
   deriveNodesFromTaggedEvidence,
 } from './corkboardState';
+import { useBoardActions } from './components/controls/useBoardActions';
 import { useCorkboardViewport } from './useCorkboardViewport';
 import { useNotebookUndo } from './useNotebookUndo';
 import { useConfrontationFlow } from './useConfrontationFlow';
@@ -61,6 +61,7 @@ export interface WifeNotebookModalProps {
   onVerifiedEdgesChange?: (verifiedEdgeIds: string[]) => void;
   onNextLevel?: () => void;
   onCaught?: () => void;
+  hasNextLevel?: boolean;
 }
 
 export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
@@ -85,6 +86,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   onVerifiedEdgesChange,
   onNextLevel,
   onCaught,
+  hasNextLevel = true,
 }) => {
   // All tagged evidence derived from PlaySession
   const allTaggedNodes = useMemo(() => {
@@ -129,8 +131,9 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     isPinching,
     planeRef,
     surfaceRef,
-    setCenter,
     enterFocusView,
+    focusOnCards,
+    handleBoardFocus,
     boardContainerProps,
   } = useCorkboardViewport({
     caseId,
@@ -234,6 +237,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   );
 
   const {
+    pushUndo,
     activeUndo,
     pauseUndoTimer,
     resumeUndoTimer,
@@ -332,50 +336,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     };
   }, [saveCorkboard]);
 
-  // Tap-to-Connect Pairing State Machine & Edge Persist
-  const handleSelectNode = useCallback((nodeId: string) => {
-    setSelectedCardId(nodeId);
-    setSelectedEdgeId(null); // Mutually exclusive: deselect string when selecting card
-    if (!activePairing.sourceNodeId) {
-      setActivePairing({ sourceNodeId: nodeId });
-      return;
-    }
-
-    if (activePairing.sourceNodeId === nodeId) {
-      setActivePairing({ sourceNodeId: null });
-      return;
-    }
-
-    const { newEdge, isDuplicate } = createEdgeBetweenNodes(
-      knowledgeGraph,
-      edges,
-      activePairing.sourceNodeId,
-      nodeId,
-      allTaggedNodes,
-    );
-
-    if (newEdge && !isDuplicate) {
-      setEdges(prev => {
-        const updated = pruneEdgesToNodes([...prev, newEdge], placedNodes);
-        saveCorkboard(caseId, placedNodes, updated);
-        return updated;
-      });
-      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          if (newEdge.isSmokingGun) {
-            navigator.vibrate([50, 50, 80]);
-          } else if (newEdge.isCanonical) {
-            navigator.vibrate([40, 50, 40]);
-          } else {
-            navigator.vibrate(20);
-          }
-        } catch { /* ignore */ }
-      }
-    }
-
-    setActivePairing({ sourceNodeId: null });
-  }, [activePairing.sourceNodeId, caseId, edges, knowledgeGraph, placedNodes, allTaggedNodes, saveCorkboard]);
-
   const handleSelectEdge = useCallback((edgeId: string | null) => {
     setSelectedEdgeId(edgeId);
     if (edgeId !== null) {
@@ -384,34 +344,29 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     }
   }, []);
 
-  const handleSeverEdge = useCallback((edgeId: string) => {
-    setEdges(prev => {
-      const updated = pruneEdgesToNodes(prev.filter(e => e.edgeId !== edgeId), placedNodes);
-      saveCorkboard(caseId, placedNodes, updated);
-      return updated;
-    });
-    setSelectedEdgeId(null);
-  }, [caseId, placedNodes, saveCorkboard]);
+  const { notice, handleSelectNode, handleSeverEdge, handleAutoArrange } = useBoardActions({
+    caseId,
+    knowledgeGraph,
+    allTaggedNodes,
+    placedNodes,
+    edges,
+    activePairing,
+    setActivePairing,
+    setSelectedCardId,
+    setSelectedEdgeId,
+    setPlacedNodes,
+    setEdges,
+    saveCorkboard,
+    pushUndo,
+    boardRef,
+    boardModeRef,
+    viewportRef,
+    focusOnCards,
+  });
 
   const handleRemoveNode = useCallback((nodeId: string) => {
     handleDeleteCard(nodeId);
   }, [handleDeleteCard]);
-
-  const handleAutoArrange = useCallback(() => {
-    const cards = new Map(
-      Array.from(boardRef.current?.querySelectorAll<HTMLElement>('[data-node-id]') ?? [])
-        .map(card => [card.dataset.nodeId, card]),
-    );
-    if (boardModeRef.current === 'focus') setCenter(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
-    setPlacedNodes(prev => {
-      const updated = autoArrangeNodes(prev, edges, nodeId => {
-        const card = cards.get(nodeId);
-        return card ? { width: card.offsetWidth, height: card.offsetHeight } : undefined;
-      });
-      saveCorkboard(caseId, updated, edges, viewportRef.current);
-      return updated;
-    });
-  }, [boardModeRef, caseId, edges, viewportRef, setCenter, saveCorkboard]);
 
   const handleCenterCluster = useCallback(() => {
     if (placedNodes.length === 0) {
@@ -466,7 +421,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   return (
     <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
       {/* Full-bleed Corkboard Viewport */}
-      <div ref={boardRef} className="relative flex-1 w-full h-full overflow-hidden min-h-0" {...boardContainerProps}>
+      <div ref={boardRef} className="relative flex-1 w-full h-full overflow-hidden min-h-0" {...boardContainerProps} onFocus={handleBoardFocus}>
         <CorkboardCanvas
           getSourceApp={getSourceApp}
           viewport={viewport}
@@ -490,7 +445,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onSelectCard={handleSelectCard}
           onMoveNode={handleMoveNode}
           onSelectEdge={handleSelectEdge}
-          onSeverEdge={handleSeverEdge}
           onRemoveNode={handleRemoveNode}
           onDeleteCard={handleDeleteCard}
           onDeleteMessage={handleDeleteMessage}
@@ -503,6 +457,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           verifiedKeyCount={keyConnectionProgress.verifiedCount}
           requiredKeyCount={keyConnectionProgress.requiredCount}
           activeUndo={activeUndo}
+          notice={notice}
           isPairing={activePairing.sourceNodeId !== null}
           isStringSelected={selectedEdgeId !== null}
           onCancelPairing={handleCancelPairing}
@@ -554,6 +509,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           evaluation={confrontation.confrontationEvaluation}
           epilogueNotification={caseConfig?.epilogueNotification}
           maxStrikes={maxStrikes || caseConfig?.allowedStrikes || 5}
+          hasNextLevel={hasNextLevel}
           isMuted={isMuted}
           onToggleMute={onToggleMute}
           onSelectChoice={confrontation.handleSelectConfrontationChoice}

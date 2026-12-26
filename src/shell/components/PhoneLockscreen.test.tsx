@@ -9,8 +9,8 @@ import {
   lockscreenReducer,
   PasscodePadView,
   PhoneLockscreen,
-  PIN_ERROR_MESSAGE,
 } from './PhoneLockscreen';
+import { PIN_ERROR_MESSAGE } from '../../shared/strikes';
 
 const level1Config: PhoneLockscreenConfig = {
   narrativeStartIso: '2026-10-15T23:45:00',
@@ -90,7 +90,7 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(html.indexOf('data-lockscreen-wallpaper="true"')).toBeLessThan(html.indexOf('data-lockscreen-ui="true"'));
     expect(html).not.toContain('data-lockscreen-notif-peek');
     expect(html).toContain('data-lockscreen-back="true"');
-    expect(html).toContain('data-lockscreen-camera="true"');
+    expect(html).not.toContain('Camera');
     expect(html).not.toContain('data-lockscreen-home-bar');
     expect(html).toContain('touch-action:none');
     expect(html).toContain('Vuốt lên để mở');
@@ -266,7 +266,7 @@ describe('PhoneLockscreen (US-038)', () => {
     );
     expect(html).toContain('Nhập mật khẩu');
     expect(html).toContain(level2Config.passcodeHint!);
-    expect(html).toContain('Nghi ngờ: 2/3');
+    expect(html).toContain('Lượt còn lại: 2/3');
     expect(html).toContain(PIN_ERROR_MESSAGE);
     expect(html).toContain('data-pin-shaking="true"');
     expect(html).toContain('Hủy');

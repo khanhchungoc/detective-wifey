@@ -17,7 +17,6 @@ interface StringLayerProps {
   isKeyEdge: (edge: CaseGraphEdge) => boolean;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string | null) => void;
-  onSeverEdge: (edgeId: string) => void;
 }
 
 function Knot({ id, color }: { id: string; color: string }) {
@@ -29,64 +28,78 @@ function Knot({ id, color }: { id: string; color: string }) {
   );
 }
 
-/** Twine pulled straight from pin to pin, with only the sag that gravity gives it. */
-export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId, onSelectEdge, onSeverEdge }: StringLayerProps) {
+/**
+ * Twine pulled straight from pin to pin, with only the sag that gravity gives it.
+ * The full-strength string runs under the cards; a faint copy and the knots stay on top, so text stays readable.
+ */
+export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId, onSelectEdge }: StringLayerProps) {
+  const strings = edges.flatMap(edge => {
+    const source = nodeMap.get(edge.sourceNodeId);
+    const target = nodeMap.get(edge.targetNodeId);
+    if (!source || !target) return [];
+
+    const isKeyString = isKeyEdge(edge);
+    const isSelected = selectedEdgeId === edge.edgeId;
+    const { pathD } = calculateYarnStringCurve(
+      source.x + PIN_OFFSET_X,
+      source.y + PIN_OFFSET_Y,
+      target.x + PIN_OFFSET_X,
+      target.y + PIN_OFFSET_Y,
+      isKeyString,
+    );
+    return [{
+      edgeId: edge.edgeId,
+      pathD,
+      isSelected,
+      width: isSelected ? 3.25 : 2.25,
+      color: isKeyString ? YARN_KEY : YARN_NEUTRAL,
+      knot: `url(#${isKeyString ? YARN_KNOT_KEY_ID : YARN_KNOT_NEUTRAL_ID})`,
+    }];
+  });
+
   return (
-    <svg ref={svgRef} className="absolute inset-0 w-full h-full pointer-events-none z-30" style={{ overflow: 'visible' }}>
-      <defs>
-        <Knot id={YARN_KNOT_KEY_ID} color={YARN_KEY} />
-        <Knot id={YARN_KNOT_NEUTRAL_ID} color={YARN_NEUTRAL} />
-      </defs>
-      {edges.map(edge => {
-        const source = nodeMap.get(edge.sourceNodeId);
-        const target = nodeMap.get(edge.targetNodeId);
-        if (!source || !target) return null;
-
-        const isKeyString = isKeyEdge(edge);
-        const isSelected = selectedEdgeId === edge.edgeId;
-        const { pathD } = calculateYarnStringCurve(
-          source.x + PIN_OFFSET_X,
-          source.y + PIN_OFFSET_Y,
-          target.x + PIN_OFFSET_X,
-          target.y + PIN_OFFSET_Y,
-          isKeyString,
-        );
-        const width = isSelected ? 3.25 : 2.25;
-        const knot = `url(#${isKeyString ? YARN_KNOT_KEY_ID : YARN_KNOT_NEUTRAL_ID})`;
-
-        return (
+    <>
+      <svg aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none z-10" style={{ overflow: 'visible' }}>
+        {strings.map(({ edgeId, pathD, width, color }) => (
+          <g key={edgeId} data-edge-under={edgeId}>
+            {/* Soft shadow on the board */}
+            <path d={pathD} stroke={YARN_SHADOW} strokeWidth={width} strokeOpacity={0.3} fill="none" strokeLinecap="round" transform="translate(1, 3)" />
+            <path d={pathD} stroke={color} strokeWidth={width} strokeOpacity={0.85} fill="none" strokeLinecap="round" />
+          </g>
+        ))}
+      </svg>
+      <svg ref={svgRef} className="absolute inset-0 w-full h-full pointer-events-none z-30" style={{ overflow: 'visible' }}>
+        <defs>
+          <Knot id={YARN_KNOT_KEY_ID} color={YARN_KEY} />
+          <Knot id={YARN_KNOT_NEUTRAL_ID} color={YARN_NEUTRAL} />
+        </defs>
+        {strings.map(({ edgeId, pathD, isSelected, width, color, knot }) => (
           <g
-            key={edge.edgeId}
-            data-edge-id={edge.edgeId}
+            key={edgeId}
+            data-edge-id={edgeId}
             className="corkboard-string pointer-events-auto cursor-pointer"
             onClick={event => {
               event.stopPropagation();
-              onSelectEdge(edge.edgeId);
-            }}
-            onDoubleClick={event => {
-              event.stopPropagation();
-              onSeverEdge(edge.edgeId);
+              onSelectEdge(edgeId);
             }}
           >
             {/* Hit area for tapping string */}
             <path d={pathD} stroke="transparent" strokeWidth="24" fill="none" />
-            {/* Soft shadow on the board */}
-            <path d={pathD} stroke={YARN_SHADOW} strokeWidth={width} strokeOpacity={0.3} fill="none" strokeLinecap="round" transform="translate(1, 3)" />
             {isSelected && <path d={pathD} stroke={YARN_FIBRE} strokeWidth={width + 4} strokeOpacity={0.45} fill="none" strokeLinecap="round" />}
-            {/* Yarn body with a knot at each pin */}
+            {/* Faint over paper, with a knot at each pin */}
             <path
               d={pathD}
-              stroke={isKeyString ? YARN_KEY : YARN_NEUTRAL}
+              stroke={color}
               strokeWidth={width}
-              strokeOpacity={0.75}
+              strokeOpacity={0.3}
               fill="none"
               strokeLinecap="round"
               markerStart={knot}
               markerEnd={knot}
             />
           </g>
-        );
-      })}
-    </svg>
+        ))}
+      </svg>
+    </>
   );
 }

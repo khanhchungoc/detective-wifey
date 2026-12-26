@@ -1,7 +1,6 @@
-import React, { useCallback, useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import {
-  IoAlertCircleOutline,
   IoArrowForwardOutline,
   IoChatbubbleEllipsesOutline,
   IoCheckmarkCircleOutline,
@@ -11,42 +10,19 @@ import {
   IoJournalOutline,
   IoSearchOutline,
   IoPinOutline,
-  IoRefreshOutline,
-  IoStar,
   IoTrophyOutline,
 } from 'react-icons/io5';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
+import { STRIKE_SHARED_NOTE } from '../../shared/strikes';
+import { CompleteCard } from './CompleteCard';
+import { targetOutlineCss } from './stepTargets';
 import type { TutorialPopupGuideProps, TutorialStepId } from './types';
-
-interface StarRuleRow {
-  stars: 1 | 2 | 3;
-  label: string;
-  description: string;
-}
 
 const GOAL_STEPS: readonly string[] = [
   'Lướt các ứng dụng trên máy để tìm chi tiết lạ',
   'Nhấn giữ vào thông tin nghi ngờ để ghim lại',
   'Vào Sổ tay nối các manh mối khớp nhau',
   'Bấm Đối chất để hỏi thẳng mặt anh ấy',
-];
-
-const STAR_RULES: readonly StarRuleRow[] = [
-  {
-    stars: 1,
-    label: '1 sao',
-    description: 'Mới nối 1 cặp bằng chứng, chưa đủ ép nhận hết',
-  },
-  {
-    stars: 2,
-    label: '2 sao',
-    description: 'Đủ chứng cứ thuyết phục',
-  },
-  {
-    stars: 3,
-    label: '3 sao',
-    description: 'Nối đủ toàn bộ bằng chứng chốt, bắt gọn tại trận',
-  },
 ];
 
 type CoachStepId = Exclude<TutorialStepId, 'complete'>;
@@ -89,7 +65,7 @@ const EASE_EXIT = [0.4, 0, 1, 1] as const;
 
 type Placement = 'center' | 'top' | 'bottom';
 
-/** Cards sit at the top so they do not hide dock, notes or notebook tab. The board steps stay at the bottom. */
+/** Cards sit at the top so they do not hide dock, notes or notebook tab. The board steps sit under the board cards. */
 function getPlacement(step: TutorialStepId): Placement {
   if (step === 'goal' || step === 'confrontation_rules' || step === 'complete') return 'center';
   return step === 'connect_alias' || step === 'find_contradiction' ? 'bottom' : 'top';
@@ -97,8 +73,8 @@ function getPlacement(step: TutorialStepId): Placement {
 
 const PLACEMENT_CLASS: Record<Placement, string> = {
   center: 'items-center bg-black/35',
-  top: 'items-start bg-black/15',
-  bottom: 'items-end bg-black/15 pb-8',
+  top: 'items-start',
+  bottom: 'items-end pb-2',
 };
 
 function getPrimaryActionLabel(step: CoachStepId): string {
@@ -134,18 +110,34 @@ function renderStepIcon(step: TutorialStepId): React.ReactElement {
     case 'confrontation_rules':
       return <IoTrophyOutline aria-hidden="true" className={iconClass} />;
     case 'complete':
-      return <IoCheckmarkCircleOutline aria-hidden="true" className="h-8 w-8 text-game-emerald" />;
+      return <IoCheckmarkCircleOutline aria-hidden="true" className={iconClass} />;
   }
 }
 
-function renderStarIcons(count: 1 | 2 | 3): React.ReactElement {
-  return (
-    <span className="inline-flex w-14 shrink-0 items-center gap-0.5 text-game-amber" aria-hidden="true">
-      {Array.from({ length: count }, (_, index) => (
-        <IoStar key={index} className="h-3.5 w-3.5 shrink-0" />
-      ))}
-    </span>
-  );
+/** Steps where the player must be on the phone, so an open notebook has to close first. */
+const PHONE_STEPS: ReadonlySet<TutorialStepId> = new Set([
+  'open_messages',
+  'pin_message',
+  'find_contact',
+  'pin_contact_note',
+  'find_contradiction',
+]);
+
+/**
+ * A coach card does not block the screen. The first touch outside it closes it and still
+ * reaches the control, so the card never stays over a pin dialog or an outdated screen.
+ */
+function useCloseOnOutsideTouch(active: boolean, cardRef: React.RefObject<HTMLElement | null>, onClose: () => void) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!active) return undefined;
+    const handle = (event: Event) => {
+      if (!cardRef.current?.contains(event.target as Node)) closeRef.current();
+    };
+    document.addEventListener('pointerdown', handle, true);
+    return () => document.removeEventListener('pointerdown', handle, true);
+  }, [active, cardRef]);
 }
 
 export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
@@ -155,6 +147,7 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
   onSkipGuide,
   onEnterLevel1,
   onReplayLevel0,
+  notebookOpen = false,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -176,6 +169,17 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
   const placement = step ? getPlacement(step) : 'center';
   const centered = placement === 'center';
   const slide = placement === 'top' ? -1 : 1;
+  const cardRef = useRef<HTMLDivElement>(null);
+  useCloseOnOutsideTouch(isOpen && !centered, cardRef, onDismiss);
+
+  // The outline outlives the card: it stays until the guide moves to another step or is skipped.
+  const [markedStep, setMarkedStep] = useState<TutorialStepId | null>(null);
+  if (isOpen && markedStep !== step) setMarkedStep(step);
+  const outlineCss = step && markedStep === step ? targetOutlineCss(step) : null;
+  const skipGuide = () => {
+    setMarkedStep(null);
+    onSkipGuide();
+  };
 
   const scrimVariants: Variants = {
     initial: { opacity: 0 },
@@ -213,10 +217,12 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
     exit: shouldReduceMotion
       ? {
           opacity: 0,
+          pointerEvents: 'none',
           transition: { duration: 0.12 },
         }
       : {
           opacity: 0,
+          pointerEvents: 'none',
           y: centered ? 8 : 20 * slide,
           scale: centered ? 0.96 : 0.98,
           transition: { duration: centered ? 0.16 : 0.17, ease: EASE_EXIT },
@@ -224,79 +230,49 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
   };
 
   return (
+    <>
+    {outlineCss ? <style data-tutorial-outline>{outlineCss}</style> : null}
     <AnimatePresence mode="wait">
       {isOpen && step ? (
         <motion.div
           key={step}
           ref={attachDialogRef}
           role="dialog"
-          aria-modal="true"
+          aria-modal={centered ? 'true' : undefined}
           aria-labelledby={titleId}
-          onKeyDown={handleKeyDown}
+          // A non-blocking card must not trap Tab, so it only takes Escape.
+          onKeyDown={event => {
+            if (centered || event.key === 'Escape') handleKeyDown(event);
+          }}
           data-tutorial-step={step}
           variants={scrimVariants}
           initial="initial"
           animate="animate"
           exit="exit"
           data-tutorial-placement={placement}
-          className={`fixed inset-0 z-[85] flex justify-center px-4 font-sans ${PLACEMENT_CLASS[placement]}`}
+          className={`fixed inset-0 z-[85] flex justify-center px-4 font-sans ${centered ? '' : 'pointer-events-none '}${PLACEMENT_CLASS[placement]}`}
           style={placement === 'top' ? { paddingTop: 'calc(var(--phone-system-top, 59px) + 8px)' } : undefined}
         >
           <motion.div
+            ref={cardRef}
             variants={cardVariants}
-            className="w-full max-w-[342px] rounded-2xl border border-white/10 bg-game-dossier p-5 text-game-text shadow-2xl"
+            className={`w-full max-w-[342px] rounded-2xl border border-white/10 bg-game-dossier text-game-text shadow-2xl ${centered ? 'p-5' : 'pointer-events-auto px-4 py-3'}`}
           >
             {step === 'complete' ? (
-              <div className="flex flex-col items-center text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-game-elevated">
-                  {renderStepIcon('complete')}
-                </div>
-                <h2 id={titleId} className="text-ios-title-3 font-semibold text-game-text">
-                  Xuất sắc, xong Màn 0
-                </h2>
-                <p className="mt-2 text-ios-subheadline text-game-text-secondary">
-                  Bạn đã nắm trọn 4 bước điều tra: Xem - Ghim - Nối dây - Đối chất.
-                </p>
-
-                <div className="mt-4 w-full rounded-xl border border-white/10 bg-game-elevated p-3.5 text-left">
-                  <div className="mb-1 flex items-center gap-2 text-game-text">
-                    <IoAlertCircleOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-game-amber" />
-                    <span className="text-ios-footnote font-semibold">Nhắc nhỏ trước khi vào Màn 1</span>
-                  </div>
-                  <p className="text-ios-footnote text-game-text-secondary">
-                    Hỏi tội khi chưa đủ chứng cứ sẽ bị trừ lượt nghi ngờ. Nhớ nối đủ các cặp bằng chứng chốt để gom trọn 3 sao nhé.
-                  </p>
-                </div>
-
-                <div className="mt-5 flex w-full flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={onEnterLevel1}
-                    className="touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl bg-game-crimson px-4 py-3 text-ios-headline text-game-text active:scale-[0.98] active:opacity-85 transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
-                  >
-                    <span>Vào Màn 1 ngay</span>
-                    <IoArrowForwardOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onReplayLevel0}
-                    className="touch-target-min min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl border-0 bg-transparent px-4 py-2 text-ios-subheadline font-medium text-game-text-secondary hover:text-game-text active:opacity-75 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
-                  >
-                    <IoRefreshOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
-                    <span>Chơi lại Màn 0</span>
-                  </button>
-                </div>
-              </div>
+              <CompleteCard titleId={titleId} onEnterLevel1={onEnterLevel1} onReplayLevel0={onReplayLevel0} />
             ) : (
               <div>
                 <StepHeader step={step} titleId={titleId} />
-                <div className="mt-3 text-ios-subheadline leading-relaxed text-game-text-secondary">
+                <div className={`text-ios-subheadline text-game-text-secondary ${centered ? 'mt-3 leading-relaxed' : 'mt-2'}`}>
+                  {notebookOpen && PHONE_STEPS.has(step) ? (
+                    <p className="mb-1 font-semibold text-game-text">Đóng Sổ tay (nút X) trước đã.</p>
+                  ) : null}
                   <StepBody step={step} />
                 </div>
-                <div className="mt-5 flex items-center justify-between gap-3">
+                <div className={`flex items-center justify-between gap-3 ${centered ? 'mt-5' : 'mt-2'}`}>
                   <button
                     type="button"
-                    onClick={onSkipGuide}
+                    onClick={skipGuide}
                     className="touch-target-min border-0 bg-transparent px-2 min-h-[44px] text-ios-subheadline font-medium text-game-text-secondary hover:text-game-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-lg"
                   >
                     Bỏ qua
@@ -318,6 +294,7 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
         </motion.div>
       ) : null}
     </AnimatePresence>
+    </>
   );
 };
 
@@ -424,21 +401,9 @@ const StepBody: React.FC<{ step: CoachStepId }> = ({ step }) => {
           <p className="text-ios-subheadline text-game-text">
             Hãy hỏi những câu có dây bằng chứng đã nối làm chỗ dựa. Nếu còn thiếu chứng cứ, quay lại điều tra thêm nhé.
           </p>
-          <div className="mt-3 rounded-xl border border-white/10 bg-game-elevated p-3">
-            <p className="text-ios-footnote font-semibold text-game-text">
-              Cách tính sao (từ Màn 1 trở đi)
-            </p>
-            <ul className="mt-2 space-y-2 text-ios-footnote text-game-text-secondary">
-              {STAR_RULES.map((rule) => (
-                <li key={rule.stars} className="flex items-start gap-2">
-                  <span className="mt-0.5 shrink-0">{renderStarIcons(rule.stars)}</span>
-                  <span>
-                    <span className="font-semibold text-game-text">{rule.label}:</span> {rule.description}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <p className="mt-3 rounded-xl border border-white/10 bg-game-elevated p-3 text-ios-footnote text-game-text-secondary">
+            Từ Màn 1 trở đi: {STRIKE_SHARED_NOTE}
+          </p>
           <p className="mt-3 text-ios-footnote text-game-text-muted">
             Yên tâm, Màn 0 là màn tập nên bạn cứ thử thoải mái, không lo bị thua đâu nhé.
           </p>

@@ -34,6 +34,13 @@ describe('notebook overlay controls', () => {
     }
   });
 
+  it('captions the tally and the tidy button so a new player understands them', () => {
+    const html = render(1, 3);
+    expect(html).toContain('Dây khớp 1/3');
+    expect(html).toContain('>5 manh mối<');
+    expect(html).toContain('Xếp gọn</button>');
+  });
+
   it('marks the ready state and announces it in the accessible name', () => {
     const html = render(3, 3);
     expect(html).toContain('aria-label="Đối chất - đủ chứng cứ"');

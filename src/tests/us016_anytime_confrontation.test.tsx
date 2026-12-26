@@ -1,5 +1,6 @@
 import React from 'react';
 import '../data/cases/husband_01/level_01'; // registers contact photo names
+import { getAvailableLevels } from '../features/case-runtime';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { IoCloseOutline } from 'react-icons/io5';
@@ -328,7 +329,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
         />,
       );
 
-      expect(html).toContain('1/5'); // 1 strike used
+      expect(html).toContain('Lượt còn lại: 4/5'); // 4 of 5 lives remain
       expect(html).toContain('Tiếp tục điều tra');
       expect(html).toContain('Khoanh tay, tự tin');
     });
@@ -439,7 +440,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       };
     };
 
-    it('applyConfrontationPenalty reduces strikes and triggers onCaught with isCaught=true when strikes exhaust, then resets on restart', async () => {
+    it('saves each lost life at once, opens game over only after the player leaves the result, then resets on restart', async () => {
       const onCaught = vi.fn();
       let scheduledCallback: (() => void) | null = null;
       const session = new PlaySession({
@@ -469,6 +470,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(session.getSnapshot().strikes).toBe(0);
       expect(onCaught).not.toHaveBeenCalled();
+      expect(scheduledCallback).toBeNull();
+      session.catchInConfrontation();
 
       // Trigger the scheduled caught callback (UI shows CaughtGameOverModal until user restarts)
       scheduledCallback?.();
@@ -502,6 +505,17 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(progress.unlockedLevel).toBe(2);
     });
 
+    it('forgiveAndAdvanceLevel closes the last released case without loading a missing level', () => {
+      const loadCaseByLevel = vi.fn(() => mockCaseConfig);
+      const session = new PlaySession({
+        repository: createMockRepo(), loadCaseByLevel, getAvailableLevels: () => [],
+        getAppDefinition: () => undefined, now: () => 1000, schedule: () => () => {}, onCaught: vi.fn(),
+      }, mockCaseConfig);
+      expect(session.forgiveAndAdvanceLevel()).toBe(false);
+      expect(loadCaseByLevel).not.toHaveBeenCalled();
+      expect(session.getSnapshot().systemAlertToast).toBeNull();
+    });
+
     it('forgiveAndAdvanceLevel selects next level', () => {
       let loadedLevel = 1;
       const session = new PlaySession({
@@ -510,14 +524,14 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           loadedLevel = lvl;
           return { ...mockCaseConfig, levelNumber: lvl as 1 | 2 | 3 };
         },
-        getAvailableLevels: () => [],
+        getAvailableLevels: () => getAvailableLevels(),
         getAppDefinition: () => undefined,
         now: () => 1000,
         schedule: () => () => {},
         onCaught: vi.fn(),
       }, mockCaseConfig);
 
-      session.forgiveAndAdvanceLevel();
+      expect(session.forgiveAndAdvanceLevel()).toBe(true);
       expect(loadedLevel).toBe(2);
     });
   });
@@ -723,7 +737,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
       expect(html).toContain('Vào việc!');
-      expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
       expect(html).toContain('Điều tra thêm');
 
       // Hides exact percentages
@@ -944,7 +958,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
       expect(html).toContain('Vào việc!');
-      expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
 
       // Hides exact percentages
       expect(html).not.toMatch(/>\s*\d+%\s*</);
@@ -1132,7 +1146,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
       expect(modalHtml).not.toContain('Tỉ lệ thành công');
       expect(modalHtml).not.toContain('role="progressbar"');
-      expect(modalHtml).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      expect(modalHtml).toContain('Đối chất thất bại: mất 1 lượt.');
 
       // 1/3 smoking guns + 9 ordinary clues must also stay capped below 100% / 2-3 stars
       const oneSmokingGunPf = calculateConfrontationPreflight({

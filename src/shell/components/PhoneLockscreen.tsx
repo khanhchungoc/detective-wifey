@@ -3,7 +3,6 @@ import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } fr
 import {
   IoBackspaceOutline,
   IoBagHandle,
-  IoCameraOutline,
   IoCard,
   IoChatbubble,
   IoChatbubbleOutline,
@@ -20,6 +19,7 @@ import type {
   LockscreenNotificationItem,
   PhoneLockscreenConfig,
 } from '../../shared/contracts/game-flow';
+import { PIN_ERROR_MESSAGE, STRIKE_LABEL, strikesLeftText } from '../../shared/strikes';
 import { AppIconVisual } from './AppIconSquircle';
 
 export interface PhoneLockscreenProps {
@@ -48,7 +48,6 @@ export type LockscreenAction =
   | { type: 'CANCEL_PASSCODE' }
   | { type: 'CLEAR_SHAKE' };
 
-export const PIN_ERROR_MESSAGE = 'Mã PIN không chính xác. Nghi ngờ tăng lên.';
 export const FACEID_SCAN_DELAY_MS = 350;
 export const SHAKE_RESET_DELAY_MS = 420;
 export const SWIPE_UP_THRESHOLD_PX = -44;
@@ -269,7 +268,7 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
           data-passcode-strikes="true"
           className="mt-2 text-ios-caption-1 text-white/60 tabular-nums"
         >
-          Nghi ngờ: {remainingStrikes}/{maxStrikes}
+          {STRIKE_LABEL}: {strikesLeftText(remainingStrikes, maxStrikes)}
         </p>
 
         <motion.div
@@ -847,7 +846,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                 </div>
               ) : null}
 
-              {/* Bottom: Back & Camera quick actions + quiet unlock trigger */}
+              {/* Bottom: Back button + quiet unlock trigger */}
               <div className="flex flex-col items-center gap-3">
                 <div className="w-full flex items-center justify-between px-3">
                   <motion.button
@@ -898,16 +897,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                     )}
                   </AnimatePresence>
 
-                  <motion.button
-                    type="button"
-                    aria-label="Camera"
-                    data-lockscreen-camera="true"
-                    whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-                    transition={SNAP_SPRING}
-                    className="glass-subtle touch-target-min w-12 h-12 rounded-full text-white flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                  >
-                    <IoCameraOutline aria-hidden="true" className="w-5 h-5" />
-                  </motion.button>
+                  {/* Balances the back button so the unlock hint stays centered. */}
+                  <span aria-hidden="true" className="w-12" />
                 </div>
 
               </div>

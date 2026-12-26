@@ -15,6 +15,7 @@ import type { ConfrontationEvaluationResult } from '../../confrontationEngine';
 import { HusbandCharacterImage, type HusbandMood } from '../HusbandCharacterImage';
 import { ActionButton } from '../ActionButton';
 import { StrikeSlip } from './StrikeSlip';
+import { NO_NEXT_LEVEL_NOTE } from './verdictLabels';
 
 const MOOD_LABELS: Record<HusbandMood, string> = {
   confident: 'Khoanh tay, tự tin',
@@ -31,6 +32,7 @@ interface LegacyProps {
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
   onBack: () => void;
+  hasNextLevel?: boolean;
 }
 
 const LegacyVerdict: React.FC<{ evaluation: ConfrontationEvaluationResult }> = ({ evaluation }) => {
@@ -87,8 +89,11 @@ const LegacyActions: React.FC<LegacyProps> = (props) => {
           Tạo thẻ Roast khoe MXH
         </ActionButton>
       )}
+      {props.hasNextLevel === false && (
+        <p className="text-center font-sans text-ios-footnote text-game-text-secondary">{NO_NEXT_LEVEL_NOTE}</p>
+      )}
       <ActionButton icon={IoLockOpenOutline} onClick={props.onForgiveAndAdvance}>
-        Tha thứ &amp; Qua màn
+        {props.hasNextLevel === false ? 'Khép hồ sơ' : 'Tha thứ & Qua màn'}
       </ActionButton>
       {stars < 3 && (
         <ActionButton variant="secondary" icon={IoSearchOutline} onClick={props.onContinueInvestigation}>
@@ -161,8 +166,8 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
           {evaluation.stars === 0 ? (
             <div className="w-full">
               <StrikeSlip
-                message="CẢNH BÁO: Nghi ngờ tăng thêm 1 vạch!"
-                usedStrikes={Math.max(0, maxStrikes - evaluation.newStrikesRemaining)}
+                message="Mất 1 lượt."
+                strikesLeft={evaluation.newStrikesRemaining}
                 maxStrikes={maxStrikes}
               />
             </div>

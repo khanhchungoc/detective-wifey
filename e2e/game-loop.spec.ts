@@ -141,6 +141,8 @@ async function startConfrontation(page: Page, suspectId: string): Promise<Locato
 
 async function choose(interrogation: Locator, choiceId: string): Promise<void> {
   const page = interrogation.page();
+  // Cards ignore taps for a moment after they appear (double-tap guard).
+  await page.waitForTimeout(500);
   await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
   const wifeLine = interrogation.getByTestId('confrontation-wife-line');
   await expect(wifeLine).toBeVisible();
@@ -216,16 +218,27 @@ test.describe('Level 1 main game loop', () => {
 
     await openNotebook(page);
     const interrogation = await startConfrontation(page, 'suspect_04');
+
+    // A tap right as the cards appear (the second tap of a double tap) must not answer.
+    await interrogation.locator('[data-choice-id="choice_001"]').click();
+    await expect(interrogation.getByTestId('confrontation-wife-line')).toHaveCount(0);
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
+
     await choose(interrogation, 'choice_001');
     await choose(interrogation, 'choice_003');
 
     // Lose outcome: Thịnh deflects, only "return to investigation" is offered, no verdict roast.
     await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Khoa là dev backend, nhắn việc với anh suốt/);
-    await expect(interrogation.getByText(/Mất 1 lượt nghi ngờ/)).toBeVisible();
+    await expect(interrogation.getByText('Mất 1 lượt.')).toBeVisible();
+    await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText('nhầm người');
+    // The life is saved as soon as the run fails, so a reload cannot refund it.
+    await expect.poll(() => page.evaluate(() =>
+      (JSON.parse(window.localStorage.getItem('detective:v2:jealous_wife:session') ?? '{}') as { suspicionStrikes?: number })
+        .suspicionStrikes)).toBe(4);
     await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toHaveCount(0);
 
-    // Retreating applies the strike and returns to the evidence board.
+    // Retreating returns to the evidence board without a second charge.
     await interrogation.getByTestId('confrontation-return-investigate').click();
     await expect(interrogation).toBeHidden();
     await expect(page.locator('[data-node-id]').first()).toBeVisible();

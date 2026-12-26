@@ -1,34 +1,46 @@
 import React from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
+import type { ConfrontationFailureCause } from '../../confrontationEngine';
 import { ActionButton } from '../ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 
-/** False branch: no accusation actions, only the way back to the investigation. */
+export const FAILURE_REASONS: Record<ConfrontationFailureCause, string> = {
+  wrong_suspect: 'Hỏi đúng chuyện nhưng nhầm người. Xem lại ai mới là nghi phạm.',
+  red_herring: 'Chuyện này anh ấy giải thích được. Hỏi hướng khác.',
+  missing_link: 'Hướng này đúng, nhưng chưa có dây nối làm bằng chứng. Quay lại bảng và nối thêm thẻ.',
+};
+
+/** False branch: no accusation actions, only the reason and the way out. */
 export const FailedPanel: React.FC<{
   isSafePractice: boolean;
-  usedStrikes: number;
+  cause?: ConfrontationFailureCause;
+  strikesLeft: number;
   maxStrikes: number;
   isDeckReady: boolean;
   onBack: () => void;
-}> = ({ isSafePractice, usedStrikes, maxStrikes, isDeckReady, onBack }) => (
-  <div className="space-y-3 pt-2">
-    <StrikeSlip
-      message={
-        isSafePractice
-          ? 'Màn hướng dẫn: Chưa mất lượt nghi ngờ, quay lại nối thêm chứng cứ'
-          : 'Cảnh báo: Mất 1 lượt nghi ngờ khi rút lui'
-      }
-      usedStrikes={usedStrikes}
-      maxStrikes={maxStrikes}
-      showBoxes={!isSafePractice}
-    />
-    <ActionButton
-      data-testid="confrontation-return-investigate"
-      icon={IoSearchOutline}
-      disabled={!isDeckReady}
-      onClick={onBack}
-    >
-      Quay lại điều tra
-    </ActionButton>
-  </div>
-);
+}> = ({ isSafePractice, cause, strikesLeft, maxStrikes, isDeckReady, onBack }) => {
+  const isOutOfLives = !isSafePractice && strikesLeft <= 0;
+  let cost = 'Mất 1 lượt.';
+  if (isSafePractice) cost = 'Màn hướng dẫn: Chưa mất lượt, quay lại nối thêm chứng cứ.';
+  else if (isOutOfLives) cost = 'Hết lượt. Mọi manh mối đã ghim sẽ mất.';
+
+  return (
+    <div className="space-y-3 pt-2">
+      <StrikeSlip
+        reason={cause && FAILURE_REASONS[cause]}
+        message={cost}
+        strikesLeft={strikesLeft}
+        maxStrikes={maxStrikes}
+        showBoxes={!isSafePractice}
+      />
+      <ActionButton
+        data-testid="confrontation-return-investigate"
+        icon={IoSearchOutline}
+        disabled={!isDeckReady}
+        onClick={onBack}
+      >
+        {isOutOfLives ? 'Xem kết cục' : 'Quay lại điều tra'}
+      </ActionButton>
+    </div>
+  );
+};

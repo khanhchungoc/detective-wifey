@@ -1,6 +1,7 @@
 import React, { useId, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
-import { IoGridOutline, IoRefreshOutline, IoWarningOutline } from 'react-icons/io5';
+import { IoEye, IoGridOutline, IoRefreshOutline } from 'react-icons/io5';
+import { StrikeBoxes } from '../../shared/ui/StrikeBoxes';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
 
 export interface CaughtGameOverModalProps {
@@ -32,13 +33,12 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
   const handleKeyDown = useDialogFocus(isOpen, dialogRef, () => {});
   const totalStrikes = Math.max(1, maxStrikes);
   const restartLabel = levelNumber !== undefined ? `Chơi lại Màn ${levelNumber}` : 'Chơi lại màn này';
-  const meterLabel = reason === 'passcode' ? 'Lượt mở khóa' : 'Mức nghi ngờ';
   const description =
     reason === 'passcode'
-      ? `${husbandName} đã phát hiện bạn đang lén mở khóa điện thoại. Đã hết lượt thử mật khẩu, màn chơi sẽ được khởi động lại.`
+      ? `Mã PIN vừa nhập sai làm ${husbandName} chú ý. Bạn đã hết lượt.`
       : reason === 'confrontation'
-        ? `${husbandName} đã phát hiện bạn đang lén xem điện thoại. Đã hết lượt đối chất, màn chơi sẽ được khởi động lại.`
-        : `${husbandName} đã phát hiện bạn đang lén xem điện thoại. Đã hết lượt nghi ngờ, màn chơi sẽ được khởi động lại.`;
+        ? `Lần đối chất vừa rồi làm ${husbandName} cảnh giác. Bạn đã hết lượt.`
+        : `${husbandName} đã phát hiện bạn đang lén xem điện thoại. Bạn đã hết lượt.`;
 
   const scrimVariants: Variants = {
     initial: { opacity: 0 },
@@ -88,52 +88,35 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="absolute inset-0 z-[110] flex items-center justify-center bg-game-backdrop/80 px-4 backdrop-blur-md select-none font-sans"
+          className="absolute inset-0 z-[110] flex items-center justify-center bg-game-backdrop/80 px-4 backdrop-blur-md select-none font-notebook [font-synthesis:none]"
         >
           <motion.div
             variants={cardVariants}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-[342px] rounded-2xl border border-white/15 border-t-4 border-t-game-crimson bg-game-dossier p-5 text-game-text shadow-2xl"
+            className="w-full max-w-[342px] rounded-2xl border border-white/15 bg-game-dossier p-5 text-game-text shadow-2xl"
           >
-            <div className="flex items-start gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-game-crimson/35 bg-game-crimson/15 text-game-crimson">
-                <IoWarningOutline aria-hidden="true" className="h-6 w-6" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <span className="block text-ios-caption-2 font-bold uppercase tracking-[0.14em] text-game-crimson">
-                  BỊ PHÁT HIỆN
-                </span>
-                <h2 id={titleId} className="mt-0.5 text-ios-title-3 font-bold text-game-text">
-                  Chồng đã phát hiện!
-                </h2>
-              </div>
+            <div className="flex items-center gap-3">
+              <IoEye aria-hidden="true" className="h-11 w-11 shrink-0 text-game-crimson" />
+              <h2 id={titleId} className="min-w-0 flex-1 text-ios-title-3 text-game-text">
+                Chồng đã phát hiện!
+              </h2>
             </div>
 
-            <p id={descId} className="mt-3 text-ios-subheadline leading-relaxed text-game-text-secondary">
+            <p id={descId} className="mt-3 text-ios-subheadline text-game-text-secondary">
               {description}
             </p>
 
-            <div className="mt-4 rounded-xl border border-game-crimson/25 bg-game-elevated p-3 space-y-2">
-              <div className="flex items-center justify-between text-ios-caption-1">
-                <span className="font-medium text-game-text-secondary">{meterLabel}</span>
-                <span className="tabular-nums font-bold text-game-crimson">
-                  {totalStrikes}/{totalStrikes}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                {Array.from({ length: totalStrikes }).map((_, idx) => (
-                  <div key={idx} className="h-2 flex-1 rounded-sm bg-game-crimson" />
-                ))}
-              </div>
+            <div className="mt-4">
+              <StrikeBoxes strikesLeft={0} maxStrikes={totalStrikes} surface="dark" />
             </div>
 
             <div className="mt-5 flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={onRestart}
-                className="game-btn-primary touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-ios-headline text-game-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
+                className="game-btn-primary touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper text-white"
               >
-                <IoRefreshOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+                <IoRefreshOutline aria-hidden="true" className="h-4 w-4 shrink-0" />
                 <span>{restartLabel}</span>
               </button>
 
@@ -141,9 +124,9 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
                 <button
                   type="button"
                   onClick={onBackToLevels}
-                  className="game-btn-secondary touch-target-min min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-ios-subheadline font-semibold text-game-text-secondary hover:text-game-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                  className="game-btn-secondary touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper text-game-paper"
                 >
-                  <IoGridOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+                  <IoGridOutline aria-hidden="true" className="h-4 w-4 shrink-0" />
                   <span>Chọn màn chơi</span>
                 </button>
               )}

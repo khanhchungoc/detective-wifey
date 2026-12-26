@@ -14,6 +14,7 @@ import {
 import { hasIntroAudioManifest, introAudioPlayer } from './introAudio';
 import { CTA_PRIMARY } from './case-files/ctaStyles';
 import { EASE_OUT_CINEMATIC, renderLevelContextIntro } from './LevelContextIntro';
+import { MuteToggle } from './MuteToggle';
 import {
   INK_TEXT,
   INK_TEXT_SOFT,
@@ -27,6 +28,8 @@ export interface LevelContextBriefingProps {
   briefing: CaseBriefingData;
   mode: 'entry' | 'recall';
   isMuted?: boolean;
+  /** Shows a sound button in the headers when this case has voice. */
+  onToggleMute?: () => void;
   audioPlayer?: SpeechAudioPlayer;
   onBack?: () => void;
   onStartInvestigation?: () => void;
@@ -88,6 +91,14 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   prefersReducedMotion?: boolean;
   revealedCharCount?: number;
   onRevealBeat?: () => void;
+  /** Present only while the current line has voice and sound is on. */
+  onReplayBeat?: () => void;
+}
+
+function briefingRules({ levelNumber, allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
+  if (levelNumber === 0) return 'Màn hướng dẫn: đối chất sai không bị trừ lượt.';
+  if (allowedStrikes === undefined) return null;
+  return `Sai ${allowedStrikes} lần là bị lộ${hasPinLocks ? ', tính cả nhập sai mã PIN' : ''}.`;
 }
 
 export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfaceProps> = ({
@@ -103,7 +114,15 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
   prefersReducedMotion = false,
   revealedCharCount,
   onRevealBeat,
+  onReplayBeat,
+  isMuted = false,
+  onToggleMute,
 }) => {
+  const rules = briefingRules(briefing);
+  const muteControl =
+    onToggleMute && hasIntroAudioManifest(briefing.caseId) ? (
+      <MuteToggle isMuted={isMuted} onToggle={onToggleMute} />
+    ) : null;
   const totalBeats = briefing.introBeats.length;
   const tapFeedback = prefersReducedMotion ? undefined : { scale: 0.97 };
   const husbandDisplayName = briefing.husbandFullName ?? briefing.husbandName;
@@ -185,6 +204,25 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
       >
         {briefing.hookQuestion}
       </h3>
+
+      <section
+        data-briefing-mission="true"
+        className="relative rounded-md border border-game-ink/40 px-4 py-3"
+      >
+        <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
+          Nhiệm vụ
+        </p>
+        <ol className={`mt-2 list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
+          <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
+          <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
+          <li>Đối chất</li>
+        </ol>
+        {rules && (
+          <p data-briefing-rules="true" className={`mt-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
+            {rules}
+          </p>
+        )}
+      </section>
 
       <section data-briefing-suspicion="true">
         <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
@@ -333,6 +371,8 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
           onPrevBeat,
           onAdvanceBeat,
           onRevealBeat,
+          onReplayBeat,
+          muteControl,
         })
       ) : (
         <motion.section
@@ -363,7 +403,7 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
                 {briefing.levelTitle}
               </h1>
 
-              <span className="w-11 shrink-0" aria-hidden="true" />
+              {muteControl ?? <span className="w-11 shrink-0" aria-hidden="true" />}
             </div>
           </header>
 
@@ -387,6 +427,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
   briefing,
   mode,
   isMuted = false,
+  onToggleMute,
   audioPlayer = introAudioPlayer,
   onBack,
   onStartInvestigation,
@@ -415,12 +456,16 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
     return 0;
   });
 
+  const [voicedBeatId, setVoicedBeatId] = useState<string | null>(null);
+
   const turnSeqRef = useRef(0);
+  /** Set when the player asks for the full line, so a late voice start does not retype it. */
+  const lineShownRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activePlaybackRef = useRef<ActiveAudioPlayback | null>(null);
 
-  const stopBeatPlayback = useCallback(() => {
+  const stopTextAnimation = useCallback(() => {
     if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -429,12 +474,16 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
+  }, []);
+
+  const stopBeatPlayback = useCallback(() => {
+    stopTextAnimation();
     if (activePlaybackRef.current) {
       activePlaybackRef.current.stop();
       activePlaybackRef.current = null;
     }
     audioPlayer.stop();
-  }, [audioPlayer]);
+  }, [audioPlayer, stopTextAnimation]);
 
   useEffect(() => {
     audioPlayer.setMuted(isMuted);
@@ -459,6 +508,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
 
     const seq = ++turnSeqRef.current;
     stopBeatPlayback();
+    lineShownRef.current = false;
 
     if (!currentBeat) {
       return;
@@ -472,7 +522,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
 
     const startFallbackTypewriter = () => {
       if (seq !== turnSeqRef.current) return;
-      if (prefersReducedMotion) {
+      if (prefersReducedMotion || lineShownRef.current) {
         setRevealedCharCount(totalChars);
         return;
       }
@@ -503,7 +553,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       }
       activePlaybackRef.current = playback;
 
-      if (prefersReducedMotion) {
+      if (prefersReducedMotion || lineShownRef.current) {
         setRevealedCharCount(totalChars);
         return;
       }
@@ -556,6 +606,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
         { onEnded: finishAudioBeat },
       );
       if (playback) {
+        setVoicedBeatId(currentBeat.beatId);
         startAudioSyncedReveal(playback);
       } else {
         startFallbackTypewriter();
@@ -568,7 +619,7 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
         .getCachedManifest(briefing.caseId)
         ?.get(currentBeat.beatId)?.preSfxUrl;
       if (preSfxUrl) {
-        setRevealedCharCount(prefersReducedMotion ? totalChars : 0);
+        setRevealedCharCount(prefersReducedMotion || lineShownRef.current ? totalChars : 0);
         audioPlayer.playSfxUrl(preSfxUrl, startVoiceNow);
         return;
       }
@@ -605,12 +656,25 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [mode, onClose]);
 
+  // Shows the whole line at once. The voice keeps playing.
   const handleRevealBeat = useCallback(() => {
     if (!currentBeat) return;
-    turnSeqRef.current += 1;
-    stopBeatPlayback();
+    lineShownRef.current = true;
+    stopTextAnimation();
     setRevealedCharCount(Array.from(currentBeat.line).length);
-  }, [currentBeat, stopBeatPlayback]);
+  }, [currentBeat, stopTextAnimation]);
+
+  const handleReplayBeat = () => {
+    if (!currentBeat) return;
+    audioPlayer.unlock();
+    handleRevealBeat();
+    activePlaybackRef.current = audioPlayer.playClip(
+      briefing.caseId,
+      currentBeat.beatId,
+      currentBeat.line,
+      { onEnded: () => { activePlaybackRef.current = null; } },
+    );
+  };
 
   return (
     <LevelContextBriefingSurface
@@ -620,6 +684,11 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
       prefersReducedMotion={prefersReducedMotion}
       revealedCharCount={currentBeat ? revealedCharCount : undefined}
       onRevealBeat={handleRevealBeat}
+      onReplayBeat={
+        !isMuted && currentBeat && voicedBeatId === currentBeat.beatId ? handleReplayBeat : undefined
+      }
+      isMuted={isMuted}
+      onToggleMute={onToggleMute}
       onBack={() => {
         stopBeatPlayback();
         onBack?.();

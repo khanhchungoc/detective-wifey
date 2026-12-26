@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { IoChevronBackOutline, IoCloseOutline, IoWarningOutline } from 'react-icons/io5';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
+import { STRIKE_LABEL, strikesLeftText } from '../../../shared/strikes';
 import '../notebook.css';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../confrontationEngine';
 import { ActionButton } from './ActionButton';
@@ -65,6 +66,15 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   }, [isOpen, isStep1]);
 
   if (!isOpen) return null;
+
+  const { strikesLeft, maxStrikes, needsStrings } = preflight;
+  const isLastLife = levelNumber !== 0 && strikesLeft === 1;
+  const count = strikesLeft !== undefined && maxStrikes !== undefined
+    ? `${STRIKE_LABEL}: ${strikesLeftText(strikesLeft, maxStrikes)}.`
+    : null;
+  let warning = count ? `Đối chất thất bại: mất 1 lượt. ${count}` : 'Đối chất thất bại: mất 1 lượt.';
+  if (levelNumber === 0) warning = 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt.';
+  else if (isLastLife) warning = `${count ?? ''} Thất bại lần này là hết màn, mọi manh mối đã ghim sẽ mất.`.trim();
 
   const handleSelectSuspect = (id: string) => {
     setInternalSelectedId(id);
@@ -154,12 +164,15 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
               </div>
 
               <footer className="shrink-0 space-y-3 p-4">
-                {preflight.successRate < 100 && (
-                  <p role="alert" className="flex items-center justify-center gap-1.5 text-center text-ios-footnote text-game-text-secondary">
-                    <IoWarningOutline aria-hidden="true" className="h-4 w-4 shrink-0 text-game-amber" />
-                    {levelNumber === 0
-                      ? 'Màn hướng dẫn: Chưa đủ chứng cứ sẽ không mất lượt nghi ngờ.'
-                      : 'Đối chất thất bại: mất 1 lượt nghi ngờ.'}
+                {needsStrings && (
+                  <p className="text-center text-ios-footnote text-game-text">
+                    Chưa có dây nối nào. Nối các thẻ trên bảng trước đã.
+                  </p>
+                )}
+                {(preflight.successRate < 100 || isLastLife) && (
+                  <p role="alert" className="flex items-start justify-center gap-1.5 text-center text-ios-footnote text-game-text-secondary">
+                    <IoWarningOutline aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-game-amber" />
+                    <span>{warning}</span>
                   </p>
                 )}
                 <div className="grid grid-cols-2 gap-3">

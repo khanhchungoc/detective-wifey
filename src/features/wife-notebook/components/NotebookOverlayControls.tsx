@@ -6,13 +6,14 @@ import {
   IoCutOutline,
   IoGridOutline,
 } from 'react-icons/io5';
-import type { UndoAction } from '../types';
+import type { BoardNotice, UndoAction } from '../types';
 
 export interface NotebookOverlayControlsProps {
   placedCount: number;
   verifiedKeyCount: number;
   requiredKeyCount: number;
   activeUndo: UndoAction | null;
+  notice?: BoardNotice | null;
   isPairing: boolean;
   isStringSelected: boolean;
   onCancelPairing: () => void;
@@ -47,6 +48,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
   verifiedKeyCount,
   requiredKeyCount,
   activeUndo,
+  notice,
   isPairing,
   isStringSelected,
   onCancelPairing,
@@ -64,9 +66,9 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
 
   return (
     <>
-      {/* Board tools: top right, opposite the tutorial hint button. */}
+      {/* Board tools: top right. The left 64px belong to the tutorial hint button. */}
       <div
-        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex items-center px-1 font-sans text-game-paper`}
+        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex max-w-[calc(100%-76px)] items-center px-1 font-sans text-game-paper`}
         style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 4px)' }}
       >
         {isPairing ? (
@@ -92,10 +94,14 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
               className={`${PILL_BUTTON} tabular-nums`}
             >
               <PinAndString />
-              {verifiedKeyCount}/{requiredKeyCount}
+              <span className="flex flex-col items-start text-ios-caption-1 leading-4">
+                <span>Dây khớp {verifiedKeyCount}/{requiredKeyCount}</span>
+                <span className="text-game-paper/75">{placedCount} manh mối</span>
+              </span>
             </button>
             <button type="button" onClick={onAutoArrange} aria-label="Xếp gọn" title="Xếp gọn các manh mối" className={PILL_BUTTON}>
               <IoGridOutline className="h-4 w-4" aria-hidden="true" />
+              Xếp gọn
             </button>
           </>
         )}
@@ -132,10 +138,28 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           }}
           aria-label="Đóng sổ tay của vợ"
           title="Đóng sổ tay"
-          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-10 justify-self-end active:opacity-60`}
+          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-11 justify-self-end active:opacity-60`}
         >
           <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
         </button>
+      </div>
+
+      {/* Result of the last link, above Đối chất so it covers no card title. Always mounted to be announced. */}
+      <div
+        role="status"
+        className="pointer-events-none absolute inset-x-4 z-20 flex justify-center text-center font-sans text-ios-footnote"
+        style={{ bottom: 'calc(max(12px, env(safe-area-inset-bottom, 0px) - 10px) + 50px)' }}
+      >
+        {notice && (
+          <span
+            key={notice.id}
+            data-key-match-stamp={notice.isMatch || undefined}
+            className="flex animate-fadeIn items-center gap-1 rounded-full bg-game-paper px-3 py-1 text-game-ink shadow-md motion-reduce:animate-none"
+          >
+            {notice.isMatch && <IoCheckmarkCircle className="h-4 w-4 shrink-0 text-game-emerald" aria-hidden="true" />}
+            {notice.text}
+          </span>
+        )}
       </div>
 
       {/* Undo slip */}
@@ -149,7 +173,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           onFocus={onPauseUndoTimer}
           onBlur={onResumeUndoTimer}
         >
-          <span className="relative truncate text-ios-footnote font-medium">
+          <span className="relative line-clamp-2 min-w-0 break-words text-ios-footnote font-medium">
             {activeUndo.message}
           </span>
           <button

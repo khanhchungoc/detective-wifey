@@ -359,12 +359,12 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         onSelectNode: () => {},
         onMoveNode: () => {},
         onSelectEdge: () => {},
-        onSeverEdge: () => {},
         onNavigateToSource: () => {},
       }),
     );
-    expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(4);
-    expect(allHtml.match(/stroke="#FBBF24"/g)).toHaveLength(3);
+    // Each string is drawn twice: in full under the cards and faintly over them.
+    expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(4 * 2);
+    expect(allHtml.match(/stroke="#FBBF24"/g)).toHaveLength(3 * 2);
 
     // 4-beat confrontation succeeds using the Shopoo alternative edge for Beat 1 as well
     const shopooSolveEdges = [sg1ViaShopoo, ...smokingGunEdges.slice(1)];

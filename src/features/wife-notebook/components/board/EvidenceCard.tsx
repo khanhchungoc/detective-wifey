@@ -72,6 +72,8 @@ export interface EvidenceCardProps {
   sourceApp?: SourceApp;
   rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   dragHandlers: HTMLAttributes<HTMLDivElement>;
+  /** Keyboard and screen reader version of a tap on the card. */
+  onPress?: () => void;
   onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
   onDelete: () => void;
@@ -89,6 +91,7 @@ export function EvidenceCard({
   sourceApp,
   rideRouteLookup,
   dragHandlers,
+  onPress,
   onInspectNode,
   onNavigateToSource,
   onDelete,
@@ -133,6 +136,18 @@ export function EvidenceCard({
         touchAction: 'none',
       }}
     >
+      {/* A sibling of the card's own buttons, not their parent. Pointers pass through to the card. */}
+      <button
+        type="button"
+        aria-label={`Thẻ manh mối: ${title}`}
+        aria-pressed={isSelected}
+        onClick={event => {
+          event.stopPropagation();
+          onPress?.();
+        }}
+        className="pointer-events-none absolute inset-0 z-[25] rounded-[3px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-game-paper"
+      />
+
       {/* Masking tape and crimson marker pin at top centre; strings knot around this pin. */}
       <div className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center" style={{ top: PIN_OFFSET_Y - 10 }}>
         <div aria-hidden="true" className="absolute top-1.5 h-2.5 w-10 -rotate-2 rounded-[1px] bg-game-tape/75 shadow-sm" />

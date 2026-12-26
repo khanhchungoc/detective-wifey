@@ -82,15 +82,13 @@ export function useNotebookUndo({
     startUndoTimer(remainingUndoTimeRef.current);
   }, [activeUndo, startUndoTimer]);
 
+  // Newest first: the slip always offers to undo what the player just did.
   const pushUndo = useCallback((action: UndoAction) => {
     setActiveUndo(current => {
-      if (!current) {
-        startUndoTimer(8000);
-        return action;
-      }
-      setUndoQueue(prev => [...prev, action]);
-      return current;
+      if (current) setUndoQueue(prev => [current, ...prev.filter(a => a.id !== current.id)]);
+      return action;
     });
+    startUndoTimer(8000);
   }, [startUndoTimer]);
 
   useEffect(() => {
@@ -234,7 +232,9 @@ export function useNotebookUndo({
   const handleExecuteUndo = useCallback(() => {
     if (!activeUndo) return;
 
-    if (activeUndo.type === 'card') {
+    if (activeUndo.revert) {
+      activeUndo.revert();
+    } else if (activeUndo.type === 'card') {
       const nodeToRestore: PlacedNode | null = activeUndo.restoredPlacedNode || (activeUndo.restoredNode ? {
         ...activeUndo.restoredNode,
         x: CORKBOARD_COLUMNS_X[0],
@@ -327,6 +327,7 @@ export function useNotebookUndo({
   }, [activeUndo, caseId, onUpdateTaggedSuspects, placedNodes, setEdges, setPlacedNodes, startUndoTimer, taggedSuspects]);
 
   return {
+    pushUndo,
     activeUndo,
     pauseUndoTimer,
     resumeUndoTimer,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { EpilogueNotification } from '../../../../shared/contracts/case-schema';
 import { NotificationBanner } from '../../../../shared/ui/NotificationBanner';
@@ -7,7 +7,9 @@ import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confronta
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
+import { ActionButton } from '../ActionButton';
 import { FailedPanel } from './FailedPanel';
+import { LeaveDialog } from './LeaveDialog';
 import { QuestionCard } from './QuestionCards';
 import { RoomHeader } from './RoomHeader';
 import { RoomLamp } from './RoomLamp';
@@ -26,6 +28,7 @@ export interface ScriptedRoomProps {
   onSelectChoice?: (choiceId: string) => void;
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
+  hasNextLevel?: boolean;
   onBack: () => void;
 }
 
@@ -49,7 +52,8 @@ const Deck: React.FC<
   ScriptedRoomProps & {
     turn: Turn;
     choices: readonly ActiveConfrontationChoice[];
-    usedStrikes: number;
+    strikesLeft: number;
+    stampLanded?: boolean;
     prefersReducedMotion: boolean;
     onSelect: (choice: ActiveConfrontationChoice) => void;
   }
@@ -84,6 +88,22 @@ const Deck: React.FC<
                 onSelect={props.onSelect}
               />
             ))}
+            {/* One card only: without its string it can only fail, so offer a free way out. */}
+            {displayPhase === 'beat' && props.choices.length === 1 && (
+              <div className="shrink-0">
+                <ActionButton
+                  variant="secondary"
+                  data-testid="confrontation-gather-more"
+                  disabled={!isDeckReady}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (turn.isInputArmed()) props.onBack();
+                  }}
+                >
+                  Để em tìm thêm bằng chứng
+                </ActionButton>
+              </div>
+            )}
           </motion.div>
         )}
 
@@ -92,7 +112,8 @@ const Deck: React.FC<
           <PanelMotion key="failed-actions" prefersReducedMotion={prefersReducedMotion}>
             <FailedPanel
               isSafePractice={Boolean(session.isSafePractice)}
-              usedStrikes={props.usedStrikes}
+              cause={session.failureCause}
+              strikesLeft={props.strikesLeft}
               maxStrikes={props.maxStrikes}
               isDeckReady={isDeckReady}
               onBack={props.onBack}
@@ -105,6 +126,8 @@ const Deck: React.FC<
             <VerdictPanel
               session={session}
               prefersReducedMotion={prefersReducedMotion}
+              hasNextLevel={props.hasNextLevel}
+              showConfession={props.stampLanded}
               onForgiveAndAdvance={props.onForgiveAndAdvance}
               onShareRoastCard={props.onShareRoastCard}
             />
@@ -114,6 +137,10 @@ const Deck: React.FC<
     </div>
   );
 };
+
+export function needsLeaveConfirm(phase: ScriptedConfrontationState['phase']): boolean {
+  return phase === 'beat' || phase === 'ending';
+}
 
 function getTopicLabel(turn: Turn): string | null {
   if (turn.displayPhase === 'opening') return 'Mở màn thẩm vấn';
@@ -142,23 +169,33 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     onSelectChoice: props.onSelectChoice,
   });
   const choices = useShuffledChoices(session);
+  const [isLeaveAsked, setIsLeaveAsked] = useState(false);
+  // Answers already given are lost on leaving, so ask first. A failed or solved run has nothing to lose.
+  const requestBack = () => {
+    if (needsLeaveConfirm(session.phase)) setIsLeaveAsked(true);
+    else props.onBack();
+  };
 
   const { dialogRef } = useRoomKeyboard({
     turn,
     choices,
     beatIndex: session.beatIndex,
-    isEnabled: Boolean(props.onSelectChoice),
+    isEnabled: Boolean(props.onSelectChoice) && !isLeaveAsked,
     onSelect: turn.handleChoiceSelect,
-    onBack: props.onBack,
+    onBack: requestBack,
   });
-  const swipeHandlers = useSwipeBack({ onBack: props.onBack, enabled: true });
+  const swipeHandlers = useSwipeBack({ onBack: requestBack, enabled: true, maxStartDistance: 44 });
+  useEffect(() => {
+    if (!isLeaveAsked) dialogRef.current?.focus({ preventScroll: true });
+  }, [dialogRef, isLeaveAsked]);
   const stampLanded = useStampLanded(turn.displayPhase === 'resolved' && turn.isDeckReady, prefersReducedMotion);
   const epilogueToast =
     epilogueNotification && stampLanded && !isEpilogueDismissed
       ? { toastId: 'epilogue', ...epilogueNotification }
       : null;
 
-  const usedStrikes = Math.max(0, maxStrikes - session.newStrikesRemaining);
+  // The new count shows only once the husband's deflection is on screen.
+  const strikesLeft = turn.displayPhase === 'failed' ? session.newStrikesRemaining : session.currentStrikes;
   const topicLabel = getTopicLabel(turn);
   const isBusy = !turn.isDeckReady;
 
@@ -186,11 +223,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
           paddingBottom: 'max(10px, var(--phone-system-bottom, 14px))',
         }}
       >
-        <NotificationBanner
-          toast={epilogueToast}
-          onClose={() => setIsEpilogueDismissed(true)}
-          onClick={() => setIsEpilogueDismissed(true)}
-        />
         <section className="relative isolate flex min-h-0 flex-1 flex-col overflow-hidden">
           <RoomLamp mood={turn.displayMood} />
           <RoomHeader
@@ -199,12 +231,21 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             currentStep={session.currentStepIndex}
             displayStep={turn.displayStepIndex}
             phase={turn.displayPhase}
-            usedStrikes={usedStrikes}
+            strikesLeft={strikesLeft}
             maxStrikes={maxStrikes}
             isMuted={props.isMuted}
             onToggleMute={props.onToggleMute}
-            onBack={props.onBack}
+            onBack={requestBack}
           />
+          {/* Anchored under the header so it never covers close or mute. */}
+          <div className="relative z-30 h-0">
+            <NotificationBanner
+              top="8px"
+              toast={epilogueToast}
+              onClose={() => setIsEpilogueDismissed(true)}
+              onClick={() => setIsEpilogueDismissed(true)}
+            />
+          </div>
           <div className="relative flex min-h-[96px] flex-1 items-end justify-center">
             <div className="absolute inset-0 flex items-end justify-center overflow-hidden">
               <HusbandCharacterImage
@@ -216,18 +257,21 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               />
             </div>
           </div>
-          <Transcript
-            turnKey={getTurnKey(session, turn)}
-            turnStage={turn.turnStage}
-            husbandName={session.husbandName}
-            isTyping={turn.isTyping}
-            activeWifeLine={turn.activeWifeLine}
-            visibleWifeLine={turn.visibleWifeLine}
-            activeHusbandLine={turn.activeHusbandLine}
-            visibleHusbandLine={turn.visibleHusbandLine}
-            lastWifeLine={turn.displayPhase === 'resolved' ? null : session.lastWifeLine}
-            prefersReducedMotion={prefersReducedMotion}
-          />
+          {/* Short screens: once stamped, the confession moves into the verdict's scroll area. */}
+          <div className={stampLanded ? 'contents short:hidden' : 'contents'}>
+            <Transcript
+              turnKey={getTurnKey(session, turn)}
+              turnStage={turn.turnStage}
+              husbandName={session.husbandName}
+              isTyping={turn.isTyping}
+              activeWifeLine={turn.activeWifeLine}
+              visibleWifeLine={turn.visibleWifeLine}
+              activeHusbandLine={turn.activeHusbandLine}
+              visibleHusbandLine={turn.visibleHusbandLine}
+              lastWifeLine={turn.displayPhase === 'resolved' ? null : session.lastWifeLine}
+              prefersReducedMotion={prefersReducedMotion}
+            />
+          </div>
         </section>
 
         <footer className="relative z-20 shrink-0 px-4">
@@ -249,13 +293,22 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               {...props}
               turn={turn}
               choices={choices}
-              usedStrikes={usedStrikes}
+              strikesLeft={strikesLeft}
+              stampLanded={stampLanded}
               prefersReducedMotion={prefersReducedMotion}
               onSelect={turn.handleChoiceSelect}
             />
           </div>
         </footer>
       </div>
+      <LeaveDialog
+        isOpen={isLeaveAsked}
+        onStay={() => setIsLeaveAsked(false)}
+        onLeave={() => {
+          setIsLeaveAsked(false);
+          props.onBack();
+        }}
+      />
     </div>
   );
 };

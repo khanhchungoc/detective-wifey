@@ -116,6 +116,10 @@ export interface ConvictionChance {
 }
 
 export interface ConfrontationPreflightInfo {
+  /** Set by the confirm flow: lives remaining, the total, and pins that have no string yet. */
+  strikesLeft?: number;
+  maxStrikes?: number;
+  needsStrings?: boolean;
   accusedSuspectId?: string;
   accusedSuspectName?: string;
   accusedSuspectAlias?: string;
@@ -736,7 +740,7 @@ export function evaluateConfrontation({
       wifeTitle =
         groundTruth.wifeTitle ||
         (groundTruth.verdict === 'sugar_relationship'
-          ? 'Khắc tinh Sugar Daddy'
+          ? 'Khắc tinh Sugar Mommy'
           : groundTruth.verdict === 'innocent'
             ? 'Vợ hiền thấu tình đạt lý'
             : 'Nữ thám tử ghen tuông');

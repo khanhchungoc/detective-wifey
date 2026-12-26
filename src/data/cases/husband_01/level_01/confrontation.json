@@ -60,7 +60,7 @@
         {
           "choiceId": "choice_006",
           "slot": "up",
-          "cardLabel": "Nguyễn Thị Thu Hương là ai?",
+          "cardLabel": "Người nhận chiếc váy là ai?",
           "wifeLine": "Người yêu Khoa nào? Nhóm công ty ghim rõ Nguyễn Thị Thu Hương bên Marketing, cũng chính là 'Khoa BE'! Tôi mặc size M, còn váy size S là anh mua cho cô ta đúng không?",
           "unverifiedWifeLine": "Đơn váy ghi người nhận Nguyễn Thị Thu Hương, kèm thiệp '15/09 - 15/10'. Bạn gái cậu Khoa thật à?",
           "requiredEdgeIds": [

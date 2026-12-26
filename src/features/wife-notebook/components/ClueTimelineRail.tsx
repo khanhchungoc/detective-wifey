@@ -286,7 +286,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   e.stopPropagation();
                   onInspectEntry(entry.id);
                 }}
-                className="relative mt-0.5 inline-flex items-center gap-0.5 rounded-[2px] px-1 py-0.5 -ml-1 text-ios-caption-1 font-medium text-game-crimson-deep hover:bg-game-crimson-deep/10 active:scale-95 transition-colors cursor-pointer before:absolute before:-inset-1.5"
+                className="relative mt-0.5 inline-flex items-center gap-0.5 rounded-[2px] px-1 py-0.5 -ml-1 text-ios-caption-1 font-medium text-game-crimson-deep hover:bg-game-crimson-deep/10 active:scale-95 transition-colors cursor-pointer before:absolute before:-inset-x-1.5 before:-inset-y-[13px]"
               >
                 <span>... Xem thêm</span>
               </button>

@@ -12,7 +12,7 @@
    loaded and synthesis is off, so no text on these screens can render heavier than 500. */
 .wife-notebook,
 .wife-notebook .font-sans {
-  font-family: Nunito, -apple-system, 'Segoe UI', sans-serif;
+  font-family: theme('fontFamily.notebook');
   font-synthesis: none;
 }
 

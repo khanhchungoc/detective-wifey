@@ -20,6 +20,8 @@ export interface ConfrontationModalProps {
   onForgiveAndAdvance?: () => void;
   /** Leave out until the share card (US-017) exists: the button is hidden without it. */
   onShareRoastCard?: () => void;
+  /** False on the last released case: the verdict button closes the file instead. */
+  hasNextLevel?: boolean;
   onClose: () => void;
 }
 
@@ -53,6 +55,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
       onContinueInvestigation={onContinueInvestigation}
       onForgiveAndAdvance={rest.onForgiveAndAdvance}
       onShareRoastCard={rest.onShareRoastCard}
+      hasNextLevel={rest.hasNextLevel}
       onBack={handleBack}
     />
   );

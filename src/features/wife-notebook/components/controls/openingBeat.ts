@@ -11,6 +11,8 @@ const MIN_READABLE_ZOOM = 0.9;
 const CARD = { width: 210, height: 150 };
 /** Screen space kept free around the centred cluster: twice the taller side (status bar plus the tools pill). */
 const CHROME = { x: 24, y: 220 };
+/** Board height under the status bar and the top pill: a card above this line is covered. */
+const TOP_CHROME = 112;
 /** Left strip owned by the swipe-back gesture. */
 const SWIPE_BACK_EDGE_PX = 44;
 
@@ -33,10 +35,13 @@ export function frameClueCluster(
   const width = Math.max(...boxes.map(b => b.right)) - Math.min(...boxes.map(b => b.left));
   const height = Math.max(...boxes.map(b => b.bottom)) - Math.min(...boxes.map(b => b.top));
   const fit = Math.min((board.width - CHROME.x) / width, (board.height - CHROME.y) / height);
-  return {
-    ...calculateClueCardsCenter(nodes, getSize),
-    zoom: Math.min(FOCUS_ZOOM, Math.max(MIN_READABLE_ZOOM, fit)),
-  };
+  const zoom = Math.min(FOCUS_ZOOM, Math.max(MIN_READABLE_ZOOM, fit));
+  const center = calculateClueCardsCenter(nodes, getSize);
+  // A cluster too tall to centre starts under the top pill; the rest is reached by panning down.
+  const y = height * zoom > board.height - TOP_CHROME * 2
+    ? Math.min(...boxes.map(b => b.top)) + (board.height / 2 - TOP_CHROME) / zoom
+    : center.y;
+  return { x: center.x, y, zoom };
 }
 
 /**

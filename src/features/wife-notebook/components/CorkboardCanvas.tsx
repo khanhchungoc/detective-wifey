@@ -68,7 +68,6 @@ interface CorkboardCanvasProps {
   onSelectCard?: (nodeId: string | null) => void;
   onMoveNode: (nodeId: string, x: number, y: number) => void;
   onSelectEdge: (edgeId: string | null) => void;
-  onSeverEdge: (edgeId: string) => void;
   onRemoveNode?: (nodeId: string) => void;
   onDeleteCard?: (nodeId: string) => void;
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
@@ -103,7 +102,6 @@ const CorkboardContents = memo(function CorkboardContents({
   onSelectCard,
   onMoveNode,
   onSelectEdge,
-  onSeverEdge,
   onRemoveNode,
   onDeleteCard,
   onDeleteMessage,
@@ -163,6 +161,10 @@ const CorkboardContents = memo(function CorkboardContents({
             sourceApp={node.sourceAppId ? getSourceApp?.(node.sourceAppId) : undefined}
             rideRouteLookup={rideRouteLookup}
             dragHandlers={getDragHandlers(node, tiltDeg)}
+            onPress={() => {
+              onSelectCard?.(node.nodeId);
+              onSelectNode(node.nodeId);
+            }}
             onInspectNode={onInspectNode}
             onNavigateToSource={onNavigateToSource}
             onDelete={() => {
@@ -182,7 +184,6 @@ const CorkboardContents = memo(function CorkboardContents({
         isKeyEdge={isKeyEdge}
         selectedEdgeId={selectedEdgeId}
         onSelectEdge={onSelectEdge}
-        onSeverEdge={onSeverEdge}
       />
       {pairingSource && mode === 'focus' && <LooseString source={pairingSource} />}
       <KeyMatch verifiedKeyEdgeIds={verifiedKeyEdgeIds} edges={edges} nodeMap={nodeMap} />
