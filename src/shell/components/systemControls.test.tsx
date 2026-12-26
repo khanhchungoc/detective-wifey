@@ -51,8 +51,7 @@ describe('system control gesture ownership', () => {
     expect(store.get(NOTIFICATION_HINT_KEY)).toBe('true');
   });
 
-  it('renders initial down chevron hint on first load, and removes it once seen', () => {
-    // 1. First load: hint seen is false, so hint chevron is rendered
+  it('always shows the pull handle, and bounces it only until the menu was opened once', () => {
     const initialHtml = renderToStaticMarkup(
       <ControlCenter
         disabled={false}
@@ -64,12 +63,10 @@ describe('system control gesture ownership', () => {
       />
     );
     expect(initialHtml).toContain('data-notification-swipe-hint');
-    expect(initialHtml).not.toContain('bg-slate-900/35'); // Permanent status bar chevron removed
+    expect(initialHtml).toContain('animate-[bounce');
 
-    // 2. Mark hint as seen
     setNotificationHintSeen();
 
-    // 3. Subsequent load: hint is no longer rendered
     const subsequentHtml = renderToStaticMarkup(
       <ControlCenter
         disabled={false}
@@ -80,8 +77,8 @@ describe('system control gesture ownership', () => {
         onOpenChange={() => {}}
       />
     );
-    expect(subsequentHtml).not.toContain('data-notification-swipe-hint');
-    expect(subsequentHtml).not.toContain('bg-slate-900/35');
+    expect(subsequentHtml).toContain('data-notification-swipe-hint');
+    expect(subsequentHtml).not.toContain('animate-[bounce');
   });
 
   it('uses a translucent glassmorphic backdrop blur on the overlay', () => {
@@ -135,7 +132,7 @@ describe('system control gesture ownership', () => {
     expect(html).toContain('Trung tâm điều khiển');
   });
 
-  it('does not render initial chevron hint when status bar is not shown', () => {
+  it('shows the pull handle when the status bar is hidden', () => {
     const html = renderToStaticMarkup(
       <ControlCenter
         disabled={false}
@@ -147,7 +144,7 @@ describe('system control gesture ownership', () => {
         onOpenChange={() => {}}
       />
     );
-    expect(html).not.toContain('data-notification-swipe-hint');
+    expect(html).toContain('data-notification-swipe-hint');
   });
 });
 

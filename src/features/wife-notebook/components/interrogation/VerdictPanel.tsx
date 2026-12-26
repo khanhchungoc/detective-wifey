@@ -7,7 +7,7 @@ import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
 import { ActionButton } from '../ActionButton';
 import { ScrollBox } from './ScrollBox';
-import { getAdvanceLabel, VERDICT_STAMP_LABELS } from './verdictLabels';
+import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './verdictLabels';
 
 const STAMP_TILT = -3;
 
@@ -49,18 +49,36 @@ export const VerdictPanel: React.FC<{
   prefersReducedMotion: boolean;
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
-}> = ({ session, prefersReducedMotion, onForgiveAndAdvance, onShareRoastCard }) => (
+  hasNextLevel?: boolean;
+  showConfession?: boolean;
+}> = ({ session, prefersReducedMotion, onForgiveAndAdvance, onShareRoastCard, hasNextLevel = true, showConfession }) => {
+  // Level 0 keeps its own wording.
+  const isLastCase = !hasNextLevel && session.levelNumber !== 0;
+  return (
   <div className="space-y-3 pt-2">
     <ScrollBox className="max-h-[38dvh] short:max-h-[42dvh]">
       <VerdictSheet session={session} prefersReducedMotion={prefersReducedMotion} />
+      {showConfession && session.husbandLine && (
+        <div className="relative mt-2 hidden rounded-[2px] bg-game-paper px-5 py-3 short:block">
+          <PaperSurface worn={false} />
+          <p className={`${PAPER_TEXT} relative select-text text-ios-subheadline`}>
+            <span className="text-game-crimson-deep">{session.husbandName} : </span>
+            &ldquo;{session.husbandLine}&rdquo;
+          </p>
+        </div>
+      )}
     </ScrollBox>
     {onShareRoastCard && (
       <ActionButton variant="secondary" icon={IoShareSocialOutline} onClick={onShareRoastCard}>
         Tạo thẻ Roast khoe MXH
       </ActionButton>
     )}
+    {isLastCase && (
+      <p className="text-center font-sans text-ios-footnote text-game-text-secondary">{NO_NEXT_LEVEL_NOTE}</p>
+    )}
     <ActionButton icon={IoLockOpenOutline} onClick={onForgiveAndAdvance}>
-      {getAdvanceLabel(session.verdict, session.selectedEndingOutcome)}
+      {getAdvanceLabel(session.verdict, session.selectedEndingOutcome, !isLastCase)}
     </ActionButton>
   </div>
-);
+  );
+};

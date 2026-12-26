@@ -268,7 +268,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(failedHtml).toContain('Quay lại điều tra');
-    expect(failedHtml).toContain('1/5');
+    expect(failedHtml).toContain('Lượt còn lại: 4/5');
     expect(failedHtml).not.toContain('Ký đơn đi');
     expect(failedHtml).not.toContain('Tha thứ &amp; Qua màn');
     expect(failedHtml).not.toContain('Chốt hồ sơ &amp; Qua màn');
@@ -561,7 +561,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(htmlL2).toContain('Tiếp tục điều tra');
-    expect(htmlL2).toContain('1/4');
+    expect(htmlL2).toContain('Lượt còn lại: 3/4');
   });
 
   it('HusbandCharacterImage renders all 4 comic moods (confident, smug, nervous, broken) cleanly in framed and stage variants', () => {

@@ -14,6 +14,7 @@ export {
   readLevel0Status,
   replayTutorialHint,
   resolveNextTutorialStep,
+  skipGoalWhenProgressed,
   skipTutorialGuide,
   triggerTutorialStep,
   writeLevel0Status,

@@ -141,7 +141,8 @@ export const LevelFile: React.FC<LevelFileProps> = ({
               </RubberStamp>
             )}
             {locked && (
-              <RubberStamp tone="red" className="-rotate-6">
+              /* Darker red than the stamp token: the token is under 4.5:1 on manila. */
+              <RubberStamp tone="red" className="-rotate-6 !border-[#991B1B] !text-[#991B1B] !opacity-100">
                 Khóa
               </RubberStamp>
             )}
@@ -202,13 +203,13 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             )}
           </div>
 
-          {/* Takes the leftover ruled lines only, so it can never collide with the photo or the CTA. */}
-          <div className="relative flex min-h-0 flex-1 items-center overflow-hidden">
+          {/* Takes the leftover ruled lines only, so it can never collide with the photo or the CTA. The note hides if it cannot fit whole. */}
+          <div className="relative flex min-h-0 flex-1 items-center [container-type:size]">
             {wifeNote && !lockedFeedback && (
               <p
                 data-wife-note="true"
-                className={`relative mx-1 max-w-[15rem] -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:text-ios-footnote ${
-                  index % 2 === 1 ? "mr-20" : ""
+                className={`relative mx-1 max-w-[15rem] [@container(max-height:3.25rem)]:hidden -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:text-ios-footnote ${
+                  index % 2 === 1 ? "mr-20 [@media(max-height:700px)]:mr-1" : ""
                 }`}
               >
                 <span

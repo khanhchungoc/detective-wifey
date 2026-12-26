@@ -1,6 +1,9 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { getAvailableLevels, getCaseMasters, loadCase } from '../case-runtime';
 import { buildCaseBriefing, buildHusbandProfiles, buildLevelCards, buildLockscreenConfig } from './gameFlowData';
+import { LevelContextBriefing } from './LevelContextBriefing';
 
 describe('buildLockscreenConfig for Level 1', () => {
   it('shows two masked messaging notifications and the 8% charging battery', () => {
@@ -91,5 +94,29 @@ describe('buildLevelCards summaries', () => {
     const cards = buildLevelCards(getAvailableLevels('husband_01'), 1, {});
     expect(cards.slice(1).every((c) => !c.summary.startsWith('Độ khó'))).toBe(true);
     expect(cards[1].summary.startsWith('23:45')).toBe(true);
+  });
+});
+
+describe('briefing mission block', () => {
+  const render = (caseId: string) => {
+    const [husband] = buildHusbandProfiles(getCaseMasters());
+    const briefing = buildCaseBriefing(loadCase(caseId), 'Màn', husband);
+    return renderToStaticMarkup(createElement(LevelContextBriefing, { briefing, mode: 'recall' }));
+  };
+
+  it('tells Level 0 players that a wrong confrontation is free', () => {
+    const html = render('case_00');
+    expect(html).toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
+    expect(html).toContain('Màn hướng dẫn: đối chất sai không bị trừ lượt.');
+    expect(html).not.toContain('Được sai');
+  });
+
+  it('states the case strike limit, and mentions PINs only when the case has locks', () => {
+    const level1 = render('case_01');
+    expect(level1).toContain(`Sai ${loadCase('case_01').allowedStrikes} lần là bị lộ.`);
+    expect(level1).not.toContain('mã PIN');
+    expect(render('case_02')).toContain(
+      `Sai ${loadCase('case_02').allowedStrikes} lần là bị lộ, tính cả nhập sai mã PIN.`,
+    );
   });
 });

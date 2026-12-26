@@ -3,6 +3,7 @@ import {
   launchApp,
   longPressAndPin,
   startCleanPhone,
+  touchHold,
   touchSwipe,
 } from './helpers/phone';
 
@@ -30,7 +31,13 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await page.waitForTimeout(300);
     const sheetEvidenceTarget = contactSheet.locator('[data-evidence-target="true"]').first();
     await expect(sheetEvidenceTarget).toBeVisible();
-    await longPressAndPin(page, sheetEvidenceTarget);
+    // The sheet shows the contact that the row above already pinned, so it offers to unpin.
+    await expect(sheetEvidenceTarget).toHaveAttribute('data-pinned', 'true');
+    const box = await sheetEvidenceTarget.boundingBox();
+    if (!box) throw new Error('Missing contact evidence target');
+    await touchHold(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, async () => {
+      await expect(page.getByRole('button', { name: 'Bỏ ghim' })).toBeVisible();
+    });
 
     expect(errors).toEqual([]);
   });

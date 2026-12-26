@@ -45,7 +45,7 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
             Bạn có chắc muốn thoát game?
           </h3>
           <p id="exit-confirm-desc" className="text-xs text-slate-300 leading-relaxed">
-            Tiến trình điều tra hiện tại chưa lưu có thể bị gián đoạn nếu bạn rời khỏi game lúc này.
+            Các manh mối đã ghim được lưu trên máy này. Lần sau chọn &quot;Tiếp tục&quot; để chơi tiếp.
           </p>
         </div>
 

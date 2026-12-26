@@ -93,7 +93,6 @@ export function useCorkboardViewport({
     isAnimatingRef,
     isPinching,
     setViewport,
-    setCenter,
     containerProps,
     animateTo,
   } = useCorkboardGestures({
@@ -126,16 +125,15 @@ export function useCorkboardViewport({
     animateTo({ x: point.x, y: point.y, zoom }, flightMs);
   }, [animateTo, flightMs]);
 
-  // Opening view: show the wall for a beat, then fly to the clues (reduced motion: no beat).
-  const openingFlightRef = useRef(() => {});
-  openingFlightRef.current = () => {
+  /** Frames the given cards at a readable zoom (sizes come from the cards on screen). */
+  const focusOnCards = useCallback((nodes: PlacedNode[]) => {
     const board = boardRef.current;
-    if (!board || boardModeRef.current) return;
+    if (!board || nodes.length === 0) return;
     const cards = new Map(
       Array.from(board.querySelectorAll<HTMLElement>('[data-node-id]'), card => [card.dataset.nodeId, card]),
     );
     const target = frameClueCluster(
-      placedNodes,
+      nodes,
       nodeId => {
         const el = cards.get(nodeId);
         return el ? { width: el.offsetWidth, height: el.offsetHeight } : undefined;
@@ -143,6 +141,24 @@ export function useCorkboardViewport({
       { width: board.clientWidth || window.innerWidth, height: board.clientHeight || window.innerHeight },
     );
     enterFocusView(target, target.zoom);
+  }, [boardRef, enterFocusView]);
+
+  // Keyboard focus on a card: undo the browser's own scroll of the clipped board and move the camera.
+  const handleBoardFocus = useCallback((e: React.FocusEvent<HTMLDivElement>) => {
+    const card = e.target.closest<HTMLElement>('[data-node-id]');
+    if (!card || !e.target.matches(':focus-visible')) return;
+    for (let el = card.parentElement; el && el !== e.currentTarget.parentElement; el = el.parentElement) {
+      el.scrollTop = 0;
+      el.scrollLeft = 0;
+    }
+    const node = placedNodes.find(n => n.nodeId === card.dataset.nodeId);
+    if (node && boardModeRef.current === 'focus') focusOnCards([node]);
+  }, [focusOnCards, placedNodes]);
+
+  // Opening view: show the wall for a beat, then fly to the clues (reduced motion: no beat).
+  const openingFlightRef = useRef(() => {});
+  openingFlightRef.current = () => {
+    if (!boardModeRef.current) focusOnCards(placedNodes);
   };
   const hasClues = placedNodes.length > 0;
   useEffect(() => {
@@ -276,8 +292,9 @@ export function useCorkboardViewport({
     isPinching,
     planeRef,
     surfaceRef,
-    setCenter,
     enterFocusView,
+    focusOnCards,
+    handleBoardFocus,
     boardContainerProps,
   };
 }

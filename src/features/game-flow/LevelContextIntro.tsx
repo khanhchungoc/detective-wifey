@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
+import { IoChevronBackOutline, IoChevronForwardOutline, IoRefreshOutline } from 'react-icons/io5';
 import type { CaseBriefingData, IntroDialogueBeat } from '../../shared/contracts/game-flow';
 import startupHeroUrl from './assets/startup-hero.webp';
 import { CTA_PRIMARY, CTA_SECONDARY } from './case-files/ctaStyles';
@@ -19,6 +19,8 @@ interface LevelContextIntroProps {
   onPrevBeat?: () => void;
   onAdvanceBeat: () => void;
   onRevealBeat?: () => void;
+  onReplayBeat?: () => void;
+  muteControl?: React.ReactNode;
 }
 
 /** Intro dialogue stage. A plain render function (no hooks), so the surface tree keeps the buttons inline. */
@@ -35,6 +37,8 @@ export function renderLevelContextIntro({
   onPrevBeat,
   onAdvanceBeat,
   onRevealBeat,
+  onReplayBeat,
+  muteControl,
 }: LevelContextIntroProps) {
   const totalBeats = briefing.introBeats.length;
   const tapFeedback = prefersReducedMotion ? undefined : { scale: 0.97 };
@@ -84,13 +88,16 @@ export function renderLevelContextIntro({
             <IoChevronBackOutline className="h-5 w-5 shrink-0" aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            onClick={onSkipIntro}
-            className={CTA_SECONDARY}
-          >
-            Bỏ qua
-          </button>
+          <div className="flex items-center gap-2">
+            {muteControl}
+            <button
+              type="button"
+              onClick={onSkipIntro}
+              className={CTA_SECONDARY}
+            >
+              Bỏ qua
+            </button>
+          </div>
         </div>
       </header>
 
@@ -137,7 +144,7 @@ export function renderLevelContextIntro({
         <div className="mx-auto w-full max-w-4xl">
           <div className="border-l-2 border-game-crimson pl-3.5 md:pl-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-dossier text-ios-caption-1 font-bold uppercase tracking-widest text-game-crimson">
+              <span className="font-dossier text-ios-caption-1 font-bold uppercase tracking-widest text-rose-500">
                 {beat.speaker}
               </span>
 
@@ -170,7 +177,8 @@ export function renderLevelContextIntro({
 
             <div
               className="mt-2 min-h-[4.25rem] md:min-h-[4.75rem]"
-              onClick={canReveal ? onRevealBeat : undefined}
+              data-intro-line="true"
+              onClick={canReveal ? onRevealBeat : onAdvanceBeat}
             >
               <AnimatePresence mode="wait">
                 <motion.p
@@ -217,6 +225,18 @@ export function renderLevelContextIntro({
               <IoChevronBackOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Trước</span>
             </motion.button>
+
+            {onReplayBeat && (
+              <button
+                type="button"
+                data-intro-replay="true"
+                onClick={onReplayBeat}
+                className="touch-target-min inline-flex items-center justify-center gap-1 rounded-lg px-1 font-sans text-ios-footnote font-medium text-game-text-secondary hover:text-game-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
+              >
+                <IoRefreshOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Nghe lại</span>
+              </button>
+            )}
 
             <motion.button
               type="button"

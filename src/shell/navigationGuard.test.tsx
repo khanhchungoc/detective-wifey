@@ -92,6 +92,18 @@ describe('createNavigationGuard History Trap Engine', () => {
     expect(onOpenConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('lets an open layer take Back, and asks to leave only when nothing is open', () => {
+    const { win, pushStateCalls, dispatch } = createMockWindow();
+    const onOpenConfirm = vi.fn();
+    const onBack = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
+    createNavigationGuard({ targetWindow: win, onBack, onOpenConfirm });
+    dispatch('popstate', {});
+    expect(onOpenConfirm).not.toHaveBeenCalled();
+    dispatch('popstate', {});
+    expect(onOpenConfirm).toHaveBeenCalledOnce();
+    expect(pushStateCalls).toHaveLength(3);
+  });
+
   it('calls onCloseConfirm when user chooses stay ("Tiếp tục chơi")', () => {
     const { win } = createMockWindow();
     const onCloseConfirm = vi.fn();
@@ -181,7 +193,7 @@ describe('ExitConfirmModal Component', () => {
     expect(html).toContain('aria-labelledby="exit-confirm-title"');
     expect(html).toContain('aria-describedby="exit-confirm-desc"');
     expect(html).toContain('Bạn có chắc muốn thoát game?');
-    expect(html).toContain('Tiến trình điều tra hiện tại chưa lưu có thể bị gián đoạn');
+    expect(html).toContain('Các manh mối đã ghim được lưu trên máy này');
     expect(html).toContain('Tiếp tục chơi');
     expect(html).toContain('Rời khỏi');
   });

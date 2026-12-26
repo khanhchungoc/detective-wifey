@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, type CSSProperties } from 'react';
+import { IoLockClosed } from 'react-icons/io5';
 import { AppDefinition } from '../../shared/contracts/app-contracts';
 
 interface AppIconSquircleProps {
@@ -160,7 +161,7 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') handlePointerCancel(); }}
-      className={`flex flex-col items-center justify-center p-1 min-h-[48px] min-w-[48px] w-full group touch-manipulation select-none -webkit-tap-highlight-transparent ${isGrayedOut ? 'opacity-40' : ''} transition-transform cursor-pointer focus:outline-none`}
+      className={`flex flex-col items-center justify-center p-1 min-h-[48px] min-w-[48px] w-full group touch-manipulation select-none -webkit-tap-highlight-transparent ${isGrayedOut ? 'opacity-75' : ''} transition-transform cursor-pointer focus:outline-none`}
       aria-label={isGrayedOut ? `Ứng dụng ${app.displayName} (Tính năng đang phát triển)` : `Mở ứng dụng ${app.displayName}`}
     >
       <div className="relative">
@@ -172,6 +173,11 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
           showPressOverlay
         />
 
+        {isGrayedOut && (
+          <span className="absolute -bottom-1 -right-1 z-10 flex h-[20px] w-[20px] items-center justify-center rounded-full bg-slate-900 text-white ring-1 ring-white/40">
+            <IoLockClosed aria-hidden="true" className="h-3 w-3" />
+          </span>
+        )}
         {badgeCount > 0 && !isGrayedOut && (
           <span className="phone-app-badge absolute -top-[6px] -right-[8px] z-10 box-border flex h-[24px] min-w-[24px] items-center justify-center rounded-full bg-[#D70015] px-[6px] text-[16px] font-normal leading-none text-white tabular-nums [font-family:-apple-system,BlinkMacSystemFont,'Helvetica_Neue',sans-serif] pointer-events-none shadow-sm">
             {badgeCount}
@@ -180,7 +186,7 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
       </div>
 
       {!hideLabel && (
-        <span className={`text-ios-caption-1 font-medium ${isGrayedOut ? 'text-white/60' : 'text-white'} mt-1 tracking-tight truncate w-full text-center max-w-[76px] tall:max-w-[84px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
+        <span className={`text-ios-caption-1 font-medium ${isGrayedOut ? 'text-white/85' : 'text-white'} mt-1 tracking-tight truncate w-full text-center max-w-[76px] tall:max-w-[84px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]`}>
           {app.displayName}
         </span>
       )}

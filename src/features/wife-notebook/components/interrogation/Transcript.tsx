@@ -98,7 +98,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
     <>
       {props.lastWifeLine && (
         <div className="border-b border-game-ink/15 pb-2">
-          <ScrollBox className="max-h-[7.5rem] short:max-h-[2.25rem]">
+          <ScrollBox className="max-h-[7.5rem] short:max-h-[3.5rem]">
             <p className={`${wifeText} select-text`}>
               <span>Vợ : </span>
               &ldquo;{props.lastWifeLine}&rdquo;

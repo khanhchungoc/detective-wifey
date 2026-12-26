@@ -1,4 +1,5 @@
 export { StoryEvidenceTarget, isEvidenceTriggerKey } from './components/StoryEvidenceTarget';
+export { PinnedEvidenceContext, pinnedRecordIds, unpinRecord, type PinnedEvidence } from './pinnedEvidence';
 export { UniversalEvidenceModal } from './components/UniversalEvidenceModal';
 export {
   tagSuspect,

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import {
+  activeEvidence,
   launchApp,
+  longPressAndPin,
   startCleanPhone,
   swipeDownControlCenter,
   swipeRightBack,
@@ -40,22 +42,14 @@ test.describe('Phone Shell @smoke', () => {
   test('opens Control Center and navigates to Level Selector sheet', async ({ page }) => {
     const errors = await startCleanPhone(page);
 
-    // With the status bar hidden, the first pull-down only shows a chevron hint; the second opens the panel.
     const controlCenter = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
     await swipeDownControlCenter(page);
-    if (!(await controlCenter.isVisible())) {
-      await swipeDownControlCenter(page);
-    }
     const levelsButton = controlCenter.getByRole('button', { name: 'Chọn màn chơi' });
     await expect(levelsButton).toBeVisible();
     await levelsButton.click();
 
-    // Level selector now asks for confirmation before leaving the level.
-    const confirm = page.getByRole('dialog', { name: 'Đổi màn chơi?' });
-    await expect(confirm).toBeVisible();
-    await confirm.getByRole('button', { name: 'Ở lại' }).click();
-    await expect(confirm).toBeHidden();
-    await expect(page.locator('.phone-shell')).toBeVisible();
+    // Leaving keeps the save, so no question is needed here.
+    await expect(page.locator('[data-husband-id="husband_01"]')).toBeVisible();
 
     expect(errors).toEqual([]);
   });
@@ -65,9 +59,6 @@ test.describe('Phone Shell @smoke', () => {
 
     const controlCenter = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
     await swipeDownControlCenter(page);
-    if (!(await controlCenter.isVisible())) {
-      await swipeDownControlCenter(page);
-    }
 
     await controlCenter.getByRole('button', { name: 'Hồ sơ vụ án' }).click();
     const caseDialog = page.locator('[data-briefing-phase="recall"]');
@@ -77,11 +68,50 @@ test.describe('Phone Shell @smoke', () => {
     await expect(caseDialog).toBeHidden();
 
     await swipeDownControlCenter(page);
-    if (!(await controlCenter.isVisible())) {
-      await swipeDownControlCenter(page);
-    }
-    await controlCenter.getByRole('button', { name: 'Màn hình chính' }).click();
+    await controlCenter.getByRole('button', { name: 'Về màn tiêu đề' }).click();
     await expect(page.getByRole('button', { name: 'Bắt đầu' })).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
+  test('keeps pinned clues through Back, the level hub and a restart request', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+    const goBack = () => page.evaluate(() => window.history.back());
+    const badge = page.locator('[data-evidence-badge]');
+    const controlCenter = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
+
+    await launchApp(page, 'internet-messaging');
+    await longPressAndPin(page, activeEvidence(page).first());
+    await expect(badge).toHaveText('1');
+
+    // Back closes the app first, and asks to leave the game only from home.
+    await goBack();
+    await expect(page.locator('[data-app-surface]')).toBeHidden();
+    await goBack();
+    const exit = page.getByRole('button', { name: 'Tiếp tục chơi' });
+    await exit.click();
+    await expect(exit).toBeHidden();
+
+    // Restart deletes clues, so it asks first.
+    await swipeDownControlCenter(page);
+    await controlCenter.getByRole('button', { name: 'Chơi lại' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Giữ lại' }).click();
+    await expect(badge).toHaveText('1');
+
+    // The hub keeps the save. Another level would replace it, so that asks. The same level resumes it.
+    if (!(await controlCenter.isVisible())) await swipeDownControlCenter(page);
+    await controlCenter.getByRole('button', { name: 'Chọn màn chơi' }).click();
+    await page.locator('[data-husband-id="husband_01"]').click();
+    await page.locator('[data-level-tab="case_00"]').click();
+    await page.locator('[data-case-id="case_00"]').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Giữ lại' }).click();
+    await page.locator('[data-level-tab="case_01"]').click();
+    // The hub ignores a second start tap for a moment (double-tap guard), so repeat it.
+    await expect(async () => {
+      await page.locator('[data-case-id="case_01"]').click({ timeout: 500 });
+      await expect(page.locator('[data-phone-lockscreen]')).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await expect(badge).toHaveText('1');
 
     expect(errors).toEqual([]);
   });

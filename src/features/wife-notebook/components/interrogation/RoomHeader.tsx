@@ -1,5 +1,6 @@
 import React from 'react';
 import { IoCloseOutline, IoEyeOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from 'react-icons/io5';
+import { STRIKE_LABEL, strikesLeftText } from '../../../../shared/strikes';
 import type { ConfrontationStepPhase } from '../../confrontationEngine';
 
 const ICON_BUTTON =
@@ -40,7 +41,7 @@ export const RoomHeader: React.FC<{
   currentStep: number;
   displayStep: number;
   phase: ConfrontationStepPhase;
-  usedStrikes: number;
+  strikesLeft: number;
   maxStrikes: number;
   isMuted: boolean;
   onToggleMute?: () => void;
@@ -91,11 +92,11 @@ export const RoomHeader: React.FC<{
         </button>
       )}
       <div
-        aria-label={`Thước đo nghi ngờ: ${props.usedStrikes} trên ${props.maxStrikes}`}
+        aria-label={`${STRIKE_LABEL}: ${strikesLeftText(props.strikesLeft, props.maxStrikes)}`}
         className="flex min-h-[28px] items-center gap-1.5 rounded-[3px] border border-game-paper/20 bg-game-backdrop/90 px-2 font-sans text-ios-caption-1 tabular-nums text-game-paper"
       >
         <IoEyeOutline className="h-3.5 w-3.5 text-game-amber" aria-hidden="true" />
-        <span>{`${props.usedStrikes}/${props.maxStrikes}`}</span>
+        <span>{strikesLeftText(props.strikesLeft, props.maxStrikes)}</span>
       </div>
     </div>
   </header>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
 import type { HusbandProfile } from '../../../shared/contracts/game-flow';
+import { CTA_PRIMARY } from './ctaStyles';
 import { HusbandFolder } from './HusbandFolder';
 import { usePager } from './usePager';
 
@@ -30,6 +31,7 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
     onIndexChange,
   });
   const canCycle = husbands.length > 1;
+  const activeLocked = Boolean(husbands[activeIndex]?.comingSoon);
 
   return (
     <section
@@ -40,7 +42,7 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
         ref={pager.surfaceRef}
         {...pager.handlers}
         style={{ touchAction: 'none', perspective: reduced ? undefined : '1100px' }}
-        className="relative min-h-0 w-full flex-1 overflow-hidden px-1"
+        className="relative min-h-0 w-full flex-1 px-1"
       >
         {husbands.map((husband, idx) => (
           <HusbandFolder
@@ -115,6 +117,16 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
             <IoChevronForwardOutline className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Kept in the layout for a coming-soon file, so the cards do not resize between swipes. */}
+        <button
+          type="button"
+          data-open-husband="true"
+          onClick={onOpen}
+          className={`${CTA_PRIMARY} w-full ${activeLocked ? 'invisible' : ''}`}
+        >
+          Mở hồ sơ
+        </button>
       </div>
     </section>
   );

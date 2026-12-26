@@ -31,14 +31,13 @@ describe('CaughtGameOverModal', () => {
 
     expect(html).toContain('role="alertdialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('BỊ PHÁT HIỆN');
     expect(html).toContain('Chồng đã phát hiện!');
     expect(html).toContain('Hoàng Nam đã phát hiện bạn đang lén xem điện thoại');
-    expect(html).toContain('5/5');
     expect(html).toContain('Chơi lại Màn 1');
     expect(html).toContain('Chọn màn chơi');
     expect(html).toContain('bg-game-dossier');
-    expect(html).toContain('border-t-game-crimson');
+    expect(html).not.toContain('border-t-game-crimson');
+    expect(html.match(/data-strike-lost/g)).toHaveLength(5);
     expect(html).toContain('game-btn-primary');
     expect(RAW_EMOJI_REGEX.test(html)).toBe(false);
     expect(EM_DASH_REGEX.test(html)).toBe(false);
@@ -54,9 +53,7 @@ describe('CaughtGameOverModal', () => {
         onRestart={vi.fn()}
       />,
     );
-    expect(passcodeHtml).toContain('Hoàng Nam đã phát hiện bạn đang lén mở khóa điện thoại');
-    expect(passcodeHtml).toContain('Đã hết lượt thử mật khẩu');
-    expect(passcodeHtml).toContain('Lượt mở khóa');
+    expect(passcodeHtml).toContain('Mã PIN vừa nhập sai làm Hoàng Nam chú ý');
 
     const confrontationHtml = renderToStaticMarkup(
       <CaughtGameOverModal
@@ -67,8 +64,7 @@ describe('CaughtGameOverModal', () => {
         onRestart={vi.fn()}
       />,
     );
-    expect(confrontationHtml).toContain('Đã hết lượt đối chất');
-    expect(confrontationHtml).toContain('Mức nghi ngờ');
+    expect(confrontationHtml).toContain('Lần đối chất vừa rồi làm Hoàng Nam cảnh giác');
   });
 
   it('omits level selector button when onBackToLevels is not provided', () => {
@@ -80,7 +76,6 @@ describe('CaughtGameOverModal', () => {
       />,
     );
 
-    expect(html).toContain('3/3');
     expect(html).toContain('Chơi lại màn này');
     expect(html).not.toContain('Chọn màn chơi');
   });

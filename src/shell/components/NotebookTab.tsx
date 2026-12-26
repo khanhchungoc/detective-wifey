@@ -16,6 +16,8 @@ const transform = (point: FloatingPoint) => `translate3d(${point.x}px, ${point.y
 const OVERLAY_EDGE_INSET = 12;
 const OVERLAY_BOTTOM_CLEARANCE = 74;
 const POSITION_STORAGE_KEY = 'detective:v2:notebook_tab_position';
+/** First position of the tab: above the dock and the last list row, not on top of them. */
+const DEFAULT_FRACTION = 0.85;
 /** Share of the vertical travel moved by one arrow key press. */
 const KEY_STEP = 0.1;
 
@@ -23,9 +25,9 @@ const KEY_STEP = 0.1;
 function loadFraction(): number {
   try {
     const value = Number.parseFloat(window.localStorage.getItem(POSITION_STORAGE_KEY) ?? '');
-    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 1;
+    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_FRACTION;
   } catch {
-    return 1;
+    return DEFAULT_FRACTION;
   }
 }
 

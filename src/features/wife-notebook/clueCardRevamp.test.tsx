@@ -12,7 +12,7 @@ import {
   type PinnedMessageItem,
 } from '../investigation';
 import { deriveNodesFromTaggedEvidence } from './WifeNotebookModal';
-import { createEdgeBetweenNodes, placeNewNodesBelow } from './graphEngine';
+import { createEdgeBetweenNodes, placeNewNodesBelow, getEstimatedCardHeight, CORKBOARD_VERTICAL_GAP } from './graphEngine';
 import { CorkboardCanvas } from './components/CorkboardCanvas';
 import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import type { CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
@@ -483,7 +483,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           activeContradictions={[]} selectedEdgeId={null}
           getSourceApp={() => ({ displayName: 'Source app', icon: IoChatbubbleOutline, iconAsset: '/app.svg', themeGradient: 'from-blue-400 to-blue-600' })}
           onSelectNode={vi.fn()} onMoveNode={vi.fn()} onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()} onNavigateToSource={vi.fn()}
+          onNavigateToSource={vi.fn()}
         />,
       );
       const avatar = renderToStaticMarkup(<ContactAvatar name={node.visibleAlias || node.label} size={26} shape="square" />);
@@ -510,15 +510,14 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectCard={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onDeleteCard={vi.fn()}
           onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
         />
       );
 
-      // Action buttons must have invisible class when not selected, text rendered at full width without mask
-      expect(unselectedHtml).toContain('invisible');
+      // Action buttons are not displayed (and inert) when not selected, so Tab never stops on them; no text mask
+      expect(unselectedHtml).toContain('top-full z-20 hidden" inert=""');
       expect(unselectedHtml).not.toContain('mask-image');
 
       // 2. Selected
@@ -536,7 +535,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectCard={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onDeleteCard={vi.fn()}
           onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
@@ -550,10 +548,10 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       // Selected text must have feather fade mask applied
       // Actions hang below the card, so the title is never faded out under them.
       expect(selectedHtml).not.toContain('mask-image');
-      expect(selectedHtml).toContain('top-full');
+      expect(selectedHtml).toContain('top-full z-20 flex"');
     });
 
-    it('auto-places a tagged clue onto the open bottom row of the wide board, re-centered under the cluster', () => {
+    it('auto-places a tagged clue in one of 2 columns under the cluster, leaving saved cards alone', () => {
       const existingCards: PlacedNode[] = [
         { nodeId: 'node_existing_1', type: 'record_clue', label: 'Váy lụa 1', x: 296, y: 160 },
         { nodeId: 'node_existing_2', type: 'record_clue', label: 'Váy lụa 2', x: 500, y: 160 },
@@ -566,11 +564,13 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         label: 'Tin nhắn bí mật',
       };
 
+      const before = structuredClone(existingCards);
       const placed = placeNewNodesBelow(existingCards, [newClue]);
       expect(placed).toHaveLength(1);
-      // Row still has room (up to 6), so the clue joins it at y = 160.
-      expect(placed[0].y).toBe(160);
-      expect(placed[0].x).toBeGreaterThan(704);
+      // Cluster spans 296..880 (centre 588), so the columns are 398 and 602, below the saved row.
+      expect(placed[0].x).toBe(398);
+      expect(placed[0].y).toBe(160 + getEstimatedCardHeight(existingCards[0]) + CORKBOARD_VERTICAL_GAP);
+      expect(existingCards).toEqual(before);
     });
 
     it('collapses legacy separate message cards from the same person into EXACTLY ONE card', () => {
@@ -660,7 +660,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,
       );
@@ -734,13 +733,13 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,
       );
 
-      expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2);
-      expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2);
+      // Each string is drawn twice: in full under the cards and faintly over them.
+      expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2 * 2);
+      expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2 * 2);
     });
 
     it('renders non-key contradicts_alibi supporting edges in yellow so every red string matches the key counter', () => {
@@ -779,12 +778,11 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,
       );
-      expect(withExplicitKeys.match(/stroke="#DC2626"/g)).toHaveLength(1);
-      expect(withExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+      expect(withExplicitKeys.match(/stroke="#DC2626"/g)).toHaveLength(1 * 2);
+      expect(withExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1 * 2);
 
       const withoutExplicitKeys = renderToStaticMarkup(
         <CorkboardCanvas
@@ -798,12 +796,11 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,
       );
       expect(withoutExplicitKeys.match(/stroke="#DC2626"/g)).toBeNull();
-      expect(withoutExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1);
+      expect(withoutExplicitKeys.match(/stroke="#FBBF24"/g)).toHaveLength(1 * 2);
     });
 
     it('renders standalone photo/video Polaroid in compact 4:3 frame with video duration badge and inspect button', () => {
@@ -834,7 +831,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onInspectNode={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,
@@ -910,7 +906,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
-          onSeverEdge={vi.fn()}
           onInspectNode={vi.fn()}
           onNavigateToSource={vi.fn()}
         />,

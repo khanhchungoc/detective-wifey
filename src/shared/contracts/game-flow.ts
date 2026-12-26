@@ -81,6 +81,10 @@ export interface CaseBriefingData {
   hookQuestion: string;
   statedAlibi: string;
   suspicionHook: string;
+  /** Wrong tries the case allows; the briefing states it. */
+  allowedStrikes?: number;
+  /** The case has PIN locks, so a wrong PIN also costs a try. */
+  hasPinLocks?: boolean;
   introBeats: IntroDialogueBeat[];
 }
 

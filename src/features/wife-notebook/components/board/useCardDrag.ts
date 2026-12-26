@@ -142,21 +142,23 @@ export function useCardDrag({
         setActiveDragId(node.nodeId);
         setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
         const connectedEdges: CardDrag['connectedEdges'] = [];
-        const svgEl = svgRef.current;
-        if (svgEl) {
+        // Each string has a copy under the cards and one above, in sibling layers.
+        const layers = svgRef.current?.parentElement;
+        if (layers) {
           for (const edge of edges) {
             if (edge.sourceNodeId !== node.nodeId && edge.targetNodeId !== node.nodeId) continue;
             const isSource = edge.sourceNodeId === node.nodeId;
             const otherNode = nodeMap.get(isSource ? edge.targetNodeId : edge.sourceNodeId);
             if (!otherNode) continue;
-            const group = svgEl.querySelector<SVGGElement>(`[data-edge-id="${CSS.escape ? CSS.escape(edge.edgeId) : edge.edgeId}"]`);
-            if (!group) continue;
+            const id = CSS.escape ? CSS.escape(edge.edgeId) : edge.edgeId;
+            const paths = Array.from(layers.querySelectorAll<SVGPathElement>(`[data-edge-under="${id}"] path, [data-edge-id="${id}"] path`));
+            if (paths.length === 0) continue;
             connectedEdges.push({
               isSource,
               otherX: otherNode.x,
               otherY: otherNode.y,
               isKeyString: isKeyEdge(edge),
-              paths: Array.from(group.querySelectorAll<SVGPathElement>('path')),
+              paths,
             });
           }
         }

@@ -66,7 +66,7 @@ export const MessagingLocationModal: React.FC<MessagingLocationModalProps> = ({
     void panelAnim.finished.then(finish, finish);
   }, [cancelAnims, onClose]);
 
-  const swipeHandlers = useSwipeBack({ onBack: requestClose });
+  const swipeHandlers = useSwipeBack({ onBack: requestClose, enabled: isOpen });
 
   React.useLayoutEffect(() => {
     if (!isOpen) return undefined;

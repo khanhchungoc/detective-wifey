@@ -4,13 +4,13 @@ import type { LevelCardItem } from '../../../shared/contracts/game-flow';
 import { INK_TEXT_STRONG } from './FolderParts';
 import { tabButtonBox } from './tabShape';
 
-export const TAB_LABEL_CLASS = `flex h-full items-center justify-center gap-1 whitespace-nowrap px-2 pb-1 pt-2 text-ios-footnote uppercase tabular-nums ${INK_TEXT_STRONG}`;
+export const TAB_LABEL_CLASS = `flex h-full items-center justify-center gap-1 whitespace-nowrap px-1 pb-1 pt-2 text-ios-footnote uppercase tabular-nums ${INK_TEXT_STRONG}`;
 
 /** Label of a tab: "Màn N" plus a lock when the case is locked. */
 export const TabLabel: React.FC<{ level: LevelCardItem }> = ({ level }) => (
   <>
     {`Màn ${level.levelNumber}`}
-    {!level.unlocked && !level.isGuide && (
+    {!level.unlocked && !level.isGuide && !level.comingSoon && (
       <IoLockClosedOutline aria-label="Đã khóa" className="h-3 w-3 shrink-0" />
     )}
   </>
