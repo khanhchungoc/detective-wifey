@@ -15,6 +15,8 @@ type GestureSurfaceEvent = {
 export interface UseSwipeHomeOptions {
   /** Callback fired when an upward swipe home gesture is detected from the bottom of the UI */
   onHome: () => void;
+  /** Fired with true when the app card leaves its place, and with false when it goes back without a close. */
+  onLift?: (lifted: boolean) => void;
   /** Whether the gesture is enabled (default: true) */
   enabled?: boolean;
   /** Minimum upward deltaY required to trigger home in px (default: 40) */
@@ -147,6 +149,7 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
     ty = 0;
     scale = 1;
     lifted = false;
+    if (wasLifted) options.onLift?.(false);
     element.style.transform = '';
     element.style.willChange = '';
     element.style.borderRadius = '';
@@ -245,6 +248,7 @@ export function createSwipeHomeEngine(options: UseSwipeHomeOptions): SwipeHomeEn
     if (!lifted && upward <= 4) return;
     if (!lifted) {
       lifted = true;
+      options.onLift?.(true);
       surface.style.willChange = 'transform';
       surface.style.borderRadius = `${maxRadius}px`;
     }
@@ -402,6 +406,7 @@ export function useSwipeHome(options: UseSwipeHomeOptions): SwipeHomeHandlers {
   if (!engineRef.current) {
     const { dispose, ...handlers } = createSwipeHomeEngine({
       onHome: () => optionsRef.current.onHome(),
+      onLift: (lifted) => optionsRef.current.onLift?.(lifted),
       get enabled() {
         return optionsRef.current.enabled ?? true;
       },

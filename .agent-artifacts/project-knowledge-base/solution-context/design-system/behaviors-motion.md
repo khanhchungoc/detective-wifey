@@ -99,7 +99,8 @@ Animations follow Apple's core motion principles: steep entry with gentle decele
    - App dismiss is a throw. The app keeps the finger speed (the home button uses a fixed speed), rises, then a spring pulls it down to the icon with a small bounce. Position and size have separate springs. Do not add a middle stop: the speed drops to zero there, and the app seems to hang. Do not use one steep curve for both: the flight ends too early and the throw is lost.
    - Screen push / pop navigation: $350\text{ms}$.
    - App zoom launch: $450\text{ms}$.
-   - App dismiss to home: $480\text{ms}$, with most of the travel in the first $250\text{ms}$. The card moves on the first frame after release: `liveClose.ts` moves the real card, and the home screen takes over behind the icon. Do not use a view transition here: it holds the card still while it takes pictures of both screens.
+   - App dismiss to home: $480\text{ms}$, with most of the travel in the first $250\text{ms}$. The card moves on the first frame after release: `liveClose.ts` moves the real card, and the home screen takes over behind the icon. Do not use a view transition here: it holds the card still while it takes pictures of both screens. At the end, the flying icon blends into the real one and the badge fades in ($140\text{ms}$). A swap in one frame looks like a flicker.
+   - System bars (the real phone's status bar and the area behind its navigation bar) take the home colors as soon as the app card lifts. If the card goes back, they take the app colors again.
 3. **Intentional Anchor Points**:
    - App expansion transforms originate from the tapped icon's measured viewport bounds (`--app-dx`, `--app-dy`, `--app-scale-x`, `--app-scale-y`), never a generic center point.
    - Micro-cards and sheets slide from their trailing origin edges.

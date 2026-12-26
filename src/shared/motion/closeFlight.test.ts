@@ -23,7 +23,12 @@ describe('close flight', () => {
   it.each(cases)('starts at the pose, lands on the icon, and never stalls on the way ($name)', ({ target, from }) => {
     const frames = path(target, from);
     const last = frames[frames.length - 1];
-    expect(frames[0]).toEqual({ x: from?.x ?? 0, y: from?.y ?? 0, sx: from?.scale ?? 1, sy: from?.scale ?? 1 });
+    expect(frames[0].x).toBeCloseTo(from?.x ?? 0);
+    expect(frames[0].y).toBeCloseTo(from?.y ?? 0);
+    expect(frames[0].sx).toBeCloseTo(from?.scale ?? 1);
+    expect(frames[0].sy).toBeCloseTo(from?.scale ?? 1);
+    // It comes to rest. A last frame that still moves reads as a jerk.
+    expect(Math.hypot(last.x - frames[frames.length - 2].x, last.y - frames[frames.length - 2].y)).toBeLessThan(0.5);
     expect(last.x).toBeCloseTo(target.dx);
     expect(last.y).toBeCloseTo(target.dy);
     expect(last.sx).toBeCloseTo(target.scaleX);

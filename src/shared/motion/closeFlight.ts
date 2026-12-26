@@ -3,6 +3,8 @@ export interface LiftPose { x: number; y: number; scale: number; vx?: number; vy
 interface IconTarget { dx: number; dy: number; scaleX: number; scaleY: number }
 
 const SAMPLES = 36;
+/** Part of the flight after which the spring is eased to rest. */
+const SETTLE_FROM = 0.6;
 /** Position is the softer spring, so the card keeps its throw while it shrinks, then lands with a small bounce. */
 const POSITION_SPRING = { frequency: 14, damping: 0.72 };
 const SIZE_SPRING = { frequency: 18, damping: 1 };
@@ -54,17 +56,18 @@ export function closeFlight(target: IconTarget, seconds: number, lift?: LiftPose
       sy: from.scale + (target.scaleY - from.scale) * sized,
     };
   };
-  const end = pose(seconds);
   const app: Keyframe[] = [];
   const icon: Keyframe[] = [];
   for (let index = 0; index <= SAMPLES; index++) {
     const part = index / SAMPLES;
     const now = pose(part * seconds);
-    // Spread the last fraction of a pixel over the flight, so the card lands exactly on the icon.
-    const x = now.x + (target.dx - end.x) * part;
-    const y = now.y + (target.dy - end.y) * part;
-    const sx = now.sx + (target.scaleX - end.sx) * part;
-    const sy = now.sy + (target.scaleY - end.sy) * part;
+    // The spring is still moving a little when the time ends. Calm it down first, so the icon does not stop with a jerk.
+    const late = Math.max(0, (part - SETTLE_FROM) / (1 - SETTLE_FROM));
+    const left = 1 - late * late * (3 - 2 * late);
+    const x = target.dx + (now.x - target.dx) * left;
+    const y = target.dy + (now.y - target.dy) * left;
+    const sx = target.scaleX + (now.sx - target.scaleX) * left;
+    const sy = target.scaleY + (now.sy - target.scaleY) * left;
     app.push({ transform: `translate3d(${x}px, ${y}px, 0) scale(${sx}, ${sy})` });
     // The icon copy already has the place and size of the real icon, so its values are relative to it.
     icon.push({ transform: `translate3d(${x - target.dx}px, ${y - target.dy}px, 0) scale(${sx / target.scaleX}, ${sy / target.scaleY})` });

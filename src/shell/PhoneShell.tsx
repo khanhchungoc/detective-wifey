@@ -62,12 +62,21 @@ export interface PhoneShellProps {
   hasBlockingOverlay?: boolean;
 }
 
+const HOME_BOTTOM_CHROME = '#090d16';
+
+/** Colors of the real phone's status bar and of the area behind its navigation bar. */
+function paintSystemBars(top: string, bottom: string): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top);
+  document.documentElement.style.backgroundColor = bottom;
+  if (document.body) document.body.style.backgroundColor = bottom;
+}
+
 /** Phone presentation and transient OS state. Gameplay is supplied by the host. */
 export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
   grayedOutAppIds, appBadgeCounts,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
-  onLaunchApp: handleLaunchApp, onReturnHome, onGoToStartScreen, onRestartLevel,
+  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
   enableNavigationGuard = true,
   isLocked = false,
@@ -82,6 +91,19 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   onRequestLevelSelector,
   hasBlockingOverlay = false,
 }) => {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const homeChrome = deviceMetadata.pwaThemeColor || '#0f172a';
+  const topChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.themeColor || homeChrome;
+  const bottomChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || HOME_BOTTOM_CHROME;
+  /** The bars belong to the home screen as soon as the app card leaves its place, before the app has closed. */
+  const showHomeBars = (leaving: boolean) => {
+    shellRef.current?.toggleAttribute('data-app-leaving', leaving);
+    paintSystemBars(leaving ? homeChrome : topChrome, leaving ? HOME_BOTTOM_CHROME : bottomChrome);
+  };
+  const onReturnHome = () => {
+    if (activeAppId !== 'home') showHomeBars(true);
+    requestHome();
+  };
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
     onBack: () => {
@@ -116,7 +138,6 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   }, [isLocked]);
   const pwa = usePwa();
   const previousApp = useRef(activeAppId);
-  const shellRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const homeSwipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
   const suppressHomeClick = useRef(false);
@@ -244,22 +265,16 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const shellGesturesEnabled = activeAppId !== 'home' && !notebookOpen && !controlCenterOpen && !sheetOpen;
   const shellHomeSwipeHandlers = useSwipeHome({
     onHome: onReturnHome,
+    onLift: showHomeBars,
     enabled: shellGesturesEnabled,
     triggerAreaHeight: 72,
     getContainer: () => shellRef.current,
   });
 
   useEffect(() => {
-    const topChrome = notebookOpen
-      ? '#080b0f'
-      : activeAppDefinition?.themeColor || deviceMetadata.pwaThemeColor || '#0f172a';
-    const bottomChrome = notebookOpen
-      ? '#080b0f'
-      : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || '#090d16';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topChrome);
-    document.documentElement.style.backgroundColor = bottomChrome;
-    if (document.body) document.body.style.backgroundColor = bottomChrome;
-  }, [notebookOpen, activeAppDefinition, deviceMetadata.pwaThemeColor]);
+    shellRef.current?.removeAttribute('data-app-leaving');
+    paintSystemBars(topChrome, bottomChrome);
+  }, [activeAppId, topChrome, bottomChrome]);
 
   return (
     <div

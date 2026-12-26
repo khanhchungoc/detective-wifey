@@ -3,6 +3,8 @@ import { closeFlight, type LiftPose } from './closeFlight';
 /** Part of the flight in which the card turns into its icon. The home screen takes over when it ends. */
 const FADE_START = 0.12;
 const FADE_END = 0.42;
+/** The flying copy is softer than the real icon, so it blends into it. A swap in one frame looks like a flicker. */
+const HANDOVER_MS = 140;
 
 let settle: (() => void) | undefined;
 let clear: (() => void) | undefined;
@@ -49,7 +51,8 @@ export function startLiveClose(appId: string, commit: () => void, lift?: LiftPos
   Object.assign(ghost.style, {
     left: `${target.x - bounds.x}px`, top: `${target.y - bounds.y}px`, width: `${target.width}px`, height: `${target.height}px`,
   });
-  const hidden = [icon, launcher?.querySelector<HTMLElement>('.phone-app-badge')].filter((el): el is HTMLElement => Boolean(el));
+  const badge = launcher?.querySelector<HTMLElement>('.phone-app-badge');
+  const hidden = [icon, badge].filter((el): el is HTMLElement => Boolean(el));
   for (const element of hidden) element.style.visibility = 'hidden';
   layer.appendChild(ghost);
   surface.dataset.closing = '';
@@ -72,13 +75,20 @@ export function startLiveClose(appId: string, commit: () => void, lift?: LiftPos
     }
   };
   const timer = setTimeout(() => settle?.(), duration * FADE_END);
+  const showIcon = () => { for (const element of hidden) element.style.visibility = ''; };
   const clearThis = () => {
     if (clear !== clearThis) return;
     clear = undefined;
     ghost.remove();
-    for (const element of hidden) element.style.visibility = '';
+    showIcon();
   };
   clear = clearThis;
-  void ghostMove.finished.then(() => { if (clear === clearThis) settleLiveClose(); }, () => {});
+  void ghostMove.finished.then(() => {
+    if (clear !== clearThis) return;
+    settle?.();
+    showIcon();
+    badge?.animate([{ opacity: 0 }, { opacity: 1 }], HANDOVER_MS);
+    return ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: HANDOVER_MS, fill: 'forwards' }).finished.then(clearThis);
+  }).catch(() => {});
   return true;
 }
