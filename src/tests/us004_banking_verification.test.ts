@@ -44,11 +44,11 @@ describe('US-004 banking inspection', () => {
     const snapshot = JSON.stringify(source);
     const data = readBankingData(source)!;
     expect(data.actualBalance).toBe('18.500.000 đ');
-    expect(data.transactions.length).toBeGreaterThanOrEqual(60);
-    expect(data.transactions.slice(0, 20).map(row => row.id)).toEqual([
+    expect(data.transactions).toHaveLength(15);
+    expect(data.transactions.map(row => row.id)).toEqual([
       'tx_001', 'tx_002', 'tx_003', 'tx_004', 'tx_005', 'tx_006', 'tx_007',
       'tx_008', 'tx_009', 'tx_010', 'tx_011', 'tx_012', 'tx_013',
-      'tx_014', 'tx_015', 'tx_016', 'tx_017', 'tx_018', 'tx_019', 'tx_020',
+      'tx_014', 'tx_015',
     ]);
     expect(data.transactions.some(row => row.id === 'tx_02' || /huong/i.test(row.counterpartyName ?? ''))).toBe(false);
     expect(data.transactions.find(row => row.id === 'tx_003')).toMatchObject({

@@ -6,7 +6,26 @@
       "time": "15/10/2026 17:10",
       "url": "noidung.local/bai/7",
       "content": "Để bưởi nơi khô ráo, thoáng khí; không bọc trong túi kín.",
-      "timestamp": "15/10/2026 17:10"
+      "timestamp": "15/10/2026 17:10",
+      "siteName": "Bếp Nhà",
+      "category": "Mẹo vặt",
+      "illustration": "pomelo",
+      "subtitle": "Đọc 2 phút - Mẹo bếp nhà",
+      "highlights": [
+        { "label": "Giữ tươi", "value": "2-3 tuần" },
+        { "label": "Nhiệt độ", "value": "Thoáng mát" }
+      ],
+      "sections": [
+        {
+          "heading": "Lưu ý nhanh",
+          "items": [
+            "Lau khô vỏ trước khi xếp lên kệ thoáng.",
+            "Tránh đặt sát nền ẩm hoặc gần nguồn nhiệt.",
+            "Kiểm tra định kỳ để tách riêng quả bị dập."
+          ]
+        }
+      ],
+      "note": "Bưởi giữ ở nhiệt độ phòng thoáng mát có thể để được 2-3 tuần."
     },
     {
       "id": "hist_002",
@@ -14,7 +33,25 @@
       "time": "15/10/2026 10:00",
       "url": "noidung.local/bai/6",
       "content": "Khai báo grid-template-columns để chia cột; dùng gap đặt khoảng cách.",
-      "timestamp": "15/10/2026 10:00"
+      "timestamp": "15/10/2026 10:00",
+      "siteName": "DevNotes",
+      "category": "Tài liệu",
+      "illustration": "grid",
+      "subtitle": "Ghi chú Frontend - Layout nhanh",
+      "highlights": [
+        { "label": "Thuộc tính", "value": "grid" },
+        { "label": "Hỗ trợ", "value": "Mọi trình duyệt" }
+      ],
+      "sections": [
+        {
+          "heading": "Ghi chú nhanh",
+          "items": [
+            "Dùng repeat(auto-fit, minmax(160px, 1fr)) khi cần tự xuống dòng.",
+            "Ưu tiên thuộc tính gap thay cho margin từng phần tử."
+          ]
+        }
+      ],
+      "note": "Kiểm tra lại độ rộng nhỏ nhất trên màn hình dọc để tránh tràn khung."
     },
     {
       "id": "hist_003",
@@ -22,7 +59,34 @@
       "time": "14/10/2026 07:30",
       "url": "noidung.local/bai/5",
       "content": "Kiểm tra dầu máy, lốp và phanh theo hướng dẫn bảo dưỡng.",
-      "timestamp": "14/10/2026 07:30"
+      "timestamp": "14/10/2026 07:30",
+      "siteName": "Xe & Đời Sống",
+      "category": "Bảo dưỡng",
+      "illustration": "motorbike",
+      "subtitle": "Lịch kiểm tra xe tay ga & xe số",
+      "highlights": [
+        { "label": "Thay nhớt", "value": "1.500 km" },
+        { "label": "Kiểm tra", "value": "Định kỳ" }
+      ],
+      "table": {
+        "headers": ["Mốc km", "Hạng mục", "Ghi chú"],
+        "rows": [
+          ["1.500 km", "Dầu máy", "Thay mới định kỳ"],
+          ["4.000 km", "Lọc gió & lốp", "Vệ sinh, bơm đủ hơi"],
+          ["8.000 km", "Phanh & bugi", "Kiểm tra độ mòn"]
+        ]
+      },
+      "sections": [
+        {
+          "heading": "Hạng mục cần kiểm tra",
+          "items": [
+            "Dầu máy: thay định kỳ mỗi 1.500-2.000 km.",
+            "Lốp xe: kiểm tra áp suất và độ mòn gai lốp.",
+            "Phanh: vệ sinh má phanh và thử độ ăn trước khi đi xa."
+          ]
+        }
+      ],
+      "note": "Kiểm tra áp suất lốp và độ ăn phanh trước mỗi chuyến đi xa."
     },
     {
       "id": "hist_004",
@@ -30,7 +94,26 @@
       "time": "13/10/2026 15:10",
       "url": "noidung.local/bai/4",
       "content": "Rút nguồn, tháo keycap và dùng chổi mềm làm sạch.",
-      "timestamp": "13/10/2026 15:10"
+      "timestamp": "13/10/2026 15:10",
+      "siteName": "Góc Công Nghệ",
+      "category": "Hướng dẫn",
+      "illustration": "keyboard",
+      "subtitle": "Thực hiện trong 15 phút tại nhà",
+      "highlights": [
+        { "label": "Thời gian", "value": "15 phút" },
+        { "label": "Định kỳ", "value": "3 tháng" }
+      ],
+      "sections": [
+        {
+          "heading": "Các bước thực hiện",
+          "items": [
+            "Ngắt kết nối nguồn và tháo nhẹ các phím cần lau.",
+            "Quét bụi giữa các switch bằng chổi lông mềm.",
+            "Lau khô keycap rồi lắp lại theo đúng vị trí."
+          ]
+        }
+      ],
+      "note": "Chờ keycap khô hoàn toàn trước khi lắp lại để tránh ẩm mạch."
     },
     {
       "id": "hist_005",
@@ -38,167 +121,24 @@
       "time": "13/10/2026 09:10",
       "url": "noidung.local/bai/3",
       "content": "So sánh dung tích 20 lít, công suất và chống giật khi chọn bình nóng lạnh.",
-      "timestamp": "13/10/2026 09:10"
-    },
-    {
-      "id": "hist_006",
-      "title": "Dự báo mưa cuối tuần",
-      "time": "12/10/2026 08:20",
-      "url": "noidung.local/bai/2",
-      "content": "Kiểm tra dự báo trước khi đi xa; mang theo áo mưa.",
-      "timestamp": "12/10/2026 08:20"
-    },
-    {
-      "id": "hist_007",
-      "title": "TypeScript kiểu dữ liệu tổng hợp",
-      "time": "11/10/2026 09:25",
-      "url": "noidung.local/bai/1",
-      "content": "Dùng kiểu union để mô tả một giá trị thuộc nhiều kiểu.",
-      "timestamp": "11/10/2026 09:25"
-    },
-    {
-      "id": "hist_008",
-      "title": "React cập nhật trạng thái",
-      "time": "11/10/2026 09:10",
-      "url": "noidung.local/bai/0",
-      "content": "Mỗi lần cập nhật trạng thái, giao diện phản ánh giá trị mới.",
-      "timestamp": "11/10/2026 09:10"
-    },
-    {
-      "id": "hist_009",
-      "title": "Món canh rau",
-      "time": "07/10/2026 10:20",
-      "url": "https://example.invalid/reading/16",
-      "content": "Cho rau vào sau khi nước đã sôi.",
-      "timestamp": "07/10/2026 10:20"
-    },
-    {
-      "id": "hist_010",
-      "title": "Gấp áo khoác",
-      "time": "06/10/2026 10:20",
-      "url": "https://example.invalid/reading/15",
-      "content": "Gấp theo đường vai để giữ dáng.",
-      "timestamp": "06/10/2026 10:20"
-    },
-    {
-      "id": "hist_011",
-      "title": "Tra cứu thời tiết",
-      "time": "05/10/2026 10:20",
-      "url": "https://example.invalid/reading/14",
-      "content": "Kiểm tra dự báo trước khi phơi chăn.",
-      "timestamp": "05/10/2026 10:20"
-    },
-    {
-      "id": "hist_012",
-      "title": "Chọn đèn học",
-      "time": "04/10/2026 10:20",
-      "url": "https://example.invalid/reading/13",
-      "content": "Đặt đèn về phía tay không thuận.",
-      "timestamp": "04/10/2026 10:20"
-    },
-    {
-      "id": "hist_013",
-      "title": "Tập giãn cơ",
-      "time": "03/10/2026 10:20",
-      "url": "https://example.invalid/reading/12",
-      "content": "Đứng dậy đi lại sau mỗi giờ ngồi.",
-      "timestamp": "03/10/2026 10:20"
-    },
-    {
-      "id": "hist_014",
-      "title": "Đọc sách kỹ thuật",
-      "time": "02/10/2026 10:20",
-      "url": "https://example.invalid/reading/11",
-      "content": "Ghi lại câu hỏi và thử từng ví dụ.",
-      "timestamp": "02/10/2026 10:20"
-    },
-    {
-      "id": "hist_015",
-      "title": "Bảo quản cà phê",
-      "time": "01/10/2026 10:20",
-      "url": "https://example.invalid/reading/10",
-      "content": "Đóng kín túi sau mỗi lần dùng.",
-      "timestamp": "01/10/2026 10:20"
-    },
-    {
-      "id": "hist_016",
-      "title": "Trồng rau trong chậu",
-      "time": "29/09/2026 10:20",
-      "url": "https://example.invalid/reading/9",
-      "content": "Chọn chậu có lỗ thoát nước.",
-      "timestamp": "29/09/2026 10:20"
-    },
-    {
-      "id": "hist_017",
-      "title": "Túi rác phân loại",
-      "time": "28/09/2026 10:20",
-      "url": "https://example.invalid/reading/8",
-      "content": "Tách rác tái chế trước khi bỏ.",
-      "timestamp": "28/09/2026 10:20"
-    },
-    {
-      "id": "hist_018",
-      "title": "CSS grid",
-      "time": "27/09/2026 10:20",
-      "url": "https://example.invalid/reading/7",
-      "content": "Đặt kích thước cột bằng minmax.",
-      "timestamp": "27/09/2026 10:20"
-    },
-    {
-      "id": "hist_019",
-      "title": "TypeScript narrowing",
-      "time": "26/09/2026 10:20",
-      "url": "https://example.invalid/reading/6",
-      "content": "Kiểm tra kiểu trước khi sử dụng thuộc tính.",
-      "timestamp": "26/09/2026 10:20"
-    },
-    {
-      "id": "hist_020",
-      "title": "Cách giặt giày thể thao",
-      "time": "25/09/2026 10:20",
-      "url": "https://example.invalid/reading/5",
-      "content": "Dùng bàn chải mềm và phơi nơi thoáng.",
-      "timestamp": "25/09/2026 10:20"
-    },
-    {
-      "id": "hist_021",
-      "title": "Lịch bóng đá",
-      "time": "24/09/2026 10:20",
-      "url": "https://example.invalid/reading/4",
-      "content": "Lưu giờ thi đấu để xem tổng hợp sau.",
-      "timestamp": "24/09/2026 10:20"
-    },
-    {
-      "id": "hist_022",
-      "title": "Vệ sinh bàn phím",
-      "time": "23/09/2026 10:20",
-      "url": "https://example.invalid/reading/3",
-      "content": "Ngắt kết nối trước khi vệ sinh bằng khăn khô.",
-      "timestamp": "23/09/2026 10:20"
-    },
-    {
-      "id": "hist_023",
-      "title": "Mẹo pha cà phê phin",
-      "time": "22/09/2026 10:20",
-      "url": "https://example.invalid/reading/2",
-      "content": "Làm nóng phin và rót nước chậm.",
-      "timestamp": "22/09/2026 10:20"
-    },
-    {
-      "id": "hist_024",
-      "title": "Bảo dưỡng xe máy",
-      "time": "21/09/2026 10:20",
-      "url": "https://example.invalid/reading/1",
-      "content": "Kiểm tra dầu, phanh và áp suất lốp.",
-      "timestamp": "21/09/2026 10:20"
-    },
-    {
-      "id": "hist_025",
-      "title": "Chăm sóc húng quế ban công",
-      "time": "20/09/2026 10:20",
-      "url": "https://example.invalid/reading/0",
-      "content": "Tưới vào sáng sớm, tránh để úng đất.",
-      "timestamp": "20/09/2026 10:20"
+      "timestamp": "13/10/2026 09:10",
+      "siteName": "Chọn Đồ Gia Dụng",
+      "category": "So sánh",
+      "illustration": "heater",
+      "subtitle": "Gợi ý cho gia đình 2-3 người",
+      "highlights": [
+        { "label": "Dung tích", "value": "20 lít" },
+        { "label": "An toàn", "value": "ELCB" }
+      ],
+      "table": {
+        "headers": ["Mẫu máy", "Dung tích", "Công suất", "Chống giật"],
+        "rows": [
+          ["Aris Slim 20", "20 lít", "2.500W", "ELCB"],
+          ["Ferro Verdi 20", "20 lít", "2.500W", "ELCB"],
+          ["Rossi Eco 20", "20 lít", "2.500W", "ELCB kép"]
+        ]
+      },
+      "note": "Bình 20 lít phù hợp cho gia đình 2-3 người sử dụng hằng ngày."
     },
     {
       "id": "hist_026",
@@ -207,7 +147,61 @@
       "url": "shopoo.local/vay-lua-dang-suong/bang-size",
       "content": "Size S: eo 64cm, hợp người 1m50-1m58, 43-48kg. Size M: eo 68cm, hợp người 1m55-1m63, 48-54kg.",
       "timestamp": "12/10/2026 08:52",
-      "clueRefId": "CLUE-BROW-05"
+      "clueRefId": "CLUE-BROW-05",
+      "siteName": "Shopoo",
+      "category": "Bảng chọn size",
+      "illustration": "dress",
+      "subtitle": "4.9 sao - 128 đánh giá - 389.000đ",
+      "highlights": [
+        { "label": "Chất liệu", "value": "Lụa mềm" },
+        { "label": "Co giãn", "value": "Ít" },
+        { "label": "Đổi size", "value": "7 ngày" }
+      ],
+      "table": {
+        "headers": ["Size", "Eo", "Chiều cao", "Cân nặng"],
+        "rows": [
+          ["S", "64cm", "1m50-1m58", "43-48kg"],
+          ["M", "68cm", "1m55-1m63", "48-54kg"],
+          ["L", "72cm", "1m60-1m68", "54-60kg"]
+        ]
+      },
+      "reviews": [
+        {
+          "author": "linh***",
+          "text": "1m56 46kg mặc S vừa khít eo, vải mát."
+        },
+        {
+          "author": "thao***",
+          "text": "1m60 51kg chọn M thoải mái, lên dáng gọn."
+        }
+      ],
+      "note": "Chất lụa ít co giãn, ưu tiên chọn theo số đo vòng eo."
+    },
+    {
+      "id": "hist_006",
+      "title": "Dự báo mưa cuối tuần",
+      "time": "12/10/2026 08:20",
+      "url": "noidung.local/bai/2",
+      "content": "Kiểm tra dự báo trước khi đi xa; mang theo áo mưa.",
+      "timestamp": "12/10/2026 08:20",
+      "siteName": "Thời Tiết 24h",
+      "category": "Dự báo",
+      "illustration": "weather",
+      "subtitle": "Khu vực Hà Nội - Có mưa rào chiều tối",
+      "highlights": [
+        { "label": "Hiện tại", "value": "26°C" },
+        { "label": "Khả năng mưa", "value": "70%" },
+        { "label": "Độ ẩm", "value": "82%" }
+      ],
+      "table": {
+        "headers": ["Ngày", "Trời", "Nhiệt độ"],
+        "rows": [
+          ["Thứ Sáu", "Nắng nhẹ, chiều nhiều mây", "25-32°C"],
+          ["Thứ Bảy", "Mưa rào rải rác chiều tối", "24-29°C"],
+          ["Chủ Nhật", "Mưa nhẹ buổi sáng, tạnh dần", "23-28°C"]
+        ]
+      },
+      "note": "Độ ẩm tăng vào chiều tối Thứ Bảy, nên chuẩn bị sẵn áo mưa."
     }
   ],
   "tabs": [
@@ -215,13 +209,48 @@
       "id": "tab_001",
       "title": "CSS grid căn cột",
       "content": "Khai báo grid-template-columns để chia cột; dùng gap đặt khoảng cách.",
-      "url": "noidung.local/bai/6"
+      "url": "noidung.local/bai/6",
+      "siteName": "DevNotes",
+      "category": "Tài liệu",
+      "illustration": "grid",
+      "subtitle": "Ghi chú Frontend - Layout nhanh",
+      "highlights": [
+        { "label": "Thuộc tính", "value": "grid" },
+        { "label": "Hỗ trợ", "value": "Mọi trình duyệt" }
+      ],
+      "sections": [
+        {
+          "heading": "Ghi chú nhanh",
+          "items": [
+            "Dùng repeat(auto-fit, minmax(160px, 1fr)) khi cần tự xuống dòng.",
+            "Ưu tiên thuộc tính gap thay cho margin từng phần tử."
+          ]
+        }
+      ],
+      "note": "Kiểm tra lại độ rộng nhỏ nhất trên màn hình dọc để tránh tràn khung."
     },
     {
       "id": "tab_002",
       "title": "So sánh bình nóng lạnh",
       "content": "So sánh dung tích 20 lít, công suất và chống giật khi chọn bình nóng lạnh.",
-      "url": "noidung.local/bai/3"
+      "url": "noidung.local/bai/3",
+      "siteName": "Chọn Đồ Gia Dụng",
+      "category": "So sánh",
+      "illustration": "heater",
+      "subtitle": "Gợi ý cho gia đình 2-3 người",
+      "highlights": [
+        { "label": "Dung tích", "value": "20 lít" },
+        { "label": "An toàn", "value": "ELCB" }
+      ],
+      "table": {
+        "headers": ["Mẫu máy", "Dung tích", "Công suất", "Chống giật"],
+        "rows": [
+          ["Aris Slim 20", "20 lít", "2.500W", "ELCB"],
+          ["Ferro Verdi 20", "20 lít", "2.500W", "ELCB"],
+          ["Rossi Eco 20", "20 lít", "2.500W", "ELCB kép"]
+        ]
+      },
+      "note": "Bình 20 lít phù hợp cho gia đình 2-3 người sử dụng hằng ngày."
     }
   ]
 }
