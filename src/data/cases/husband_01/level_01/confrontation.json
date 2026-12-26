@@ -15,6 +15,7 @@
       "choices": [
         {
           "choiceId": "choice_003",
+          "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Số của Khoa BE là số của ai?",
           "wifeLine": "Dev backend nào mà dùng chung số 0988886677 với người nhận váy lụa size S?",
@@ -33,6 +34,7 @@
         },
         {
           "choiceId": "choice_004",
+          "aboutSuspectId": "suspect_02",
           "slot": "left",
           "cardLabel": "Thợ điện nhắn gì lúc nửa đêm?",
           "wifeLine": "Thợ điện nào nửa đêm dặn \"không để bà ấy biết\"?",
@@ -43,6 +45,7 @@
         },
         {
           "choiceId": "choice_005",
+          "aboutSuspectId": "suspect_05",
           "slot": "right",
           "cardLabel": "Thảo PT đợi anh tối nay à?",
           "wifeLine": "Thảo PT đợi anh tối nay là sao?",
@@ -80,6 +83,10 @@
         },
         {
           "choiceId": "choice_007",
+          "aboutSuspectId": "suspect_06",
+          "evidenceRefIds": [
+            "order_003"
+          ],
           "slot": "left",
           "cardLabel": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
           "wifeLine": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
@@ -90,6 +97,10 @@
         },
         {
           "choiceId": "choice_008",
+          "aboutSuspectId": "suspect_03",
+          "evidenceRefIds": [
+            "tx_005"
+          ],
           "slot": "right",
           "cardLabel": "Bé Ngọc dặn anh giấu gì?",
           "wifeLine": "Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?",
@@ -106,6 +117,10 @@
       "choices": [
         {
           "choiceId": "choice_009",
+          "evidenceRefIds": [
+            "msg_002_0012",
+            "msg_005_0079"
+          ],
           "slot": "up",
           "cardLabel": "Anh họp với sếp Tuấn Anh thật à?",
           "wifeLine": "20:46 anh nhắn tôi là sếp Tuấn Anh đang chốt nốt. Thế mà 20:48 thẻ anh lại quẹt 640 nghìn ở Cơm Niêu Phố Cổ! Trong khi sếp Tuấn Anh bay Đà Nẵng từ 6 giờ rồi.",
@@ -124,6 +139,10 @@
         },
         {
           "choiceId": "choice_010",
+          "aboutSuspectId": "suspect_04",
+          "evidenceRefIds": [
+            "tx_004"
+          ],
           "slot": "down",
           "cardLabel": "Anh chuyển tiền cho Lan Anh làm gì?",
           "wifeLine": "8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?",
