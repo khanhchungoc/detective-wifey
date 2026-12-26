@@ -145,7 +145,7 @@ export const WebBrowserApp: React.FC<VirtualAppProps> = ({
     <MotionConfig reducedMotion="user">
       <div
         {...(nav.index > 0 && currentRoute.view !== 'page' ? innerSwipeHandlers : {})}
-        className="relative flex flex-col h-full w-full bg-[#0B1329] text-[var(--ios-label-dark-primary)] select-none font-sans overflow-hidden"
+        className="relative flex flex-col h-full w-full bg-[#EFF4FB] text-[var(--ios-label-primary)] select-none font-sans overflow-hidden"
       >
         <SlideStackView
           base={
@@ -220,9 +220,9 @@ export const appDefinition: AppDefinition = {
   displayName: BRAND.brandName,
   icon: IoCompass,
   iconAsset: webBrowserIcon,
-  themeGradient: 'from-sky-500 to-blue-700',
-  themeColor: '#007AFF',
-  bottomBarColor: '#0B1329',
+  themeGradient: 'from-sky-400 to-blue-600',
+  themeColor: '#EFF4FB',
+  bottomBarColor: '#EFF4FB',
   isLocked: false,
   component: WebBrowserApp,
 };
