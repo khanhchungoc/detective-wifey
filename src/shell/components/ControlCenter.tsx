@@ -188,7 +188,7 @@ export function ControlCenter({
         <span
           data-notification-swipe-hint
           aria-hidden="true"
-          className="swipe-hint-dip glass-elevated mt-2 flex h-6 w-14 items-center justify-center rounded-full"
+          className="swipe-hint-dip glass-subtle mt-2 flex h-6 w-14 items-center justify-center rounded-full"
         >
           <IoChevronDown className="h-[18px] w-[18px]" />
         </span>
