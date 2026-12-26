@@ -107,7 +107,7 @@ const renderLevelStage = (initialIndex?: number) =>
       husband={HUSBANDS[0]}
       levels={LEVELS}
       reduced={false}
-      onBack={vi.fn()}
+      onClosed={vi.fn()}
       onSelectLevel={vi.fn()}
       initialIndex={initialIndex}
     />,
@@ -173,12 +173,13 @@ describe('LevelSelectorHub husband stage', () => {
 });
 
 describe('LevelStage (folder opened)', () => {
-  it('shows a jump tab per file and the back button', () => {
+  it('shows a jump tab per file and leaves the husband name and back button to the header', () => {
     const html = renderLevelStage();
     for (const id of ['case_00', 'case_01', 'case_02']) {
       expect(html).toContain(`data-level-tab="${id}"`);
     }
-    expect(html).toContain('Đổi hồ sơ');
+    expect(html).not.toContain('Đổi hồ sơ');
+    expect(html).not.toContain(HUSBANDS[0].displayName);
   });
 
   it('opens on the highest unlocked non-guide case with a single start button', () => {
@@ -232,7 +233,8 @@ describe('physical manila-folder stack', () => {
     const html = renderLevelStage(1);
     expect(html.match(/data-level-file="/g)).toHaveLength(LEVELS.length);
     expect(html.match(/data-level-shade="/g)).toHaveLength(LEVELS.length);
-    expect(html.match(/clip-path:polygon\(/g)).toHaveLength(LEVELS.length);
+    // One outline per sheet, plus the open folder cover.
+    expect(html.match(/(?<!-)clip-path:polygon\(/g)).toHaveLength(LEVELS.length + 1);
     // Transparent tab hit targets have no nested label/paper clone inside the button.
     const tabButtons = html.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
     expect(tabButtons).toHaveLength(LEVELS.length);
@@ -272,8 +274,8 @@ describe('physical manila-folder stack', () => {
     expect(stageHtml).not.toContain('feTurbulence');
 
     // Every level sheet clip polygon has subdivided organic edges (> 30 vertices) and varies per sheet.
-    const polygons = stageHtml.match(/clip-path:polygon\([^;"]+/g) ?? [];
-    expect(polygons).toHaveLength(LEVELS.length);
+    const polygons = stageHtml.match(/(?<!-)clip-path:polygon\([^;"]+/g) ?? [];
+    expect(polygons).toHaveLength(LEVELS.length + 1);
     for (const poly of polygons) {
       expect(poly.split(',').length).toBeGreaterThan(30);
     }

@@ -168,7 +168,7 @@ export function paperEdgeMaskStyle(
 }
 
 /** Tab height in px. It stays fixed while the folder body stretches. */
-const FOLDER_TAB_H = 30;
+export const FOLDER_TAB_H = 30;
 /** Label box that matches the flat part of the tab drawn by `husbandFolderClipStyle`, so the text sits in its centre. */
 export const FOLDER_TAB_LABEL = 'relative flex h-[30px] w-[40.5%] shrink-0 pt-1 items-center justify-center whitespace-nowrap';
 

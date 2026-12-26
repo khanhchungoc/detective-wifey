@@ -1,10 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { IoVolumeHighOutline, IoVolumeMuteOutline } from 'react-icons/io5';
+import { IoChevronBackOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from 'react-icons/io5';
 import type { HusbandProfile, LevelCardItem } from '../../shared/contracts/game-flow';
 import { InkFilterDefs } from './case-files/FolderParts';
 import { HusbandStage } from './case-files/HusbandStage';
 import { LevelStage } from './case-files/LevelStage';
+import { CTA_SECONDARY } from './case-files/ctaStyles';
+import type { FolderRect } from './case-files/useFolderOpen';
 import { clampPageIndex, resolveInitialHusbandIndex } from './case-files/pagerLogic';
 
 export {
@@ -47,6 +49,8 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
 }) => {
   const reduced = Boolean(useReducedMotion());
   const [stage, setStage] = useState<SelectorStage>('husbands');
+  const [closing, setClosing] = useState(false);
+  const [openFrom, setOpenFrom] = useState<FolderRect | null>(null);
   const [husbandIndex, setHusbandIndex] = useState(() =>
     resolveInitialHusbandIndex(husbands, initialHusbandId),
   );
@@ -61,10 +65,16 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
       .sort((a, b) => a.levelNumber - b.levelNumber);
   }, [levels, activeHusband]);
 
-  const openFolder = useCallback(() => {
-    if (activeHusband && !activeHusband.comingSoon) setStage('levels');
+  const openFolder = useCallback((folderRect: FolderRect) => {
+    if (!activeHusband || activeHusband.comingSoon) return;
+    setOpenFrom(folderRect);
+    setStage('levels');
   }, [activeHusband]);
-  const closeFolder = useCallback(() => setStage('husbands'), []);
+  const closeFolder = useCallback(() => setClosing(true), []);
+  const showHusbands = useCallback(() => {
+    setClosing(false);
+    setStage('husbands');
+  }, []);
 
   return (
     <div
@@ -74,7 +84,15 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
     >
       <InkFilterDefs />
       <header className="w-full shrink-0 border-b border-white/10 bg-game-backdrop">
-        <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3 md:px-8">
+        <div className="mx-auto grid w-full max-w-4xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 md:px-8">
+          {stage === 'levels' ? (
+            <button type="button" onClick={closeFolder} className={`${CTA_SECONDARY} justify-self-start whitespace-nowrap !pl-2 !pr-3`}>
+              <IoChevronBackOutline aria-hidden="true" className="h-5 w-5" />
+              Đổi hồ sơ
+            </button>
+          ) : (
+            <span aria-hidden="true" />
+          )}
           <h1 className="text-ios-headline font-semibold leading-tight text-game-text">Hồ sơ vụ án</h1>
 
           {onToggleMute && (
@@ -83,7 +101,7 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
               onClick={onToggleMute}
               aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
               aria-pressed={isMuted}
-              className="touch-target-min inline-flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-game-dossier text-game-text-secondary transition-[transform,color,background-color] hover:bg-game-elevated hover:text-game-text active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
+              className="touch-target-min inline-flex shrink-0 justify-self-end items-center justify-center rounded-xl border border-white/10 bg-game-dossier text-game-text-secondary transition-[transform,color,background-color] hover:bg-game-elevated hover:text-game-text active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
             >
               {isMuted ? (
                 <IoVolumeMuteOutline className="h-5 w-5" />
@@ -98,8 +116,8 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
       <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col">
         {/*
           Plain swap, no AnimatePresence: a fade-out then fade-in between stages exposed the dark
-          canvas for ~240ms (the black screen). The opaque paper cover inside LevelStage opens the
-          folder in place instead, so there is never an empty frame.
+          canvas for ~240ms (the black screen). LevelStage draws the same closed folder at the tapped
+          position and opens it there, so there is never an empty frame or a jump.
         */}
         {stage === 'husbands' || !activeHusband ? (
           <HusbandStage
@@ -114,11 +132,14 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
           <LevelStage
             key="levels"
             husband={activeHusband}
+            husbandIndex={safeIndex}
+            openFrom={openFrom}
+            closing={closing}
+            onClosed={showHusbands}
             levels={husbandLevels}
             ongoingCaseId={ongoingCaseId}
             level0Played={level0Played}
             reduced={reduced}
-            onBack={closeFolder}
             onSelectLevel={onSelectLevel}
           />
         )}

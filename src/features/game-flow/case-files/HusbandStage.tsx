@@ -2,6 +2,7 @@ import React from 'react';
 import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
 import type { HusbandProfile } from '../../../shared/contracts/game-flow';
 import { HusbandFolder } from './HusbandFolder';
+import type { FolderRect } from './useFolderOpen';
 import { usePager } from './usePager';
 
 interface HusbandStageProps {
@@ -9,7 +10,7 @@ interface HusbandStageProps {
   activeIndex: number;
   reduced: boolean;
   onIndexChange: (index: number) => void;
-  onOpen: () => void;
+  onOpen: (folderRect: FolderRect) => void;
 }
 
 const NAV_BUTTON =
@@ -51,10 +52,10 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
             isActive={idx === activeIndex}
             reduced={reduced}
             cardRef={pager.registerCard(idx)}
-            onActivate={() => {
+            onActivate={(folder) => {
               if (pager.consumeDragClick()) return;
               if (idx === activeIndex) {
-                if (!husband.comingSoon) onOpen();
+                if (!husband.comingSoon) onOpen(folder.getBoundingClientRect());
               } else {
                 pager.goTo(idx);
               }

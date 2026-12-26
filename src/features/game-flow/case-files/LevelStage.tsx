@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { IoChevronBackOutline } from 'react-icons/io5';
+import React, { useCallback, useRef, useState } from 'react';
 import type { HusbandProfile, LevelCardItem } from '../../../shared/contracts/game-flow';
-import { INK_TEXT_STRONG, PaperSurface, paperEdgeMaskStyle } from './FolderParts';
+import { PaperSurface, husbandFolderClipStyle, paperEdgeMaskStyle } from './FolderParts';
+import { HusbandFolderFront } from './HusbandFolder';
 import { LevelTab } from './LevelTab';
-import { CTA_SECONDARY } from './ctaStyles';
 import { LevelFile } from './LevelFile';
 import {
   SELECT_DEBOUNCE_MS,
@@ -12,18 +11,22 @@ import {
   resolveSheetRestPose,
 } from './pagerLogic';
 import { useBinder } from './useBinder';
+import { useFolderOpen, type FolderRect } from './useFolderOpen';
 
-const COVER_OPEN_MS = 340;
-const COVER_REDUCED_MS = 160;
-const COVER_OPEN_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const COVER_BOX = 'pointer-events-none absolute bottom-0 top-[calc(3rem-30px)] z-50 w-full';
 
 interface LevelStageProps {
   husband: HusbandProfile;
+  husbandIndex?: number;
   levels: LevelCardItem[];
   ongoingCaseId?: string;
   level0Played?: boolean;
   reduced: boolean;
-  onBack: () => void;
+  /** Position of the tapped folder. The opening starts there. Without it, the folder shows already open. */
+  openFrom?: FolderRect | null;
+  /** True after the player asks to change the file: the cover closes, then `onClosed` runs. */
+  closing?: boolean;
+  onClosed: () => void;
   onSelectLevel: (level: LevelCardItem) => void;
   /** Test seam: starting file index. Defaults to unplayed Màn 0 or highest unlocked case. */
   initialIndex?: number;
@@ -31,11 +34,14 @@ interface LevelStageProps {
 
 export const LevelStage: React.FC<LevelStageProps> = ({
   husband,
+  husbandIndex = 0,
   levels,
   ongoingCaseId,
   level0Played,
   reduced,
-  onBack,
+  openFrom = null,
+  closing = false,
+  onClosed,
   onSelectLevel,
   initialIndex,
 }) => {
@@ -44,47 +50,9 @@ export const LevelStage: React.FC<LevelStageProps> = ({
   );
   const [lockedFeedback, setLockedFeedback] = useState<string | null>(null);
   const [shakingId, setShakingId] = useState<string | null>(null);
-  const [coverGone, setCoverGone] = useState(false);
-  const coverRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const lastSelectAtRef = useRef(-SELECT_DEBOUNCE_MS);
-
-  // Wait one painted frame so the closed manila cover is visible before swinging open on the compositor.
-  useEffect(() => {
-    if (coverGone) return undefined;
-    const el = coverRef.current;
-    if (!el || typeof el.animate !== 'function') {
-      setCoverGone(true);
-      return undefined;
-    }
-
-    let anim: Animation | null = null;
-    const rafId = requestAnimationFrame(() => {
-      anim = reduced
-        ? el.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: COVER_REDUCED_MS,
-            easing: 'ease-in-out',
-            fill: 'forwards',
-          })
-        : el.animate(
-            [
-              { transform: 'rotateY(0deg)', opacity: 1, offset: 0 },
-              { transform: 'rotateY(-84deg)', opacity: 1, offset: 0.78 },
-              { transform: 'rotateY(-108deg)', opacity: 0, offset: 1 },
-            ],
-            {
-              duration: COVER_OPEN_MS,
-              easing: COVER_OPEN_EASE,
-              fill: 'forwards',
-            },
-          );
-      anim.onfinish = () => setCoverGone(true);
-    });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      anim?.cancel();
-    };
-  }, [coverGone, reduced]);
 
   const handleIndexChange = useCallback((next: number) => {
     setIndex(next);
@@ -93,6 +61,15 @@ export const LevelStage: React.FC<LevelStageProps> = ({
   }, []);
 
   const binder = useBinder({ index, total: levels.length, reduced, onIndexChange: handleIndexChange });
+  const { coverRef, frontRef, insideRef } = useFolderOpen({
+    from: openFrom,
+    reduced,
+    closing,
+    onClosed,
+    stageRef,
+    boardRef,
+    sheetsRef: binder.surfaceRef,
+  });
 
   const handleLevelAction = useCallback(
     (level: LevelCardItem) => {
@@ -117,48 +94,29 @@ export const LevelStage: React.FC<LevelStageProps> = ({
     [husband.comingSoon, onSelectLevel, reduced],
   );
 
-  const caseCode = husband.caseCode ?? 'HỒ SƠ';
-
   return (
-    <section aria-label="Danh sách màn chơi" className="flex min-h-0 w-full flex-1 flex-col gap-2 pt-3 pb-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1.25rem))]">
-      <div className="flex shrink-0 items-center justify-between gap-3 px-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className={`${CTA_SECONDARY} pl-2 pr-4`}
-        >
-          <IoChevronBackOutline aria-hidden="true" className="h-5 w-5" />
-          Đổi hồ sơ
-        </button>
-        <div className="min-w-0 text-right">
-          <p className="truncate font-dossier text-ios-subheadline font-bold text-game-text">{husband.displayName}</p>
-          <p className="font-dossier text-ios-caption-1 font-bold uppercase text-game-text-secondary">{caseCode}</p>
-        </div>
-      </div>
-
+    <section aria-label="Danh sách màn chơi" inert={closing} className="flex min-h-0 w-full flex-1 flex-col pb-[max(1.5rem,calc(env(safe-area-inset-bottom,0px)+1.25rem))]">
       {/*
-        Stacking: this wrapper must NOT create a stacking context. The static back board sits at z-10;
+        Stacking: the static back board sits at z-10;
         the stack layer above it holds the tab hit targets and the sheets. Every sheet and its
         matching transparent tab button share the same per-sheet zIndex (active = 30, behind = 20 - dist),
-        and the folder cover sits at z-200 while opening.
+        and the folder cover sits at z-50.
       */}
-      <div className="relative mx-4 min-h-0 flex-1">
+      <div ref={stageRef} style={{ transformOrigin: '0 0' }} className="relative ml-6 mr-2 min-h-0 flex-1">
         {/* Soft ambient shadow behind the masked kraft folder board without per-frame filter cost. */}
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-[2px] bottom-[2px] top-[50px] z-10 rounded-[4px] shadow-[0_18px_32px_-12px_rgba(0,0,0,0.75)]"
         />
         <div
+          ref={boardRef}
           style={paperEdgeMaskStyle(0)}
           className="absolute inset-x-0 bottom-0 top-12 z-10 rounded-[4px] bg-game-kraft"
         >
           <PaperSurface />
         </div>
 
-        <div
-          className="pointer-events-none absolute inset-0 z-40"
-          style={{ perspective: !coverGone && !reduced ? '1200px' : undefined }}
-        >
+        <div className="pointer-events-none absolute inset-0 z-40">
           <div role="tablist" aria-label="Danh sách màn" className="pointer-events-none absolute inset-x-3 top-0 z-40 h-16">
             {levels.map((level, idx) => (
               <LevelTab
@@ -201,23 +159,37 @@ export const LevelStage: React.FC<LevelStageProps> = ({
               />
             ))}
           </div>
+        </div>
 
-          {!coverGone && (
-            <div
-              ref={coverRef}
-              aria-hidden="true"
-              style={{
-                transformOrigin: 'left center',
-                backfaceVisibility: 'hidden',
-                zIndex: 200,
-                willChange: 'transform, opacity',
-              }}
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-12 flex items-center justify-center rounded-[4px] bg-game-manila"
-            >
-              <PaperSurface />
-              <span className={`relative text-ios-title-2 uppercase ${INK_TEXT_STRONG}`}>{caseCode}</span>
+        {/*
+          The cover, hinged on the left edge of the board. Its two sides are separate layers that
+          useFolderOpen turns together. At rest the inside lies open in the left margin. Top edge: board top minus tab (3rem - 30px).
+        */}
+        <div
+          ref={coverRef}
+          aria-hidden="true"
+          style={{ opacity: 0, transformOrigin: 'left center' }}
+          className={`${COVER_BOX} left-0`}
+        >
+          {openFrom && (
+            <div ref={frontRef} data-folder-cover="true" style={{ transformOrigin: '0 0' }} className="absolute left-0 top-0">
+              <HusbandFolderFront husband={husband} index={husbandIndex} />
             </div>
           )}
+        </div>
+        <div
+          ref={insideRef}
+          aria-hidden="true"
+          data-folder-inside="true"
+          style={{ transformOrigin: 'right center' }}
+          className={`${COVER_BOX} right-full`}
+        >
+          {/* Paper fold across the hinge: it covers the slit between the two rough edges. */}
+          <span className="absolute -right-2 bottom-[3px] top-[33px] w-4 bg-game-kraft bg-gradient-to-r from-game-ink/20 via-game-ink/40 to-transparent" />
+          <div style={{ ...husbandFolderClipStyle(husbandIndex), transform: 'scaleX(-1)' }} className="absolute inset-0 bg-game-manila">
+            <PaperSurface />
+            <span className="absolute inset-0 bg-gradient-to-r from-game-ink/40 via-game-ink/10 via-[8%] to-game-ink/10" />
+          </div>
         </div>
       </div>
     </section>
