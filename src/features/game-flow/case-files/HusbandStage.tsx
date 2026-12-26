@@ -3,6 +3,7 @@ import { IoChevronBackOutline, IoChevronForwardOutline } from 'react-icons/io5';
 import type { HusbandProfile } from '../../../shared/contracts/game-flow';
 import { CTA_PRIMARY } from './ctaStyles';
 import { HusbandFolder } from './HusbandFolder';
+import type { FolderRect } from './useFolderOpen';
 import { usePager } from './usePager';
 
 interface HusbandStageProps {
@@ -10,7 +11,7 @@ interface HusbandStageProps {
   activeIndex: number;
   reduced: boolean;
   onIndexChange: (index: number) => void;
-  onOpen: () => void;
+  onOpen: (folderRect: FolderRect) => void;
 }
 
 const NAV_BUTTON =
@@ -32,6 +33,11 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
   });
   const canCycle = husbands.length > 1;
   const activeLocked = Boolean(husbands[activeIndex]?.comingSoon);
+  /** The opening animation starts at the folder, also when the player uses the button below it. */
+  const openActive = () => {
+    const folder = pager.surfaceRef.current?.querySelector('[data-husband-id]');
+    if (folder) onOpen(folder.getBoundingClientRect());
+  };
 
   return (
     <section
@@ -53,10 +59,10 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
             isActive={idx === activeIndex}
             reduced={reduced}
             cardRef={pager.registerCard(idx)}
-            onActivate={() => {
+            onActivate={(folder) => {
               if (pager.consumeDragClick()) return;
               if (idx === activeIndex) {
-                if (!husband.comingSoon) onOpen();
+                if (!husband.comingSoon) onOpen(folder.getBoundingClientRect());
               } else {
                 pager.goTo(idx);
               }
@@ -122,7 +128,7 @@ export const HusbandStage: React.FC<HusbandStageProps> = ({
         <button
           type="button"
           data-open-husband="true"
-          onClick={onOpen}
+          onClick={openActive}
           className={`${CTA_PRIMARY} w-full ${activeLocked ? 'invisible' : ''}`}
         >
           Mở hồ sơ

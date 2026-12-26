@@ -178,39 +178,27 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             aria-hidden="true"
             className="border-t border-dashed border-game-ink/40"
           />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-20 top-[19rem]"
+          <p className={`text-ios-callout leading-snug ${INK_TEXT}`}>
+            {level.summary}
+          </p>
+
+          {/* Fills all leftover paper: the photo grows with the space and the note is taped over its corner. The note hides if it cannot fit whole. */}
+          <div
+            className="relative flex min-h-0 flex-1 items-center justify-center py-3 [container-type:size] [@media(max-height:700px)]:justify-end"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(71,55,25,0.22) 27px, rgba(71,55,25,0.22) 28px)",
             }}
-          />
-          <div className="flex items-start justify-between gap-3">
-            <p
-              className={`min-w-0 flex-1 text-ios-callout leading-snug ${INK_TEXT}`}
-            >
-              {level.summary}
-            </p>
-            {!isGuide && (
-              <div className="h-36 shrink-0 pr-1 pt-2">
-                <AttachedPhoto
-                  src={subjectPortraitUrl}
-                  tilt="rotate-3"
-                  className="h-full"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Takes the leftover ruled lines only, so it can never collide with the photo or the CTA. The note hides if it cannot fit whole. */}
-          <div className="relative flex min-h-0 flex-1 items-center [container-type:size]">
+          >
+            <AttachedPhoto
+              src={subjectPortraitUrl}
+              tilt="rotate-2"
+              className="h-full max-h-[min(26rem,88vw)]"
+            />
             {wifeNote && !lockedFeedback && (
               <p
                 data-wife-note="true"
-                className={`relative mx-1 max-w-[15rem] [@container(max-height:3.25rem)]:hidden -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:text-ios-footnote ${
-                  index % 2 === 1 ? "mr-20 [@media(max-height:700px)]:mr-1" : ""
-                }`}
+                className="absolute bottom-1 left-0 max-w-[15rem] [@container(max-height:3.25rem)]:hidden -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:max-w-[11rem] [@media(max-height:700px)]:text-ios-footnote"
               >
                 <span
                   aria-hidden="true"
