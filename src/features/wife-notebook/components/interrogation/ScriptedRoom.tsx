@@ -70,24 +70,27 @@ const Deck: React.FC<
             initial={{ opacity: 0 }}
             animate={{ opacity: isDeckReady ? 1 : 0, transition: prefersReducedMotion ? REDUCED_FADE : SNAP }}
             exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
-            className={`flex max-h-[38dvh] flex-col gap-2 overflow-y-auto py-2 ${
-              displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[28dvh]'
-            }`}
           >
-            {props.choices.map((choice, index) => (
-              <QuestionCard
-                key={choice.choiceId}
-                choice={choice}
-                index={index}
-                isEnding={displayPhase === 'ending'}
-                isDeckReady={isDeckReady}
-                prefersReducedMotion={prefersReducedMotion}
-                onSelect={props.onSelect}
-              />
-            ))}
-            {/* One card only: without its string it can only fail, so offer a free way out. */}
-            {displayPhase === 'beat' && props.choices.length === 1 && (
-              <div className="shrink-0">
+            <div
+              className={`flex max-h-[38dvh] flex-col gap-2 overflow-y-auto py-2 ${
+                displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[28dvh]'
+              }`}
+            >
+              {props.choices.map((choice, index) => (
+                <QuestionCard
+                  key={choice.choiceId}
+                  choice={choice}
+                  index={index}
+                  isEnding={displayPhase === 'ending'}
+                  isDeckReady={isDeckReady}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onSelect={props.onSelect}
+                />
+              ))}
+            </div>
+            {/* Always offered, so its presence never hints whether a card on screen can win. */}
+            {displayPhase === 'beat' && (
+              <div className="pb-2">
                 <ActionButton
                   variant="secondary"
                   data-testid="confrontation-gather-more"

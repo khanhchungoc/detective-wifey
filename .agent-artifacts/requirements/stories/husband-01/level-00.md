@@ -71,6 +71,8 @@ level: 0
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
+Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evidenceRefIds` hoặc thẻ của `requiredEdgeIds`). Quy tắc đầy đủ: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md), tiêu chí 4.
+
 | Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse`) |
 |---|---|---|---|---|
 | **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_l0_01`): *"Thịnh, tối nay anh thật sự đi đâu? Tùng Gara là ai?"* | `confident`: *"Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!"* | - |

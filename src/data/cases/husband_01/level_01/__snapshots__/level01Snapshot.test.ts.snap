@@ -8095,6 +8095,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
         "beatId": "beat_001",
         "choices": [
           {
+            "aboutSuspectId": "suspect_01",
             "cardLabel": "Số của Khoa BE là số của ai?",
             "choiceId": "choice_003",
             "onFalse": {
@@ -8113,6 +8114,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "wifeLine": "Dev backend nào mà dùng chung số 0988886677 với người nhận váy lụa size S?",
           },
           {
+            "aboutSuspectId": "suspect_02",
             "cardLabel": "Thợ điện nhắn gì lúc nửa đêm?",
             "choiceId": "choice_004",
             "onFalse": {
@@ -8123,6 +8125,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "wifeLine": "Thợ điện nào nửa đêm dặn "không để bà ấy biết"?",
           },
           {
+            "aboutSuspectId": "suspect_05",
             "cardLabel": "Thảo PT đợi anh tối nay à?",
             "choiceId": "choice_005",
             "onFalse": {
@@ -8160,8 +8163,12 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "wifeLine": "Người yêu Khoa nào? Nhóm công ty ghim rõ Nguyễn Thị Thu Hương bên Marketing, cũng chính là 'Khoa BE'! Tôi mặc size M, còn váy size S là anh mua cho cô ta đúng không?",
           },
           {
+            "aboutSuspectId": "suspect_06",
             "cardLabel": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
             "choiceId": "choice_007",
+            "evidenceRefIds": [
+              "order_003",
+            ],
             "onFalse": {
               "husbandLine": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình.",
               "husbandMood": "smug",
@@ -8170,8 +8177,12 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "wifeLine": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
           },
           {
+            "aboutSuspectId": "suspect_03",
             "cardLabel": "Bé Ngọc dặn anh giấu gì?",
             "choiceId": "choice_008",
+            "evidenceRefIds": [
+              "tx_005",
+            ],
             "onFalse": {
               "husbandLine": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?",
               "husbandMood": "smug",
@@ -8188,6 +8199,10 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
           {
             "cardLabel": "Anh họp với sếp Tuấn Anh thật à?",
             "choiceId": "choice_009",
+            "evidenceRefIds": [
+              "msg_002_0012",
+              "msg_005_0079",
+            ],
             "onFalse": {
               "husbandLine": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?",
               "husbandMood": "smug",
@@ -8204,8 +8219,12 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "wifeLine": "20:46 anh nhắn tôi là sếp Tuấn Anh đang chốt nốt. Thế mà 20:48 thẻ anh lại quẹt 640 nghìn ở Cơm Niêu Phố Cổ! Trong khi sếp Tuấn Anh bay Đà Nẵng từ 6 giờ rồi.",
           },
           {
+            "aboutSuspectId": "suspect_04",
             "cardLabel": "Anh chuyển tiền cho Lan Anh làm gì?",
             "choiceId": "choice_010",
+            "evidenceRefIds": [
+              "tx_004",
+            ],
             "onFalse": {
               "husbandLine": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi.",
               "husbandMood": "smug",
