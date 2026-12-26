@@ -1,4 +1,5 @@
 import { flushSync } from 'react-dom';
+import { closeFlight, type LiftPose } from './closeFlight';
 
 export type MotionKind = 'open' | 'close' | 'push' | 'pop' | 'fade' | 'sheet-in' | 'sheet-out';
 interface TransitionHandle {
@@ -15,21 +16,12 @@ interface MotionRequest {
   swipeDistance?: number;
   lift?: LiftPose;
 }
-/** Pose of an app card dragged up by the home gesture; the close sling starts from it. */
-export interface LiftPose { x: number; y: number; scale: number }
 interface LiftHandoff { pose: LiftPose; restore: () => void; consumed: boolean }
 let lift: LiftHandoff | undefined;
 const LIFT_VARS = ['--lift-tx', '--lift-ty', '--lift-scale'] as const;
-const CLOSE_VARS = [
-  '--app-close-dx', '--app-close-dy', '--app-close-sx', '--app-close-sy',
-  '--icon-close-start-dx', '--icon-close-start-dy', '--icon-close-sx', '--icon-close-sy',
-] as const;
 const clearLift = () => {
   for (const name of LIFT_VARS) document.documentElement?.style?.removeProperty(name);
   if (document.documentElement?.dataset) delete document.documentElement.dataset.lift;
-};
-const clearCloseVars = () => {
-  for (const name of CLOSE_VARS) document.documentElement?.style?.removeProperty(name);
 };
 let pending: MotionRequest | undefined;
 let committing = false;
@@ -55,8 +47,8 @@ export function handoffSwipe(distance: number, restore: () => void, navigate: ()
 
 /**
  * Swipe-home handoff: the lifted card stays in the outgoing snapshot (no full-size flash) and
- * its pose is replayed as CSS variables, so the close sling animates the whole card group from
- * the finger pose to the icon.
+ * its pose is replayed as CSS variables. The close flight then throws the whole card group from
+ * the finger pose, at the finger speed, to the icon.
  */
 export function handoffLift(pose: LiftPose, restore: () => void, navigate: () => void): void {
   const current: LiftHandoff = { pose, restore, consumed: false };
@@ -77,9 +69,17 @@ export function launcherFlight(x: number, y: number, originX: number, originY: n
 }
 
 let pendingGhost: { clone: HTMLElement; rect: DOMRect; hideTargets: HTMLElement[] } | undefined;
+let pendingFlight: (() => void) | undefined;
+/** Matches motion.css `--ios-app-close-duration`, which owns the value. */
+const closeSeconds = () => (typeof getComputedStyle === 'function'
+  && parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ios-app-close-duration'))) || 0.6;
 let activeGhost: HTMLElement | undefined;
 let hiddenTargets: HTMLElement[] = [];
+let flying: (Animation | undefined)[] = [];
 const clearGhost = () => {
+  // A finished flight would hold its last frame on the next transition with the same layer names.
+  for (const animation of flying) animation?.cancel();
+  flying = [];
   activeGhost?.remove();
   activeGhost = undefined;
   pendingGhost = undefined;
@@ -123,21 +123,19 @@ function prepareAppTransition(appId: string, kind: 'open' | 'close', liftPose?: 
     style.setProperty('--app-origin-y', `${originY.toFixed(2)}%`);
     style.setProperty('--dock-origin-x', `${dockOriginX.toFixed(2)}%`);
     clearGhost();
-    clearCloseVars();
+    pendingFlight = undefined;
     if (kind === 'close' && measured) {
-      // Relative deltas inside each ::view-transition-image-pair keep the browser's UA
+      // Movement inside each ::view-transition-image-pair keeps the browser's UA
       // snapshot-containing-block transform intact (fixes Chrome Android / iOS toolbar offsets).
-      const ltx = liftPose?.x ?? 0;
-      const lty = liftPose?.y ?? 0;
-      const lsc = liftPose && liftPose.scale > 0 ? liftPose.scale : 1;
-      style.setProperty('--app-close-dx', `${(dx - ltx) / lsc}px`);
-      style.setProperty('--app-close-dy', `${(dy - lty) / lsc}px`);
-      style.setProperty('--app-close-sx', `${scaleX / lsc}`);
-      style.setProperty('--app-close-sy', `${scaleY / lsc}`);
-      style.setProperty('--icon-close-start-dx', `${ltx - dx}px`);
-      style.setProperty('--icon-close-start-dy', `${lty - dy}px`);
-      style.setProperty('--icon-close-sx', `${lsc / scaleX}`);
-      style.setProperty('--icon-close-sy', `${lsc / scaleY}`);
+      const seconds = closeSeconds();
+      const flight = closeFlight({ dx, dy, scaleX, scaleY }, seconds, liftPose);
+      pendingFlight = () => {
+        flying = ([[flight.app, 'phone-app'], [flight.icon, 'phone-app-icon']] as const).map(([frames, name]) => (
+          document.documentElement.animate?.(frames, {
+            pseudoElement: `::view-transition-image-pair(${name})`, duration: seconds * 1000, easing: 'linear', fill: 'both',
+          })
+        ));
+      };
       if (iconElement && typeof iconElement.cloneNode === 'function' && document.body && icon) {
         const clone = iconElement.cloneNode(true) as HTMLElement;
         const hideTargets = [iconElement, badge].filter((el): el is HTMLElement => Boolean(el));
@@ -286,7 +284,6 @@ function flushPending(): void {
     commit();
     restoreRegions();
     clearLift();
-    clearCloseVars();
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.swipeMotion;
     delete document.documentElement.dataset.layered;
@@ -295,14 +292,15 @@ function flushPending(): void {
   }
   const current = { handle, commit };
   active = current;
+  const flight = request.swipeDistance ? undefined : pendingFlight;
+  pendingFlight = undefined;
   // ready rejects normally when interrupted, hidden, or snapshots cannot be taken.
-  void handle.ready.then(restoreRegions, restoreRegions);
+  void handle.ready.then(() => { restoreRegions(); if (active === current) flight?.(); }, restoreRegions);
   const cleanup = () => {
     restoreRegions();
     if (active !== current) return;
     active = undefined;
     clearGhost();
-    clearCloseVars();
     delete document.documentElement.dataset.motion;
     delete document.documentElement.dataset.swipeMotion;
     delete document.documentElement.dataset.layered;
