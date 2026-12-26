@@ -39,7 +39,7 @@ As a **Player**, I want to enter each case through an iOS 27-style phone lockscr
 #### AC03: Optional Passcode Challenge & Strike Integration (Level 2 & Level 3)
 1. On levels where the declarative case config defines a lockscreen passcode (Level 2 and Level 3), swiping up or tapping the unlock area reveals the 4-digit iOS keypad with an optional narrative hint and current suspicion strike indicator.
 2. Entering the correct 4-digit passcode unlocks the phone and transitions into the Phone Home Screen (`US-002`). Once unlocked, the phone remains unlocked for the rest of the active session until case restart or level switch.
-3. Entering an incorrect 4-digit passcode triggers a horizontal shake animation, clears the PIN dots, displays *"Mã PIN không chính xác! Nghi ngờ tăng lên."*, increments the suspicion strike counter (+1), and routes to the shared lockout / caught-snooping fail engine (`US-013`, `US-014`) if the strike limit is reached.
+3. Entering an incorrect 4-digit passcode triggers a horizontal shake animation, clears the PIN dots, displays *"Sai mã PIN. Mất 1 lượt."*, increments the suspicion strike counter (+1), and routes to the shared lockout / caught-snooping fail engine (`US-013`, `US-014`) if the strike limit is reached.
 4. Tapping *"Hủy"* on the keypad returns to the lockscreen view without consuming a strike.
 
 #### AC04: Notification Preview Tap Routing
@@ -50,10 +50,12 @@ As a **Player**, I want to enter each case through an iOS 27-style phone lockscr
 1. Once unlocked, pulling down from the top status bar / Dynamic Island area (or tapping the top pull handle) on any in-phone screen opens the **Notification Dropdown** shade.
 2. The Notification Dropdown provides quick case controls:
    - *"Hồ sơ vụ án"* -> opens the read-only Case Briefing & Husband Persona overlay (`US-037`).
-   - *"Chọn màn"* -> opens the mid-case level switch confirmation modal and routes to the Level Selector Hub (`US-036`).
+   - *"Chọn màn"* -> saves the investigation and routes to the Level Selector Hub (`US-036`).
    - *"Chơi lại"* -> confirms and restarts the current level.
    - *"Sổ tay Vợ"* -> opens the Wife's Detective Notebook (`US-015`).
 3. Below the quick actions, the dropdown lists non-spoiler recent app activity summaries; swiping up or tapping the dismiss area closes the shade and resumes the active screen.
+4. The pull handle is always visible at the top edge. One tap or one pull opens the menu.
+5. The phone Back button or gesture closes the top layer first (dialog, chat, notebook), then the app. Only from the home screen does it ask *"Bạn có chắc muốn thoát game?"*.
 
 #### AC06: Accessibility & Reduced Motion
 1. All lockscreen unlock controls, keypad buttons, and Notification Dropdown actions meet the >= 44x44px touch target requirement.

@@ -4,8 +4,8 @@
  * overlaps its neighbour; the sheet in front covers the left part of the tab behind it.
  */
 
-/** Full tab width (Tailwind w-24). */
-export const TAB_W = '6rem';
+/** Full tab width (Tailwind w-24), narrower when the tabs would overlap and hide each other's label. */
+const tabWidth = (total: number): string => `min(6rem, ${100 / Math.max(total, 1)}%)`;
 /** Tab height above the sheet body (Tailwind h-12). */
 export const TAB_H = '3rem';
 const SHOULDER_Y = '0.96rem';
@@ -13,16 +13,16 @@ const SHOULDER_X = '9px';
 const CORNER = 5;
 const CORNER_EASE = 1.6;
 
-const span = `(100% - ${TAB_W})`;
+const span = (total: number): string => `(100% - ${tabWidth(total)})`;
 
 /** Left edge of the tab paper, relative to the sheet width. */
 export function tabShapeLeft(index: number, total: number): string {
-  return index === 0 || total <= 1 ? '0px' : `calc(${span} * ${index / (total - 1)})`;
+  return index === 0 || total <= 1 ? '0px' : `calc(${span(total)} * ${index / (total - 1)})`;
 }
 
 /** The bounds of a sheet's real index tab, aligned with sheetClip(index, total). */
 export function tabButtonBox(index: number, total: number): { left: string; width: string } {
-  return { left: tabShapeLeft(index, total), width: TAB_W };
+  return { left: tabShapeLeft(index, total), width: tabWidth(total) };
 }
 
 /** Deterministic pseudo-random value in [0, 1) so each stacked sheet has a unique stable edge. */
@@ -37,6 +37,7 @@ function edgeNoise(seed: number, step: number): number {
  */
 export function sheetClip(index: number, total: number): string {
   const l = tabShapeLeft(index, total);
+  const tabW = tabWidth(total);
   const at = (dx: string) => `calc(${l} + ${dx})`;
   const seed = index * 23 + 7;
   let step = 1;
@@ -56,7 +57,7 @@ export function sheetClip(index: number, total: number): string {
     pts.push(`${jitterPx(1.2)} calc(${TAB_H} + ${jitterPx(1.3)})`);
     for (let i = 1; i < shoulderSteps; i += 1) {
       const f = (ratio * i) / shoulderSteps;
-      pts.push(`calc(${span} * ${f.toFixed(4)}) calc(${TAB_H} + ${jitterPx(1.6)})`);
+      pts.push(`calc(${span(total)} * ${f.toFixed(4)}) calc(${TAB_H} + ${jitterPx(1.6)})`);
     }
     pts.push(`${l} calc(${TAB_H} + ${jitterPx(1.0)})`);
   } else {
@@ -71,15 +72,14 @@ export function sheetClip(index: number, total: number): string {
   // 3. Tab top edge (organic deckle)
   const tabTopSteps = 4;
   for (let i = 1; i < tabTopSteps; i += 1) {
-    const px = (i / tabTopSteps) * (96 - 18) + 9;
-    pts.push(`${at(`${px.toFixed(1)}px`)} ${jitterPx(1.4)}`);
+    pts.push(`${at(`${SHOULDER_X} + (${tabW} - 2 * ${SHOULDER_X}) * ${i / tabTopSteps}`)} ${jitterPx(1.4)}`);
   }
 
   // 4. Tab right worn angled shoulder & vertical
-  pts.push(`${at(`${TAB_W} - ${SHOULDER_X} - ${jitterPx(0.8)}`)} ${jitterPx(1.2)}`);
-  pts.push(`${at(`${TAB_W} - 4px - ${jitterPx(0.8)}`)} calc(0.32rem + ${jitterPx(0.7)})`);
-  pts.push(`${at(`${TAB_W} - ${jitterPx(1.0)}`)} calc(${SHOULDER_Y} + ${jitterPx(0.8)})`);
-  pts.push(`${at(TAB_W)} calc(${TAB_H} + ${jitterPx(1.0)})`);
+  pts.push(`${at(`${tabW} - ${SHOULDER_X} - ${jitterPx(0.8)}`)} ${jitterPx(1.2)}`);
+  pts.push(`${at(`${tabW} - 4px - ${jitterPx(0.8)}`)} calc(0.32rem + ${jitterPx(0.7)})`);
+  pts.push(`${at(`${tabW} - ${jitterPx(1.0)}`)} calc(${SHOULDER_Y} + ${jitterPx(0.8)})`);
+  pts.push(`${at(tabW)} calc(${TAB_H} + ${jitterPx(1.0)})`);
 
   // 5. Right top shoulder (only when tab is not flush-right)
   if (index < total - 1 && total > 1) {

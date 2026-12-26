@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { handoffSwipe } from '../motion/transition';
+import { useBackLayer } from './backStack';
 
 type SwipeSurfaceEvent = { currentTarget?: EventTarget | null; target?: EventTarget | null };
 
@@ -277,12 +278,14 @@ export function createSwipeBackEngine(options: UseSwipeBackOptions): SwipeBackEn
  * Universal gesture hook: Swipe Right to Go Back.
  * Detects touch or mouse drag gestures from left-to-right.
  * Stops propagation on trigger so nested views only pop one level at a time.
+ * The Back button closes the same layer, so `enabled` must be false while the layer is closed.
  */
 export function useSwipeBack(options: UseSwipeBackOptions): SwipeBackHandlers {
   const engineRef = useRef<{ handlers: SwipeBackHandlers; dispose: () => void } | null>(null);
   const optionsRef = useRef(options);
   optionsRef.current = options;
   useEffect(() => () => engineRef.current?.dispose(), []);
+  useBackLayer(options.enabled ?? true, options.onBack);
 
   if (!engineRef.current) {
     const { dispose, ...handlers } = createSwipeBackEngine({

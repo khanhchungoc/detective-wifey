@@ -20,6 +20,8 @@ interface NotificationBannerProps {
   toast: NotificationToast | null;
   onClose: () => void;
   onClick: (toast: NotificationToast) => void;
+  /** Offset from the positioned parent. Default: just under the system status bar. */
+  top?: string;
 }
 
 const APP_META: Record<
@@ -45,6 +47,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
   toast,
   onClose,
   onClick,
+  top = 'calc(var(--phone-system-top, 59px) + 8px)',
 }) => {
   if (!toast) return null;
 
@@ -76,7 +79,7 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
     <div
       onClick={() => onClick(toast)}
       className="ios-notification absolute left-3.5 right-3.5 z-[70] max-w-[440px] mx-auto glass-toast-light rounded-[22px] p-3 cursor-pointer transition-transform active:scale-[0.98] select-none text-slate-900 animate-slideDown flex items-start gap-3"
-      style={{ top: 'calc(var(--phone-system-top, 59px) + 8px)' }}
+      style={{ top }}
       role="alert"
     >
       {/* iOS App Squircle Icon */}
@@ -100,10 +103,12 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
               e.stopPropagation();
               onClose();
             }}
-            className="w-6 h-6 -mr-1 -mt-1 rounded-full bg-slate-200/70 hover:bg-slate-300 active:scale-90 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-all shrink-0 cursor-pointer"
+            className="group w-11 h-11 -mt-3.5 -mr-3.5 -mb-2.5 -ml-2.5 flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Đóng thông báo"
           >
-            <IoClose className="w-4 h-4" />
+            <span className="w-6 h-6 rounded-full bg-slate-200/70 group-hover:bg-slate-300 group-active:scale-90 flex items-center justify-center text-slate-500 group-hover:text-slate-800 transition-transform">
+              <IoClose className="w-4 h-4" />
+            </span>
           </button>
         </div>
 

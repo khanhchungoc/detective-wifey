@@ -8142,7 +8142,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "alternativeEdgeIds": [
               "edge_alias_name",
             ],
-            "cardLabel": "Nguyễn Thị Thu Hương là ai?",
+            "cardLabel": "Người nhận chiếc váy là ai?",
             "choiceId": "choice_006",
             "onFalse": {
               "husbandLine": "Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?",

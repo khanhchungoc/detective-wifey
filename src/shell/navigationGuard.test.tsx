@@ -92,6 +92,18 @@ describe('createNavigationGuard History Trap Engine', () => {
     expect(onOpenConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('lets an open layer take Back, and asks to leave only when nothing is open', () => {
+    const { win, pushStateCalls, dispatch } = createMockWindow();
+    const onOpenConfirm = vi.fn();
+    const onBack = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
+    createNavigationGuard({ targetWindow: win, onBack, onOpenConfirm });
+    dispatch('popstate', {});
+    expect(onOpenConfirm).not.toHaveBeenCalled();
+    dispatch('popstate', {});
+    expect(onOpenConfirm).toHaveBeenCalledOnce();
+    expect(pushStateCalls).toHaveLength(3);
+  });
+
   it('calls onCloseConfirm when user chooses stay ("Tiếp tục chơi")', () => {
     const { win } = createMockWindow();
     const onCloseConfirm = vi.fn();
@@ -178,10 +190,10 @@ describe('ExitConfirmModal Component', () => {
 
     expect(html).toContain('role="alertdialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('aria-labelledby="exit-confirm-title"');
-    expect(html).toContain('aria-describedby="exit-confirm-desc"');
+    expect(html).toMatch(/aria-labelledby="([^"]+)".*<h2 id="\1"/);
+    expect(html).toMatch(/aria-describedby="([^"]+)".*<p id="\1"/);
     expect(html).toContain('Bạn có chắc muốn thoát game?');
-    expect(html).toContain('Tiến trình điều tra hiện tại chưa lưu có thể bị gián đoạn');
+    expect(html).toContain('Các manh mối đã ghim được lưu trên máy này');
     expect(html).toContain('Tiếp tục chơi');
     expect(html).toContain('Rời khỏi');
   });
@@ -191,19 +203,20 @@ describe('ExitConfirmModal Component', () => {
       <ExitConfirmModal isOpen={true} onStay={() => {}} onLeave={() => {}} />
     );
 
-    // Matches min-h-[44px] on both buttons
-    const matches = html.match(/min-h-\[44px\]/g);
+    // Matches min-h-[48px] on both buttons
+    const matches = html.match(/min-h-\[48px\]/g);
     expect(matches).not.toBeNull();
     expect(matches!.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('renders iOS glass backdrop and modal container classes without em dashes', () => {
+  it('uses the shared game popup design without em dashes', () => {
     const html = renderToStaticMarkup(
       <ExitConfirmModal isOpen={true} onStay={() => {}} onLeave={() => {}} />
     );
 
-    expect(html).toContain('glass-scrim');
-    expect(html).toContain('glass-elevated');
+    expect(html).toContain('game-btn-primary');
+    expect(html).toContain('bg-game-dossier');
+    expect(html).not.toMatch(/bg-blue|border-l-4|glass-/);
     // Workspace invariant: strictly zero em dashes
     expect(html).not.toContain('—');
   });

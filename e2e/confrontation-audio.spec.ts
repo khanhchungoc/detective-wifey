@@ -83,7 +83,8 @@ async function enterConfrontation(page: Page): Promise<Locator> {
 }
 
 test.describe('Level 2 Confrontation Audio & Text Sync', () => {
-  test.use({ reducedMotion: 'no-preference' });
+  // The offline cache of a built app would answer with the real clips instead of the test clips.
+  test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
 
   test('plays wife choice audio before triggering husband audio, syncs text past 1600ms, gates choices, and handles missing clips + mute', async ({ page }) => {
     const wifeOpeningWav = createTestWavBuffer(2.4, 0.7);
@@ -121,6 +122,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     const interrogation = await enterConfrontation(page);
 
     // Selecting opening choice starts Wife's line & audio immediately while hiding Husband reply.
+    await page.waitForTimeout(500); // double-tap guard
     await interrogation.locator('[data-choice-id="l2_choice_001"]').click();
     const wifeLine = interrogation.getByTestId('confrontation-wife-line');
     await expect(wifeLine).toBeVisible();
@@ -148,6 +150,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await expect(interrogation.getByRole('button', { name: 'Bật âm thanh' })).toHaveAttribute('aria-pressed', 'true');
 
     // Selecting choice whose husband clip is missing plays wife audio then falls back to typewriter without any 404.
+    await page.waitForTimeout(500); // double-tap guard
     await beat1RedHerring.click();
     await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
@@ -176,6 +179,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await wifeWavPromise;
     await husbandWavPromise;
 
+    await page.waitForTimeout(500); // double-tap guard
     await interrogation.locator('[data-choice-id="l2_choice_001"]').click();
     await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
@@ -288,6 +292,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await expect(page.locator('.phone-shell')).toBeVisible();
 
     const advanceChoice = async (interrogation: Locator, choiceId: string) => {
+      await page.waitForTimeout(500); // double-tap guard
       await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
       await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
       await page.waitForTimeout(220);
@@ -363,6 +368,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     await wifeWavPromise;
     await husbandWavPromise;
 
+    await page.waitForTimeout(500); // double-tap guard
     await interrogation.locator('[data-choice-id="choice_001"]').click();
     const wifeLine = interrogation.getByTestId('confrontation-wife-line');
     await expect(wifeLine).toBeVisible();

@@ -55,10 +55,13 @@ export interface UseConfrontationDialogueTurnResult {
   activeHusbandLine: string;
   visibleHusbandLine: string;
   handleChoiceSelect: (choice: ActiveConfrontationChoice) => void;
+  /** False just after the cards appear, so the second tap of a double-tap skip cannot answer. */
+  isInputArmed: () => boolean;
   skipCurrentTurn: () => void;
 }
 
 const SKIP_TAP_GUARD_MS = 180;
+export const CHOICE_TAP_GUARD_MS = 450;
 const WIFE_TO_HUSBAND_BEAT_MS = 110;
 
 export function useConfrontationDialogueTurn({
@@ -85,6 +88,7 @@ export function useConfrontationDialogueTurn({
 
   const turnSeqRef = useRef(0);
   const turnStartedAtRef = useRef(0);
+  const readyAtRef = useRef(0);
   const activePlaybackRef = useRef<ActiveAudioPlayback | null>(null);
   const rafRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -335,8 +339,14 @@ export function useConfrontationDialogueTurn({
     turnStage,
   ]);
 
+  useEffect(() => {
+    if (turnStage === 'ready') readyAtRef.current = Date.now();
+  }, [turnStage, session?.phase, session?.beatIndex]);
+
+  const isInputArmed = useCallback(() => Date.now() - readyAtRef.current >= CHOICE_TAP_GUARD_MS, []);
+
   const handleChoiceSelect = useCallback((choice: ActiveConfrontationChoice) => {
-    if (!session || !onSelectChoice || turnStage !== 'ready') return;
+    if (!session || !onSelectChoice || turnStage !== 'ready' || !isInputArmed()) return;
 
     // Unlock Web Audio synchronously inside user gesture for iOS Safari compatibility.
     audioPlayer.unlock();
@@ -400,6 +410,7 @@ export function useConfrontationDialogueTurn({
   }, [
     audioPlayer,
     clearTimersAndAnimations,
+    isInputArmed,
     onSelectChoice,
     prefersReducedMotion,
     session,
@@ -472,6 +483,7 @@ export function useConfrontationDialogueTurn({
     activeHusbandLine,
     visibleHusbandLine,
     handleChoiceSelect,
+    isInputArmed,
     skipCurrentTurn,
   };
 }

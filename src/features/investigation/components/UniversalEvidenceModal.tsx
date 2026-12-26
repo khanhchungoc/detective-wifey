@@ -7,6 +7,7 @@ import { ContactAvatar } from '../../../shared/ui/ContactAvatar';
 import { formatEvidenceSubtitle } from '../evidencePresentation';
 import { EvidenceSnippet } from '../../../shared/ui/EvidenceSnippet';
 import { AppVisibilityContext } from '../../../shared/ui/AppVisibilityContext';
+import { PinnedEvidenceContext } from '../pinnedEvidence';
 export type { UniversalEvidenceItem } from '../../../shared/contracts/evidence';
 
 interface UniversalEvidenceModalProps {
@@ -24,11 +25,13 @@ export const UniversalEvidenceModal = ({
   onPinEvidence,
   onClose,
 }: UniversalEvidenceModalProps): React.JSX.Element | null => {
-  const swipeHandlers = useSwipeBack({ onBack: onClose });
   const dialogRef = useRef<HTMLDivElement>(null);
   const appVisible = useContext(AppVisibilityContext);
 
+  const { recordIds, unpin } = useContext(PinnedEvidenceContext);
+
   const isVisible = Boolean(isOpen && item && appVisible);
+  const swipeHandlers = useSwipeBack({ onBack: onClose, enabled: isVisible });
 
   useEffect(() => {
     if (!isVisible) return;
@@ -42,6 +45,7 @@ export const UniversalEvidenceModal = ({
   const hasAttribution = item.suspectToTag.trim().length > 0;
   const hasSource = Boolean(item.source?.caseId && item.source.recordId && item.source.title.trim());
   const canPin = hasAttribution || hasSource;
+  const pinnedId = item.source && recordIds.has(item.source.recordId) ? item.source.recordId : null;
   const subtitle = formatEvidenceSubtitle(item);
   const kind = item.kind ?? item.source?.kind;
   const profileName = item.profileName || item.visibleAlias || item.source?.visibleAlias;
@@ -169,6 +173,12 @@ export const UniversalEvidenceModal = ({
           </div>
         )}
 
+        {pinnedId && (
+          <p className="text-ios-footnote text-game-text-secondary">
+            Đã ghim trên bảng bằng chứng. Bỏ ghim sẽ gỡ cả dây đã nối với manh mối này.
+          </p>
+        )}
+
         {/* Action Buttons */}
         <div className="flex items-center justify-between gap-3 pt-1">
           <button
@@ -176,10 +186,17 @@ export const UniversalEvidenceModal = ({
             onClick={onClose}
             className="touch-target-min min-h-[44px] border-0 bg-transparent px-2 text-ios-subheadline font-medium text-game-text-secondary hover:text-game-text active:opacity-75 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
-            <span>Bỏ qua</span>
+            <span>{pinnedId ? 'Đóng' : 'Bỏ qua'}</span>
           </button>
 
-          <button
+          {pinnedId ? <button
+            type="button"
+            onClick={() => { unpin(pinnedId); onClose(); }}
+            className="touch-target-min min-h-[44px] min-w-[120px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-game-elevated px-5 py-2.5 text-ios-subheadline font-semibold text-game-text active:scale-[0.98] active:opacity-85 transition-[transform,opacity] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+          >
+            <IoPinOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+            <span>Bỏ ghim</span>
+          </button> : <button
             type="button"
             onClick={handlePin}
             disabled={!canPin}
@@ -187,7 +204,7 @@ export const UniversalEvidenceModal = ({
           >
             <IoPinOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
             <span>Ghim</span>
-          </button>
+          </button>}
         </div>
       </div>
     </div>

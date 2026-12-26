@@ -85,6 +85,12 @@ describe('notebook opening beat', () => {
     expect(beat.onFly).not.toHaveBeenCalled();
   });
 
+  it('starts a cluster that is too tall under the top pill', () => {
+    const nodes = [{ nodeId: 'a', x: 0, y: 100 }, { nodeId: 'b', x: 0, y: 900 }] as PlacedNode[];
+    const view = frameClueCluster(nodes, () => ({ width: 200, height: 100 }), { width: 390, height: 664 });
+    expect((100 - view.y) * view.zoom + 664 / 2).toBeCloseTo(112);
+  });
+
   it('frames the cluster centre at a readable zoom', () => {
     const at = (nodeId: string, x: number, y: number) => ({ nodeId, x, y }) as PlacedNode;
     const size = () => ({ width: 200, height: 100 });

@@ -115,7 +115,6 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
       onSelectCard,
       onMoveNode,
       onSelectEdge: vi.fn(),
-      onSeverEdge: vi.fn(),
       onNavigateToSource: vi.fn(),
       ...overrides,
     });

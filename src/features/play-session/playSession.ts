@@ -125,6 +125,7 @@ export class PlaySession {
       resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null });
     this.save();
     this.notify('Đã khôi phục phiên điều tra dở dang!');
+    this.catchInConfrontation();
   };
 
   resumeOngoing = (): boolean => {
@@ -152,6 +153,7 @@ export class PlaySession {
       });
       this.save();
       this.notify('Đã khôi phục phiên điều tra dở dang!');
+      this.catchInConfrontation();
       return true;
     } catch {
       this.notify('Không thể khôi phục phiên điều tra dở dang.');
@@ -176,7 +178,6 @@ export class PlaySession {
       this.savedSession = null;
       this.reset(next);
       void this.clearSavedSession(next.caseId);
-      this.notify(`Đã nạp ${next.husband.shortName} - Màn ${level}!`);
       return true;
     } catch (error: unknown) {
       this.notify(error instanceof Error ? error.message : 'Không tìm thấy màn chơi yêu cầu.');
@@ -197,14 +198,15 @@ export class PlaySession {
     );
   };
 
+  /** Saves the lost life at once, so a reload cannot refund it. The player reads the result before game over. */
   applyConfrontationPenalty = () => {
     this.revision++;
-    const strikes = applyStrike(this.state.strikes);
-    this.update({ strikes });
+    this.update({ strikes: applyStrike(this.state.strikes) });
     this.save();
-    if (strikes === 0) {
-      this.triggerCaught('confrontation');
-    }
+  };
+
+  catchInConfrontation = () => {
+    if (this.state.strikes === 0) this.triggerCaught('confrontation');
   };
 
   recordConfrontationVerdict = (stars: 1 | 2 | 3, wifeTitle?: string) => {
@@ -240,9 +242,17 @@ export class PlaySession {
     });
   };
 
-  forgiveAndAdvanceLevel = () => {
-    const nextLevel = Math.min(3, this.state.caseConfig.levelNumber + 1);
-    this.selectLevel(nextLevel);
+  hasNextLevel = (): boolean =>
+    this.availableLevels().some(level =>
+      level.levelNumber === this.state.caseConfig.levelNumber + 1 && !level.comingSoon);
+
+  /** Closes the solved case. Returns false when no next level is released yet. */
+  forgiveAndAdvanceLevel = (): boolean => {
+    if (this.hasNextLevel()) return this.selectLevel(this.state.caseConfig.levelNumber + 1);
+    this.savedSession = null;
+    this.reset(this.state.caseConfig);
+    void this.clearSavedSession(this.state.caseConfig.caseId);
+    return false;
   };
 
   toggleAudioMute = (): boolean => {

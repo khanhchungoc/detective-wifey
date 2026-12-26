@@ -232,9 +232,9 @@ describe('confrontation evidence review', () => {
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
       if (expectsWarning) {
-        expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+        expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
       } else {
-        expect(html).not.toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+        expect(html).not.toContain('Đối chất thất bại: mất 1 lượt.');
       }
     }
   });

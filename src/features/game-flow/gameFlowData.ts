@@ -185,6 +185,8 @@ export function buildCaseBriefing(
     suspicionHook:
       storyBriefing?.suspicionHook ||
       `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
+    allowedStrikes: caseConfig.allowedStrikes,
+    hasPinLocks: caseConfig.lockChallenges.length > 0,
     introBeats,
   };
 }

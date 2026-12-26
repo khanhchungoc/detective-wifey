@@ -141,7 +141,8 @@ export const LevelFile: React.FC<LevelFileProps> = ({
               </RubberStamp>
             )}
             {locked && (
-              <RubberStamp tone="red" className="-rotate-6">
+              /* Darker red than the stamp token: the token is under 4.5:1 on manila. */
+              <RubberStamp tone="red" className="-rotate-6 !border-[#991B1B] !text-[#991B1B] !opacity-100">
                 Khóa
               </RubberStamp>
             )}
@@ -181,9 +182,9 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             {level.summary}
           </p>
 
-          {/* Fills all leftover paper: the photo grows with the space and the note is taped over its corner. */}
+          {/* Fills all leftover paper: the photo grows with the space and the note is taped over its corner. The note hides if it cannot fit whole. */}
           <div
-            className="relative flex min-h-0 flex-1 items-center justify-center py-3 [@media(max-height:700px)]:justify-end"
+            className="relative flex min-h-0 flex-1 items-center justify-center py-3 [container-type:size] [@media(max-height:700px)]:justify-end"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(71,55,25,0.22) 27px, rgba(71,55,25,0.22) 28px)",
@@ -197,7 +198,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             {wifeNote && !lockedFeedback && (
               <p
                 data-wife-note="true"
-                className="absolute bottom-1 left-0 max-w-[15rem] -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:max-w-[11rem] [@media(max-height:700px)]:text-ios-footnote"
+                className="absolute bottom-1 left-0 max-w-[15rem] [@container(max-height:3.25rem)]:hidden -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:max-w-[11rem] [@media(max-height:700px)]:text-ios-footnote"
               >
                 <span
                   aria-hidden="true"

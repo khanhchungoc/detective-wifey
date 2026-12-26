@@ -449,7 +449,7 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     });
   });
 
-  describe('Auto-Placement in 3 Centered Columns (placeNewNodesBelow)', () => {
+  describe('Auto-Placement in 2 columns (placeNewNodesBelow)', () => {
     const mockNodes = [
       {
         nodeId: 'node_order_1',
@@ -483,61 +483,47 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       },
     ];
 
-    it('places initial new nodes across 3 centered columns at row 0', async () => {
-      const { placeNewNodesBelow, CORKBOARD_COLUMNS_X, INITIAL_BASE_Y } = await import('./graphEngine');
-      const placed = placeNewNodesBelow([], mockNodes.slice(0, 3));
+    const many = (count: number) => Array.from({ length: count }, (_, i) => ({ ...mockNodes[0], nodeId: `n${i}`, label: `N${i}` }));
+    const overlaps = async (nodes: PlacedNode[]) => {
+      const { CARD_WIDTH, getEstimatedCardHeight } = await import('./graphEngine');
+      return nodes.filter((a, i) => nodes.slice(i + 1).some(b =>
+        Math.abs(a.x - b.x) < CARD_WIDTH &&
+        a.y < b.y + getEstimatedCardHeight(b) && b.y < a.y + getEstimatedCardHeight(a)));
+    };
 
-      expect(placed).toHaveLength(3);
-      expect(placed[0].x).toBe(CORKBOARD_COLUMNS_X[0]);
-      expect(placed[1].x).toBe(CORKBOARD_COLUMNS_X[1]);
-      expect(placed[2].x).toBe(CORKBOARD_COLUMNS_X[2]);
-      expect(placed.every(n => n.y === INITIAL_BASE_Y)).toBe(true);
+    it('places the first clues side by side in 2 centred columns', async () => {
+      const { placeNewNodesBelow, CARD_WIDTH, CANVAS_WIDTH, INITIAL_BASE_Y } = await import('./graphEngine');
+      const placed = placeNewNodesBelow([], many(5));
+      expect(placed).toHaveLength(5);
+      expect(new Set(placed.map(n => n.x)).size).toBe(2);
+      expect((Math.min(...placed.map(n => n.x)) + Math.max(...placed.map(n => n.x)) + CARD_WIDTH) / 2).toBe(CANVAS_WIDTH / 2);
+      expect(placed[0].y).toBe(INITIAL_BASE_Y);
+      expect(placed[1].y).toBe(INITIAL_BASE_Y);
+      expect(await overlaps(placed)).toEqual([]);
     });
 
-    it('fills a row of up to 6 cards across the wide board before wrapping to the next row', async () => {
-      const { placeNewNodesBelow, CARD_WIDTH, CORKBOARD_COLUMNS_X, CORKBOARD_VERTICAL_GAP, getEstimatedCardHeight, INITIAL_BASE_Y, MAX_ROW_COLUMNS, CANVAS_WIDTH } = await import('./graphEngine');
-      const many = Array.from({ length: MAX_ROW_COLUMNS + 1 }, (_, i) => ({ ...mockNodes[0], nodeId: `n${i}`, label: `N${i}` }));
-      const placed = placeNewNodesBelow([], many);
-
-      expect(placed).toHaveLength(7);
-      const firstRow = placed.slice(0, MAX_ROW_COLUMNS);
-      expect(firstRow.every(n => n.y === INITIAL_BASE_Y)).toBe(true);
-      expect(Math.min(...firstRow.map(n => n.x))).toBeGreaterThanOrEqual(30);
-      expect(Math.max(...firstRow.map(n => n.x)) + CARD_WIDTH).toBeLessThanOrEqual(CANVAS_WIDTH - 30);
-      // 7th card wraps to row 1, centered on the middle column
-      expect(placed[6].x).toBe(CORKBOARD_COLUMNS_X[1]);
-      const tallest = Math.max(...many.slice(0, MAX_ROW_COLUMNS).map(getEstimatedCardHeight));
-      expect(placed[6].y).toBeGreaterThanOrEqual(INITIAL_BASE_Y + tallest + CORKBOARD_VERTICAL_GAP);
+    it('keeps the same columns when clues arrive one at a time and spills into new columns without overlap', async () => {
+      const { placeNewNodesBelow, CANVAS_HEIGHT, CANVAS_WIDTH, CARD_WIDTH, getEstimatedCardHeight } = await import('./graphEngine');
+      let board: PlacedNode[] = [];
+      for (const node of many(30)) board = [...board, ...placeNewNodesBelow(board, [node])];
+      expect(new Set(board.slice(0, 6).map(n => n.x)).size).toBe(2);
+      expect(Math.max(...board.map(n => n.y + getEstimatedCardHeight(n)))).toBeLessThanOrEqual(CANVAS_HEIGHT);
+      expect(Math.min(...board.map(n => n.x))).toBeGreaterThanOrEqual(20);
+      expect(Math.max(...board.map(n => n.x + CARD_WIDTH))).toBeLessThanOrEqual(CANVAS_WIDTH - 20);
+      expect(await overlaps(board)).toEqual([]);
     });
 
-    it('places 2 new clues side by side on the same row, centered under the cluster', async () => {
+    it('places new clues under a cluster the player moved, without moving saved cards', async () => {
       const { placeNewNodesBelow, CARD_WIDTH } = await import('./graphEngine');
       const existing: PlacedNode[] = [
-        {
-          nodeId: 'cluster_1',
-          type: 'record_clue',
-          label: 'Card 1',
-          x: 360,
-          y: 200,
-        },
-        {
-          nodeId: 'cluster_2',
-          type: 'record_clue',
-          label: 'Card 2',
-          x: 710,
-          y: 350,
-        },
+        { nodeId: 'cluster_1', type: 'record_clue', label: 'Card 1', x: 360, y: 200 },
+        { nodeId: 'cluster_2', type: 'record_clue', label: 'Card 2', x: 564, y: 350 },
       ];
-
-      const expectedCenter = Math.round((360 + 710 + CARD_WIDTH) / 2);
+      const before = structuredClone(existing);
       const placed = placeNewNodesBelow(existing, mockNodes.slice(0, 2));
-      expect(placed).toHaveLength(2);
-      // Must be on the same row below existing cards
-      expect(placed[0].y).toBe(placed[1].y);
-      expect(placed[0].y).toBeGreaterThan(450);
-      // Midpoint between the 2 cards must be exactly clusterCenter
-      const mid = (placed[0].x + placed[1].x + CARD_WIDTH) / 2;
-      expect(mid).toBe(expectedCenter);
+      expect(existing).toEqual(before);
+      expect((Math.min(...placed.map(n => n.x)) + Math.max(...placed.map(n => n.x)) + CARD_WIDTH) / 2).toBe((360 + 564 + CARD_WIDTH) / 2);
+      expect(await overlaps([...existing, ...placed])).toEqual([]);
     });
   });
 

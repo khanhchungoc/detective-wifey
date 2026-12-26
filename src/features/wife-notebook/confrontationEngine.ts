@@ -39,6 +39,9 @@ export type ConfrontationStepPhase =
   | 'ending'
   | 'resolved';
 
+/** Why a run failed. The failed panel explains it without giving the answer. */
+export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link';
+
 export interface ActiveConfrontationChoice {
   choiceId: string;
   slot: ConfrontationSlot;
@@ -88,6 +91,16 @@ export interface ScriptedConfrontationState {
   isMaxStrikesReached: boolean;
   isSafePractice?: boolean;
   isWrongSuspect: boolean;
+  failureCause?: ConfrontationFailureCause;
+}
+
+function resolveFailureCause(
+  isWrongSuspect: boolean,
+  choice: ConfrontationBeatChoice,
+  matched: boolean,
+): ConfrontationFailureCause {
+  if (isWrongSuspect) return 'wrong_suspect';
+  return choice.requiredEdgeIds?.length && !matched ? 'missing_link' : 'red_herring';
 }
 
 function resolveIsWrongSuspect(
@@ -116,7 +129,7 @@ function resolveIsWrongSuspect(
 function resolveVerdictWifeTitle(groundTruth: CaseConfig['groundTruth']): string {
   if (groundTruth.wifeTitle) return groundTruth.wifeTitle;
   if (groundTruth.verdict === 'innocent') return 'Vợ hiền thấu tình đạt lý';
-  if (groundTruth.verdict === 'sugar_relationship') return 'Khắc tinh Sugar Daddy';
+  if (groundTruth.verdict === 'sugar_relationship') return 'Khắc tinh Sugar Mommy';
   return 'Nữ thám tử ghen tuông';
 }
 
@@ -356,6 +369,7 @@ export function advanceScriptedConfrontation(
         newStrikesRemaining,
         isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
         isSafePractice,
+        failureCause: resolveFailureCause(state.isWrongSuspect, choice, presentation.matched),
       };
     }
 

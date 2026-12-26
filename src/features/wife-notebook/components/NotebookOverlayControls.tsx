@@ -6,13 +6,14 @@ import {
   IoCutOutline,
   IoGridOutline,
 } from 'react-icons/io5';
-import type { UndoAction } from '../types';
+import type { BoardNotice, UndoAction } from '../types';
 
 export interface NotebookOverlayControlsProps {
   placedCount: number;
   verifiedKeyCount: number;
   requiredKeyCount: number;
   activeUndo: UndoAction | null;
+  notice?: BoardNotice | null;
   isPairing: boolean;
   isStringSelected: boolean;
   onCancelPairing: () => void;
@@ -47,6 +48,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
   verifiedKeyCount,
   requiredKeyCount,
   activeUndo,
+  notice,
   isPairing,
   isStringSelected,
   onCancelPairing,
@@ -64,9 +66,9 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
 
   return (
     <>
-      {/* Board tools: top right, opposite the tutorial hint button. */}
+      {/* Board tools: top right. The left 64px belong to the tutorial hint button. */}
       <div
-        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex items-center px-1 font-sans text-game-paper`}
+        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex max-w-[calc(100%-76px)] items-center px-1 font-sans text-game-paper`}
         style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 4px)' }}
       >
         {isPairing ? (
@@ -97,8 +99,26 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
             <button type="button" onClick={onAutoArrange} aria-label="Xếp gọn" title="Xếp gọn các manh mối" className={PILL_BUTTON}>
               <IoGridOutline className="h-4 w-4" aria-hidden="true" />
             </button>
+            {/* Undo for the last delete, cut or arrange. It lives in the bar, so it never covers a card. */}
+            {activeUndo && (
+              <button
+                type="button"
+                data-undo-action
+                onClick={onExecuteUndo}
+                onMouseEnter={onPauseUndoTimer}
+                onMouseLeave={onResumeUndoTimer}
+                onFocus={onPauseUndoTimer}
+                onBlur={onResumeUndoTimer}
+                aria-label={`Hoàn tác: ${activeUndo.message}`}
+                title="Hoàn tác"
+                className={`${PILL_BUTTON} animate-fadeIn motion-reduce:animate-none`}
+              >
+                <IoArrowUndoOutline className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </>
         )}
+        <span role="status" className="sr-only">{activeUndo?.message}</span>
       </div>
 
       {/* The one main action in the centre, and close on its own. */}
@@ -132,36 +152,29 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           }}
           aria-label="Đóng sổ tay của vợ"
           title="Đóng sổ tay"
-          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-10 justify-self-end active:opacity-60`}
+          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-11 justify-self-end active:opacity-60`}
         >
           <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Undo slip */}
-      {activeUndo && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-24 left-4 right-4 z-50 flex animate-fadeIn items-center justify-between gap-3 rounded-[2px] border border-game-paper-border bg-game-paper px-4 py-2 text-game-ink shadow-2xl motion-reduce:animate-none sm:absolute sm:left-1/2 sm:right-auto sm:w-[360px] sm:-translate-x-1/2"
-          onMouseEnter={onPauseUndoTimer}
-          onMouseLeave={onResumeUndoTimer}
-          onFocus={onPauseUndoTimer}
-          onBlur={onResumeUndoTimer}
-        >
-          <span className="relative truncate text-ios-footnote font-medium">
-            {activeUndo.message}
-          </span>
-          <button
-            type="button"
-            onClick={onExecuteUndo}
-            className="relative flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-game-crimson-deep px-3 font-sans text-ios-footnote font-semibold text-white transition-transform duration-100 active:scale-[0.97] active:opacity-75 motion-reduce:transition-none"
+      {/* Result of the last link, above Đối chất so it covers no card title. Always mounted to be announced. */}
+      <div
+        role="status"
+        className="pointer-events-none absolute inset-x-4 z-20 flex justify-center text-center font-sans text-ios-footnote"
+        style={{ bottom: 'calc(max(12px, env(safe-area-inset-bottom, 0px) - 10px) + 50px)' }}
+      >
+        {notice && (
+          <span
+            key={notice.id}
+            data-key-match-stamp={notice.isMatch || undefined}
+            className="flex animate-fadeIn items-center gap-1 rounded-full bg-game-paper px-3 py-1 text-game-ink shadow-md motion-reduce:animate-none"
           >
-            <IoArrowUndoOutline className="h-4 w-4" aria-hidden="true" />
-            <span>Hoàn tác</span>
-          </button>
-        </div>
-      )}
+            {notice.isMatch && <IoCheckmarkCircle className="h-4 w-4 shrink-0 text-game-emerald" aria-hidden="true" />}
+            {notice.text}
+          </span>
+        )}
+      </div>
     </>
   );
 };

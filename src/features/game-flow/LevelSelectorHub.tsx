@@ -1,12 +1,13 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { IoChevronBackOutline, IoVolumeHighOutline, IoVolumeMuteOutline } from 'react-icons/io5';
+import { IoChevronBackOutline } from 'react-icons/io5';
 import type { HusbandProfile, LevelCardItem } from '../../shared/contracts/game-flow';
 import { InkFilterDefs } from './case-files/FolderParts';
 import { HusbandStage } from './case-files/HusbandStage';
 import { LevelStage } from './case-files/LevelStage';
 import { CTA_SECONDARY } from './case-files/ctaStyles';
 import type { FolderRect } from './case-files/useFolderOpen';
+import { MuteToggle } from './MuteToggle';
 import { clampPageIndex, resolveInitialHusbandIndex } from './case-files/pagerLogic';
 
 export {
@@ -96,19 +97,9 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
           <h1 className="text-ios-headline font-semibold leading-tight text-game-text">Hồ sơ vụ án</h1>
 
           {onToggleMute && (
-            <button
-              type="button"
-              onClick={onToggleMute}
-              aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              aria-pressed={isMuted}
-              className="touch-target-min inline-flex shrink-0 justify-self-end items-center justify-center rounded-xl border border-white/10 bg-game-dossier text-game-text-secondary transition-[transform,color,background-color] hover:bg-game-elevated hover:text-game-text active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
-            >
-              {isMuted ? (
-                <IoVolumeMuteOutline className="h-5 w-5" />
-              ) : (
-                <IoVolumeHighOutline className="h-5 w-5 text-game-text" />
-              )}
-            </button>
+            <span className="justify-self-end">
+              <MuteToggle isMuted={isMuted} onToggle={onToggleMute} />
+            </span>
           )}
         </div>
       </header>

@@ -127,6 +127,34 @@ describe('play lifecycle', () => {
     game.stop();
   });
 
+  it('keeps a life lost in a confrontation after a reload, and opens game over at 0 lives', async () => {
+    const { game, saved } = setup();
+    for (let index = 0; index < 5; index++) game.applyConfrontationPenalty();
+    expect(game.getSnapshot().isCaught).toBe(false);
+    game.parkOngoingSession();
+    await vi.waitFor(() => expect(saved()?.suspicionStrikes).toBe(0));
+
+    expect(game.resumeOngoing()).toBe(true);
+    await vi.waitFor(() => expect(game.getSnapshot().isCaught).toBe(true));
+    expect(game.getSnapshot().caughtReason).toBe('confrontation');
+    game.stop();
+  });
+
+  it('closes the last released case without an error and removes its save', async () => {
+    const { game, saved } = setup(undefined, {
+      getAvailableLevels: husbandId => getAvailableLevels(husbandId).map(level => ({ ...level, comingSoon: level.levelNumber === 3 })),
+    });
+    expect(game.hasNextLevel()).toBe(true);
+    expect(game.forgiveAndAdvanceLevel()).toBe(true);
+    expect(game.getSnapshot().caseConfig.levelNumber).toBe(2);
+    expect(game.hasNextLevel()).toBe(false);
+    expect(game.forgiveAndAdvanceLevel()).toBe(false);
+    expect(game.getSnapshot().caseConfig.levelNumber).toBe(2);
+    expect(game.getSnapshot().systemAlertToast).toBeNull();
+    await vi.waitFor(() => expect(saved()).toBeNull());
+    game.stop();
+  });
+
   it('does not restore a late storage read over a newly selected case', async () => {
     vi.useFakeTimers();
     let release!: (session: ActiveSessionState | null) => void;

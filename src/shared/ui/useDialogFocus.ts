@@ -1,6 +1,8 @@
 import { useEffect, type KeyboardEvent, type RefObject } from 'react';
+import { useBackLayer } from '../gestures/backStack';
 
 export function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>, onClose: () => void) {
+  useBackLayer(open, onClose);
   useEffect(() => {
     if (!open) return;
     const focusFirst = () => {

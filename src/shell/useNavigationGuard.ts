@@ -13,6 +13,8 @@ export interface TargetWindow {
 export interface NavigationGuardConfig {
   /** Whether the navigation guard is enabled (default: true). */
   enabled?: boolean;
+  /** Handles Back inside the game. Return true when a layer closed, so the exit popup stays away. */
+  onBack?: () => boolean;
   /** Callback fired when the exit confirmation popup should be opened. */
   onOpenConfirm?: () => void;
   /** Callback fired when the exit confirmation popup should be closed. */
@@ -37,6 +39,7 @@ function hasGuardState(state: unknown): boolean {
 
 export function createNavigationGuard({
   enabled = true,
+  onBack,
   onOpenConfirm,
   onCloseConfirm,
   onLeave,
@@ -62,10 +65,11 @@ export function createNavigationGuard({
       win.history.pushState({ guard: 'exit' }, '');
     }
 
-    // 2. Intercept popstate: immediately re-push history state and display modal
+    // 2. Intercept popstate: re-push history state, close the top layer, or ask before leaving
     popStateListener = () => {
       if (isLeaving) return;
       win.history.pushState({ guard: 'exit' }, '');
+      if (onBack?.()) return;
       onOpenConfirm?.();
     };
 
@@ -120,20 +124,26 @@ export function createNavigationGuard({
 export interface UseNavigationGuardOptions {
   /** Whether the navigation guard is enabled (default: true). */
   enabled?: boolean;
+  /** Handles Back inside the game. Return true when a layer closed. */
+  onBack?: () => boolean;
   /** Optional callback fired when leaving before back navigation. */
   onLeave?: () => void;
 }
 
 export function useNavigationGuard({
   enabled = true,
+  onBack,
   onLeave,
 }: UseNavigationGuardOptions = {}) {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const guardRef = useRef<NavigationGuardEngine | null>(null);
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
 
   useEffect(() => {
     const engine = createNavigationGuard({
       enabled,
+      onBack: () => onBackRef.current?.() ?? false,
       onOpenConfirm: () => setShowExitConfirm(true),
       onCloseConfirm: () => setShowExitConfirm(false),
       onLeave,

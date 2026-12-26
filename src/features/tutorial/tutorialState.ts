@@ -28,8 +28,8 @@ export interface Level0PinnedTag {
 
 const MESSAGE_CLUE = /^(thread_l0_001|msg_l0_001_)/;
 const PHONE_CLUE = /^(contact_l0_001|call_l0_001)$/;
-/** Belongs to the second contradiction, so it is not a wrong pin. */
-const RELATED_CLUE = /^(msg_l0_002_05|thread_l0_002|photo_l0_001)/;
+/** The two clues of the second contradiction. Other messages of the wife's thread are wrong pins. */
+const RELATED_CLUE = /^(msg_l0_002_05|photo_l0_001)$/;
 
 export function deriveLevel0Pins(tags: readonly Level0PinnedTag[]) {
   const pins = { hasMessagesPin: false, hasPhonePin: false, hasUnrelatedPin: false };
@@ -136,6 +136,18 @@ export function triggerTutorialStep(
     dismissedCurrentPopup: false,
     seenSteps: [...state.seenSteps, step],
   };
+}
+
+/**
+ * A reload keeps the pins but not the guide state. A saved pin proves the player already
+ * passed the goal card, so the guide resumes without it.
+ */
+export function skipGoalWhenProgressed(
+  state: TutorialProgressState,
+  pins: ReturnType<typeof deriveLevel0Pins>,
+): TutorialProgressState {
+  const progressed = pins.hasMessagesPin || pins.hasPhonePin || pins.hasUnrelatedPin;
+  return state.activeStep === 'goal' && progressed ? dismissCurrentPopup(state) : state;
 }
 
 /** Reopens a hint on request, even if it was already seen or the guide was skipped. */

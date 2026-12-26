@@ -21,10 +21,12 @@ export const PIN_OFFSET_Y = 3;
 export const COLUMN_GAP = 28;
 export const CORKBOARD_ROW_HEIGHT = 188;
 export const CORKBOARD_VERTICAL_GAP = 32;
-/** Vertically centers the first row of cards (~110px tall) at CANVAS_HEIGHT / 2. */
-export const INITIAL_BASE_Y = Math.round(CANVAS_HEIGHT / 2 - 55);
-/** Auto-placed rows hold up to 6 cards so the wide board fills sideways before downwards. */
-export const MAX_ROW_COLUMNS = 6;
+/** First auto-placed card top: high enough that five rows fit on the board. */
+export const INITIAL_BASE_Y = 120;
+/** Auto-placed cards stack in 2 columns, the most a portrait phone shows side by side. */
+export const MAX_ROW_COLUMNS = 2;
+/** Column pairs used, in order, once the home pair is full. */
+const SPARE_COLUMN_PAIRS = [[710, 914], [1118, 1322], [302, 506], [98, 1526]];
 
 /**
  * Default fallback columns (centered at 900 with 28px gap).
@@ -35,7 +37,7 @@ export const MAX_ROW_COLUMNS = 6;
 export const CORKBOARD_COLUMNS_X = [608, 812, 1016] as const;
 
 /**
- * Calculates symmetric, centered X coordinates for `count` cards (1..3) in a row,
+ * Calculates symmetric, centered X coordinates for `count` cards (1..2) in a row,
  * centered horizontally around `clusterCenterX`.
  */
 export function getRowColumnPositions(count: number, clusterCenterX: number): number[] {
@@ -87,9 +89,8 @@ export function getEstimatedCardHeight(node: CaseGraphNode): number {
 }
 
 /**
- * Places newly pinned nodes below all existing placed nodes in rows of up to 3 columns,
- * centered horizontally according to the current card areas (cluster center).
- * Guaranteed zero overlap with existing cards.
+ * Places each new card under the shorter of 2 columns at the card cluster (saved cards never move).
+ * A full pair spills into the next pair. No overlap with existing cards while the board has room.
  */
 export function placeNewNodesBelow(
   existingNodes: PlacedNode[],
@@ -97,86 +98,29 @@ export function placeNewNodesBelow(
 ): PlacedNode[] {
   if (newNodes.length === 0) return [];
 
-  // 1. Calculate the horizontal center of existing card areas
   let clusterCenterX = CANVAS_WIDTH / 2;
   if (existingNodes.length > 0) {
     const lefts = existingNodes.map(n => n.x);
-    const rights = existingNodes.map(n => n.x + CARD_WIDTH);
-    const clusterLeft = Math.min(...lefts);
-    const clusterRight = Math.max(...rights);
-    clusterCenterX = Math.round((clusterLeft + clusterRight) / 2);
+    clusterCenterX = Math.round((Math.min(...lefts) + Math.max(...lefts) + CARD_WIDTH) / 2);
   }
+  // A cluster near the middle keeps the centred columns, so one card does not shift the columns.
+  if (Math.abs(clusterCenterX - CANVAS_WIDTH / 2) <= CARD_WIDTH + COLUMN_GAP) clusterCenterX = CANVAS_WIDTH / 2;
+  const pairs = [getRowColumnPositions(MAX_ROW_COLUMNS, clusterCenterX), ...SPARE_COLUMN_PAIRS];
 
   const result: PlacedNode[] = [];
-  const remainingNewNodes = [...newNodes];
-
-  // 2. Check if the bottom-most row in existingNodes has capacity (< 3 cards)
-  if (existingNodes.length > 0) {
-    const maxY = Math.max(...existingNodes.map(n => n.y));
-    const bottomRowCards = existingNodes.filter(n => Math.abs(n.y - maxY) <= 30);
-
-    // Verify bottomRowCards is an open shelf row below other cards
-    const otherCards = existingNodes.filter(n => Math.abs(n.y - maxY) > 30);
-    const otherMaxBottom = otherCards.length > 0
-      ? Math.max(...otherCards.map(n => n.y + getEstimatedCardHeight(n)))
-      : 0;
-
-    const currentXs = getRowColumnPositions(bottomRowCards.length, clusterCenterX);
-    const isMatchingShelf = bottomRowCards.every(card =>
-      currentXs.some(cx => Math.abs(card.x - cx) <= 25)
-    );
-
-    const isBottomShelf = isMatchingShelf && (otherCards.length === 0 || maxY >= otherMaxBottom - 20);
-
-    if (isBottomShelf && bottomRowCards.length >= 1 && bottomRowCards.length < MAX_ROW_COLUMNS) {
-      const slotsToFill = Math.min(MAX_ROW_COLUMNS - bottomRowCards.length, remainingNewNodes.length);
-      const newTotalInRow = bottomRowCards.length + slotsToFill;
-      const newXs = getRowColumnPositions(newTotalInRow, clusterCenterX);
-
-      // Re-align existing cards on this row to stay centered
-      bottomRowCards.forEach((card, idx) => {
-        card.x = newXs[idx];
-      });
-
-      // Place incoming nodes into remaining slots on this row
-      for (let i = 0; i < slotsToFill; i++) {
-        const node = remainingNewNodes.shift()!;
-        result.push({
-          ...node,
-          x: newXs[bottomRowCards.length + i],
-          y: maxY,
-        });
-      }
-    }
+  for (const node of newNodes) {
+    const placed = [...existingNodes, ...result];
+    const slotAt = (x: number) => {
+      const bottoms = placed
+        .filter(n => n.x < x + CARD_WIDTH && n.x + CARD_WIDTH > x)
+        .map(n => n.y + getEstimatedCardHeight(n) + CORKBOARD_VERTICAL_GAP);
+      return { x, y: bottoms.length > 0 ? Math.max(...bottoms) : INITIAL_BASE_Y };
+    };
+    const shortest = pairs.map(pair => pair.map(slotAt).sort((a, b) => a.y - b.y)[0]);
+    const height = getEstimatedCardHeight(node);
+    const slot = shortest.find(s => s.y + height <= CANVAS_HEIGHT - 20) ?? shortest[0];
+    result.push({ ...node, x: slot.x, y: Math.max(20, Math.min(CANVAS_HEIGHT - 200, slot.y)) });
   }
-
-  // 3. For any remaining new nodes, create new rows below the lowest existing card
-  if (remainingNewNodes.length > 0) {
-    const allExisting = [...existingNodes, ...result];
-    const bottoms = allExisting.map(n => n.y + getEstimatedCardHeight(n));
-    let baseY = Math.max(...bottoms, INITIAL_BASE_Y - CORKBOARD_VERTICAL_GAP) + CORKBOARD_VERTICAL_GAP;
-
-    let idx = 0;
-    while (idx < remainingNewNodes.length) {
-      const nodesInThisRow = Math.min(MAX_ROW_COLUMNS, remainingNewNodes.length - idx);
-      const xs = getRowColumnPositions(nodesInThisRow, clusterCenterX);
-      const currentY = Math.max(40, Math.min(CANVAS_HEIGHT - 200, baseY));
-
-      for (let c = 0; c < nodesInThisRow; c++) {
-        const node = remainingNewNodes[idx + c];
-        result.push({
-          ...node,
-          x: xs[c],
-          y: currentY,
-        });
-      }
-
-      const rowHeight = Math.max(...remainingNewNodes.slice(idx, idx + nodesInThisRow).map(getEstimatedCardHeight));
-      idx += nodesInThisRow;
-      baseY += Math.max(CORKBOARD_ROW_HEIGHT, rowHeight + CORKBOARD_VERTICAL_GAP);
-    }
-  }
-
   return result;
 }
 
@@ -486,6 +430,10 @@ export function autoArrangeNodes(
   const order = nodes.map((_, i) => i).sort((a, b) => degrees[b] - degrees[a]);
   const positions = nodes.map(() => ({ x: 0, y: 0 }));
 
+  // A phone shows two cards side by side. A small set stays in two columns, a big one needs the wide board.
+  const columnHeight = sizes.reduce((sum, size) => sum + size.height + size.padY * 2 + 28, 0) / 2;
+  const fitsTwoColumns = nodes.length <= 8 && columnHeight <= CANVAS_HEIGHT - 200;
+  const maxWidth = fitsTwoColumns ? 2.5 * Math.max(...sizes.map(size => size.width)) : Infinity;
   const packed = new Set<number>();
   const score = () => {
     let crossings = 0;
@@ -534,6 +482,9 @@ export function autoArrangeNodes(
         Math.abs(candidate.x - positions[j].x) < (sizes[i].width + sizes[j].width) / 2 + sizes[i].padX + sizes[j].padX + 28 - 1e-6 &&
         Math.abs(candidate.y - positions[j].y) < (sizes[i].height + sizes[j].height) / 2 + sizes[i].padY + sizes[j].padY + 28 - 1e-6)) continue;
       positions[i] = candidate;
+      const lefts = [...packed].map(j => positions[j].x - sizes[j].width / 2);
+      const rights = [...packed].map(j => positions[j].x + sizes[j].width / 2);
+      if (Math.max(...rights) - Math.min(...lefts) > maxWidth) continue;
       // Prefer a small footprint around the hub, then choose the clearest strings within that footprint.
       const halfWidth = Math.max(...[...packed].map(j => Math.abs(positions[j].x) + sizes[j].width / 2 + sizes[j].padX));
       const halfHeight = Math.max(...[...packed].map(j => Math.abs(positions[j].y) + sizes[j].height / 2 + sizes[j].padY));

@@ -268,7 +268,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(failedHtml).toContain('Quay lại điều tra');
-    expect(failedHtml).toContain('1/5');
+    expect(failedHtml).toContain('Lượt còn lại: 4/5');
     expect(failedHtml).not.toContain('Ký đơn đi');
     expect(failedHtml).not.toContain('Tha thứ &amp; Qua màn');
     expect(failedHtml).not.toContain('Chốt hồ sơ &amp; Qua màn');
@@ -476,30 +476,8 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(resolvedHtml).toContain('Chốt hồ sơ &amp; Qua màn');
     expect(RAW_EMOJI_REGEX.test(resolvedHtml)).toBe(false);
     expect(EM_DASH_REGEX.test(resolvedHtml)).toBe(false);
-    // Without an epilogue the result screen shows no banner.
+    // The room itself never shows a phone notification, so the verdict stays in view.
     expect(resolvedHtml).not.toContain('role="alert"');
-
-    // Epilogue banner waits for the verdict stamp; with reduced motion it shows at once.
-    expect(case01.epilogueNotification).toBeTruthy();
-    const render = (session: typeof state) => renderToStaticMarkup(
-      <ConfrontationModal
-        isOpen
-        session={session}
-        epilogueNotification={case01.epilogueNotification}
-        maxStrikes={5}
-        onContinueInvestigation={vi.fn()}
-        onForgiveAndAdvance={vi.fn()}
-        onClose={vi.fn()}
-      />,
-    );
-    expect(render(divorced)).not.toContain('role="alert"');
-    motionPrefs.reduced = true;
-    expect(render(state)).not.toContain('role="alert"');
-    const epilogueHtml = render(divorced);
-    expect(epilogueHtml).toContain('role="alert"');
-    expect(epilogueHtml).toContain('NGUYEN THI THU HUONG');
-    expect(epilogueHtml).toContain('Anh chan so em that a?');
-    expect(EM_DASH_REGEX.test(epilogueHtml)).toBe(false);
   });
 
   it('Accusing the real electrician (suspect_02) gives his roast and a strike, never a win', () => {
@@ -561,7 +539,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(htmlL2).toContain('Tiếp tục điều tra');
-    expect(htmlL2).toContain('1/4');
+    expect(htmlL2).toContain('Lượt còn lại: 3/4');
   });
 
   it('HusbandCharacterImage renders all 4 comic moods (confident, smug, nervous, broken) cleanly in framed and stage variants', () => {

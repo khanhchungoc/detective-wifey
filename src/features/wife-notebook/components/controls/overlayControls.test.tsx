@@ -1,14 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { UndoAction } from '../../types';
 import { NotebookOverlayControls } from '../NotebookOverlayControls';
 
-function render(verifiedKeyCount: number, requiredKeyCount: number, mode: { isPairing?: boolean; isStringSelected?: boolean } = {}) {
+function render(verifiedKeyCount: number, requiredKeyCount: number, mode: { isPairing?: boolean; isStringSelected?: boolean; undoMessage?: string } = {}) {
   return renderToStaticMarkup(
     <NotebookOverlayControls
       placedCount={5}
       verifiedKeyCount={verifiedKeyCount}
       requiredKeyCount={requiredKeyCount}
-      activeUndo={null}
+      activeUndo={mode.undoMessage ? { id: 'u', type: 'card', message: mode.undoMessage } as UndoAction : null}
       isPairing={Boolean(mode.isPairing)}
       isStringSelected={Boolean(mode.isStringSelected)}
       onCancelPairing={vi.fn()}
@@ -32,6 +33,15 @@ describe('notebook overlay controls', () => {
       expect(html).toContain('aria-label="Đối chất"');
       expect(html).not.toContain('data-ready');
     }
+  });
+
+  it('keeps the bar to the count and icons, and offers undo inside it', () => {
+    const plain = render(1, 3);
+    expect(plain).toContain('1/3</button>');
+    expect(plain).not.toContain('>5 manh mối<');
+    expect(plain).not.toContain('data-undo-action');
+    const undo = render(1, 3, { undoMessage: 'Đã xếp gọn các thẻ.' });
+    expect(undo).toContain('aria-label="Hoàn tác: Đã xếp gọn các thẻ."');
   });
 
   it('marks the ready state and announces it in the accessible name', () => {
