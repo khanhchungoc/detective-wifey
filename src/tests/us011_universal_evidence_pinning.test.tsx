@@ -322,7 +322,7 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
     session.tag('Anh Tuấn Thợ Điện', 'internet-messaging', mockEvidenceItem.source);
 
     // Toast message set
-    expect(session.getSnapshot().systemAlertToast).toContain('Đã ghim "Anh Tuấn Thợ Điện" vào Sổ tay của vợ!');
+    expect(session.getSnapshot().systemAlertToast).toBe('Đã ghim');
     // Duration is exactly 2000ms (2 seconds)
     expect(scheduledDelay).toBe(2000);
   });

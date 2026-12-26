@@ -4,6 +4,7 @@ import {
   IoArrowForwardOutline,
   IoChatbubbleEllipsesOutline,
   IoCheckmarkCircleOutline,
+  IoChevronDownOutline,
   IoCompassOutline,
   IoFlashOutline,
   IoGitNetworkOutline,
@@ -13,21 +14,15 @@ import {
   IoTrophyOutline,
 } from 'react-icons/io5';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
-import { STRIKE_SHARED_NOTE } from '../../shared/strikes';
 import { CompleteCard } from './CompleteCard';
 import { targetOutlineCss } from './stepTargets';
 import type { TutorialPopupGuideProps, TutorialStepId } from './types';
 
-const GOAL_STEPS: readonly string[] = [
-  'Lướt các ứng dụng trên máy để tìm chi tiết lạ',
-  'Nhấn giữ vào thông tin nghi ngờ để ghim lại',
-  'Vào Sổ tay nối các manh mối khớp nhau',
-  'Bấm Đối chất để hỏi thẳng mặt anh ấy',
-];
+const GOAL_STEPS: readonly string[] = ['Tìm', 'Ghim', 'Nối', 'Đối chất'];
 
 type CoachStepId = Exclude<TutorialStepId, 'complete'>;
 
-/** The numbered path. Side cards (wrong_clue, confrontation_rules) are not counted. */
+/** The numbered path. Side cards (open_control_center, wrong_clue, confrontation_rules) are not counted. */
 const LINEAR_STEPS: readonly CoachStepId[] = [
   'goal',
   'open_messages',
@@ -42,6 +37,7 @@ const LINEAR_STEPS: readonly CoachStepId[] = [
 
 const STEP_TITLES: Record<CoachStepId, string> = {
   goal: 'Chào mừng thám tử',
+  open_control_center: 'Vuốt xuống',
   open_messages: 'Mở Tin nhắn',
   pin_message: 'Ghim manh mối đầu tiên',
   find_contact: 'Tra danh bạ',
@@ -55,6 +51,7 @@ const STEP_TITLES: Record<CoachStepId, string> = {
 };
 
 function getEyebrow(step: CoachStepId): string {
+  if (step === 'open_control_center') return 'Mẹo';
   if (step === 'wrong_clue') return 'Gợi ý';
   if (step === 'confrontation_rules') return 'Luật đối chất';
   return `Bước ${LINEAR_STEPS.indexOf(step) + 1} / ${LINEAR_STEPS.length}`;
@@ -65,10 +62,10 @@ const EASE_EXIT = [0.4, 0, 1, 1] as const;
 
 type Placement = 'center' | 'top' | 'bottom';
 
-/** Cards sit at the top so they do not hide dock, notes or notebook tab. The board steps sit under the board cards. */
+/** Cards sit at the top so they do not hide dock, notes or notebook tab. The board steps sit under the board cards, and the menu tip sits away from its arrow. */
 function getPlacement(step: TutorialStepId): Placement {
   if (step === 'goal' || step === 'confrontation_rules' || step === 'complete') return 'center';
-  return step === 'connect_alias' || step === 'find_contradiction' ? 'bottom' : 'top';
+  return step === 'open_control_center' || step === 'connect_alias' || step === 'find_contradiction' ? 'bottom' : 'top';
 }
 
 const PLACEMENT_CLASS: Record<Placement, string> = {
@@ -92,6 +89,8 @@ function renderStepIcon(step: TutorialStepId): React.ReactElement {
   switch (step) {
     case 'goal':
       return <IoCompassOutline aria-hidden="true" className={iconClass} />;
+    case 'open_control_center':
+      return <IoChevronDownOutline aria-hidden="true" className={iconClass} />;
     case 'open_messages':
       return <IoChatbubbleEllipsesOutline aria-hidden="true" className={iconClass} />;
     case 'pin_message':
@@ -265,7 +264,7 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
                 <StepHeader step={step} titleId={titleId} />
                 <div className={`text-ios-subheadline text-game-text-secondary ${centered ? 'mt-3 leading-relaxed' : 'mt-2'}`}>
                   {notebookOpen && PHONE_STEPS.has(step) ? (
-                    <p className="mb-1 font-semibold text-game-text">Đóng Sổ tay (nút X) trước đã.</p>
+                    <p className="mb-1 font-semibold text-game-text">Đóng Sổ tay trước.</p>
                   ) : null}
                   <StepBody step={step} />
                 </div>
@@ -321,93 +320,38 @@ const StepHeader: React.FC<StepHeaderProps> = ({ step, titleId }) => {
   );
 };
 
-const StepBody: React.FC<{ step: CoachStepId }> = ({ step }) => {
-  switch (step) {
-    case 'goal':
-      return (
-        <div>
-          <p className="text-ios-subheadline text-game-text">
-            Chồng bạn có vẻ đang giấu chuyện gì đó trong điện thoại. Mình cùng kiểm tra nhẹ 4 bước nhé:
-          </p>
-          <ol className="mt-3 space-y-2 rounded-xl border border-white/10 bg-game-elevated p-3 text-ios-footnote text-game-text-secondary">
-            {GOAL_STEPS.map((line, index) => (
-              <li key={line} className="flex items-start gap-2.5">
-                <span className="w-4 shrink-0 font-semibold tabular-nums text-game-text">
-                  {index + 1}.
-                </span>
-                <span>{line}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      );
-    case 'open_messages':
-      return (
-        <p>
-          Mở <span className="font-semibold text-game-text">Tin nhắn</span> và đọc cuộc trò chuyện với <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>. Cái tên này nghe hơi sai sai đấy.
-        </p>
-      );
-    case 'pin_message':
-      return (
-        <p>
-          Tìm tin nhắn đáng nghi nhất, <span className="font-semibold text-game-text">nhấn giữ</span> vào nó rồi chạm <span className="font-semibold text-game-text">Ghim</span> để lưu vào Sổ tay.
-        </p>
-      );
-    case 'find_contact':
-      return (
-        <p>
-          Chuẩn rồi! Vuốt lên để về màn hình chính, mở <span className="font-semibold text-game-text">Điện thoại</span>, vào <span className="font-semibold text-game-text">Danh bạ</span> rồi chọn <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
-        </p>
-      );
-    case 'pin_contact_note':
-      return (
-        <p>
-          <span className="font-semibold text-game-text">Nhấn giữ</span> vào dòng <span className="font-semibold text-game-text">Ghi chú</span> trong thẻ liên hệ này, rồi chạm <span className="font-semibold text-game-text">Ghim</span>.
-        </p>
-      );
-    case 'open_notebook':
-      return (
-        <p>
-          Bạn đã có 2 manh mối. Chạm biểu tượng <span className="font-semibold text-game-text">cuốn sổ nhỏ</span> ở <span className="font-semibold text-game-text">mép phải màn hình</span> để mở Sổ tay.
-        </p>
-      );
-    case 'connect_alias':
-      return (
-        <p>
-          Chạm vào bảng để phóng to. Sau đó chạm thẻ thứ nhất, rồi chạm thẻ thứ hai để nối dây. Hai thẻ khớp nhau vì đều là <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span>.
-        </p>
-      );
-    case 'find_contradiction':
-      return (
-        <p>
-          <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> chính là <span className="font-semibold text-game-text">Lê Ngọc Vy</span>! Giờ tự so lời chồng nhắn cho <span className="font-semibold text-game-text">&quot;Vợ&quot;</span> tối đó (Tin nhắn) với ảnh chụp cùng tối (app <span className="font-semibold text-game-text">Ảnh</span>), ghim cả hai rồi nối lại.
-        </p>
-      );
-    case 'start_confrontation':
-      return (
-        <p>
-          Đủ bằng chứng rồi! Chạm nút <span className="font-semibold text-game-text">Đối chất</span> trong Sổ tay để hỏi thẳng anh ấy.
-        </p>
-      );
-    case 'wrong_clue':
-      return (
-        <p>
-          Người hoặc chi tiết này có vẻ chưa liên quan, bạn cứ giữ lại nếu muốn. Xem lại <span className="font-semibold text-game-text">&quot;Tùng Gara&quot;</span> nhé.
-        </p>
-      );
-    case 'confrontation_rules':
-      return (
-        <div>
-          <p className="text-ios-subheadline text-game-text">
-            Hãy hỏi những câu có dây bằng chứng đã nối làm chỗ dựa. Nếu còn thiếu chứng cứ, quay lại điều tra thêm nhé.
-          </p>
-          <p className="mt-3 rounded-xl border border-white/10 bg-game-elevated p-3 text-ios-footnote text-game-text-secondary">
-            Từ Màn 1 trở đi: {STRIKE_SHARED_NOTE}
-          </p>
-          <p className="mt-3 text-ios-footnote text-game-text-muted">
-            Yên tâm, Màn 0 là màn tập nên bạn cứ thử thoải mái, không lo bị thua đâu nhé.
-          </p>
-        </div>
-      );
-  }
+/** One short sentence for each card (about 10 words at most). `*` marks the words in bold. */
+const STEP_TEXT: Record<CoachStepId, string> = {
+  goal: 'Chồng bạn đang giấu gì đó.',
+  open_control_center: 'Mở menu game.',
+  open_messages: 'Đọc tin của *"Tùng Gara"*.',
+  pin_message: '*Nhấn giữ* tin đáng nghi, chọn *Ghim*.',
+  find_contact: 'Mở *Điện thoại*, tìm *"Tùng Gara"* trong Danh bạ.',
+  pin_contact_note: '*Nhấn giữ* Ghi chú, chọn *Ghim*.',
+  open_notebook: 'Chạm *cuốn sổ* ở mép phải.',
+  connect_alias: 'Phóng to bảng, chạm 2 thẻ *"Tùng Gara"*.',
+  find_contradiction: 'So tin nhắn cho *"Vợ"* với *Ảnh* tối đó. Ghim và nối.',
+  start_confrontation: 'Đủ bằng chứng rồi. Chạm *Đối chất*.',
+  wrong_clue: 'Xem lại *"Tùng Gara"* nhé.',
+  confrontation_rules: 'Chọn câu có bằng chứng. Màn 0 không tính thua.',
 };
+
+const StepBody: React.FC<{ step: CoachStepId }> = ({ step }) => (
+  <>
+    <p>
+      {STEP_TEXT[step].split('*').map((part, index) => (
+        index % 2 ? <span key={index} className="font-semibold text-game-text">{part}</span> : part
+      ))}
+    </p>
+    {step === 'goal' ? (
+      <ol className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-game-elevated p-3">
+        {GOAL_STEPS.map((line, index) => (
+          <li key={line} className="font-semibold text-game-text">
+            <span className="mr-2 tabular-nums text-game-text-muted">{index + 1}.</span>
+            {line}
+          </li>
+        ))}
+      </ol>
+    ) : null}
+  </>
+);

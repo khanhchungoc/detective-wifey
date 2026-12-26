@@ -178,7 +178,8 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (disabled) return;
+    // Keys of a button inside the target belong to that button.
+    if (disabled || e.target !== e.currentTarget) return;
     if (isEvidenceTriggerKey(e.key)) {
       e.preventDefault();
       e.stopPropagation();
@@ -192,7 +193,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
       role="button"
       data-evidence-target="true"
       data-pinned={isPinned ? 'true' : undefined}
-      data-pressing={isPressing ? 'true' : undefined}
       aria-description={isPinned ? 'Đã ghim' : undefined}
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled ? 'true' : undefined}

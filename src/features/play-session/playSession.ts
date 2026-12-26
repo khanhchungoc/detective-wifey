@@ -93,7 +93,7 @@ export class PlaySession {
           this.savedSession?.caseId === this.state.caseConfig.caseId ? this.savedSession : null,
       });
     } catch {
-      if (initialization === this.initialization && revision === this.revision) this.notify('Không thể tải phiên điều tra. Vui lòng thử lại!');
+      if (initialization === this.initialization && revision === this.revision) this.notify('Chưa tải được');
     }
   }
 
@@ -124,7 +124,7 @@ export class PlaySession {
       unlockedChallenges: new Set(session.unlockedChallenges), activeAppId: session.activeApp,
       resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null });
     this.save();
-    this.notify('Đã khôi phục phiên điều tra dở dang!');
+    this.notify('Đã khôi phục');
     this.catchInConfrontation();
   };
 
@@ -152,11 +152,11 @@ export class PlaySession {
         caughtReason: null,
       });
       this.save();
-      this.notify('Đã khôi phục phiên điều tra dở dang!');
+      this.notify('Đã khôi phục');
       this.catchInConfrontation();
       return true;
     } catch {
-      this.notify('Không thể khôi phục phiên điều tra dở dang.');
+      this.notify('Chưa tải được');
       return false;
     }
   };
@@ -168,7 +168,7 @@ export class PlaySession {
     const revision = this.revision;
     const level = this.state.caseConfig.levelNumber;
     await this.clearSavedSession(caseId);
-    if (revision === this.revision) this.notify(`Đã chơi lại Màn ${level}!`);
+    if (revision === this.revision) this.notify(`Chơi lại Màn ${level}`);
   };
 
   selectLevel = (level: number): boolean => {
@@ -179,8 +179,8 @@ export class PlaySession {
       this.reset(next);
       void this.clearSavedSession(next.caseId);
       return true;
-    } catch (error: unknown) {
-      this.notify(error instanceof Error ? error.message : 'Không tìm thấy màn chơi yêu cầu.');
+    } catch {
+      this.notify('Chưa tải được');
       return false;
     }
   };
@@ -192,10 +192,7 @@ export class PlaySession {
       this.update({ taggedSuspects: result.suspects });
       this.save();
     }
-    this.notify(
-      result.added ? `Đã ghim "${name}" vào Sổ tay của vợ!` : `"${name}" đã có trong Sổ tay của vợ.`,
-      2000,
-    );
+    this.notify(result.added ? 'Đã ghim' : 'Đã ghim rồi', 2000);
   };
 
   /** Saves the lost life at once, so a reload cannot refund it. The player reads the result before game over. */
@@ -238,7 +235,7 @@ export class PlaySession {
 
     this.update({ playerProgress: updatedProgress });
     void this.dependencies.repository.savePlayerProgress(updatedProgress).catch(() => {
-      this.notify('Không thể lưu tiến trình chơi.');
+      this.notify('Chưa lưu được');
     });
   };
 
@@ -263,7 +260,7 @@ export class PlaySession {
     };
     this.update({ playerProgress: updatedProgress });
     void this.dependencies.repository.savePlayerProgress(updatedProgress).catch(() => {
-      this.notify('Không thể lưu tùy chọn âm thanh.');
+      this.notify('Chưa lưu được');
     });
     return nextMuted;
   };
@@ -298,7 +295,7 @@ export class PlaySession {
   launch = (appId: AppId) => {
     const definition = this.dependencies.getAppDefinition(appId);
     if (!definition) {
-      this.notify('Ứng dụng tạm thời không phản hồi. Vui lòng thử lại!');
+      this.notify('Lỗi, thử lại');
       return;
     }
     const challenge = findAppChallenge(this.state.caseConfig.lockChallenges, appId);
@@ -327,7 +324,7 @@ export class PlaySession {
     this.revision++;
     this.update({ unlockedChallenges: unlocked, pendingChallenge: null, activeAppId: pending.ownerApp });
     this.save();
-    this.notify('Mở khóa thành công!');
+    this.notify('Đã mở khóa');
   };
 
   failChallenge = () => {
@@ -367,7 +364,7 @@ export class PlaySession {
     const snapshot = this.buildSessionSnapshot();
     this.savedSession = snapshot;
     this.update({ ongoingSession: snapshot, resumableSession: snapshot });
-    void this.writer.save(snapshot).catch(() => this.notify('Không thể lưu phiên điều tra.'));
+    void this.writer.save(snapshot).catch(() => this.notify('Chưa lưu được'));
   };
 
   private buildSessionSnapshot(): ActiveSessionState {
@@ -385,11 +382,11 @@ export class PlaySession {
     // New progress replaces the startup save, so it must not be offered again.
     this.savedSession = null;
     const snapshot = this.buildSessionSnapshot();
-    void this.writer.save(snapshot).catch(() => this.notify('Không thể lưu phiên điều tra.'));
+    void this.writer.save(snapshot).catch(() => this.notify('Chưa lưu được'));
   }
 
   private clearSavedSession(caseId?: string) {
-    return this.writer.clear(caseId).catch(() => this.notify('Không thể xóa phiên điều tra đã lưu.'));
+    return this.writer.clear(caseId).catch(() => this.notify('Chưa xóa được'));
   }
 
   private update(patch: Partial<PlaySessionState>) {

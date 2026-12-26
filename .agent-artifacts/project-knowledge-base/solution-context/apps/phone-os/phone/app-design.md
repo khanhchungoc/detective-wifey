@@ -126,6 +126,7 @@ Slide-up modal inspecting profile details, phone numbers, and hidden memo fields
 └────────────────────────────────────────────────────────┘
 ```
 * **Zero-Spoiler Pinning Rule**: Static pin buttons are prohibited. Long-pressing (`380ms` or `Enter`/`Space` on keyboard focus) any call log row or contact memo (`StoryEvidenceTarget`) opens `UniversalEvidenceModal`.
+* **Contact Note Target**: The whole `Ghi chú` box, header included, is one pin target. A short tap on the header opens or closes the note.
 
 ---
 

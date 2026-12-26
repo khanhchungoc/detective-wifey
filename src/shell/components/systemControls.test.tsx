@@ -51,7 +51,7 @@ describe('system control gesture ownership', () => {
     expect(store.get(NOTIFICATION_HINT_KEY)).toBe('true');
   });
 
-  it('always shows the pull handle, and bounces it only until the menu was opened once', () => {
+  it('shows the arrow on the home screen until the menu was opened once, and keeps the touch area', () => {
     const initialHtml = renderToStaticMarkup(
       <ControlCenter
         disabled={false}
@@ -63,7 +63,21 @@ describe('system control gesture ownership', () => {
       />
     );
     expect(initialHtml).toContain('data-notification-swipe-hint');
-    expect(initialHtml).toContain('animate-[bounce');
+    expect(initialHtml).toContain('swipe-hint-dip');
+
+    const inAppHtml = renderToStaticMarkup(
+      <ControlCenter
+        disabled={false}
+        showHint={false}
+        isFullscreen={false}
+        onToggleFullscreen={() => {}}
+        onGoHome={() => {}}
+        onOpenLevels={() => {}}
+        onOpenChange={() => {}}
+      />
+    );
+    expect(inAppHtml).not.toContain('data-notification-swipe-hint');
+    expect(inAppHtml).toContain('data-control-center-trigger');
 
     setNotificationHintSeen();
 
@@ -77,8 +91,8 @@ describe('system control gesture ownership', () => {
         onOpenChange={() => {}}
       />
     );
-    expect(subsequentHtml).toContain('data-notification-swipe-hint');
-    expect(subsequentHtml).not.toContain('animate-[bounce');
+    expect(subsequentHtml).not.toContain('data-notification-swipe-hint');
+    expect(subsequentHtml).toContain('data-control-center-trigger');
   });
 
   it('uses a translucent glassmorphic backdrop blur on the overlay', () => {

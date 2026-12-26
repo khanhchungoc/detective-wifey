@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
 import { IoImages } from 'react-icons/io5';
 import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { readPhotosData } from './data';
@@ -9,6 +9,7 @@ import { PhotoInfoDrawer } from './components/PhotoInfoDrawer';
 import { useSwipeBack } from '../../shared/gestures/useSwipeBack';
 import { UniversalEvidenceModal, type UniversalEvidenceItem } from '../../features/investigation';
 import photosIcon from './assets/photos-icon.svg';
+import { GameToast } from '../../shared/ui/GameToast';
 
 const LIGHTBOX_HEADER_HEIGHT = 56;
 
@@ -216,21 +217,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Toast Notification */}
-        <AnimatePresence>
-          {toastMessage && (
-            <motion.div
-              key={toastMessage}
-              initial={{ opacity: 0, y: -10, scale: 0.94, x: '-50%' }}
-              animate={{ opacity: 1, y: 0, scale: 1, x: '-50%' }}
-              exit={{ opacity: 0, y: -8, scale: 0.94, x: '-50%' }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute top-16 left-1/2 z-50 px-4 py-2 rounded-full bg-[#1C1C1E]/95 border border-white/20 text-xs font-semibold text-white shadow-2xl"
-            >
-              {toastMessage}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <GameToast message={toastMessage} inApp />
 
         {/* Universal Evidence Modal */}
         {evidenceItem && (
@@ -240,7 +227,6 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
             onPinEvidence={(suspect) => {
               onTagSuspect(suspect, 'photos', evidenceItem.source);
               setEvidenceItem(null);
-              showToast('Đã ghim bằng chứng vào Sổ tay thám tử');
             }}
             onClose={() => setEvidenceItem(null)}
           />

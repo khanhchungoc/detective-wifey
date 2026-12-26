@@ -117,7 +117,7 @@ The SpringBoard renders up to 12 parody apps (8 grid apps + 4 dock apps) across 
 │  └──────────┘   └──────────┘   └──────────┘   └───────┘│
 │     GeeMail       InkedLin         Tim         Notes   │
 │                                                        │
-│                 ••••   [ [Search] Tìm kiếm ]           │
+│                 ••••                                   │
 │                                                        │
 │ ┌────────────────────────────────────────────────────┐ │
 │ │  (Frosted Liquid Dock - Strict Zero-Label Invariant│ │

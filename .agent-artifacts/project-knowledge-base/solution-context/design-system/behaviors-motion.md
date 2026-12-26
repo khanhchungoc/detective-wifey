@@ -51,6 +51,8 @@ Universal interaction patterns guarantee intuitive, consistent mobile physics ac
 * **Auto-Dismissal Timer**: Banners automatically retract after **$4.5\text{s}$** if untouched.
 * **Interactive Tap-to-Navigate**: Tapping the banner instantly opens the originating app and routes directly to the relevant clue thread or notification.
 * **Flick-to-Dismiss**: Swiping up on the banner dismisses it immediately.
+* **Not for game messages**: Banners are only for messages on the husband's phone. The game itself uses the [Game Toast](game-design-system.md).
+* **Long press to pin**: The target presses in slightly and the phone vibrates. There is no colored fill.
 
 ### 1.4. Interactive Button States & Tactile Feedback
 
@@ -94,6 +96,7 @@ Animations follow Apple's core motion principles: steep entry with gentle decele
 2. **Context-Driven Durations (Pure iOS Standard)**:
    - Micro-press / Tap: $\le 100\text{ms}$ (`active:scale-90` + `bg-black/25` highlight).
    - Modal bottom sheets & drawers: $320\text{ms}$.
+   - App dismiss is one movement with one curve (`cubic-bezier(.32,.72,0,1)`). Do not add a middle stop: the speed drops to zero there, and the app seems to hang.
    - Screen push / pop navigation: $350\text{ms}$.
    - App zoom launch: $450\text{ms}$.
    - App dismiss to home: $380\text{ms}$.

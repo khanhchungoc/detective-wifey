@@ -47,7 +47,7 @@
 │  └──────────┘   └──────────┘   └──────────┘   └───────┘│
 │     GeeMail       InkedLin         Tim        Ghi chú  │
 │                                                        │
-│                 ••••   [ [Search] Tìm kiếm ]           │
+│                 ••••                                   │
 │                                                        │
 │ ┌────────────────────────────────────────────────────┐ │
 │ │  (Frosted Glass Dock - backdrop-blur)              │ │
@@ -266,7 +266,7 @@ Hiển thị đầy đủ giao diện trình duyệt thật của người chơi
 │                                                        │
 │  [Shopoo]       [Grap]          [NetSurf]     [Photos] │
 │                                                        │
-│                 ••••   [ [Search] Tìm kiếm ]           │
+│                 ••••                                   │
 │                                                        │
 │ ┌────────────────────────────────────────────────────┐ │
 │ │ [Zola](3)     [techcornbank](1)    [Comms](2)    [Notes]│ │
@@ -292,7 +292,7 @@ Hiển thị đầy đủ giao diện trình duyệt thật của người chơi
 │                                                        │
 │  [Shopoo]       [Grap]          [NetSurf]     [Photos] │
 │                                                        │
-│                 ••••   [ [Search] Tìm kiếm ]           │
+│                 ••••                                   │
 │                                                        │
 │ ┌────────────────────────────────────────────────────┐ │
 │ │ [Zola](3)     [techcornbank](1)    [Comms](2)    [Notes]│ │

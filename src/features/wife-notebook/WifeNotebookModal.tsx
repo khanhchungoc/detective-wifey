@@ -122,7 +122,8 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   const handleDismissSelection = useCallback(() => {
     setSelectedCardId(null);
     setSelectedEdgeId(null);
-    setActivePairing({ sourceNodeId: null });
+    // Same object when nothing was picked, so a double tap does not redraw every card.
+    setActivePairing(prev => (prev.sourceNodeId ? { sourceNodeId: null } : prev));
   }, []);
 
   const {

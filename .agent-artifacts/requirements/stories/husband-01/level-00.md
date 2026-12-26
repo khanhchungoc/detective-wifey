@@ -161,10 +161,11 @@ Màn 0 không phụ thuộc Giác quan thứ 6 (`US-022`), mà dẫn dắt trự
 8. **Bước 8 (Tự tìm lời nói dối)**: So lời chồng nhắn cho "Vợ" với ảnh chụp cùng tối, ghim cả hai rồi nối dây.
 9. **Bước 9 (Bắt đầu Đối chất)**: Chạm nút **Đối chất** khi đã đủ bằng chứng.
 
-Ba thẻ phụ không đánh số:
+Bốn thẻ phụ không đánh số:
 
+- **Mẹo (Vuốt xuống)**: Hiện một lần ở màn hình chính, sau Bước 1. Chỉ mũi tên mở menu game. Không hiện nếu người chơi đã mở menu.
 - **Gợi ý**: Hiện khi ghim manh mối không liên quan. Người chơi không được khen và không sang bước mới.
-- **Luật đối chất**: Hiện khi mở màn xác nhận Đối chất, kèm cách tính 1-3 sao. Màn 0 an toàn, không thua màn.
+- **Luật đối chất**: Hiện khi mở màn xác nhận Đối chất. Màn 0 không tính thua.
 - **Hoàn thành**: Tóm tắt luật Màn 1, có nút **Vào Màn 1 ngay** và **Chơi lại Màn 0**.
 
 Nút **Xem lại gợi ý** mở lại thẻ của bước hiện tại, kể cả sau khi bấm Bỏ qua hoặc đối chất sớm thất bại.

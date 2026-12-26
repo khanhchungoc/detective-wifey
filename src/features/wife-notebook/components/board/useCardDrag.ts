@@ -12,7 +12,10 @@ interface CardDragOptions {
   viewportRef?: RefObject<CorkboardViewport>;
   isAnimatingRef?: RefObject<boolean>;
   isPinching: boolean;
-  mode: 'wall' | 'focus';
+  /** True in wall view, where cards are not interactive. A ref, so a view change does not redraw the cards. */
+  isWallRef: RefObject<boolean>;
+  /** Receives the function that drops a drag, for the parent to call when the view changes. */
+  cancelDragRef: RefObject<() => void>;
   onSelectNode: (nodeId: string) => void;
   onSelectCard?: (nodeId: string | null) => void;
   onMoveNode: (nodeId: string, x: number, y: number) => void;
@@ -49,7 +52,8 @@ export function useCardDrag({
   viewportRef,
   isAnimatingRef,
   isPinching,
-  mode,
+  isWallRef,
+  cancelDragRef,
   onSelectNode,
   onSelectCard,
   onMoveNode,
@@ -111,10 +115,14 @@ export function useCardDrag({
   }, []);
 
   useEffect(() => {
-    if (isPinching || mode === 'wall') cancelCardDrag();
-  }, [isPinching, mode]);
+    if (isPinching) cancelCardDrag();
+  }, [isPinching]);
 
-  const isLocked = () => isPinching || mode === 'wall' || Boolean(isAnimatingRef?.current);
+  useEffect(() => {
+    cancelDragRef.current = cancelCardDrag;
+  });
+
+  const isLocked = () => isPinching || isWallRef.current || Boolean(isAnimatingRef?.current);
 
   const getDragHandlers = (node: PlacedNode, tiltDeg: number) => {
     const ownsPointer = (e: PointerEvent) => {
