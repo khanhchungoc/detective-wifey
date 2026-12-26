@@ -1,6 +1,7 @@
 import React, { useId, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import { IoEye, IoGridOutline, IoRefreshOutline } from 'react-icons/io5';
+import { ActionButton } from '../../shared/ui/ActionButton';
 import { StrikeBoxes } from '../../shared/ui/StrikeBoxes';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
 
@@ -111,24 +112,9 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
             </div>
 
             <div className="mt-5 flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={onRestart}
-                className="game-btn-primary touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper text-white"
-              >
-                <IoRefreshOutline aria-hidden="true" className="h-4 w-4 shrink-0" />
-                <span>{restartLabel}</span>
-              </button>
-
+              <ActionButton icon={IoRefreshOutline} onClick={onRestart}>{restartLabel}</ActionButton>
               {onBackToLevels && (
-                <button
-                  type="button"
-                  onClick={onBackToLevels}
-                  className="game-btn-secondary touch-target-min min-h-[48px] w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper text-game-paper"
-                >
-                  <IoGridOutline aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  <span>Chọn màn chơi</span>
-                </button>
+                <ActionButton variant="secondary" icon={IoGridOutline} onClick={onBackToLevels}>Chọn màn chơi</ActionButton>
               )}
             </div>
           </motion.div>

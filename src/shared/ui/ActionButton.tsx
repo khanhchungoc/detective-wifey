@@ -2,7 +2,7 @@ import React from 'react';
 import type { IconType } from 'react-icons';
 
 const BASE =
-  'w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 font-sans text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper';
+  'w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 text-ios-subheadline font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-paper';
 
 // Primary matches the red case-file button; secondary is the shared dark button.
 const VARIANTS = {

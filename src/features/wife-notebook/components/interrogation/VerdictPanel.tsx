@@ -5,7 +5,7 @@ import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
-import { ActionButton } from '../ActionButton';
+import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { ScrollBox } from './ScrollBox';
 import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './verdictLabels';
 

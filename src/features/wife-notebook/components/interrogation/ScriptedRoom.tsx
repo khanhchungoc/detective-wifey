@@ -7,7 +7,7 @@ import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confronta
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
-import { ActionButton } from '../ActionButton';
+import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { FailedPanel } from './FailedPanel';
 import { LeaveDialog } from './LeaveDialog';
 import { QuestionCard } from './QuestionCards';

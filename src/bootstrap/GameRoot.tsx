@@ -17,7 +17,6 @@ import {
   GameStartupScreen,
   LevelSelectorHub,
   LevelContextBriefing,
-  ProgressLossConfirmModal,
   CaughtGameOverModal,
   buildHusbandProfiles,
   buildLevelCards,
@@ -26,6 +25,7 @@ import {
   introAudioPlayer,
 } from '../features/game-flow';
 import type { CaseConfig } from '../shared/contracts/case-schema';
+import { ConfirmDialog } from '../shared/ui/ConfirmDialog';
 import type { AppDefinition, AppId } from '../shared/contracts/app-contracts';
 import type { GameFlowStage, LevelCardItem } from '../shared/contracts/game-flow';
 import { appTransition, transition } from '../shared/motion/transition';
@@ -365,10 +365,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onToggleMute={handleToggleMute}
               onSelectLevel={card => handleSelectLevelCard(card)}
             />
-            <ProgressLossConfirmModal
+            <ConfirmDialog
               isOpen={pendingLevelCard !== null}
               title="Bỏ màn đang chơi dở?"
               message={`Màn ${state.ongoingSession?.levelNumber ?? ''} đang lưu ${state.ongoingSession?.taggedSuspects.length ?? 0} manh mối. Vào màn khác sẽ xóa toàn bộ.`}
+              stayLabel="Giữ lại"
               confirmLabel="Vào màn khác"
               onStay={() => setPendingLevelCard(null)}
               onConfirm={() => {
@@ -552,10 +553,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     />
                   )}
                 </AnimatePresence>
-                <ProgressLossConfirmModal
+                <ConfirmDialog
                   isOpen={restartConfirmOpen}
                   title={`Chơi lại Màn ${caseConfig.levelNumber}?`}
                   message="Mọi manh mối đã ghim và dây đã nối của màn này sẽ bị xóa."
+                  stayLabel="Giữ lại"
                   confirmLabel="Chơi lại"
                   onStay={() => setRestartConfirmOpen(false)}
                   onConfirm={() => {

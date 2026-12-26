@@ -1,7 +1,7 @@
 import React from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
 import type { ConfrontationFailureCause } from '../../confrontationEngine';
-import { ActionButton } from '../ActionButton';
+import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 
 export const FAILURE_REASONS: Record<ConfrontationFailureCause, string> = {

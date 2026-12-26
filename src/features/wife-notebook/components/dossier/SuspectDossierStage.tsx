@@ -7,7 +7,7 @@ import {
 } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
-import { ActionButton } from '../ActionButton';
+import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import {
   clampPageIndex,

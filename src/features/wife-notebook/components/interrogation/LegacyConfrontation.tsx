@@ -13,7 +13,7 @@ import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText'
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import type { ConfrontationEvaluationResult } from '../../confrontationEngine';
 import { HusbandCharacterImage, type HusbandMood } from '../HusbandCharacterImage';
-import { ActionButton } from '../ActionButton';
+import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 import { NO_NEXT_LEVEL_NOTE } from './verdictLabels';
 

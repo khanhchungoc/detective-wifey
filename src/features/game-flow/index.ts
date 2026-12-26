@@ -4,8 +4,6 @@ export { LevelSelectorHub } from './LevelSelectorHub';
 export type { LevelSelectorHubProps } from './LevelSelectorHub';
 export { LevelContextBriefing } from './LevelContextBriefing';
 export type { LevelContextBriefingProps } from './LevelContextBriefing';
-export { ProgressLossConfirmModal } from './ProgressLossConfirmModal';
-export type { ProgressLossConfirmModalProps } from './ProgressLossConfirmModal';
 export { CaughtGameOverModal } from './CaughtGameOverModal';
 export type { CaughtGameOverModalProps } from './CaughtGameOverModal';
 export {
