@@ -37,12 +37,20 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
     await expect.poll(async () => Number(await lampTube.evaluate(el => getComputedStyle(el).opacity))).toBe(0);
     await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(150);
 
+    // Cards keep one layout size at every zoom, so their lines never break differently.
+    const layoutSize = () => card.evaluate(el => {
+      const plane = getComputedStyle(el.closest('.corkboard-plane') ?? el.parentElement!);
+      return [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight, plane.zoom].join();
+    });
+    const focusLayout = await layoutSize();
+
     // Double tap on empty board puts the board back on the wall.
     const vp = page.viewportSize()!;
     await page.mouse.dblclick(vp.width / 2, vp.height - 190);
     await expect(board).toHaveAttribute('data-board-mode', 'wall');
     await expect.poll(async () => Number(await lampBeam.evaluate(el => getComputedStyle(el).opacity))).toBeGreaterThan(0.5);
     await expect.poll(async () => (await card.boundingBox())!.width).toBeLessThan(100);
+    expect(await layoutSize()).toBe(focusLayout);
     const wallWidth = (await card.boundingBox())!.width;
 
     // A player who went back to the wall stays there after closing and reopening.

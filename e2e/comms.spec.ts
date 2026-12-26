@@ -42,6 +42,26 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     expect(errors).toEqual([]);
   });
 
+  test('pins a contact note from its header, and a short tap there only folds the note', async ({ page }) => {
+    const errors = await startCleanPhone(page, 'case_00');
+    await page.locator('[data-tutorial-step="goal"]').getByRole('button', { name: 'Bỏ qua' }).click();
+    await launchApp(page, 'phone');
+    await page.getByRole('button', { name: 'Danh bạ' }).click();
+    await page.locator('.phone-contact-row', { hasText: 'Tùng Gara' }).locator('.phone-info').click();
+    const note = page.locator('.phone-notes-interactive');
+    const header = note.getByRole('button', { name: 'Ghi chú' });
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await header.tap();
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+    await header.press('Enter');
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: 'Ghim', exact: true })).toHaveCount(0);
+    await longPressAndPin(page, header);
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('[data-game-toast]')).toHaveText('Đã ghim');
+    expect(errors).toEqual([]);
+  });
+
   test('opens contact profile pic fullscreen on tap and closes on swipe down', async ({ page }) => {
     const errors = await startCleanPhone(page);
 

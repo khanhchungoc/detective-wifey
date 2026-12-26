@@ -54,7 +54,7 @@ As a **Player**, I want to enter each case through an iOS 27-style phone lockscr
    - *"Chơi lại"* -> confirms and restarts the current level.
    - *"Sổ tay Vợ"* -> opens the Wife's Detective Notebook (`US-015`).
 3. Below the quick actions, the dropdown lists non-spoiler recent app activity summaries; swiping up or tapping the dismiss area closes the shade and resumes the active screen.
-4. The pull handle is always visible at the top edge. One tap or one pull opens the menu.
+4. The pull area at the top edge always works, on every screen. One tap or one pull opens the menu. A glass arrow marks it on the home screen only, with a small dip every 3 seconds, until the player opens the menu for the first time. With reduced motion the arrow stays still.
 5. The phone Back button or gesture closes the top layer first (dialog, chat, notebook), then the app. Only from the home screen does it ask *"Bạn có chắc muốn thoát game?"*.
 
 #### AC06: Accessibility & Reduced Motion

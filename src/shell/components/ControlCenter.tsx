@@ -53,6 +53,7 @@ export function ControlCenter({
   disabled,
   isFullscreen,
   showStatusBar = true,
+  showHint = true,
   onToggleFullscreen,
   onGoHome,
   onOpenLevels,
@@ -64,6 +65,8 @@ export function ControlCenter({
   disabled: boolean;
   isFullscreen: boolean;
   showStatusBar?: boolean;
+  /** Draws the arrow until the player has opened the panel once. The touch area works either way. */
+  showHint?: boolean;
   onToggleFullscreen: () => void;
   onGoHome: () => void;
   onOpenLevels: () => void;
@@ -77,7 +80,7 @@ export function ControlCenter({
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
 
-  const [initialHint, setInitialHint] = useState(() => !isNotificationHintSeen());
+  const [hintSeen, setHintSeen] = useState(isNotificationHintSeen);
   const [pendingActionIndex, setPendingActionIndex] = useState<number | null>(null);
   const [instantClose, setInstantClose] = useState(false);
   const pendingActionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,6 +103,8 @@ export function ControlCenter({
   useEffect(() => {
     if (open) {
       hadOpened.current = true;
+      setNotificationHintSeen();
+      setHintSeen(true);
       setPendingActionIndex(null);
       setInstantClose(false);
     } else {
@@ -123,14 +128,6 @@ export function ControlCenter({
   }, []);
 
   const onKeyDown = useDialogFocus(open, dialogRef, () => change(false));
-
-  const handleTriggerOpen = () => {
-    if (initialHint) {
-      setInitialHint(false);
-      setNotificationHintSeen();
-    }
-    change(true);
-  };
 
   const actions = [
     { label: isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', icon: isFullscreen ? IoContractOutline : IoExpandOutline, run: onToggleFullscreen, opensOverlayOrNavigates: false },
@@ -180,22 +177,22 @@ export function ControlCenter({
         if (!active || active.id !== event.pointerId) return;
         const dx = event.clientX - active.x, dy = event.clientY - active.y;
         suppressClick.current = Math.hypot(dx, dy) > 6;
-        if (isControlSwipe(dx, dy, 'down')) handleTriggerOpen();
+        if (isControlSwipe(dx, dy, 'down')) change(true);
       }} onPointerCancel={() => { start.current = null; suppressClick.current = true; }}
       onClick={event => {
         event.stopPropagation();
-        if (!suppressClick.current) handleTriggerOpen();
+        if (!suppressClick.current) change(true);
         suppressClick.current = false;
       }}>
-      <span
-        data-notification-swipe-hint
-        className={`glass-elevated mt-0.5 flex h-3.5 w-7 items-center justify-center rounded-full text-white/90 ${
-          initialHint ? 'animate-[bounce_1s_ease-in-out_3]' : ''
-        }`}
-        aria-hidden="true"
-      >
-        <IoChevronDown className="h-3 w-3" />
-      </span>
+      {showHint && !hintSeen && !disabled && !open && (
+        <span
+          data-notification-swipe-hint
+          aria-hidden="true"
+          className="swipe-hint-dip glass-elevated mt-2 flex h-6 w-14 items-center justify-center rounded-full"
+        >
+          <IoChevronDown className="h-[18px] w-[18px]" />
+        </span>
+      )}
     </button>
 
     <div

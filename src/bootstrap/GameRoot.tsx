@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
-import { PhoneShell } from '../shell';
+import { PhoneShell, isNotificationHintSeen } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS, preloadApps } from './appRegistry';
 import { createAppContext } from './appContext';
@@ -158,8 +158,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const launch = useCallback((id: AppId) => {
     if (id === game.getSnapshot().activeAppId) return;
     if (disabledAppIds.includes(id)) {
-      const def = getAppDefinition(id);
-      game.notify(`${def?.displayName ?? id}: Tính năng đang phát triển cho các màn sau.`);
+      game.notify('Sắp ra mắt');
       return;
     }
     appTransition('open', id, () => game.launch(id));
@@ -182,6 +181,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
 
   const [lockscreenReturnStage, setLockscreenReturnStage] = useState<'level-selector' | 'level-context'>('level-context');
   const isLevel0 = caseConfig.levelNumber === 0;
+  const [controlCenterLearned, setControlCenterLearned] = useState(isNotificationHintSeen);
+  const handleControlCenterOpen = useCallback(() => setControlCenterLearned(true), []);
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
   const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
   const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
@@ -239,6 +240,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       confrontationActive,
       levelCompleted,
       goalDismissed,
+      controlCenterLearned,
     }, tutorialState.seenSteps);
   }, [
     isLevel0,
@@ -250,6 +252,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     verifiedLevel0Edges,
     confrontationActive,
     levelCompleted,
+    controlCenterLearned,
     tutorialState.seenSteps,
     tutorialState.activeStep,
     tutorialState.dismissedCurrentPopup,
@@ -265,9 +268,9 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         return undefined;
       }
     }
-    // Wait while the pin dialog is open, so a hint never covers its "Ghim" button.
+    // Wait while the pin dialog or the menu is open, so a hint never covers their buttons.
     const timer = window.setInterval(() => {
-      if (document.querySelector('.ios-evidence-modal')) return;
+      if (document.querySelector('.ios-evidence-modal, [data-control-center-trigger][aria-expanded="true"]')) return;
       window.clearInterval(timer);
       setTutorialState(prev => triggerTutorialStep(prev, nextTutorialStep));
     }, TUTORIAL_STEP_DELAY_MS);
@@ -447,6 +450,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               }}
               onLockscreenBack={() => setFlowStage(lockscreenReturnStage)}
               onLockscreenPasscodeFail={game.failChallenge}
+              onControlCenterOpen={handleControlCenterOpen}
               onOpenBriefing={() => setBriefingRecallOpen(true)}
               onRequestLevelSelector={() => {
                 // The save stays. The player is asked only if another level would replace it.

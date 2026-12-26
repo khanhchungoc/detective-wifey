@@ -8,6 +8,7 @@ const boardCard = (nodeId: string) => `[data-node-id="${nodeId}"]`;
  * so the outline never gives the answer away.
  */
 export const STEP_TARGETS: Partial<Record<TutorialStepId, readonly string[]>> = {
+  open_control_center: ['[data-notification-swipe-hint]'],
   open_messages: [launcher('messages')],
   find_contact: [launcher('phone')],
   pin_contact_note: ['.phone-notes-interactive'],

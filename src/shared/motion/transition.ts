@@ -21,8 +21,8 @@ interface LiftHandoff { pose: LiftPose; restore: () => void; consumed: boolean }
 let lift: LiftHandoff | undefined;
 const LIFT_VARS = ['--lift-tx', '--lift-ty', '--lift-scale'] as const;
 const CLOSE_VARS = [
-  '--app-close-dx', '--app-close-dy', '--app-close-mid-dy', '--app-close-sx', '--app-close-sy',
-  '--icon-close-start-dx', '--icon-close-start-dy', '--icon-close-mid-dy', '--icon-close-sx', '--icon-close-sy',
+  '--app-close-dx', '--app-close-dy', '--app-close-sx', '--app-close-sy',
+  '--icon-close-start-dx', '--icon-close-start-dy', '--icon-close-sx', '--icon-close-sy',
 ] as const;
 const clearLift = () => {
   for (const name of LIFT_VARS) document.documentElement?.style?.removeProperty(name);
@@ -130,15 +130,12 @@ function prepareAppTransition(appId: string, kind: 'open' | 'close', liftPose?: 
       const ltx = liftPose?.x ?? 0;
       const lty = liftPose?.y ?? 0;
       const lsc = liftPose && liftPose.scale > 0 ? liftPose.scale : 1;
-      const arc = liftPose ? -60 : -24;
       style.setProperty('--app-close-dx', `${(dx - ltx) / lsc}px`);
       style.setProperty('--app-close-dy', `${(dy - lty) / lsc}px`);
-      style.setProperty('--app-close-mid-dy', `${((dy - lty) * 0.35 + arc) / lsc}px`);
       style.setProperty('--app-close-sx', `${scaleX / lsc}`);
       style.setProperty('--app-close-sy', `${scaleY / lsc}`);
       style.setProperty('--icon-close-start-dx', `${ltx - dx}px`);
       style.setProperty('--icon-close-start-dy', `${lty - dy}px`);
-      style.setProperty('--icon-close-mid-dy', `${(lty - dy) * 0.65 + arc}px`);
       style.setProperty('--icon-close-sx', `${lsc / scaleX}`);
       style.setProperty('--icon-close-sy', `${lsc / scaleY}`);
       if (iconElement && typeof iconElement.cloneNode === 'function' && document.body && icon) {

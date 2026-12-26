@@ -10,8 +10,6 @@
   --ios-app-close-duration: .42s;
   --ios-app-duration: var(--ios-app-open-duration);
   --ios-app-fade-duration: .10s;
-  /* Upward overshoot of the close arc (vertical only); swipe-home lifts it further. */
-  --app-sling-arc: -24px;
   --ios-motion-blur-radius: 0px;
   --app-origin-x: 50%;
   --app-origin-y: 70%;
@@ -31,12 +29,10 @@
 @property --dock-origin-x { syntax: '*'; inherits: false; }
 @property --app-close-dx { syntax: '*'; inherits: false; }
 @property --app-close-dy { syntax: '*'; inherits: false; }
-@property --app-close-mid-dy { syntax: '*'; inherits: false; }
 @property --app-close-sx { syntax: '*'; inherits: false; }
 @property --app-close-sy { syntax: '*'; inherits: false; }
 @property --icon-close-start-dx { syntax: '*'; inherits: false; }
 @property --icon-close-start-dy { syntax: '*'; inherits: false; }
-@property --icon-close-mid-dy { syntax: '*'; inherits: false; }
 @property --icon-close-sx { syntax: '*'; inherits: false; }
 @property --icon-close-sy { syntax: '*'; inherits: false; }
 @property --swipe-distance { syntax: '*'; inherits: false; }
@@ -50,12 +46,10 @@
   --dock-origin-x: inherit;
   --app-close-dx: inherit;
   --app-close-dy: inherit;
-  --app-close-mid-dy: inherit;
   --app-close-sx: inherit;
   --app-close-sy: inherit;
   --icon-close-start-dx: inherit;
   --icon-close-start-dy: inherit;
-  --icon-close-mid-dy: inherit;
   --icon-close-sx: inherit;
   --icon-close-sy: inherit;
   --swipe-distance: inherit;
@@ -115,8 +109,8 @@ html[data-motion='close']::view-transition-old(phone-app-icon) { animation: none
 html[data-motion='close']::view-transition-new(phone-app-icon) {
   border-radius: 22.5%;
   overflow: hidden;
-  animation: ios-app-fade-in calc(var(--ios-app-close-duration) * .45) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .35);
+  animation: ios-app-fade-in calc(var(--ios-app-close-duration) * .3) linear both;
+  animation-delay: calc(var(--ios-app-close-duration) * .15);
 }
 ::view-transition-group(system-status), ::view-transition-group(system-home) { z-index: 40; }
 ::view-transition-group(notification-banner),
@@ -158,32 +152,15 @@ html[data-motion='close'] :is(::view-transition-old(system-status), ::view-trans
   from { border-radius: var(--app-card-radius); }
   to { border-radius: 0px; }
 }
-/* Single compositor transform sling for close (avoids WebKit dual translate+transform desync/stutter). */
+/* Close: one movement from the screen (or finger pose) to the icon. Do not add a middle stop: a stop between two
+   eased halves drops the speed to zero there, and the app seems to hang. One transform avoids WebKit desync. */
 @keyframes ios-app-sling {
-  0% {
-    transform: translate3d(0px, 0px, 0) scale(1, 1);
-    animation-timing-function: cubic-bezier(.25, .6, .45, 1);
-  }
-  35% {
-    transform: translate3d(calc(var(--app-close-dx, 0px) * 0.56), var(--app-close-mid-dy, 0px), 0) scale(calc(1 + (var(--app-close-sx, .96) - 1) * 0.56), calc(1 + (var(--app-close-sy, .96) - 1) * 0.56));
-    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
-  }
-  100% {
-    transform: translate3d(var(--app-close-dx, 0px), var(--app-close-dy, 0px), 0) scale(var(--app-close-sx, .96), var(--app-close-sy, .96));
-  }
+  from { transform: translate3d(0px, 0px, 0) scale(1, 1); }
+  to { transform: translate3d(var(--app-close-dx, 0px), var(--app-close-dy, 0px), 0) scale(var(--app-close-sx, .96), var(--app-close-sy, .96)); }
 }
 @keyframes ios-icon-sling {
-  0% {
-    transform: translate3d(var(--icon-close-start-dx, 0px), var(--icon-close-start-dy, 0px), 0) scale(var(--icon-close-sx, 1), var(--icon-close-sy, 1));
-    animation-timing-function: cubic-bezier(.25, .6, .45, 1);
-  }
-  35% {
-    transform: translate3d(calc(var(--icon-close-start-dx, 0px) * 0.44), var(--icon-close-mid-dy, 0px), 0) scale(calc(var(--icon-close-sx, 1) + (1 - var(--icon-close-sx, 1)) * 0.56), calc(var(--icon-close-sy, 1) + (1 - var(--icon-close-sy, 1)) * 0.56));
-    animation-timing-function: cubic-bezier(.45, 0, .25, 1);
-  }
-  100% {
-    transform: translate3d(0px, 0px, 0) scale(1, 1);
-  }
+  from { transform: translate3d(var(--icon-close-start-dx, 0px), var(--icon-close-start-dy, 0px), 0) scale(var(--icon-close-sx, 1), var(--icon-close-sy, 1)); }
+  to { transform: translate3d(0px, 0px, 0) scale(1, 1); }
 }
 @keyframes ios-app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ios-app-fade-out { from { opacity: 1; } to { opacity: 0; } }
@@ -250,16 +227,16 @@ html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-
 }
 html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app) {
   transform-origin: 50% 50%;
-  animation: ios-app-sling var(--ios-app-close-duration) both;
+  animation: ios-app-sling var(--ios-app-close-duration) var(--ease-ios-spring) both;
 }
 html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app-icon) {
   transform-origin: 50% 50%;
-  animation: ios-icon-sling var(--ios-app-close-duration) both;
+  animation: ios-icon-sling var(--ios-app-close-duration) var(--ease-ios-spring) both;
 }
 html[data-motion='close']::view-transition-old(phone-app) {
   /* Crossfade smoothly into the flying uniform app icon, leaving the resting icon intact underneath. */
-  animation: ios-app-fade-out calc(var(--ios-app-close-duration) * .38) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .35);
+  animation: ios-app-fade-out calc(var(--ios-app-close-duration) * .3) linear both;
+  animation-delay: calc(var(--ios-app-close-duration) * .15);
   z-index: 2;
 }
 /* Persistent overlays stay still when another region changes. Only unmatched
@@ -314,7 +291,16 @@ html[data-swipe-motion][data-motion='close']::view-transition-old(phone-app) {
 /* Legacy consumers share an explicit set; geometry, shadows and filters never
    acquire accidental transitions through Tailwind's broad transition-all. */
 .transition-all { transition-property: transform, opacity, color, background-color, border-color; }
+/* Arrow that shows where the menu is: a small dip, then rest. */
+@keyframes swipe-hint-dip {
+  0%, 80%, 100% { transform: translateY(0); }
+  87% { transform: translateY(3px); }
+  94% { transform: translateY(-1px); }
+}
+.swipe-hint-dip { animation: swipe-hint-dip 3s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
+  .swipe-hint-dip { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; animation-delay: 0s !important; }
 }

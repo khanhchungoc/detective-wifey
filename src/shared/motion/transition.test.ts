@@ -1,9 +1,19 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { appTransition, handoffLift, handoffSwipe, launcherFlight, navigationMotion, transition } from './transition';
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe('motion navigation safety', () => {
+  it('closes an app in one movement, because a middle stop looks like a hang', () => {
+    const css = readFileSync(new URL('./motion.css', import.meta.url), 'utf8');
+    for (const name of ['ios-app-sling', 'ios-icon-sling']) {
+      const body = css.match(new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`))![1];
+      expect(body).not.toMatch(/\d%/);
+      expect(css).toContain(`${name} var(--ios-app-close-duration) var(--ease-ios-spring) both`);
+    }
+  });
+
   it('contracts the entire app surface, including system-bar backgrounds, into its icon', async () => {
     const properties = new Map<string, string>();
     const bounds = { x: 0, y: 0, width: 390, height: 844 };

@@ -647,7 +647,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       }
     });
 
-    it('renders crisp settled CSS zoom on the card plane and pure GPU scale on the fixed-size chalkboard surface', () => {
+    it('keeps the card plane at one layout size at every zoom, so text never wraps differently', () => {
       const html = renderToStaticMarkup(
         <CorkboardCanvas
           placedNodes={[placedNode]}
@@ -664,10 +664,11 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         />,
       );
 
-      expect(html).toContain('transform:translate3d(-875px, -1050px, 0);will-change:transform');
+      expect(html.split('transform:translate3d(-875px, -1050px, 0) scale(1.75)')).toHaveLength(3);
       expect(html).toContain('transform:translate3d(-875px, -1050px, 0) scale(1.75);will-change:transform');
       expect(html).toContain('transform-origin:0 0');
-      expect(html).toContain('zoom:1.75');
+      expect(html).not.toMatch(/[^-]zoom:/);
+      expect(html.split('width:1800px;height:1200px')).toHaveLength(3);
       expect(html).toContain('class="notebook-board-surface" style="width:1800px;height:1200px"');
       expect(html).toContain('notebook-board-frame');
       expect(html).toContain('notebook-board-rail-top');
