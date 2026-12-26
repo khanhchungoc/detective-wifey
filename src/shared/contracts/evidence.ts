@@ -10,7 +10,29 @@ export type EvidenceKind =
   | 'notification'
   | 'generic';
 
-export interface PinnedMessageEntry {
+export interface EvidenceMediaFields {
+  imageSrc?: string;
+  imagePosition?: string;
+  imageAspect?: '3:4' | '4:3';
+  isVideo?: boolean;
+  videoDuration?: string;
+  videoUrl?: string;
+}
+
+/** Returns only defined media attributes so serialized/compared evidence objects stay clean. */
+export function pickEvidenceMedia(media?: EvidenceMediaFields | null): EvidenceMediaFields {
+  if (!media) return {};
+  const result: EvidenceMediaFields = {};
+  if (media.imageSrc) result.imageSrc = media.imageSrc;
+  if (media.imagePosition) result.imagePosition = media.imagePosition;
+  if (media.imageAspect) result.imageAspect = media.imageAspect;
+  if (media.isVideo) result.isVideo = true;
+  if (media.videoDuration) result.videoDuration = media.videoDuration;
+  if (media.videoUrl) result.videoUrl = media.videoUrl;
+  return result;
+}
+
+export interface PinnedMessageEntry extends EvidenceMediaFields {
   recordId: string;
   text: string;
   eventTime?: string;
@@ -21,7 +43,7 @@ export interface PinnedMessageEntry {
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
 }
 
-export interface EvidenceSource {
+export interface EvidenceSource extends EvidenceMediaFields {
   caseId: string;
   recordId: string;
   suspectId?: string;
@@ -38,12 +60,9 @@ export interface EvidenceSource {
   isExplicitConversationPin?: boolean;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
   sender?: string;
-  imageSrc?: string;
-  imagePosition?: string;
-  imageAspect?: '3:4' | '4:3';
 }
 
-export interface UniversalEvidenceItem {
+export interface UniversalEvidenceItem extends EvidenceMediaFields {
   title: string;
   /** Visible source profile only; attribution alone does not imply an avatar. */
   profileName?: string;
@@ -60,9 +79,6 @@ export interface UniversalEvidenceItem {
   isExplicitConversationPin?: boolean;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
   sender?: string;
-  imageSrc?: string;
-  imagePosition?: string;
-  imageAspect?: '3:4' | '4:3';
 }
 
 /**

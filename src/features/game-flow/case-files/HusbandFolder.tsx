@@ -10,7 +10,7 @@ import {
   RedactionBar,
   RubberStamp,
   Staple,
-  husbandFolderClipStyle,
+  FOLDER_TAB_LABEL, husbandFolderClipStyle,
 } from './FolderParts';
 import { husbandCardOpacity, husbandCardTransform, husbandCardZIndex } from './usePager';
 
@@ -21,8 +21,84 @@ interface HusbandFolderProps {
   isActive: boolean;
   reduced: boolean;
   cardRef: (el: HTMLDivElement | null) => void;
-  onActivate: () => void;
+  onActivate: (folder: HTMLElement) => void;
 }
+
+/**
+ * The closed folder as the player sees it. The opening animation reuses it as the cover that swings away.
+ * Tab and folder body are ONE continuous clipped cardstock sheet: one paper colour, one grain, zero seam.
+ */
+export const HusbandFolderFront: React.FC<{
+  husband: HusbandProfile;
+  index: number;
+  children?: React.ReactNode;
+}> = ({ husband, index, children }) => {
+  const comingSoon = Boolean(husband.comingSoon);
+  const caseCode = husband.caseCode ?? `HỒ SƠ #${String(index + 1).padStart(2, '0')}`;
+
+  return (
+    <div
+      style={husbandFolderClipStyle(index)}
+      className="relative flex h-full min-h-0 flex-1 flex-col rounded-[4px] bg-game-manila"
+    >
+      <PaperSurface />
+
+      <div
+        data-case-folder-tab="true"
+        className={`${FOLDER_TAB_LABEL} text-ios-caption-1 uppercase tracking-wider text-game-ink`}
+      >
+        <span className={`relative ${INK_TEXT}`}>{caseCode}</span>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <Staple className="absolute left-3 top-2.5 h-3 w-8 -rotate-12" />
+        <CoffeeRing className="absolute -bottom-3 -right-3 h-24 w-24 rotate-12" />
+
+        <LabelStrip className="-rotate-1">
+          <h2 className={`text-ios-title-3 uppercase leading-tight ${INK_TEXT_STRONG}`}>
+            {husband.displayName}
+          </h2>
+        </LabelStrip>
+
+        <div className="relative flex min-h-0 flex-1 items-center justify-center py-2">
+          <AttachedPhoto src={comingSoon ? null : husband.portraitUrl} className="h-full max-h-[clamp(14rem,42dvh,22rem)]" />
+          <RubberStamp
+            tone={comingSoon ? 'slate' : 'red'}
+            dataAttrs={{
+              'data-case-status-stamp': 'true',
+              'data-coming-soon-stamp': comingSoon ? 'true' : undefined,
+            }}
+            className="absolute bottom-2 right-0 -rotate-12 bg-game-paper/40"
+          >
+            {comingSoon ? 'Sắp ra mắt' : 'Đang theo dõi'}
+          </RubberStamp>
+        </div>
+
+        <div className="relative flex shrink-0 flex-col gap-1">
+          {comingSoon ? (
+            <>
+              <span className="sr-only">Thông tin đang bị che</span>
+              <RedactionBar className="w-3/4" />
+              <RedactionBar className="w-full" />
+              <RedactionBar className="w-1/2" />
+            </>
+          ) : (
+            <>
+              <p className={`text-ios-footnote leading-snug ${INK_TEXT}`}>
+                {husband.age} tuổi · {husband.occupation}
+              </p>
+              <p className={`line-clamp-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
+                {husband.teaserQuote}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+
+      {children}
+    </div>
+  );
+};
 
 export const HusbandFolder: React.FC<HusbandFolderProps> = ({
   husband,
@@ -34,13 +110,12 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
   onActivate,
 }) => {
   const comingSoon = Boolean(husband.comingSoon);
-  const caseCode = husband.caseCode ?? `HỒ SƠ #${String(index + 1).padStart(2, '0')}`;
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      onActivate();
+      onActivate(e.currentTarget);
     }
   };
 
@@ -53,7 +128,7 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
       aria-disabled={isActive && comingSoon ? true : undefined}
       data-husband-id={isActive ? husband.husbandId : undefined}
       data-husband-folder={husband.husbandId}
-      onClick={onActivate}
+      onClick={(e) => onActivate(e.currentTarget)}
       onKeyDown={isActive ? onKeyDown : undefined}
       style={{
         transform: husbandCardTransform(offset, reduced),
@@ -71,71 +146,13 @@ export const HusbandFolder: React.FC<HusbandFolderProps> = ({
         className="pointer-events-none absolute inset-x-[2px] bottom-[2px] top-[34px] rounded-[4px] shadow-[0_16px_30px_-10px_rgba(0,0,0,0.72)]"
       />
 
-      {/* Tab and folder body are ONE continuous clipped cardstock sheet: one paper colour, one grain, zero seam. */}
-      <div
-        style={husbandFolderClipStyle(index)}
-        className="relative flex min-h-0 flex-1 flex-col rounded-[4px] bg-game-manila"
-      >
-        <PaperSurface />
-
-        <div
-          data-case-folder-tab="true"
-          className="relative flex h-8 w-[41%] min-w-[7.5rem] shrink-0 items-center justify-center px-3 text-ios-caption-1 uppercase tracking-wider text-game-ink"
-        >
-          <span className={`relative ${INK_TEXT}`}>{caseCode}</span>
-        </div>
-
-        <div className="relative flex min-h-0 flex-1 flex-col gap-3 p-4">
-          <Staple className="absolute left-3 top-2.5 h-3 w-8 -rotate-12" />
-          <CoffeeRing className="absolute -bottom-3 -right-3 h-24 w-24 rotate-12" />
-
-          <LabelStrip className="-rotate-1">
-            <h2 className={`text-ios-title-3 uppercase leading-tight ${INK_TEXT_STRONG}`}>
-              {husband.displayName}
-            </h2>
-          </LabelStrip>
-
-          <div className="relative flex min-h-0 flex-1 items-center justify-center py-2">
-            <AttachedPhoto src={comingSoon ? null : husband.portraitUrl} className="h-full max-h-[clamp(14rem,42dvh,22rem)]" />
-            <RubberStamp
-              tone={comingSoon ? 'slate' : 'red'}
-              dataAttrs={{
-                'data-case-status-stamp': 'true',
-                'data-coming-soon-stamp': comingSoon ? 'true' : undefined,
-              }}
-              className="absolute bottom-2 right-0 -rotate-12 bg-game-paper/40"
-            >
-              {comingSoon ? 'Sắp ra mắt' : 'Đang theo dõi'}
-            </RubberStamp>
-          </div>
-
-          <div className="relative flex shrink-0 flex-col gap-1">
-            {comingSoon ? (
-              <>
-                <span className="sr-only">Thông tin đang bị che</span>
-                <RedactionBar className="w-3/4" />
-                <RedactionBar className="w-full" />
-                <RedactionBar className="w-1/2" />
-              </>
-            ) : (
-              <>
-                <p className={`text-ios-footnote leading-snug ${INK_TEXT}`}>
-                  {husband.age} tuổi · {husband.occupation}
-                </p>
-                <p className={`line-clamp-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
-                  {husband.teaserQuote}
-                </p>
-              </>
-            )}
-          </div>
-        </div>
-
+      <HusbandFolderFront husband={husband} index={index}>
         <span
           aria-hidden="true"
           style={{ opacity: isActive ? 0 : 0.45 }}
           className="pointer-events-none absolute inset-0 bg-game-backdrop transition-opacity duration-300"
         />
-      </div>
+      </HusbandFolderFront>
     </div>
   );
 };

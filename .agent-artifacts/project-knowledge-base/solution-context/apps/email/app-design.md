@@ -20,7 +20,7 @@ timestamp: "2026-10-13T19:10:00+07:00"
 | **App Name** | **GeeMail** (Satirical parody of *Google Gmail*) |
 | **Slogan / Tagline** | *"Hộp thư vạn năng - Gửi nhận không dấu vết"* |
 | **Real-World Parody** | Google Gmail mobile client (Material You / Google Workspace design). |
-| **Trademark Defense** | Adopts a vibrant crimson-red (`#EA4335`) lettermark "G" envelope logo with rounded geometric contours distinct from Google's proprietary multi-color folded "M" ribbon. |
+| **Trademark Defense** | Features a satirical parody 4-color folded `M` envelope (`email-icon.svg`) with sneaky peeking eyes tucked behind the center fold, pairing with crimson-red (`#EA4335`) in-app chrome. |
 | **Visual Persona** | Clean, minimalist, search-centric email productivity suite with category pills, unread indicator chips, and interactive inbox rows. |
 
 ---

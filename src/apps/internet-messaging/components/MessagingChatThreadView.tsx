@@ -1,9 +1,9 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React from 'react';
-import { IoCallOutline, IoCheckmark, IoCheckmarkDone, IoChevronBack, IoEllipsisHorizontal, IoEllipsisVertical, IoHappyOutline, IoImageOutline, IoLocation, IoMicOutline, IoPushOutline, IoTimeOutline, IoVideocamOutline } from 'react-icons/io5';
+import { IoCallOutline, IoCheckmark, IoCheckmarkDone, IoChevronBack, IoCloseOutline, IoEllipsisHorizontal, IoEllipsisVertical, IoHappyOutline, IoImageOutline, IoLocation, IoMicOutline, IoPlay, IoPushOutline, IoTimeOutline, IoVideocamOutline } from 'react-icons/io5';
 import { MessagingThread, type MessagingContact, type MessagingMessage } from '../types';
 import { groupSenderAvatarIndex, groupSenderLabel } from '../groupChat';
-import { chatImage } from '../assets/chatImages';
+import { chatImage, chatVideo, chatVideoThumb } from '../assets/chatImages';
 import { MessagingImageViewer } from './MessagingImageViewer';
 import { MessagingLocationModal } from './MessagingLocationModal';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
@@ -47,6 +47,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
 
   const [evidenceSheetItem, setEvidenceSheetItem] = useMotionState<UniversalEvidenceItem | null>(null, 'sheet');
   const [selectedImage, setSelectedImage] = React.useState<MessagingMessage | null>(null);
+  const [selectedVideo, setSelectedVideo] = React.useState<MessagingMessage | null>(null);
   const messagesContainerRef = React.useRef<HTMLElement | null>(null);
 
   const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
@@ -91,7 +92,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
     onBack: () => {
       onBack();
     },
-    enabled: !selectedImage && !evidenceSheetItem && !selectedLocation && !isAvatarPreviewOpen,
+    enabled: !selectedImage && !selectedVideo && !evidenceSheetItem && !selectedLocation && !isAvatarPreviewOpen,
     onSwipeProgress,
     onSwipeEnd,
   });
@@ -220,7 +221,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
       >
         {/* Floating Date Badge */}
         <div className="flex justify-center my-1">
-          <span className="px-3 py-0.5 rounded-full bg-slate-900/70 backdrop-blur-md text-white text-ios-caption-1 font-medium shadow-xs">
+          <span className="px-3 py-0.5 rounded-full bg-slate-900/75 text-white text-ios-caption-1 font-medium shadow-xs">
             Lịch sử trò chuyện
           </span>
         </div>
@@ -228,6 +229,10 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
         {thread.messages.map((msg, index) => {
           const isMe = msg.sender === 'me';
           const image = msg.type === 'image' ? chatImage(msg.imageAsset) : undefined;
+          const videoSrc = msg.type === 'video' ? chatVideo(msg.videoAsset) : undefined;
+          const videoPoster = msg.type === 'video' ? chatVideoThumb(msg.videoThumb) : undefined;
+          const isVideo = msg.type === 'video' || Boolean(videoSrc);
+          const videoDuration = isVideo ? (msg.videoDuration || '0:12') : undefined;
 
           // Interactive Location Pin Card (CLUE-ZOLA-04)
           if (msg.type === 'location' && msg.locationData) {
@@ -335,18 +340,21 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                   snippet: msg.text,
                   suspectToTag: senderLabel || (thread.contactName !== 'Vợ' ? thread.contactName : (isMe ? (husbandFullName ? `Chồng (${husbandFullName})` : 'Chồng') : 'Vợ')),
                   subtitle: msgTime,
-                  kind: image ? 'photo' : 'message',
+                  kind: image || videoSrc ? 'photo' : 'message',
                   conversationId: thread.threadId,
                   visibleAlias: evidenceName,
                   eventTime: msgTime,
                   direction: isMe ? 'outgoing' : 'incoming',
                   sender: isMe ? 'me' : 'them',
-                  imageSrc: image,
+                  imageSrc: image || videoPoster,
+                  isVideo: isVideo || undefined,
+                  videoDuration,
+                  videoUrl: videoSrc,
                   source: caseId ? {
                     caseId,
                     recordId: msg.id,
                     clueRefId: msg.clueRefId || undefined,
-                    kind: image ? 'photo' : 'message',
+                    kind: image || videoSrc ? 'photo' : 'message',
                     conversationId: thread.threadId,
                     visibleAlias: evidenceName,
                     eventTime: msgTime,
@@ -354,7 +362,10 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                     snippet: msg.text,
                     direction: isMe ? 'outgoing' : 'incoming',
                     sender: isMe ? 'me' : 'them',
-                    imageSrc: image,
+                    imageSrc: image || videoPoster,
+                    isVideo: isVideo || undefined,
+                    videoDuration,
+                    videoUrl: videoSrc,
                   } : undefined,
                 }}
                 onTriggerEvidence={setEvidenceSheetItem}
@@ -372,6 +383,36 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                     <img src={image} alt={msg.imageAlt || msg.text} draggable={false} loading="lazy" onLoad={handleImageLoad}
                       className="max-h-72 w-full max-w-[280px] rounded-lg object-contain" />
                   </button>}
+                  {videoSrc && (
+                    <button
+                      type="button"
+                      data-testid="zola-video-bubble"
+                      aria-label={`Phát video: ${msg.text || 'Video đính kèm'}`}
+                      onClick={() => setSelectedVideo(msg)}
+                      className="relative mb-2 block w-full max-w-[240px] min-h-11 overflow-hidden rounded-xl bg-slate-900 text-left shadow-sm"
+                    >
+                      {videoPoster && (
+                        <img
+                          src={videoPoster}
+                          alt={msg.imageAlt || 'Video đính kèm'}
+                          draggable={false}
+                          onLoad={handleImageLoad}
+                          className="h-44 w-full object-cover opacity-90"
+                        />
+                      )}
+                      <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/65 text-white ring-2 ring-white/80 shadow-lg">
+                          <IoPlay className="ml-0.5 h-6 w-6" aria-hidden="true" />
+                        </span>
+                      </span>
+                      <span className="absolute bottom-2 right-2 rounded-md bg-black/75 px-2 py-0.5 text-ios-caption-2 font-semibold text-white tabular-nums">
+                        {msg.videoDuration || '0:12'}
+                      </span>
+                      <span className="absolute top-2 left-2 rounded-md bg-black/65 px-2 py-0.5 text-ios-caption-2 font-semibold text-white">
+                        Video • {displayTime}
+                      </span>
+                    </button>
+                  )}
                   {quoted && (
                     <div data-testid="reply-quote" className="mb-1.5 border-l-2 border-[#0088FF] bg-slate-100 rounded-sm px-2 py-1 text-ios-caption-1 text-[#52525B]">
                       {labelOf(quoted) && <div className="font-semibold truncate">{labelOf(quoted)}</div>}
@@ -451,6 +492,44 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
       {/* Modals */}
       {selectedImage && <MessagingImageViewer message={selectedImage} contactName={thread.contactName} conversationId={thread.threadId} caseId={caseId}
         onClose={() => setSelectedImage(null)} onEvidence={setEvidenceSheetItem} suspended={Boolean(evidenceSheetItem)} />}
+      {selectedVideo && chatVideo(selectedVideo.videoAsset) && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Trình phát video Zola"
+          className="absolute inset-0 z-50 flex flex-col bg-black/95 text-white"
+        >
+          <header className="flex h-14 shrink-0 items-center justify-between px-3">
+            <div className="min-w-0">
+              <p className="truncate text-ios-subheadline font-semibold">Video gửi lúc {formatDisplayTime(selectedVideo.timestamp || selectedVideo.time || '', 'timeOnly')}</p>
+              <p className="truncate text-ios-caption-1 text-white/70">{thread.contactName}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectedVideo(null)}
+              aria-label="Đóng video"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            >
+              <IoCloseOutline className="h-6 w-6" />
+            </button>
+          </header>
+          <div className="flex min-h-0 flex-1 items-center justify-center p-3">
+            <video
+              src={chatVideo(selectedVideo.videoAsset)}
+              poster={chatVideoThumb(selectedVideo.videoThumb)}
+              controls
+              playsInline
+              autoPlay
+              className="max-h-full max-w-full rounded-xl bg-black shadow-2xl"
+            />
+          </div>
+          {selectedVideo.text && (
+            <p className="shrink-0 px-4 pb-6 pt-2 text-center text-ios-footnote text-white/85">
+              {selectedVideo.text}
+            </p>
+          )}
+        </div>
+      )}
       {selectedLocation && (
         <MessagingLocationModal
           isOpen={Boolean(selectedLocation)}

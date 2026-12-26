@@ -16,6 +16,23 @@ export interface PhotoExif {
   filename: string;
 }
 
+export interface PhotoVideoFrame {
+  id: string;
+  atSec: number;
+  thumbnailUrl?: string;
+  highResUrl?: string;
+  artwork?: PhotoArtwork;
+  caption?: string;
+  clueRefId?: string;
+  evidenceRecordId?: string;
+}
+
+export interface PhotoVideoSubtitle {
+  startSec: number;
+  endSec: number;
+  text: string;
+}
+
 export interface PhotoItem {
   id: string;
   photoId: string;
@@ -33,6 +50,10 @@ export interface PhotoItem {
   isHiddenAlbum: boolean;
   isVideo: boolean;
   duration?: string;
+  durationSec?: number;
+  frames?: PhotoVideoFrame[];
+  subtitles?: PhotoVideoSubtitle[];
+  videoUrl?: string;
   exif: PhotoExif;
 }
 

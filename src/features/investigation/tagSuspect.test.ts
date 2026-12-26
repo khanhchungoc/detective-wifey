@@ -167,4 +167,31 @@ describe('tagSuspect aggregation, removal, and restore', () => {
     expect(normalized[0].conversationId).toBe('thread_003');
     expect(normalized[0].messages?.[0]?.eventTime).toBe('22:15');
   });
+
+  it('preserves per-message photo/video metadata even when text message is pinned before media message', () => {
+    const step1 = tagSuspect([], 'Vợ', 'internet-messaging', 100, msg1);
+    const videoMsg: EvidenceSource = {
+      ...msg1,
+      recordId: 'thread_003_m_vid',
+      kind: 'photo',
+      snippet: 'Anh đang OT văn phòng đây',
+      eventTime: '21:25',
+      imageSrc: '/office-thumb.webp',
+      isVideo: true,
+      videoDuration: '0:12',
+      videoUrl: '/office-clip.mp4',
+    };
+    const step2 = tagSuspect(step1.suspects, 'Vợ', 'internet-messaging', 101, videoMsg);
+    expect(step2.added).toBe(true);
+    expect(step2.suspects).toHaveLength(1);
+    expect(step2.suspects[0].messages?.[0]?.imageSrc).toBeUndefined();
+    expect(step2.suspects[0].messages?.[1]).toMatchObject({
+      recordId: 'thread_003_m_vid',
+      imageSrc: '/office-thumb.webp',
+      isVideo: true,
+      videoDuration: '0:12',
+      videoUrl: '/office-clip.mp4',
+    });
+    expect(step2.suspects[0].evidence?.imageSrc).toBe('/office-thumb.webp');
+  });
 });

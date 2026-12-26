@@ -41,10 +41,11 @@ As a **Player**, I want to browse husbands in a left/right swipeable carousel sh
 1. Tapping any unlocked Level card loads that level's declarative configuration and transitions to the **Level Context & Persona** screen (`US-037`).
 2. Rapid repeated taps on a level card are ignored while the transition is in progress.
 
-#### AC04: Mid-Case Access via Notification Dropdown & Confirmation
+#### AC04: Mid-Case Access and Progress Protection
 1. During an active investigation inside the virtual phone shell, players can pull down the top **Notification Dropdown** (`US-038`) and tap *"Chọn màn"* to return to the Level Selector Hub. (AssistiveTouch is deprecated and not used.)
-2. Tapping *"Chọn màn"* during an active, unsubmitted investigation displays a confirmation modal: *"Đổi màn chơi? Tiến độ chưa đối chất của màn hiện tại sẽ mất."* with *"Ở lại"* and *"Đổi màn chơi"* actions.
-3. Selecting *"Ở lại"* closes the modal and preserves the active investigation; selecting *"Đổi màn chơi"* clears unsubmitted session clues and navigates to the Level Selector Hub while preserving saved unlocks, best stars, and tutorial status in `localStorage`.
+2. Tapping *"Chọn màn chơi"* during an investigation saves it and opens the hub at once, without a question. The saved level shows *"Tiếp tục điều tra"* and resumes with all pinned clues.
+3. Starting a different level would replace that save. If the save holds pinned clues or unlocked apps, the dialog *"Bỏ màn đang chơi dở?"* names the saved level and its clue count, with *"Giữ lại"* and *"Vào màn khác"*.
+4. *"Chơi lại"* in the menu asks *"Chơi lại Màn N?"* first when the level holds pinned clues or unlocked apps.
 
 #### AC05: Accessibility & Reduced Motion
 1. Carousel arrows, level cards, and confirmation modal buttons all meet the >= 44x44px touch target minimum.
@@ -55,7 +56,7 @@ As a **Player**, I want to browse husbands in a left/right swipeable carousel sh
 ### Out of Scope
 
 - AssistiveTouch floating menu (explicitly deprecated; `US-023` removed).
-- Cloud progression sync, user accounts, or mid-level checkpoint saving across level switches.
+- Cloud progression sync, user accounts, or more than one saved investigation at a time.
 
 ---
 

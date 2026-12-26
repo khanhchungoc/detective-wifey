@@ -17,7 +17,7 @@ export interface TaggedEvidenceItem {
 export interface UndoAction {
   id: string;
   message: string;
-  type: 'card' | 'message';
+  type: 'card' | 'message' | 'cut' | 'arrange';
   affectedNodeId: string;
   restoredNode?: CaseGraphNode;
   restoredPlacedNode?: PlacedNode;
@@ -27,6 +27,15 @@ export interface UndoAction {
   targetConversationId?: string;
   wasPlaced: boolean;
   timestamp: number;
+  /** Puts the board back for actions that need no card or message restore. */
+  revert?: () => void;
+}
+
+/** Short line that answers the player's last link. */
+export interface BoardNotice {
+  id: number;
+  text: string;
+  isMatch?: boolean;
 }
 
 export interface PlacedNode extends CaseGraphNode {

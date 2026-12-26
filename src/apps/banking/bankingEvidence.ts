@@ -1,6 +1,6 @@
 import type { AppCaseContext } from '../../shared/contracts/app-contracts';
 import type { UniversalEvidenceItem } from '../../features/investigation';
-import type { BankingNarrative, BankingTransaction } from './types';
+import type { BankingNarrative, BankingSubAccount, BankingTransaction } from './types';
 
 export function bankingEvidence(
   caseData: AppCaseContext,
@@ -43,6 +43,28 @@ export function transactionEvidence(caseData: AppCaseContext, transaction: Banki
     item.source.kind = 'transaction';
     item.source.direction = transaction.direction;
     item.source.rawTimestamp = transaction.timestamp;
+  }
+  return item;
+}
+
+export function subAccountEvidence(caseData: AppCaseContext, subAccount: BankingSubAccount): UniversalEvidenceItem {
+  const title = `${subAccount.name} (${subAccount.accountNumber})`;
+  const snippet = [
+    `Số tài khoản: ${subAccount.accountNumber}`,
+    `Số dư hiện tại: ${subAccount.balance}`,
+    subAccount.details,
+  ].filter(Boolean).join('\n');
+  const item = bankingEvidence(
+    caseData,
+    subAccount,
+    title,
+    snippet,
+    `Số dư: ${subAccount.balance}`,
+    subAccount.name,
+  );
+  item.kind = 'transaction';
+  if (item.source) {
+    item.source.kind = 'transaction';
   }
   return item;
 }

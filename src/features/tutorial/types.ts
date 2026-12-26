@@ -1,22 +1,14 @@
 export type TutorialStepId =
   | 'goal'
   | 'open_messages'
-  | 'open_tung_thread'
   | 'pin_message'
-  | 'open_phone'
-  | 'open_contacts_tab'
-  | 'open_contact_detail'
+  | 'find_contact'
   | 'pin_contact_note'
   | 'open_notebook'
   | 'connect_alias'
-  | 'open_wife_messages'
-  | 'pin_alibi_message'
-  | 'open_photos'
-  | 'open_cafe_photo'
-  | 'open_photo_info'
-  | 'pin_photo_location'
-  | 'connect_alibi_pair'
+  | 'find_contradiction'
   | 'start_confrontation'
+  | 'wrong_clue'
   | 'confrontation_rules'
   | 'complete';
 
@@ -37,4 +29,6 @@ export interface TutorialPopupGuideProps {
   onSkipGuide: () => void;
   onEnterLevel1?: () => void;
   onReplayLevel0?: () => void;
+  /** Adds "close the notebook first" to the steps that happen on the phone. */
+  notebookOpen?: boolean;
 }

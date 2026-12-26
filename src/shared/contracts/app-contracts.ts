@@ -63,6 +63,6 @@ export interface AppDefinition {
   isLocked: boolean;
   lockChallengeId?: string;
   component: React.ComponentType<VirtualAppProps>;
-  preload?: () => Promise<unknown>;
+  preload?: () => Promise<{ default: React.ComponentType<VirtualAppProps> }>;
 }
 

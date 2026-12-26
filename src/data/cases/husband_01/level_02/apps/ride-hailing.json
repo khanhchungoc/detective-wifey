@@ -1,0 +1,68 @@
+{
+  "trips": [
+    {
+      "id": "trip_l2_02",
+      "serviceType": "ride",
+      "vehicleType": "GrapCar - 4 chỗ",
+      "status": "completed",
+      "time": "30/10/2026 22:55",
+      "pickup": "Indochina Plaza · 241 Xuân Thủy",
+      "pickupNodeId": "iph_241",
+      "pickupAddress": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy",
+      "dropoff": "Chung cư An Bình",
+      "dropoffNodeId": "an_binh",
+      "dropoffAddress": "18 ngõ 68 Trung Kính, Cầu Giấy",
+      "cost": 54000,
+      "driver": "Trần Minh Quân • 30H-642.19",
+      "paymentMethod": "Ví GrapPay",
+      "driverNote": "Đón sảnh tháp Đông Indochina Plaza 241 Xuân Thủy, về thẳng sảnh CT2 An Bình (tới nơi lúc 23:10).",
+      "clueRefId": "CLUE-GRAP-04"
+    },
+    {
+      "id": "trip_l2_01",
+      "serviceType": "ride",
+      "vehicleType": "GrapCar - 4 chỗ",
+      "status": "completed",
+      "time": "30/10/2026 19:00",
+      "pickup": "Technosoft · 28 Duy Tân",
+      "pickupNodeId": "dt_minhan",
+      "pickupAddress": "Tòa Minh An, 28 Duy Tân, Cầu Giấy",
+      "dropoff": "Indochina Plaza · 241 Xuân Thủy",
+      "dropoffNodeId": "iph_241",
+      "dropoffAddress": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy",
+      "cost": 42000,
+      "driver": "Nguyễn Văn Hải • 29A-819.50",
+      "paymentMethod": "Ví GrapPay",
+      "driverNote": "Đỗ sảnh tháp Đông Indochina Plaza 241 Xuân Thủy giúp mình nhé bác tài.",
+      "clueRefId": "CLUE-GRAP-04"
+    },
+    {
+      "id": "trip_l2_03",
+      "serviceType": "ride",
+      "vehicleType": "GrapBike",
+      "status": "completed",
+      "time": "30/10/2026 08:15",
+      "pickup": "Chung cư An Bình",
+      "pickupNodeId": "an_binh",
+      "dropoff": "Technosoft · 28 Duy Tân",
+      "dropoffNodeId": "dt_minhan",
+      "cost": 28000,
+      "driver": "Phạm Văn Đức • 29D2-441.08",
+      "paymentMethod": "Ví GrapPay"
+    },
+    {
+      "id": "trip_l2_04",
+      "serviceType": "ride",
+      "vehicleType": "GrapBike",
+      "status": "completed",
+      "time": "29/10/2026 18:20",
+      "pickup": "Technosoft · 28 Duy Tân",
+      "pickupNodeId": "dt_minhan",
+      "dropoff": "Chung cư An Bình",
+      "dropoffNodeId": "an_binh",
+      "cost": 31000,
+      "driver": "Lê Quốc Anh • 29E1-728.11",
+      "paymentMethod": "Ví GrapPay"
+    }
+  ]
+}

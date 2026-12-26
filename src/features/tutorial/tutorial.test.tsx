@@ -2,8 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   TUTORIAL_STORAGE_KEY,
+  TutorialHintButton,
   TutorialPopupGuide,
   createInitialTutorialState,
+  deriveLevel0Pins,
+  skipGoalWhenProgressed,
+  replayTutorialHint,
   dismissCurrentPopup,
   readLevel0Status,
   skipTutorialGuide,
@@ -20,17 +24,13 @@ function baseTutorialContext(overrides: Partial<Level0TutorialContext> = {}): Le
     activeAppId: 'home',
     notebookOpen: false,
     messagesThreadId: null,
-    phoneTab: 'calls',
     phoneContactId: null,
-    photosDetailId: null,
-    photosInfoOpen: false,
     hasMessagesPin: false,
     hasPhonePin: false,
-    hasAlibiMessagePin: false,
-    hasCafePhotoPin: false,
+    hasUnrelatedPin: false,
     aliasVerified: false,
     alibiVerified: false,
-    confrontStarted: false,
+    confrontationActive: false,
     levelCompleted: false,
     goalDismissed: true,
     ...overrides,
@@ -94,120 +94,100 @@ describe('Level 0 Tutorial state helpers', () => {
     expect(completed.seenSteps).toContain('complete');
   });
 
-  it('resolves each single-screen tutorial step cleanly and sets delay within 1-2 seconds', () => {
+  it('resolves the linear steps in order and sets delay within 1-2 seconds', () => {
     expect(TUTORIAL_STEP_DELAY_MS).toBeGreaterThanOrEqual(1000);
     expect(TUTORIAL_STEP_DELAY_MS).toBeLessThanOrEqual(2000);
-    expect(resolveNextTutorialStep(baseTutorialContext({ goalDismissed: false }))).toBeNull();
-    expect(resolveNextTutorialStep(baseTutorialContext())).toBe('open_messages');
-    expect(resolveNextTutorialStep(baseTutorialContext({ activeAppId: 'messages' }))).toBe('open_tung_thread');
-    expect(
-      resolveNextTutorialStep(baseTutorialContext({ activeAppId: 'messages', messagesThreadId: 'thread_l0_001' })),
-    ).toBe('pin_message');
-    expect(resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true }))).toBe('open_phone');
-    expect(
-      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, activeAppId: 'phone' })),
-    ).toBe('open_contacts_tab');
-    expect(
-      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, activeAppId: 'phone', phoneTab: 'contacts' })),
-    ).toBe('open_contact_detail');
-    expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          activeAppId: 'phone',
-          phoneTab: 'contacts',
-          phoneContactId: 'contact_l0_001',
-        }),
-      ),
-    ).toBe('pin_contact_note');
-    expect(resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true }))).toBe(
-      'open_notebook',
+    const next = (overrides: Partial<Level0TutorialContext> = {}) =>
+      resolveNextTutorialStep(baseTutorialContext(overrides));
+    const pins = { hasMessagesPin: true, hasPhonePin: true };
+
+    expect(next({ goalDismissed: false })).toBeNull();
+    expect(next()).toBe('open_messages');
+    expect(next({ activeAppId: 'messages' })).toBe('open_messages');
+    expect(next({ activeAppId: 'messages', messagesThreadId: 'thread_l0_001' })).toBe('pin_message');
+    expect(next({ hasMessagesPin: true })).toBe('find_contact');
+    expect(next({ hasMessagesPin: true, activeAppId: 'phone' })).toBe('find_contact');
+    expect(next({ hasMessagesPin: true, activeAppId: 'phone', phoneContactId: 'contact_l0_001' })).toBe(
+      'pin_contact_note',
     );
-    expect(
-      resolveNextTutorialStep(baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, notebookOpen: true })),
-    ).toBe('connect_alias');
-    expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, aliasVerified: true, notebookOpen: true }),
-      ),
-    ).toBe('open_wife_messages');
-    expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          activeAppId: 'messages',
-          messagesThreadId: 'thread_l0_002',
-        }),
-      ),
-    ).toBe('pin_alibi_message');
-    expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({ hasMessagesPin: true, hasPhonePin: true, aliasVerified: true, hasAlibiMessagePin: true }),
-      ),
-    ).toBe('open_photos');
+    expect(next(pins)).toBe('open_notebook');
+    expect(next({ ...pins, notebookOpen: true })).toBe('connect_alias');
+    expect(next({ ...pins, aliasVerified: true })).toBe('find_contradiction');
+    expect(next({ ...pins, aliasVerified: true, alibiVerified: true })).toBe('start_confrontation');
+    expect(next({ levelCompleted: true, confrontationActive: true })).toBe('complete');
+  });
+
+  it('resumes the normal steps after an early confrontation closes without victory', () => {
+    const early = { hasMessagesPin: true };
+    expect(resolveNextTutorialStep(baseTutorialContext({ ...early, confrontationActive: true }))).toBe(
+      'confrontation_rules',
+    );
+    expect(resolveNextTutorialStep(baseTutorialContext(early))).toBe('find_contact');
+  });
+
+  it('shows wrong_clue once and does not advance on wrong pins', () => {
+    const ctx = baseTutorialContext({ hasUnrelatedPin: true });
+    expect(resolveNextTutorialStep(ctx)).toBe('wrong_clue');
+    expect(resolveNextTutorialStep(ctx, ['wrong_clue'])).toBe('open_messages');
     expect(
       resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          hasAlibiMessagePin: true,
-          activeAppId: 'photos',
-        }),
+        baseTutorialContext({ hasUnrelatedPin: true, hasMessagesPin: true, hasPhonePin: true }),
       ),
-    ).toBe('open_cafe_photo');
+    ).toBe('open_notebook');
+  });
+
+  it('counts only the right records as progress', () => {
+    const none = { hasMessagesPin: false, hasPhonePin: false, hasUnrelatedPin: false };
+    expect(deriveLevel0Pins([])).toEqual(none);
     expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          hasAlibiMessagePin: true,
-          activeAppId: 'photos',
-          photosDetailId: 'photo_l0_001',
-        }),
-      ),
-    ).toBe('open_photo_info');
+      deriveLevel0Pins([
+        { sourceApp: 'messages', evidence: { recordId: 'msg_l0_003_01', conversationId: 'thread_l0_003' } },
+        { sourceApp: 'phone', evidence: { recordId: 'contact_l0_002' } },
+      ]),
+    ).toEqual({ ...none, hasUnrelatedPin: true });
     expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          hasAlibiMessagePin: true,
-          activeAppId: 'photos',
-          photosDetailId: 'photo_l0_001',
-          photosInfoOpen: true,
-        }),
-      ),
-    ).toBe('pin_photo_location');
+      deriveLevel0Pins([
+        { sourceApp: 'messages', conversationId: 'thread_l0_001', messages: [{ recordId: 'msg_l0_001_02' }] },
+        { sourceApp: 'phone', evidence: { recordId: 'call_l0_001' } },
+      ]),
+    ).toEqual({ ...none, hasMessagesPin: true, hasPhonePin: true });
     expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          hasAlibiMessagePin: true,
-          hasCafePhotoPin: true,
-        }),
-      ),
-    ).toBe('connect_alibi_pair');
-    expect(
-      resolveNextTutorialStep(
-        baseTutorialContext({
-          hasMessagesPin: true,
-          hasPhonePin: true,
-          aliasVerified: true,
-          hasAlibiMessagePin: true,
-          hasCafePhotoPin: true,
-          alibiVerified: true,
-        }),
-      ),
-    ).toBe('start_confrontation');
-    expect(resolveNextTutorialStep(baseTutorialContext({ confrontStarted: true }))).toBe('confrontation_rules');
-    expect(resolveNextTutorialStep(baseTutorialContext({ levelCompleted: true }))).toBe('complete');
+      deriveLevel0Pins([
+        { sourceApp: 'messages', evidence: { recordId: 'msg_l0_002_05' } },
+        { sourceApp: 'photos', evidence: { recordId: 'photo_l0_001' } },
+      ]),
+    ).toEqual(none);
+  });
+
+  it("counts the wife's other messages as a wrong pin, but not when the alibi message is with them", () => {
+    const wife = (...recordIds: string[]) => [{
+      sourceApp: 'messages',
+      conversationId: 'thread_l0_002',
+      messages: recordIds.map(recordId => ({ recordId })),
+    }];
+    expect(deriveLevel0Pins(wife('msg_l0_002_03')).hasUnrelatedPin).toBe(true);
+    expect(deriveLevel0Pins(wife('msg_l0_002_03', 'msg_l0_002_05')).hasUnrelatedPin).toBe(false);
+  });
+
+  it('skips the goal card when saved pins show the player is past it', () => {
+    const initial = createInitialTutorialState();
+    expect(skipGoalWhenProgressed(initial, deriveLevel0Pins([]))).toBe(initial);
+    const resumed = skipGoalWhenProgressed(
+      initial,
+      deriveLevel0Pins([{ sourceApp: 'phone', evidence: { recordId: 'contact_l0_001' } }]),
+    );
+    expect(resumed.dismissedCurrentPopup).toBe(true);
+  });
+
+  it('replays a hint after it was seen or the guide was skipped', () => {
+    const seen = triggerTutorialStep(createInitialTutorialState(), 'open_messages');
+    const replayed = replayTutorialHint(skipTutorialGuide(seen), 'open_messages');
+    expect(replayed).toMatchObject({
+      activeStep: 'open_messages',
+      dismissedCurrentPopup: false,
+      guideSkipped: false,
+    });
+    expect(replayed.seenSteps).toEqual(['goal', 'open_messages']);
   });
 });
 
@@ -273,22 +253,14 @@ describe('TutorialPopupGuide component', () => {
   const allSteps: readonly TutorialStepId[] = [
     'goal',
     'open_messages',
-    'open_tung_thread',
     'pin_message',
-    'open_phone',
-    'open_contacts_tab',
-    'open_contact_detail',
+    'find_contact',
     'pin_contact_note',
     'open_notebook',
     'connect_alias',
-    'open_wife_messages',
-    'pin_alibi_message',
-    'open_photos',
-    'open_cafe_photo',
-    'open_photo_info',
-    'pin_photo_location',
-    'connect_alibi_pair',
+    'find_contradiction',
     'start_confrontation',
+    'wrong_clue',
     'confrontation_rules',
     'complete',
   ];
@@ -322,7 +294,7 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('bg-black/35');
-    expect(html).toContain('Bước 1 / 19');
+    expect(html).toContain('Bước 1 / 9');
     expect(html).toContain('Chào mừng thám tử');
     expect(html).toContain('Lướt các ứng dụng trên máy để tìm chi tiết lạ');
     expect(html).toContain('Nhấn giữ vào thông tin nghi ngờ để ghim lại');
@@ -335,60 +307,79 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('<svg');
   });
 
-  it('renders bottom coach cards (Steps 2 to 18) with atomic guidance, bg-black/15 scrim, and Đã hiểu action', () => {
-    const cases: Array<{ step: TutorialStepId; eyebrow: string; title: string; snippet: string }> = [
-      { step: 'open_messages', eyebrow: 'Bước 2 / 19', title: 'Mở Tin nhắn', snippet: 'Tin nhắn' },
-      { step: 'open_tung_thread', eyebrow: 'Bước 3 / 19', title: 'Mở cuộc trò chuyện', snippet: 'Tùng Gara' },
-      { step: 'pin_message', eyebrow: 'Bước 4 / 19', title: 'Ghim manh mối đầu tiên', snippet: 'nhấn giữ' },
-      { step: 'open_phone', eyebrow: 'Bước 5 / 19', title: 'Mở ứng dụng Điện thoại', snippet: 'Điện thoại' },
-      { step: 'open_contacts_tab', eyebrow: 'Bước 6 / 19', title: 'Chuyển sang Danh bạ', snippet: 'Danh bạ' },
-      { step: 'open_contact_detail', eyebrow: 'Bước 7 / 19', title: 'Xem chi tiết liên hệ', snippet: 'Tùng Gara' },
-      { step: 'pin_contact_note', eyebrow: 'Bước 8 / 19', title: 'Ghim ghi chú bí mật', snippet: 'Ghi chú' },
-      { step: 'open_notebook', eyebrow: 'Bước 9 / 19', title: 'Mở Sổ tay điều tra', snippet: 'Sổ tay' },
-      { step: 'connect_alias', eyebrow: 'Bước 10 / 19', title: 'Nối dây vạch mặt', snippet: 'Chạm lần lượt' },
-      { step: 'open_wife_messages', eyebrow: 'Bước 11 / 19', title: 'Kiểm tra tin nhắn với Vợ', snippet: 'Lê Ngọc Vy' },
-      { step: 'pin_alibi_message', eyebrow: 'Bước 12 / 19', title: 'Ghim lời khai ngoại phạm', snippet: 'đang ngồi công ty' },
-      { step: 'open_photos', eyebrow: 'Bước 13 / 19', title: 'Mở ứng dụng Ảnh', snippet: 'Ảnh' },
-      { step: 'open_cafe_photo', eyebrow: 'Bước 14 / 19', title: 'Xem ảnh quán cà phê', snippet: 'quán cà phê' },
-      { step: 'open_photo_info', eyebrow: 'Bước 15 / 19', title: 'Xem thông tin ảnh', snippet: '(i)' },
-      { step: 'pin_photo_location', eyebrow: 'Bước 16 / 19', title: 'Ghim địa điểm quán cà phê', snippet: 'Nhấn giữ' },
-      { step: 'connect_alibi_pair', eyebrow: 'Bước 17 / 19', title: 'Nối bằng chứng ngoại phạm', snippet: 'Sổ tay' },
-      { step: 'start_confrontation', eyebrow: 'Bước 18 / 19', title: 'Bắt đầu Đối chất', snippet: 'Đối chất' },
+  it('renders coach cards with placement, numbering, guidance and Đã hiểu action', () => {
+    const cases: Array<[TutorialStepId, 'top' | 'bottom', string, string, string]> = [
+      ['open_messages', 'top', 'Bước 2 / 9', 'Mở Tin nhắn', 'Tùng Gara'],
+      ['pin_message', 'top', 'Bước 3 / 9', 'Ghim manh mối đầu tiên', 'nhấn giữ'],
+      ['find_contact', 'top', 'Bước 4 / 9', 'Tra danh bạ', 'Vuốt lên'],
+      ['pin_contact_note', 'top', 'Bước 5 / 9', 'Ghim ghi chú bí mật', 'Ghi chú'],
+      ['open_notebook', 'top', 'Bước 6 / 9', 'Mở Sổ tay điều tra', 'mép phải màn hình'],
+      ['connect_alias', 'bottom', 'Bước 7 / 9', 'Nối dây vạch mặt', 'Chạm vào bảng để phóng to'],
+      ['find_contradiction', 'bottom', 'Bước 8 / 9', 'Tự tìm lời nói dối', 'Lê Ngọc Vy'],
+      ['start_confrontation', 'top', 'Bước 9 / 9', 'Bắt đầu Đối chất', 'Đối chất'],
+      ['wrong_clue', 'top', 'Gợi ý', 'Chưa khớp lắm', 'chưa liên quan'],
     ];
 
-    for (const item of cases) {
-      const html = renderToStaticMarkup(
-        <TutorialPopupGuide {...baseProps} step={item.step} visible={true} />,
-      );
-      expect(html).toContain('bg-black/15');
-      expect(html).toContain(item.eyebrow);
-      expect(html).toContain(item.title);
-      expect(html).toContain(item.snippet);
+    for (const [step, placement, eyebrow, title, snippet] of cases) {
+      const html = renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={step} visible={true} />);
+      expect(html).toContain(`data-tutorial-placement="${placement}"`);
+      expect(html).toContain(placement === 'top' ? 'translateY(-28px)' : 'translateY(28px)');
+      // Coach cards do not block: no scrim, and only the card takes touches.
+      expect(html).toContain('pointer-events-none');
+      expect(html).toContain('pointer-events-auto');
+      expect(html).not.toContain('aria-modal');
+      expect(html).not.toContain('bg-black');
+      expect(html).toContain(eyebrow);
+      expect(html).toContain(title);
+      expect(html).toContain(snippet);
       expect(html).toContain('Đã hiểu');
-      expect(html).toContain('border-0 bg-transparent px-2 min-h-[44px]');
       expect(html).toContain('>Bỏ qua</button>');
-      expect(html).not.toContain('Bỏ qua hướng dẫn');
     }
   });
 
-  it('renders Step 19 (confrontation_rules) with centered scrim, SVG star rules, and Vào hỏi tội thôi CTA', () => {
+  it('renders confrontation_rules centered, with the strike rule and no star promise', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="confrontation_rules" visible={true} />,
     );
 
     expect(html).toContain('bg-black/35');
-    expect(html).toContain('Bước 19 / 19');
-    expect(html).toContain('Chuẩn bị Đối chất');
-    expect(html).toContain('Cách tính sao (từ Màn 1 trở đi)');
-    expect(html).toContain('1 sao:');
-    expect(html).toContain('2 sao:');
-    expect(html).toContain('3 sao:');
+    expect(html).toContain('aria-modal="true"');
+    expect(html).toContain('Luật đối chất');
+    expect(html).toContain('quay lại điều tra thêm');
+    expect(html).toContain('đều mất 1 lượt');
+    expect(html).not.toContain('sao');
     expect(html).toContain('Màn 0 là màn tập nên bạn cứ thử thoải mái');
     expect(html).toContain('Vào hỏi tội thôi');
-    expect(html).toContain('>Bỏ qua</button>');
-    // Trophy icon + 1 + 2 + 3 star SVGs + arrow icon = 8 SVG icons total
-    const svgMatches = html.match(/<svg/g) ?? [];
-    expect(svgMatches.length).toBe(8);
+  });
+
+  it('outlines the target of a step, but never the clue the player must find', () => {
+    const render = (step: TutorialStepId) =>
+      renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={step} visible={true} />);
+    expect(render('open_messages')).toContain('[data-launch-app="messages"]');
+    expect(render('connect_alias')).toContain('node_alias_tung');
+    expect(render('pin_message')).not.toContain('data-tutorial-outline');
+  });
+
+  it('asks to close the notebook first on the steps that happen on the phone', () => {
+    const render = (step: TutorialStepId, notebookOpen: boolean) =>
+      renderToStaticMarkup(
+        <TutorialPopupGuide {...baseProps} step={step} visible={true} notebookOpen={notebookOpen} />,
+      );
+    expect(render('open_messages', true)).toContain('Đóng Sổ tay');
+    expect(render('open_messages', false)).not.toContain('Đóng Sổ tay');
+    expect(render('connect_alias', true)).not.toContain('Đóng Sổ tay');
+  });
+
+  it('offers a hint button that moves to the top in the notebook', () => {
+    const render = (visible: boolean, notebookOpen: boolean) =>
+      renderToStaticMarkup(
+        <TutorialHintButton visible={visible} notebookOpen={notebookOpen} onPress={vi.fn()} />,
+      );
+    expect(render(false, false)).toBe('');
+    expect(render(true, false)).toContain('Xem lại gợi ý');
+    expect(render(true, false)).toContain('h-11 w-11');
+    expect(render(true, false)).toContain('bottom:');
+    expect(render(true, true)).toContain('top:');
   });
 
   it('renders complete step with centered scrim, normal-level reminder, and Level 1 / Replay actions', () => {
@@ -400,7 +391,8 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('Xuất sắc, xong Màn 0');
     expect(html).toContain('Xem - Ghim - Nối dây - Đối chất.');
     expect(html).toContain('Nhắc nhỏ trước khi vào Màn 1');
-    expect(html).toContain('Hỏi tội khi chưa đủ chứng cứ sẽ bị trừ điểm tin tưởng.');
+    expect(html).toContain('đều mất 1 lượt.');
+    expect(html).not.toContain('sao');
     expect(html).toContain('Vào Màn 1 ngay');
     expect(html).toContain('Chơi lại Màn 0');
     expect(html).toContain('min-h-[48px]');

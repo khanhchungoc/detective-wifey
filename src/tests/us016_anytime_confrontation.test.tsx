@@ -1,7 +1,9 @@
 import React from 'react';
 import '../data/cases/husband_01/level_01'; // registers contact photo names
+import { getAvailableLevels } from '../features/case-runtime';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { IoCloseOutline } from 'react-icons/io5';
 import {
   evaluateConfrontation,
   calculateConfrontationPreflight,
@@ -327,7 +329,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
         />,
       );
 
-      expect(html).toContain('1/5'); // 1 strike used
+      expect(html).toContain('Lượt còn lại: 4/5'); // 4 of 5 lives remain
       expect(html).toContain('Tiếp tục điều tra');
       expect(html).toContain('Khoanh tay, tự tin');
     });
@@ -438,7 +440,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       };
     };
 
-    it('applyConfrontationPenalty reduces strikes and triggers onCaught and restart when strikes exhaust', () => {
+    it('saves each lost life at once, opens game over only after the player leaves the result, then resets on restart', async () => {
       const onCaught = vi.fn();
       let scheduledCallback: (() => void) | null = null;
       const session = new PlaySession({
@@ -455,6 +457,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       }, mockCaseConfig);
 
       expect(session.getSnapshot().strikes).toBe(5);
+      expect(session.getSnapshot().isCaught).toBe(false);
 
       session.applyConfrontationPenalty();
       expect(session.getSnapshot().strikes).toBe(4);
@@ -467,11 +470,19 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(session.getSnapshot().strikes).toBe(0);
       expect(onCaught).not.toHaveBeenCalled();
+      expect(scheduledCallback).toBeNull();
+      session.catchInConfrontation();
 
-      // Trigger the scheduled caught & restart callback
+      // Trigger the scheduled caught callback (UI shows CaughtGameOverModal until user restarts)
       scheduledCallback?.();
       expect(onCaught).toHaveBeenCalledTimes(1);
-      expect(session.getSnapshot().strikes).toBe(5); // Reset after restart
+      expect(session.getSnapshot().isCaught).toBe(true);
+      expect(session.getSnapshot().strikes).toBe(0);
+
+      // Explicit restart clears caught state and restores strikes
+      await session.restart();
+      expect(session.getSnapshot().isCaught).toBe(false);
+      expect(session.getSnapshot().strikes).toBe(5);
     });
 
     it('recordConfrontationVerdict saves star rating, awards Wife Title, and unlocks next level', () => {
@@ -494,6 +505,17 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(progress.unlockedLevel).toBe(2);
     });
 
+    it('forgiveAndAdvanceLevel closes the last released case without loading a missing level', () => {
+      const loadCaseByLevel = vi.fn(() => mockCaseConfig);
+      const session = new PlaySession({
+        repository: createMockRepo(), loadCaseByLevel, getAvailableLevels: () => [],
+        getAppDefinition: () => undefined, now: () => 1000, schedule: () => () => {}, onCaught: vi.fn(),
+      }, mockCaseConfig);
+      expect(session.forgiveAndAdvanceLevel()).toBe(false);
+      expect(loadCaseByLevel).not.toHaveBeenCalled();
+      expect(session.getSnapshot().systemAlertToast).toBeNull();
+    });
+
     it('forgiveAndAdvanceLevel selects next level', () => {
       let loadedLevel = 1;
       const session = new PlaySession({
@@ -502,20 +524,20 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           loadedLevel = lvl;
           return { ...mockCaseConfig, levelNumber: lvl as 1 | 2 | 3 };
         },
-        getAvailableLevels: () => [],
+        getAvailableLevels: () => getAvailableLevels(),
         getAppDefinition: () => undefined,
         now: () => 1000,
         schedule: () => () => {},
         onCaught: vi.fn(),
       }, mockCaseConfig);
 
-      session.forgiveAndAdvanceLevel();
+      expect(session.forgiveAndAdvanceLevel()).toBe(true);
       expect(loadedLevel).toBe(2);
     });
   });
 
   describe('WifeNotebookModal Dock Confrontation Button', () => {
-    it('AC 1: Renders full-bleed corkboard with floating stats overlay and split bottom dock (Back + Xếp gọn + Đối chất)', () => {
+    it('AC 1: Renders full-bleed corkboard with small bottom controls (tally, Xếp gọn, Đối chất, Close)', () => {
       const html = renderToStaticMarkup(
         <WifeNotebookModal
           caseTitle="Cơn ghen lúc nửa đêm"
@@ -528,11 +550,23 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('<header');
-      expect(html).toContain('corkboard-stats-overlay');
+      expect(html).toContain('Định vị bảng');
       expect(html).toContain('Đóng sổ tay của vợ');
       expect(html).not.toContain('notebook-wood-frame');
       expect(html).toContain('Xếp gọn');
       expect(html).toContain('Đối chất');
+
+      const dockHtml = html.slice(html.indexOf('corkboard-control-dock'));
+      const arrangeIndex = dockHtml.indexOf('Xếp gọn');
+      const confrontIndex = dockHtml.indexOf('Đối chất');
+      const backIndex = dockHtml.indexOf('Đóng sổ tay của vợ');
+
+      expect(arrangeIndex).toBeGreaterThan(-1);
+      expect(confrontIndex).toBeGreaterThan(arrangeIndex);
+      expect(backIndex).toBeGreaterThan(confrontIndex);
+
+      const backButtonHtml = dockHtml.slice(backIndex);
+      expect(backButtonHtml).toContain(renderToStaticMarkup(<IoCloseOutline className="h-5 w-5" aria-hidden="true" />));
     });
   });
 
@@ -678,7 +712,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   });
 
   describe('ConfrontationConfirmModal Component Rendering', () => {
-    it('Renders a rough success bar and the failure warning', () => {
+    it('Omits the success rate meter while keeping the failure warning and action buttons', () => {
       const lowPf = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         activeEdges: [],
@@ -700,16 +734,17 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(html).toContain('Xác nhận đối chất');
       expect(html).not.toContain('4/10 manh mối');
-      expect(html).toContain('Tỉ lệ thành công');
-      expect(html).toMatch(/LÀM CHO RA NHẼ!|LỪA SAO ĐƯỢC BÀ!|MÀY DÁM LỪA BÀ!|TÔI BIẾT HẾT RỒI!/);
-      expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
+      expect(html).toContain('Vào việc!');
+      expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
       expect(html).toContain('Điều tra thêm');
 
-      // The bar hides exact percentages
+      // Hides exact percentages
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
 
-    it('Renders high conviction chance and verified clues without aliases or red strings', () => {
+    it('Renders verified clues without aliases, success rate meter, or red strings', () => {
       const highPf = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -731,14 +766,14 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('10/10 manh mối');
-      expect(html).toContain('Tỉ lệ thành công');
-      expect(html).toMatch(/LÀM CHO RA NHẼ!|LỪA SAO ĐƯỢC BÀ!|MÀY DÁM LỪA BÀ!|TÔI BIẾT HẾT RỒI!/);
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).toContain('Vào việc!');
       expect(html).toContain('Bằng chứng');
 
       // Invariant: Zero red strings in the popup as requested
       expect(html).not.toContain('Dây nối đã xác thực');
 
-      // The bar hides exact percentages
+      // Hides secret aliases and exact percentages
       expect(html).not.toContain('SECRET_ALIAS');
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
@@ -774,13 +809,19 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).toContain('Nguyễn Thị Thu Hương');
       expect(html).not.toContain('Khoa BE');
       expect(html).toContain('Lan Anh Kế Toán');
-      expect(html).toContain('bg-white');
-      expect(html).toContain('suspect-cork-tray');
+      expect(html).toContain('bg-game-manila');
+      expect(html).not.toContain('suspect-cork-tray');
+      expect(html).toContain('data-case-folder-tab="true"');
+      expect(html).toContain('HỒ SƠ #01');
+      expect(html).toContain('HỒ SƠ #02');
+      expect(html).toContain('data-swipe-surface=""');
+      expect(html).toContain('role="tablist"');
       expect(html).toContain('data-suspect-polaroid="suspect_01"');
       expect(html).toContain('data-suspect-polaroid="suspect_04"');
+      expect(html).toContain('data-testid="confrontation-select-suspect-cta"');
       expect(html).toContain('Nghi phạm');
       expect(html).toContain('contact-avatar-persona-sheet');
-      expect(html).toContain('rounded-[1px]');
+      expect(html).toContain('aspect-square');
       expect(html).not.toContain('rounded-full border border-black/5');
       expect(html).not.toContain('aria-label="Zola"');
       expect(html).not.toContain('-right-1 -top-1');
@@ -788,7 +829,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).toContain('overflow-y-auto');
     });
 
-    it('Step 1: Renders a single Polaroid suspect card centered with red pushpin and "Nghi phạm" stamp', () => {
+    it('Step 1: Renders a single suspect dossier folder centered without carousel nav controls', () => {
       const suspects = [
         { id: 'suspect_01', displayName: 'Khoa BE', avatarName: 'Khoa BE', sourceApp: 'internet-messaging', isCulprit: true },
       ];
@@ -814,14 +855,19 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(html).toContain('Chọn nghi phạm');
       expect(html).toContain('data-suspect-polaroid="suspect_01"');
+      expect(html).toContain('data-case-folder-tab="true"');
+      expect(html).toContain('HỒ SƠ #01');
+      expect(html).toContain('bg-game-manila');
       expect(html).toContain('Khoa BE');
       expect(html).toContain('Nghi phạm');
-      expect(html).toContain('w-[196px]');
       expect(html).toContain('aspect-square');
-      expect(html).toContain('rotate(1.6deg)');
+      expect(html).toContain('data-testid="confrontation-select-suspect-cta"');
+      expect(html).not.toContain('role="tablist"');
+      expect(html).not.toContain('Nghi phạm trước');
+      expect(html).not.toContain('Nghi phạm tiếp theo');
     });
 
-    it('Step 1 & Step 2: Renders unmasked suspect card with real name, disguise alias link, phone evidence hint, and "Đã lột mặt nạ" stamp', () => {
+    it('Step 1 & Step 2: Renders unmasked suspect card with real name, disguise alias link, phone evidence hint, and "Nghi phạm" stamp without "Đã lột mặt nạ"', () => {
       const suspects = [
         {
           id: 'suspect_01',
@@ -858,7 +904,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(htmlStep1).toContain('Chọn nghi phạm');
       expect(htmlStep1).toContain('Nguyễn Thị Thu Hương');
-      expect(htmlStep1).toContain('Đã lột mặt nạ');
+      expect(htmlStep1).toContain('Nghi phạm');
+      expect(htmlStep1).not.toContain('Đã lột mặt nạ');
       expect(htmlStep1).toContain('Vỏ bọc: &quot;Khoa BE&quot;');
       expect(htmlStep1).toContain('Trùng SĐT: 0988886677');
 
@@ -908,11 +955,12 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       );
 
       expect(html).not.toContain('Không áp dụng');
-      expect(html).toContain('Tỉ lệ thành công');
-      expect(html).toMatch(/LÀM CHO RA NHẼ!|LỪA SAO ĐƯỢC BÀ!|MÀY DÁM LỪA BÀ!|TÔI BIẾT HẾT RỒI!/);
-      expect(html).toContain('Đối chất thất bại: mất 1 lượt nghi ngờ.');
+      expect(html).not.toContain('Tỉ lệ thành công');
+      expect(html).not.toContain('role="progressbar"');
+      expect(html).toContain('Vào việc!');
+      expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
 
-      // The bar hides exact percentages
+      // Hides exact percentages
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
 
@@ -1084,6 +1132,36 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(preflight.successRate).toBe(90);
       expect(preflight.potentialStars).toBe(1);
+
+      const modalHtml = renderToStaticMarkup(
+        <ConfrontationConfirmModal
+          isOpen
+          husbandName="Thịnh"
+          suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Khoa BE' }]}
+          selectedSuspectId="suspect_01"
+          preflight={preflight}
+          onConfirmConfront={vi.fn()}
+          onCancel={vi.fn()}
+        />,
+      );
+      expect(modalHtml).not.toContain('Tỉ lệ thành công');
+      expect(modalHtml).not.toContain('role="progressbar"');
+      expect(modalHtml).toContain('Đối chất thất bại: mất 1 lượt.');
+
+      // 1/3 smoking guns + 9 ordinary clues must also stay capped below 100% / 2-3 stars
+      const oneSmokingGunPf = calculateConfrontationPreflight({
+        caseConfig: mockCaseConfig,
+        knowledgeGraph: {
+          nodes: ordinaryNodes,
+          edges: [smokingGunEdge1, ...ordinaryEdges],
+          requiredSmokingGunEdgeIds: ['edge_order_phone', 'edge_order_name', 'edge_alibi_contradiction'],
+        },
+        placedNodes: ordinaryNodes,
+        activeEdges: [smokingGunEdge1, ...ordinaryEdges],
+        accusedSuspectId: 'suspect_01',
+      });
+      expect(oneSmokingGunPf.successRate).toBe(90);
+      expect(oneSmokingGunPf.potentialStars).toBe(1);
     });
 
     it('prunes orphan edges from stale saved corkboard state when only Vợ and Khoa BE are pinned', () => {

@@ -1,0 +1,89 @@
+{
+  "caseId": "case_01",
+  "levelNumber": 1,
+  "voices": {
+    "wife": {
+      "id": "voice_cnqeyenrfoah",
+      "name": "Minh Thu Wife 28F Hanoi"
+    },
+    "husband": {
+      "id": "voice_hcbdongew3sc",
+      "name": "Hoang IT 29M Hanoi (Thinh)"
+    }
+  },
+  "generatedAt": "2026-12-21T13:50:20.229Z",
+  "totalClips": 5,
+  "expectedClips": 5,
+  "items": [
+    {
+      "id": "intro_l1_1",
+      "file": "intro_l1_1.mp3",
+      "phase": "intro",
+      "beatId": "intro_l1_1",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 4.64,
+      "bytes": 37632,
+      "sourceText": "\"Vợ ơi, anh về rồi. Nay họp sprint với sếp Tuấn Anh tới giờ mới xong, đói rã rời.\"",
+      "spokenText": "Vợ ơi, anh về rồi. Nay họp sprint với sếp Tuấn Anh tới giờ mới xong, đói rã rời."
+    },
+    {
+      "id": "intro_l1_2",
+      "file": "intro_l1_2.mp3",
+      "phase": "intro",
+      "beatId": "intro_l1_2",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 3.44,
+      "bytes": 28032,
+      "sourceText": "\"Về muộn thế anh? Em đợi anh cả tối, có chuyện này định nói với anh...\"",
+      "spokenText": "Về muộn thế anh? Em đợi anh cả tối, có chuyện này định nói với anh."
+    },
+    {
+      "id": "intro_l1_3",
+      "file": "intro_l1_3.mp3",
+      "phase": "intro",
+      "beatId": "intro_l1_3",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 5.29,
+      "bytes": 42816,
+      "sourceText": "\"À để anh vào tắm cái đã, người ngợm bết lắm. Máy còn 8% pin anh cắm sạc ngay đây nhé, có gì tí nói.\"",
+      "spokenText": "À để anh vào tắm cái đã, người ngợm bết lắm. Máy còn tám phần trăm pin anh cắm sạc ngay đây nhé, có gì tí nói."
+    },
+    {
+      "id": "intro_l1_4",
+      "file": "intro_l1_4.mp3",
+      "phase": "intro",
+      "beatId": "intro_l1_4",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 3.92,
+      "bytes": 31872,
+      "sourceText": "\"Lạ nhỉ, mọi hôm anh ôm máy khư khư mà nay lại chịu cắm sạc ngoài này à?\"",
+      "spokenText": "Lạ nhỉ, mọi hôm anh ôm máy khư khư mà nay lại chịu cắm sạc ngoài này à?"
+    },
+    {
+      "id": "intro_l1_5",
+      "file": "intro_l1_5.mp3",
+      "phase": "intro",
+      "beatId": "intro_l1_5",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 3.92,
+      "bytes": 31872,
+      "sourceText": "\"Chưa kịp hỏi thêm đã sáng liên tiếp hai thông báo lúc gần nửa đêm... Mình phải xem thử mới được.\"",
+      "spokenText": "Chưa kịp hỏi thêm đã sáng liên tiếp hai thông báo lúc gần nửa đêm. Mình phải xem thử mới được."
+    }
+  ]
+}

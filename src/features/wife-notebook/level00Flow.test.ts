@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadCase } from '../case-runtime';
+import { resolveContactAvatar } from '../../shared/ui/ContactAvatar';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
 import { createEdgeBetweenNodes, evaluateUnmaskedSuspects } from './graphEngine';
 import { getSuspectsOnBoard } from './confrontationSuspects';
@@ -144,6 +145,23 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       const suspect01 = suspectsOnBoard.find(s => s.id === 'suspect_01');
       expect(suspect01?.isUnmasked).toBe(true);
       expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
+      expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ index: 28 });
+      const masked = getSuspectsOnBoard({ placedNodes, caseConfig: case00, knowledgeGraph: kg })
+        .find(s => s.id === 'suspect_01');
+      expect(masked?.displayName).toBe('Tùng Gara');
+      expect(resolveContactAvatar(masked!.avatarName!)).toMatchObject({ index: 11 });
+
+      const partialPreflight = calculateConfrontationPreflight({
+        caseConfig: case00,
+        knowledgeGraph: kg,
+        activeEdges: [aliasEdgeRes.newEdge!],
+        placedNodes,
+        taggedSuspects,
+        accusedSuspectId: 'suspect_01',
+        unmaskedSuspectIds: unmaskedIds,
+      });
+      expect(partialPreflight.successRate).toBe(50);
+      expect(partialPreflight.potentialStars).toBe(0);
 
       const preflight = calculateConfrontationPreflight({
         caseConfig: case00,
@@ -202,6 +220,39 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(session.newStrikesRemaining).toBe(5);
     },
   );
+
+  const connectedSession = (edgeIds: string[], choiceIds: string[]) => {
+    const context = {
+      caseConfig: case00,
+      knowledgeGraph: kg,
+      activeEdges: kg.edges.filter(edge => edgeIds.includes(edge.edgeId)),
+      placedNodes: [],
+    };
+    return choiceIds.reduce(
+      (session, choiceId) => advanceScriptedConfrontation(session, choiceId, context),
+      createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01', currentStrikes: 5 })!,
+    );
+  };
+
+  it('keeps lead lines spoiler-free until their edge is connected', () => {
+    const [beat1, beat2] = case00.confrontationScript!.beats.map(beat => beat.choices.find(c => c.requiredEdgeIds)!);
+    const lineFor = (edgeIds: string[], choiceIds: string[], leadId: string) =>
+      connectedSession(edgeIds, choiceIds).choices.find(c => c.choiceId === leadId)!.wifeLine;
+    const both = ['edge_l0_alias_identity', 'edge_l0_alibi_photo'];
+
+    expect(lineFor([], ['choice_l0_01'], beat1.choiceId)).toBe(beat1.unverifiedWifeLine);
+    expect(lineFor(['edge_l0_alias_identity'], ['choice_l0_01', 'choice_l0_03'], beat2.choiceId)).toBe(beat2.unverifiedWifeLine);
+    expect(lineFor(both, ['choice_l0_01'], beat1.choiceId)).toBe(beat1.wifeLine);
+    expect(lineFor(both, ['choice_l0_01', 'choice_l0_03'], beat2.choiceId)).toBe(beat2.wifeLine);
+    for (const lead of [beat1, beat2]) {
+      expect(lead.unverifiedWifeLine).not.toMatch(/Vy|0933|Nguyễn Khang|ảnh/i);
+    }
+  });
+
+  it('gives each ending its own husband reply', () => {
+    const replies = case00.confrontationScript!.ending.map(c => c.husbandLine);
+    expect(new Set(replies).size).toBe(replies.length);
+  });
 
   it('does not deduct strikes on Level 0 safe-practice failure', () => {
     let session = createScriptedConfrontation({

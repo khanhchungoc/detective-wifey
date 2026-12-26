@@ -1,0 +1,67 @@
+{
+  "channels": [
+    {
+      "id": "ch_server_ops",
+      "name": "#server-ops",
+      "lastMessage": "Nam Dev (18:05): Hôm nay không cần OT đêm đâu, cả team nghỉ sớm về với gia đình nhé!",
+      "suspectName": "Nam Dev",
+      "clueRefId": "CLUE-TIM-01",
+      "messages": [
+        {
+          "id": "tim_msg_00",
+          "sender": "Nam Dev",
+          "time": "30/10 17:58",
+          "text": "Batch deploy xong sạch sẽ rồi nhé ae, monitor CPU và RAM ổn định hết.",
+          "clueRefId": "CLUE-TIM-01"
+        },
+        {
+          "id": "tim_msg_01",
+          "sender": "Nam Dev",
+          "time": "30/10 18:05",
+          "text": "Hôm nay không cần OT đêm đâu, cả team nghỉ sớm về với gia đình nhé!",
+          "clueRefId": "CLUE-TIM-01"
+        },
+        {
+          "id": "tim_msg_02",
+          "sender": "{{husband.shortName}}",
+          "time": "30/10 18:06",
+          "text": "Ok ông 👍",
+          "clueRefId": "CLUE-TIM-01"
+        }
+      ]
+    },
+    {
+      "id": "ch_hr",
+      "name": "#hr-announcements",
+      "lastMessage": "HR Technosoft (25/10): Bạn Nguyễn Thị Thu Hương (Marketing) chuyển công tác vào chi nhánh TP.HCM từ 25/10/2026.",
+      "suspectName": "Nguyễn Thị Thu Hương",
+      "messages": [
+        {
+          "id": "tim_hr_01",
+          "sender": "HR Technosoft",
+          "time": "25/10 09:00",
+          "text": "Thông báo nhân sự: Bạn Nguyễn Thị Thu Hương (Marketing Executive) chính thức điều chuyển vào chi nhánh TP.HCM từ ngày 25/10/2026. Chúc Hương thuận lợi tại môi trường mới!"
+        },
+        {
+          "id": "tim_hr_02",
+          "sender": "Sếp Tuấn Anh",
+          "time": "25/10 09:12",
+          "text": "Chúc Hương vào Nam công tác tốt nhé."
+        }
+      ]
+    },
+    {
+      "id": "ch_general",
+      "name": "#general-dev",
+      "lastMessage": "Bách Chut (29/10): Thứ Hai tuần sau review sprint 14 lúc 9h30 nhé cả nhà.",
+      "messages": [
+        {
+          "id": "tim_gen_01",
+          "sender": "Bách Chut",
+          "time": "29/10 16:40",
+          "text": "Thứ Hai tuần sau review sprint 14 lúc 9h30 nhé cả nhà. Ai chưa cập nhật Jira thì điền sớm nha."
+        }
+      ]
+    }
+  ]
+}

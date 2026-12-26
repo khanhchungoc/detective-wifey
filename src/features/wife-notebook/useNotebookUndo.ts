@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { CORKBOARD_COLUMNS_X } from './graphEngine';
+import { pickEvidenceMedia } from '../../shared/contracts/evidence';
 import type { PlacedNode, PairingState, TaggedEvidenceItem, UndoAction, CorkboardViewport } from './types';
 import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { AppId } from '../../shared/contracts/app-contracts';
@@ -81,15 +82,13 @@ export function useNotebookUndo({
     startUndoTimer(remainingUndoTimeRef.current);
   }, [activeUndo, startUndoTimer]);
 
+  // Newest first: the slip always offers to undo what the player just did.
   const pushUndo = useCallback((action: UndoAction) => {
     setActiveUndo(current => {
-      if (!current) {
-        startUndoTimer(8000);
-        return action;
-      }
-      setUndoQueue(prev => [...prev, action]);
-      return current;
+      if (current) setUndoQueue(prev => [current, ...prev.filter(a => a.id !== current.id)]);
+      return action;
     });
+    startUndoTimer(8000);
   }, [startUndoTimer]);
 
   useEffect(() => {
@@ -169,7 +168,22 @@ export function useNotebookUndo({
       saveCorkboard(caseId, updatedPlaced, updatedEdges);
       if (selectedCardId === nodeId) setSelectedCardId(null);
     } else {
-      const updatePlaced = (n: PlacedNode) => n.nodeId === nodeId ? { ...n, messages: remainingMessages } : n;
+      const nextFallbackMedia = remainingMessages.find(m => m.imageSrc);
+      const shouldSyncNodeMedia = Boolean(messageToRemove.imageSrc && node.imageSrc === messageToRemove.imageSrc && !remainingMessages.some(m => m.imageSrc === messageToRemove.imageSrc));
+      const updatePlaced = (n: PlacedNode): PlacedNode => {
+        if (n.nodeId !== nodeId) return n;
+        if (!shouldSyncNodeMedia) return { ...n, messages: remainingMessages };
+        return {
+          ...n,
+          messages: remainingMessages,
+          imageSrc: nextFallbackMedia?.imageSrc,
+          imagePosition: nextFallbackMedia?.imagePosition,
+          imageAspect: nextFallbackMedia?.imageAspect,
+          isVideo: nextFallbackMedia?.isVideo,
+          videoDuration: nextFallbackMedia?.videoDuration,
+          videoUrl: nextFallbackMedia?.videoUrl,
+        };
+      };
       const nextPlaced = placedNodes.map(updatePlaced);
       setPlacedNodes(nextPlaced);
       saveCorkboard(caseId, nextPlaced, edges);
@@ -218,7 +232,9 @@ export function useNotebookUndo({
   const handleExecuteUndo = useCallback(() => {
     if (!activeUndo) return;
 
-    if (activeUndo.type === 'card') {
+    if (activeUndo.revert) {
+      activeUndo.revert();
+    } else if (activeUndo.type === 'card') {
       const nodeToRestore: PlacedNode | null = activeUndo.restoredPlacedNode || (activeUndo.restoredNode ? {
         ...activeUndo.restoredNode,
         x: CORKBOARD_COLUMNS_X[0],
@@ -248,6 +264,7 @@ export function useNotebookUndo({
             title: activeUndo.restoredNode.label,
             snippet: activeUndo.restoredNode.subtitle || '',
             clueRefId: activeUndo.restoredNode.clueRefId,
+            ...pickEvidenceMedia(activeUndo.restoredNode),
           } : undefined,
         };
         const existing = taggedSuspects || [];
@@ -310,6 +327,7 @@ export function useNotebookUndo({
   }, [activeUndo, caseId, onUpdateTaggedSuspects, placedNodes, setEdges, setPlacedNodes, startUndoTimer, taggedSuspects]);
 
   return {
+    pushUndo,
     activeUndo,
     pauseUndoTimer,
     resumeUndoTimer,

@@ -1,19 +1,24 @@
 import React from 'react';
 import {
-  IoChevronBack,
-  IoDocumentsOutline,
-  IoGitBranchOutline,
-  IoGridOutline,
   IoArrowUndoOutline,
-  IoScaleOutline,
+  IoCheckmarkCircle,
+  IoCloseOutline,
+  IoCutOutline,
+  IoGridOutline,
 } from 'react-icons/io5';
-import type { UndoAction } from '../types';
+import type { BoardNotice, UndoAction } from '../types';
 
 export interface NotebookOverlayControlsProps {
   placedCount: number;
   verifiedKeyCount: number;
   requiredKeyCount: number;
   activeUndo: UndoAction | null;
+  notice?: BoardNotice | null;
+  isPairing: boolean;
+  isStringSelected: boolean;
+  onCancelPairing: () => void;
+  onCutString: () => void;
+  onClearString: () => void;
   onCenterCluster: () => void;
   onClose: () => void;
   onAutoArrange: () => void;
@@ -23,11 +28,32 @@ export interface NotebookOverlayControlsProps {
   onExecuteUndo: () => void;
 }
 
+/** 40px visible height with a 48px touch area. */
+const TOUCH =
+  'relative flex h-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center gap-1.5 whitespace-nowrap text-ios-footnote before:absolute before:-inset-y-1 before:inset-x-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-paper';
+const PILL_BUTTON = `${TOUCH} min-w-11 px-3 transition-opacity active:opacity-60`;
+const FLOATING = 'rounded-xl border border-game-paper/15 bg-game-backdrop/90 shadow-lg';
+
+/** Two push pins joined by a slack red investigation string. */
+const PinAndString: React.FC = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 shrink-0 text-game-crimson" fill="none">
+    <path d="M5 5Q11 16 19 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <circle cx="5" cy="5" r="3.5" fill="currentColor" />
+    <circle cx="19" cy="9" r="3.5" fill="currentColor" />
+  </svg>
+);
+
 export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = ({
   placedCount,
   verifiedKeyCount,
   requiredKeyCount,
   activeUndo,
+  notice,
+  isPairing,
+  isStringSelected,
+  onCancelPairing,
+  onCutString,
+  onClearString,
   onCenterCluster,
   onClose,
   onAutoArrange,
@@ -36,31 +62,81 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
   onResumeUndoTimer,
   onExecuteUndo,
 }) => {
+  const isReady = requiredKeyCount > 0 && verifiedKeyCount >= requiredKeyCount;
+
   return (
     <>
-      {/* Top-Right Floating Forensic Stats Overlay Pill */}
-      <button
-        type="button"
-        onClick={onCenterCluster}
-        aria-label={`Định vị bảng: ${placedCount} manh mối, ${verifiedKeyCount}/${requiredKeyCount} mắt xích quan trọng`}
-        title="Định vị các manh mối trên bảng"
-        style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 6px)' }}
-        className="corkboard-stats-overlay absolute right-3 z-20 flex h-9 items-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/95 px-2.5 shadow-[0_8px_20px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-slate-800/95 active:scale-95 transition-all cursor-pointer after:absolute after:-inset-1 after:content-['']"
-      >
-        <span className="flex items-center gap-1.5 font-sans text-ios-caption-2 font-semibold tabular-nums">
-          <IoDocumentsOutline className="h-3.5 w-3.5 text-[#F1F5F9]" aria-hidden="true" />
-          <span className="text-[#F1F5F9]">{placedCount}</span>
-          <span className="text-slate-600" aria-hidden="true">·</span>
-          <IoGitBranchOutline className="h-3.5 w-3.5 text-[#E11D48]" aria-hidden="true" />
-          <span className="text-[#F1F5F9]">{verifiedKeyCount}/{requiredKeyCount}</span>
-        </span>
-      </button>
-
-      {/* Split Floating Bottom Bar: Back (Left) & Tactical Actions (Right) */}
+      {/* Board tools: top right. The left 64px belong to the tutorial hint button. */}
       <div
-        className="corkboard-control-dock pointer-events-none absolute inset-x-3 z-20 flex items-center justify-between gap-2"
-        style={{ bottom: 'max(14px, var(--phone-system-bottom, 18px))' }}
+        className={`${FLOATING} corkboard-control-dock absolute right-3 z-20 flex max-w-[calc(100%-76px)] items-center px-1 font-sans text-game-paper`}
+        style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 4px)' }}
       >
+        {isPairing ? (
+          <>
+            <span role="status" className="whitespace-nowrap pl-3 text-ios-footnote">Chạm thẻ thứ hai</span>
+            <button type="button" onClick={onCancelPairing} className={PILL_BUTTON}>Huỷ</button>
+          </>
+        ) : isStringSelected ? (
+          <>
+            <span role="status" className="sr-only">Đã chọn sợi dây</span>
+            <button type="button" onClick={onClearString} className={PILL_BUTTON}>Bỏ chọn</button>
+            <button type="button" onClick={onCutString} className={PILL_BUTTON}>
+              <IoCutOutline className="h-4 w-4" aria-hidden="true" /> Cắt dây
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={onCenterCluster}
+              aria-label={`Định vị bảng: ${placedCount} manh mối, ${verifiedKeyCount}/${requiredKeyCount} mắt xích quan trọng`}
+              title="Định vị các manh mối trên bảng"
+              className={`${PILL_BUTTON} tabular-nums`}
+            >
+              <PinAndString />
+              {verifiedKeyCount}/{requiredKeyCount}
+            </button>
+            <button type="button" onClick={onAutoArrange} aria-label="Xếp gọn" title="Xếp gọn các manh mối" className={PILL_BUTTON}>
+              <IoGridOutline className="h-4 w-4" aria-hidden="true" />
+            </button>
+            {/* Undo for the last delete, cut or arrange. It lives in the bar, so it never covers a card. */}
+            {activeUndo && (
+              <button
+                type="button"
+                data-undo-action
+                onClick={onExecuteUndo}
+                onMouseEnter={onPauseUndoTimer}
+                onMouseLeave={onResumeUndoTimer}
+                onFocus={onPauseUndoTimer}
+                onBlur={onResumeUndoTimer}
+                aria-label={`Hoàn tác: ${activeUndo.message}`}
+                title="Hoàn tác"
+                className={`${PILL_BUTTON} animate-fadeIn motion-reduce:animate-none`}
+              >
+                <IoArrowUndoOutline className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </>
+        )}
+        <span role="status" className="sr-only">{activeUndo?.message}</span>
+      </div>
+
+      {/* The one main action in the centre, and close on its own. */}
+      <div
+        className="corkboard-control-dock pointer-events-none absolute inset-x-4 z-20 mx-auto grid max-w-[480px] grid-cols-[1fr_auto_1fr] items-center font-sans text-game-paper"
+        style={{ bottom: 'max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px))' }}
+      >
+        <button
+          type="button"
+          onClick={onOpenConfrontation}
+          aria-label={isReady ? 'Đối chất - đủ chứng cứ' : 'Đối chất'}
+          data-ready={isReady || undefined}
+          className={`${TOUCH} game-btn-primary pointer-events-auto col-start-2 rounded-xl px-6 text-white`}
+        >
+          {isReady && <IoCheckmarkCircle className="h-4 w-4" aria-hidden="true" />}
+          Đối chất
+        </button>
+
         <button
           type="button"
           onPointerDown={(e) => {
@@ -75,60 +151,30 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
             onClose();
           }}
           aria-label="Đóng sổ tay của vợ"
-          title="Quay lại màn hình chính"
-          className="group pointer-events-auto relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] text-[#F1F5F9] shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)] hover:bg-slate-800 transition-colors cursor-pointer touch-manipulation"
+          title="Đóng sổ tay"
+          className={`${TOUCH} ${FLOATING} corkboard-close pointer-events-auto w-11 justify-self-end active:opacity-60`}
         >
-          <IoChevronBack className="h-4 w-4 transition-transform duration-100 group-active:scale-90" aria-hidden="true" />
+          <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
         </button>
-
-        <div className="pointer-events-auto flex items-center gap-1 rounded-[6px] border border-slate-700/85 bg-[#0D1219]/[0.96] p-0.5 shadow-[0_10px_24px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.08)]">
-          <button
-            type="button"
-            onClick={onAutoArrange}
-            aria-label="Xếp gọn"
-            title="Xếp gọn"
-            className="relative flex h-11 w-11 items-center justify-center rounded-[4px] text-[#CBD5E1] hover:bg-slate-800 hover:text-white active:scale-95 transition-all cursor-pointer"
-          >
-            <IoGridOutline className="h-4 w-4 text-[#CBD5E1]" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenConfrontation}
-            className="relative flex h-11 items-center justify-center gap-1.5 rounded-[4px] border border-[#FB7185]/35 bg-[#E11D48] hover:bg-[#BE123C] px-3 text-white shadow-[0_4px_12px_rgba(225,29,72,0.38)] active:scale-95 transition-all cursor-pointer"
-          >
-            <IoScaleOutline className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="whitespace-nowrap font-sans text-ios-caption-2 font-bold uppercase tracking-[0.05em] text-white leading-none">
-              Đối chất
-            </span>
-          </button>
-        </div>
       </div>
 
-      {/* Undo Notification Banner */}
-      {activeUndo && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed sm:absolute bottom-24 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:w-[360px] z-50 flex items-center justify-between gap-3 rounded-[6px] bg-[#0D1219]/96 text-[#F1F5F9] px-4 py-2.5 shadow-2xl border border-slate-700/85 animate-fadeIn"
-          onMouseEnter={onPauseUndoTimer}
-          onMouseLeave={onResumeUndoTimer}
-          onFocus={onPauseUndoTimer}
-          onBlur={onResumeUndoTimer}
-        >
-          <span className="text-ios-footnote font-medium text-slate-200 truncate">
-            {activeUndo.message}
-          </span>
-          <button
-            type="button"
-            onClick={onExecuteUndo}
-            className="flex items-center gap-1 shrink-0 px-3 py-1.5 min-h-[44px] rounded-[4px] bg-[#E11D48] hover:bg-[#BE123C] active:scale-95 text-white font-sans font-bold text-ios-caption-1 uppercase shadow-md transition-all cursor-pointer"
+      {/* Result of the last link, above Đối chất so it covers no card title. Always mounted to be announced. */}
+      <div
+        role="status"
+        className="pointer-events-none absolute inset-x-4 z-20 flex justify-center text-center font-sans text-ios-footnote"
+        style={{ bottom: 'calc(max(12px, env(safe-area-inset-bottom, 0px) - 10px) + 50px)' }}
+      >
+        {notice && (
+          <span
+            key={notice.id}
+            data-key-match-stamp={notice.isMatch || undefined}
+            className="flex animate-fadeIn items-center gap-1 rounded-full bg-game-paper px-3 py-1 text-game-ink shadow-md motion-reduce:animate-none"
           >
-            <IoArrowUndoOutline className="text-sm" />
-            <span>Hoàn tác</span>
-          </button>
-        </div>
-      )}
+            {notice.isMatch && <IoCheckmarkCircle className="h-4 w-4 shrink-0 text-game-emerald" aria-hidden="true" />}
+            {notice.text}
+          </span>
+        )}
+      </div>
     </>
   );
 };

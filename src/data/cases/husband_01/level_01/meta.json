@@ -13,14 +13,35 @@
         "speakerRole": "husband",
         "locationTime": "23:44 - Phòng ngủ",
         "mood": "confident",
-        "line": "\"Vợ ơi, nay anh họp sprint tới tối mịt mới về. Máy còn có 8% pin anh cắm sạc ngoài này rồi đi tắm chút nha.\""
+        "line": "\"Vợ ơi, anh về rồi. Nay họp sprint với sếp Tuấn Anh tới giờ mới xong, đói rã rời.\""
       },
       {
         "beatId": "intro_l1_2",
         "speakerRole": "wife",
+        "locationTime": "23:44 - Phòng ngủ",
+        "mood": "nervous",
+        "line": "\"Về muộn thế anh? Em đợi anh cả tối, có chuyện này định nói với anh...\""
+      },
+      {
+        "beatId": "intro_l1_3",
+        "speakerRole": "husband",
+        "locationTime": "23:44 - Phòng ngủ",
+        "mood": "confident",
+        "line": "\"À để anh vào tắm cái đã, người ngợm bết lắm. Máy còn 8% pin anh cắm sạc ngay đây nhé, có gì tí nói.\""
+      },
+      {
+        "beatId": "intro_l1_4",
+        "speakerRole": "wife",
         "locationTime": "23:45 - Phòng ngủ",
         "mood": "nervous",
-        "line": "\"Mọi hôm giữ khư khư như báu vật, sao nay lại để sạc ngoài phòng? Lại còn hai thông báo mới sáng lên lúc gần nửa đêm...\""
+        "line": "\"Lạ nhỉ, mọi hôm anh ôm máy khư khư mà nay lại chịu cắm sạc ngoài này à?\""
+      },
+      {
+        "beatId": "intro_l1_5",
+        "speakerRole": "wife",
+        "locationTime": "23:45 - Phòng ngủ",
+        "mood": "nervous",
+        "line": "\"Chưa kịp hỏi thêm đã sáng liên tiếp hai thông báo lúc gần nửa đêm... Mình phải xem thử mới được.\""
       }
     ]
   },
@@ -92,7 +113,6 @@
     "team-collaboration"
   ],
   "grayedOutAppIds": [
-    "ride-hailing",
     "personal-notes",
     "email",
     "professional-network",

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import {
   evaluateConfrontation,
   calculateConfrontationPreflight,
@@ -12,7 +12,7 @@ import {
 } from './confrontationEngine';
 import type { PlacedNode, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import type { CaseConfig } from '../../shared/contracts/case-schema';
+import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
 
 interface UseConfrontationFlowParams {
   caseId?: string;
@@ -24,10 +24,10 @@ interface UseConfrontationFlowParams {
   unmaskedSuspectIds: string[];
   currentStrikes?: number;
   maxStrikes?: number;
-  onConfront?: () => void;
   onClose: () => void;
   onApplyConfrontationStrike?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
+  onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
   onCaught?: () => void;
 }
@@ -42,10 +42,10 @@ export function useConfrontationFlow({
   unmaskedSuspectIds,
   currentStrikes,
   maxStrikes,
-  onConfront,
   onClose,
   onApplyConfrontationStrike,
   onConfrontationVictory,
+  onEpilogue,
   onNextLevel,
   onCaught,
 }: UseConfrontationFlowParams) {
@@ -57,6 +57,22 @@ export function useConfrontationFlow({
   const [scriptedConfrontation, setScriptedConfrontation] = useState<ScriptedConfrontationState | null>(null);
   const scriptedPenaltyAppliedRef = useRef(false);
   const scriptedVictoryRecordedRef = useRef(false);
+  const caughtRef = useRef(false);
+
+  // The life is saved as soon as the run fails, so a reload cannot refund it. The ref charges once.
+  useEffect(() => {
+    if (scriptedConfrontation?.phase !== 'failed' || scriptedConfrontation.isSafePractice) return;
+    if (scriptedPenaltyAppliedRef.current) return;
+    scriptedPenaltyAppliedRef.current = true;
+    onApplyConfrontationStrike?.();
+  }, [scriptedConfrontation, onApplyConfrontationStrike]);
+
+  const confirmPreflight = useMemo(() => confrontationPreflight && {
+    ...confrontationPreflight,
+    strikesLeft: currentStrikes,
+    maxStrikes,
+    needsStrings: edges.length === 0 && placedNodes.length > 1,
+  }, [confrontationPreflight, currentStrikes, maxStrikes, edges, placedNodes]);
 
   // All suspects placed or tagged on the corkboard (only needed when confirming confrontation)
   const suspectsOnBoard = useMemo(() => {
@@ -74,7 +90,6 @@ export function useConfrontationFlow({
   const handleOpenConfrontation = useCallback(() => {
     const resolvedConfig = caseConfig;
     if (!resolvedConfig) return;
-    onConfront?.();
 
     // Reset selected suspect on open so user can pick from list on Step 1
     setSelectedConfrontationSuspectId(null);
@@ -90,7 +105,7 @@ export function useConfrontationFlow({
 
     setConfrontationPreflight(preflight);
     setIsConfirmingConfrontation(true);
-  }, [caseConfig, edges, knowledgeGraph, onConfront, placedNodes, taggedSuspects]);
+  }, [caseConfig, edges, knowledgeGraph, placedNodes, taggedSuspects]);
 
   const handleSelectConfrontationSuspect = useCallback((suspectId: string | null) => {
     setSelectedConfrontationSuspectId(suspectId);
@@ -120,6 +135,7 @@ export function useConfrontationFlow({
 
     if (hasConfrontationScript(resolvedConfig)) {
       scriptedPenaltyAppliedRef.current = false;
+      caughtRef.current = false;
       scriptedVictoryRecordedRef.current = false;
       const initialSession = createScriptedConfrontation({
         caseConfig: resolvedConfig,
@@ -196,40 +212,43 @@ export function useConfrontationFlow({
     });
   }, [caseConfig, edges, knowledgeGraph, onConfrontationVictory, placedNodes]);
 
+  const releaseEpilogue = useCallback(() => {
+    const epilogue = caseConfig?.epilogueNotification;
+    if (epilogue && scriptedConfrontation?.phase === 'resolved') onEpilogue?.(epilogue);
+  }, [caseConfig, onEpilogue, scriptedConfrontation]);
+
   const handleCloseConfrontation = useCallback(() => {
+    // The room calls this twice for one close, so the game-over screen is guarded.
     if (
       scriptedConfrontation?.phase === 'failed' &&
       !scriptedConfrontation.isSafePractice &&
-      !scriptedPenaltyAppliedRef.current
+      scriptedConfrontation.isMaxStrikesReached &&
+      !caughtRef.current
     ) {
-      scriptedPenaltyAppliedRef.current = true;
-      onApplyConfrontationStrike?.();
-      if (scriptedConfrontation.isMaxStrikesReached) {
-        setIsConfronting(false);
-        setScriptedConfrontation(null);
-        onCaught?.();
-        onClose();
-        return;
-      }
+      caughtRef.current = true;
+      onCaught?.();
+      onClose();
     }
+    releaseEpilogue();
     setIsConfronting(false);
     setScriptedConfrontation(null);
-  }, [onApplyConfrontationStrike, onCaught, onClose, scriptedConfrontation]);
+  }, [onCaught, onClose, releaseEpilogue, scriptedConfrontation]);
 
   const handleCancelConfrontation = useCallback(() => {
     setIsConfirmingConfrontation(false);
   }, []);
 
   const handleForgiveAndAdvance = useCallback(() => {
+    releaseEpilogue();
     setIsConfronting(false);
     setScriptedConfrontation(null);
     onNextLevel?.();
     onClose();
-  }, [onClose, onNextLevel]);
+  }, [onClose, onNextLevel, releaseEpilogue]);
 
   return {
     isConfirmingConfrontation,
-    confrontationPreflight,
+    confrontationPreflight: confirmPreflight,
     selectedConfrontationSuspectId,
     isConfronting,
     confrontationEvaluation,

@@ -6,6 +6,8 @@ import { findAppChallenge } from '../locks';
 import { applyStrike } from '../suspicion';
 import { SessionWriter, type ActiveSessionState, type GameStateRepository, type PlayerProgress } from '../session';
 
+export type CaughtReason = 'confrontation' | 'passcode';
+
 export interface PlaySessionDependencies {
   repository: GameStateRepository;
   loadCaseByLevel: (level: number, husbandId?: string) => CaseConfig;
@@ -34,6 +36,8 @@ export interface PlaySessionState {
   resumableSession: ActiveSessionState | null;
   ongoingSession: ActiveSessionState | null;
   systemAlertToast: string | null;
+  isCaught: boolean;
+  caughtReason: CaughtReason | null;
 }
 
 /** Coordinates existing gameplay rules independently of React, shell, and concrete storage. */
@@ -54,7 +58,7 @@ export class PlaySession {
     this.state = {
       appSessionId: 0, caseConfig, activeAppId: 'home', unlockedChallenges: new Set(),
       strikes: caseConfig.allowedStrikes, taggedSuspects: [], pendingChallenge: null,
-      resumableSession: null, ongoingSession: null, systemAlertToast: null,
+      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
       playerProgress: {
         schemaVersion: 2, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
         bestStarRatings: {}, earnedWifeTitles: [], audioMutePreference: false,
@@ -118,9 +122,10 @@ export class PlaySession {
     const normalizedTags = normalizeTaggedSuspects(session.taggedSuspects || []);
     this.update({ strikes: session.suspicionStrikes, taggedSuspects: normalizedTags,
       unlockedChallenges: new Set(session.unlockedChallenges), activeAppId: session.activeApp,
-      resumableSession: null, ongoingSession: null });
+      resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null });
     this.save();
     this.notify('Đã khôi phục phiên điều tra dở dang!');
+    this.catchInConfrontation();
   };
 
   resumeOngoing = (): boolean => {
@@ -143,9 +148,12 @@ export class PlaySession {
         pendingChallenge: null,
         resumableSession: null,
         ongoingSession: null,
+        isCaught: false,
+        caughtReason: null,
       });
       this.save();
       this.notify('Đã khôi phục phiên điều tra dở dang!');
+      this.catchInConfrontation();
       return true;
     } catch {
       this.notify('Không thể khôi phục phiên điều tra dở dang.');
@@ -170,7 +178,6 @@ export class PlaySession {
       this.savedSession = null;
       this.reset(next);
       void this.clearSavedSession(next.caseId);
-      this.notify(`Đã nạp ${next.husband.shortName} - Màn ${level}!`);
       return true;
     } catch (error: unknown) {
       this.notify(error instanceof Error ? error.message : 'Không tìm thấy màn chơi yêu cầu.');
@@ -191,18 +198,15 @@ export class PlaySession {
     );
   };
 
+  /** Saves the lost life at once, so a reload cannot refund it. The player reads the result before game over. */
   applyConfrontationPenalty = () => {
     this.revision++;
-    const strikes = applyStrike(this.state.strikes);
-    this.update({ strikes });
+    this.update({ strikes: applyStrike(this.state.strikes) });
     this.save();
-    if (strikes === 0) {
-      this.cancelFailure?.();
-      this.cancelFailure = this.dependencies.schedule(() => {
-        this.dependencies.onCaught();
-        void this.restart();
-      }, 500);
-    }
+  };
+
+  catchInConfrontation = () => {
+    if (this.state.strikes === 0) this.triggerCaught('confrontation');
   };
 
   recordConfrontationVerdict = (stars: 1 | 2 | 3, wifeTitle?: string) => {
@@ -238,9 +242,30 @@ export class PlaySession {
     });
   };
 
-  forgiveAndAdvanceLevel = () => {
-    const nextLevel = Math.min(3, this.state.caseConfig.levelNumber + 1);
-    this.selectLevel(nextLevel);
+  hasNextLevel = (): boolean =>
+    this.availableLevels().some(level =>
+      level.levelNumber === this.state.caseConfig.levelNumber + 1 && !level.comingSoon);
+
+  /** Closes the solved case. Returns false when no next level is released yet. */
+  forgiveAndAdvanceLevel = (): boolean => {
+    if (this.hasNextLevel()) return this.selectLevel(this.state.caseConfig.levelNumber + 1);
+    this.savedSession = null;
+    this.reset(this.state.caseConfig);
+    void this.clearSavedSession(this.state.caseConfig.caseId);
+    return false;
+  };
+
+  toggleAudioMute = (): boolean => {
+    const nextMuted = !this.state.playerProgress.audioMutePreference;
+    const updatedProgress: PlayerProgress = {
+      ...this.state.playerProgress,
+      audioMutePreference: nextMuted,
+    };
+    this.update({ playerProgress: updatedProgress });
+    void this.dependencies.repository.savePlayerProgress(updatedProgress).catch(() => {
+      this.notify('Không thể lưu tùy chọn âm thanh.');
+    });
+    return nextMuted;
   };
 
   removeEvidence = (targetId: string, messageRecordId?: string) => {
@@ -311,13 +336,21 @@ export class PlaySession {
     this.update({ strikes });
     this.save();
     if (strikes === 0) {
-      this.cancelFailure?.();
-      this.cancelFailure = this.dependencies.schedule(() => {
-        this.dependencies.onCaught();
-        void this.restart();
-      }, 500);
+      this.triggerCaught('passcode');
     }
   };
+
+  private triggerCaught(reason: CaughtReason) {
+    if (this.state.isCaught) return;
+    this.cancelFailure?.();
+    this.cancelFailure = this.dependencies.schedule(() => {
+      if (this.state.isCaught) return;
+      this.revision++;
+      this.update({ isCaught: true, caughtReason: reason, pendingChallenge: null });
+      void this.clearSavedSession(this.state.caseConfig.caseId);
+      this.dependencies.onCaught();
+    }, 500);
+  }
 
   private reset(caseConfig: CaseConfig) {
     this.revision++;
@@ -326,7 +359,7 @@ export class PlaySession {
     this.cancelToast?.();
     this.update({ appSessionId: this.state.appSessionId + 1, caseConfig, activeAppId: 'home', strikes: caseConfig.allowedStrikes,
       taggedSuspects: [], unlockedChallenges: new Set(), pendingChallenge: null,
-      resumableSession: null, ongoingSession: null, systemAlertToast: null });
+      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null });
   }
 
   /** Snapshots and persists the active level so returning to the start screen offers "Tiếp tục". */

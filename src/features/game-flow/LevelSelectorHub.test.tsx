@@ -16,6 +16,7 @@ import {
 } from './LevelSelectorHub';
 import { LevelStage } from './case-files/LevelStage';
 import { LevelFile } from './case-files/LevelFile';
+import { TabLabel } from './case-files/LevelTab';
 import { resolveSheetRestPose } from './case-files/pagerLogic';
 
 const RAW_EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
@@ -107,7 +108,7 @@ const renderLevelStage = (initialIndex?: number) =>
       husband={HUSBANDS[0]}
       levels={LEVELS}
       reduced={false}
-      onBack={vi.fn()}
+      onClosed={vi.fn()}
       onSelectLevel={vi.fn()}
       initialIndex={initialIndex}
     />,
@@ -120,7 +121,7 @@ describe('LevelSelectorHub husband stage', () => {
     expect(html).toContain('Hồ sơ vụ án');
     expect(html).not.toContain('Chọn màn');
     expect(html).toContain('aria-label="Tắt âm thanh"');
-    expect(html).not.toContain('>Mở hồ sơ<');
+    expect(html).toContain('>Mở hồ sơ<');
     expect(html).toContain('aria-label="Mở hồ sơ Nguyễn Huy Thịnh"');
     expect(html).toMatch(/role="button"[^>]*tabindex="0"|tabindex="0"[^>]*role="button"/);
     expect(html).not.toContain('>Đổi hồ sơ<');
@@ -173,12 +174,13 @@ describe('LevelSelectorHub husband stage', () => {
 });
 
 describe('LevelStage (folder opened)', () => {
-  it('shows a jump tab per file and the back button', () => {
+  it('shows a jump tab per file and leaves the husband name and back button to the header', () => {
     const html = renderLevelStage();
     for (const id of ['case_00', 'case_01', 'case_02']) {
       expect(html).toContain(`data-level-tab="${id}"`);
     }
-    expect(html).toContain('Đổi hồ sơ');
+    expect(html).not.toContain('Đổi hồ sơ');
+    expect(html).not.toContain(HUSBANDS[0].displayName);
   });
 
   it('opens on the highest unlocked non-guide case with a single start button', () => {
@@ -232,7 +234,8 @@ describe('physical manila-folder stack', () => {
     const html = renderLevelStage(1);
     expect(html.match(/data-level-file="/g)).toHaveLength(LEVELS.length);
     expect(html.match(/data-level-shade="/g)).toHaveLength(LEVELS.length);
-    expect(html.match(/clip-path:polygon\(/g)).toHaveLength(LEVELS.length);
+    // One outline per sheet, plus the open folder cover.
+    expect(html.match(/(?<!-)clip-path:polygon\(/g)).toHaveLength(LEVELS.length + 1);
     // Transparent tab hit targets have no nested label/paper clone inside the button.
     const tabButtons = html.match(/<button[^>]*role="tab"[^>]*>/g) ?? [];
     expect(tabButtons).toHaveLength(LEVELS.length);
@@ -272,8 +275,8 @@ describe('physical manila-folder stack', () => {
     expect(stageHtml).not.toContain('feTurbulence');
 
     // Every level sheet clip polygon has subdivided organic edges (> 30 vertices) and varies per sheet.
-    const polygons = stageHtml.match(/clip-path:polygon\([^;"]+/g) ?? [];
-    expect(polygons).toHaveLength(LEVELS.length);
+    const polygons = stageHtml.match(/(?<!-)clip-path:polygon\([^;"]+/g) ?? [];
+    expect(polygons).toHaveLength(LEVELS.length + 1);
     for (const poly of polygons) {
       expect(poly.split(',').length).toBeGreaterThan(30);
     }
@@ -403,5 +406,13 @@ describe('LevelFile coming soon', () => {
 
   it('ignores clicks on a coming soon card', () => {
     expect(evaluateLevelCardClick(comingSoonLevel, false, 0, 1000)).toEqual({ action: 'ignore', feedback: null });
+  });
+});
+
+describe('level tab labels', () => {
+  it('shows no lock on a coming-soon level', () => {
+    const soon = { ...LEVELS[1], unlocked: false, comingSoon: true };
+    expect(renderToStaticMarkup(<TabLabel level={soon} />)).not.toContain('Đã khóa');
+    expect(renderToStaticMarkup(<TabLabel level={{ ...soon, comingSoon: false }} />)).toContain('Đã khóa');
   });
 });

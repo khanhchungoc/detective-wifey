@@ -73,10 +73,10 @@ level: 0
 
 | Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse`) |
 |---|---|---|---|---|
-| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_l0_01`): *"Thịnh, tối nay anh thật sự đi đâu?"* / `right` (`choice_l0_02`): *"Anh giải thích chuyện 'Tùng Gara' đi."* | `confident`: *"Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!"* | - |
-| **Nhịp 2 (`beat_l0_01`)** | Tùng Gara là ai? | `up` (`choice_l0_03`, `['edge_l0_alias_identity']`): *"Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?"* | `nervous`: *"À... Vy là người quen gần công ty. Anh lưu nhầm tên thôi chứ tối nay anh vẫn ở văn phòng!"* | Thiếu cạnh: *"Em đọc kỹ lại đi, có bằng chứng gì chứng minh Tùng Gara là ai đâu?"*. `left` (`choice_l0_04`): *"Chị Hằng In Ấn gọi anh chiều nay là sao?"* -> roast Chị Hằng (an toàn, không thua màn) |
-| **Nhịp 3 (`beat_l0_02`)** | Anh có thật sự ở công ty lúc 20:10? | `up` (`choice_l0_05`, `['edge_l0_alibi_photo']`): *"20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?"* | `broken`: *"Anh xin lỗi vợ... anh không ngồi công ty mà ra Góc Phố gặp Vy. Anh sai rồi!"* -> mở khóa `ending` | Thiếu cạnh: *"Anh ngồi công ty thật mà, em có bằng chứng nào bảo anh đi chỗ khác đâu?"* (an toàn, quay lại Sổ tay) |
-| **Bước `End` (`ending`)** | Kết thúc Màn 0 | `left` (`choice_l0_06`): *"Lần đầu cảnh cáo. Chặn số ngay!"* / `right` (`choice_l0_07`): *"Đừng để tôi bắt được lần nữa."* | `broken`: *"Anh xóa ngay đây vợ ơi..."* -> **Hoàn thành Màn 0** -> Popup tổng kết & nút **Vào Màn 1** | - |
+| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_l0_01`): *"Thịnh, tối nay anh thật sự đi đâu? Tùng Gara là ai?"* | `confident`: *"Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!"* | - |
+| **Nhịp 2 (`beat_l0_01`)** | Tùng Gara là ai? | `up` (`choice_l0_03`, `['edge_l0_alias_identity']`): *"Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?"* (thiếu cạnh, `unverifiedWifeLine`: *"Tùng Gara thật ra là ai? Thợ sửa xe gì mà giữ áo khoác của anh?"*) | `nervous`: *"À... Vy là người quen gần công ty. Anh lưu nhầm tên thôi chứ tối nay anh vẫn ở văn phòng!"* | Thiếu cạnh: *"Em đọc kỹ lại đi, có bằng chứng gì chứng minh Tùng Gara là ai đâu?"*. `left` (`choice_l0_04`): *"Chị Hằng In Ấn gọi anh chiều nay là sao?"* -> roast Chị Hằng (an toàn, không thua màn) |
+| **Nhịp 3 (`beat_l0_02`)** | Anh có thật sự ở công ty lúc 20:10? | `up` (`choice_l0_05`, `['edge_l0_alibi_photo']`): *"20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?"* (thiếu cạnh, `unverifiedWifeLine`: *"Tối nay anh có thật sự ngồi ở công ty không?"*) | `broken`: *"Anh xin lỗi vợ... anh không ngồi công ty mà ra Góc Phố gặp Vy. Anh sai rồi!"* -> mở khóa `ending` | Thiếu cạnh: *"Anh ngồi công ty thật mà, em có bằng chứng nào bảo anh đi chỗ khác đâu?"* (an toàn, quay lại Sổ tay) |
+| **Bước `End` (`ending`)** | Kết thúc Màn 0 | `left` (`choice_l0_06`): *"Lần đầu cảnh cáo. Chặn số ngay!"* / `right` (`choice_l0_07`): *"Đừng để tôi bắt được lần nữa."* | `broken`: `choice_l0_06`: *"Anh chặn số ngay đây, vợ nhìn này. Anh xin lỗi..."* / `choice_l0_07`: *"Anh hứa, không có lần sau đâu vợ ơi..."* -> **Hoàn thành Màn 0** -> Popup tổng kết & nút **Vào Màn 1** | - |
 
 ---
 
@@ -147,17 +147,25 @@ Màn 0 không sử dụng khóa bảo mật: `lockChallenges: []`.
 
 ## 6. Lộ trình Popup Hướng dẫn & Bảng Điều tra Nối dây
 
-Màn 0 không phụ thuộc Giác quan thứ 6 (`US-022`), mà dẫn dắt trực tiếp bằng **7 bước Popup Hướng dẫn ngắn gọn** (chi tiết giao diện và AC tại [US-034](../../output/epic-04-detective-case-stories-level-content/us-034-level-0-tutorial.md) và [wireframe-level-0-tutorial-popup-guide.md](../../output/epic-04-detective-case-stories-level-content/wireframes/wireframe-level-0-tutorial-popup-guide.md)):
+Màn 0 không phụ thuộc Giác quan thứ 6 (`US-022`), mà dẫn dắt trực tiếp bằng **9 bước Popup Hướng dẫn ngắn gọn** (chi tiết giao diện và AC tại [US-034](../../output/epic-04-detective-case-stories-level-content/us-034-level-0-tutorial.md) và [wireframe-level-0-tutorial-popup-guide.md](../../output/epic-04-detective-case-stories-level-content/wireframes/wireframe-level-0-tutorial-popup-guide.md)):
 
-1. **Bước 1 (Vừa vào Màn 0 - Mục tiêu trò chơi)**: Popup giải thích mục tiêu cốt lõi của game (kiểm tra điện thoại chồng -> ghim bằng chứng -> nối dây suy luận -> đối chất bắt quả tang), nút `"Bắt đầu"`.
-2. **Bước 2 (Màn hình chính)**: Popup hướng dẫn mở `internet-messaging` (Zola) sau khi thông báo `toast_001` xuất hiện.
-3. **Bước 3 (Trong Zola)**: Popup hướng dẫn nhấn giữ bong bóng tin nhắn (~0,4s) để mở hộp thoại bằng chứng và bấm **Ghim**.
-4. **Bước 4 (Sau khi ghim thẻ đầu tiên)**: Popup gợi ý mở `phone` (Điện thoại) kiểm tra danh bạ `"Tùng Gara"` và ghim lại.
-5. **Bước 5 (Trong Sổ tay Điều tra)**:
-   - **5a**: Hướng dẫn chọn 2 thẻ liên quan (`msg_l0_001_04` và `contact_l0_001`) để nối dây lột mặt nạ.
-   - **5b**: Khen ngợi và giao nhiệm vụ tự tìm bằng chứng phá lời khai *"ngồi công ty"* (gợi ý kiểm tra tin nhắn với **Vợ** và **Thư viện ảnh**), nối dây thứ 2 rồi bấm **Đối chất**.
-6. **Bước 6 (Khi vào Đối chất - Cách chiến thắng & Tính sao)**: Popup giải thích cách chiến thắng (chọn luận điểm khớp dây bằng chứng đã nối để buộc chồng nhận tội) và thang tính **1-3 sao** (1 sao: thắng non, 2 sao: thuyết phục, 3 sao: đủ hết bằng chứng chốt; Màn 0 an toàn không thua màn).
-7. **Bước 7 (Hoàn thành)**: Popup chúc mừng *"Xong Màn 0!"*, tóm tắt luật chơi Màn 1 (trừ lượt nghi ngờ khi cáo buộc sai, nối đủ bằng chứng chốt để đạt 3 sao), cung cấp 2 nút **Vào Màn 1** và **Chơi lại Màn 0**.
+1. **Bước 1 (Mục tiêu)**: Giải thích mục tiêu của game (xem điện thoại, ghim, nối dây, đối chất).
+2. **Bước 2 (Mở Tin nhắn)**: Mời mở Tin nhắn và đọc cuộc trò chuyện với "Tùng Gara".
+3. **Bước 3 (Ghim manh mối đầu tiên)**: Nhấn giữ tin nhắn đáng nghi nhất rồi chạm **Ghim**.
+4. **Bước 4 (Tra danh bạ)**: Về màn hình chính, mở Điện thoại, vào Danh bạ, chọn "Tùng Gara".
+5. **Bước 5 (Ghim ghi chú bí mật)**: Nhấn giữ dòng Ghi chú trong thẻ liên hệ rồi chạm **Ghim**.
+6. **Bước 6 (Mở Sổ tay)**: Chạm biểu tượng cuốn sổ ở mép phải màn hình.
+7. **Bước 7 (Nối dây vạch mặt)**: Nối `msg_l0_001_04` với `contact_l0_001`.
+8. **Bước 8 (Tự tìm lời nói dối)**: So lời chồng nhắn cho "Vợ" với ảnh chụp cùng tối, ghim cả hai rồi nối dây.
+9. **Bước 9 (Bắt đầu Đối chất)**: Chạm nút **Đối chất** khi đã đủ bằng chứng.
+
+Ba thẻ phụ không đánh số:
+
+- **Gợi ý**: Hiện khi ghim manh mối không liên quan. Người chơi không được khen và không sang bước mới.
+- **Luật đối chất**: Hiện khi mở màn xác nhận Đối chất, kèm cách tính 1-3 sao. Màn 0 an toàn, không thua màn.
+- **Hoàn thành**: Tóm tắt luật Màn 1, có nút **Vào Màn 1 ngay** và **Chơi lại Màn 0**.
+
+Nút **Xem lại gợi ý** mở lại thẻ của bước hiện tại, kể cả sau khi bấm Bỏ qua hoặc đối chất sớm thất bại.
 
 ---
 

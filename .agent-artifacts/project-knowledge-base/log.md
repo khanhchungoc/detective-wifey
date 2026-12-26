@@ -1,5 +1,15 @@
 # Project Knowledge Base Update Log
 
+## 2026-12-26
+
+* **UPDATE - Game UX review fixes**: Progress protection for restart and level change ([US-036](../requirements/output/epic-01-virtual-phone-app-ecosystem/us-036-husband-carousel-level-selector-hub.md)), always visible menu handle and phone Back order ([US-038](../requirements/output/epic-01-virtual-phone-app-ecosystem/us-038-ios27-phone-shell-lockscreen-hybrid-unlock.md)), pinned mark and unpin at the source ([Evidence Board Features](solution-context/apps/phone-os/evidence-board/features.md)). Lives use one wording, `src/shared/strikes.ts`.
+
+* **ADD - Performance standard**: Added [performance-standard.md](solution-context/architecture/performance-standard.md) with goals, commands and rules. `scripts/perf/budget.test.mjs` enforces the size limits in CI. Voice originals moved to `audio-masters/`.
+
+## 2026-12-15
+
+* **UPDATE - Evidence Context Modal & Timeline Rail UI**: Updated [Evidence Board Design](solution-context/apps/phone-os/evidence-board/app-design.md) and [Evidence Board Features](solution-context/apps/phone-os/evidence-board/features.md) to document `EvidenceContextModal` and `ClueTimelineRail` (`relaxed` mode): removed the bottom footer action buttons (`Đi tới nguồn` / `Đóng`), removed the yellow highlight background on content details, and tightened mobile padding for higher information density.
+
 ## 2026-10-21
 
 * **REORGANIZE - Project overview and runtime ownership**: Moved `project-summary.md` to [project-summary.md](project-summary.md) and `ARCHITECTURE.md` to [runtime code ownership](solution-context/architecture/runtime-code-ownership.md). Added knowledge-base metadata, repaired document-relative links, and updated repository, agent, and plan references.

@@ -1,7 +1,87 @@
-import type { CaseConfig } from '../../shared/contracts/case-schema';
+import type { CaseConfig, ConfrontationBeatChoice } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
 import { DEFAULT_CULPRIT_SUSPECT_ID, getSuspectsOnBoard } from './confrontationSuspects';
+
+export function hasConfrontationScript(
+  caseConfig?: CaseConfig,
+): caseConfig is CaseConfig & { confrontationScript: NonNullable<CaseConfig['confrontationScript']> } {
+  return Boolean(
+    caseConfig?.confrontationScript &&
+    caseConfig.confrontationScript.opening.length > 0,
+  );
+}
+
+/**
+ * Evaluates whether a confrontation beat choice is backed by canonical verified edges on the notebook.
+ * Red herrings (without requiredEdgeIds) and wrong-suspect accusations always evaluate to false.
+ */
+export function isBeatChoiceSatisfied({
+  choice,
+  activeEdges,
+  knowledgeGraph,
+  isWrongSuspect = false,
+}: {
+  choice: ConfrontationBeatChoice;
+  activeEdges: readonly CaseGraphEdge[];
+  knowledgeGraph?: CaseKnowledgeGraph;
+  isWrongSuspect?: boolean;
+}): boolean {
+  if (isWrongSuspect) return false;
+  if (!choice.requiredEdgeIds || choice.requiredEdgeIds.length === 0 || !choice.onTrue) {
+    return false;
+  }
+
+  const verifiedEdgeIds = new Set<string>();
+  for (const edge of activeEdges) {
+    const isCanonical = edge.isCanonical ?? (
+      !knowledgeGraph || knowledgeGraph.edges.some(canonical => canonical.edgeId === edge.edgeId)
+    );
+    if (!isCanonical) continue;
+    verifiedEdgeIds.add(edge.edgeId);
+    if (edge.edgeId.startsWith('shared_phone_')) {
+      verifiedEdgeIds.add('edge_order_phone');
+    }
+  }
+
+  if (choice.requiredEdgeIds.every(reqId => verifiedEdgeIds.has(reqId))) {
+    return true;
+  }
+  return Boolean(choice.alternativeEdgeIds?.some(altId => verifiedEdgeIds.has(altId)));
+}
+
+function resolveConvictionChance(successRate: number): ConvictionChance {
+  if (successRate >= 100) {
+    return {
+      level: 'very_high',
+      label: 'Rất cao',
+      genericWord: 'Very high chance',
+      displayText: 'Rất cao (Very high chance)',
+    };
+  }
+  if (successRate >= 50) {
+    return {
+      level: 'high',
+      label: 'Cao',
+      genericWord: 'High chance',
+      displayText: 'Cao (High chance)',
+    };
+  }
+  if (successRate > 0) {
+    return {
+      level: 'low',
+      label: 'Thấp',
+      genericWord: 'Low',
+      displayText: 'Thấp (Low)',
+    };
+  }
+  return {
+    level: 'very_low',
+    label: 'Rất thấp',
+    genericWord: 'Very low',
+    displayText: 'Rất thấp (Very low)',
+  };
+}
 
 export interface ClueInfo {
   id: string;
@@ -36,6 +116,10 @@ export interface ConvictionChance {
 }
 
 export interface ConfrontationPreflightInfo {
+  /** Set by the confirm flow: lives remaining, the total, and pins that have no string yet. */
+  strikesLeft?: number;
+  maxStrikes?: number;
+  needsStrings?: boolean;
   accusedSuspectId?: string;
   accusedSuspectName?: string;
   accusedSuspectAlias?: string;
@@ -128,9 +212,21 @@ function collectVerifiedSmokingGunEdgeIds(
 }
 
 function resolveRequiredSmokingGunEdgeIds(knowledgeGraph?: CaseKnowledgeGraph): string[] {
-  return knowledgeGraph?.requiredSmokingGunEdgeIds?.length
+  const grouped = knowledgeGraph?.requiredSmokingGunEdgeGroups?.flat() ?? [];
+  const base = knowledgeGraph?.requiredSmokingGunEdgeIds?.length
     ? knowledgeGraph.requiredSmokingGunEdgeIds
     : [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  return Array.from(new Set([...base, ...grouped]));
+}
+
+function resolveRequiredSmokingGunEdgeGroups(knowledgeGraph?: CaseKnowledgeGraph): string[][] {
+  if (knowledgeGraph?.requiredSmokingGunEdgeGroups?.length) {
+    return knowledgeGraph.requiredSmokingGunEdgeGroups.filter(group => group.length > 0);
+  }
+  const base = knowledgeGraph?.requiredSmokingGunEdgeIds?.length
+    ? knowledgeGraph.requiredSmokingGunEdgeIds
+    : [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  return base.map(edgeId => [edgeId]);
 }
 
 /**
@@ -155,14 +251,40 @@ export function getKeyConnectionProgress(
   activeEdges: readonly CaseGraphEdge[],
   knowledgeGraph?: CaseKnowledgeGraph,
 ): { verifiedCount: number; requiredCount: number } {
-  const requiredKeys = new Set(resolveRequiredSmokingGunEdgeIds(knowledgeGraph));
+  const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
   const verifiedKeys = new Set(getVerifiedKeyEdgeIds(activeEdges, knowledgeGraph));
-  const verifiedCount = [...requiredKeys].filter(key => verifiedKeys.has(key)).length;
+  const verifiedCount = requiredGroups.filter(group =>
+    group.some(edgeId => verifiedKeys.has(edgeId)),
+  ).length;
 
   return {
     verifiedCount,
-    requiredCount: requiredKeys.size,
+    requiredCount: requiredGroups.length,
   };
+}
+
+/**
+ * Evidence card ids that are tied to the accused: the pinned identity cards, both ends of every link that
+ * unmasks them on its own (same rule as the suspect picker), and everything reachable from those.
+ */
+function collectLinkedNodeIds(
+  seedIds: ReadonlySet<string>,
+  edges: readonly CaseGraphEdge[],
+  placedNodeIds: ReadonlySet<string>,
+): Set<string> {
+  const linked = new Set(seedIds);
+  const pending = [...linked];
+  for (const nodeId of pending) {
+    for (const edge of edges) {
+      const otherId = edge.sourceNodeId === nodeId ? edge.targetNodeId
+        : edge.targetNodeId === nodeId ? edge.sourceNodeId : undefined;
+      if (otherId && placedNodeIds.has(otherId) && !linked.has(otherId)) {
+        linked.add(otherId);
+        pending.push(otherId);
+      }
+    }
+  }
+  return linked;
 }
 
 /**
@@ -239,7 +361,7 @@ export function calculateConfrontationPreflight({
       n.type === 'alias' && n.unmasksToSuspectId?.includes(culpritId))?.label;
   }
 
-  const requiredEdgeIds = knowledgeGraph?.requiredSmokingGunEdgeIds ?? [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
+  const requiredEdgeIds = resolveRequiredSmokingGunEdgeIds(knowledgeGraph);
 
   // 1. Identify canonical active edges & placed evidence reachable from this suspect
   const canonicalActiveEdges = activeEdges.filter(edge => edge.isCanonical ?? Boolean(
@@ -249,38 +371,81 @@ export function calculateConfrontationPreflight({
   const placedNodeIds = new Set(placedNodes.map(node => node.nodeId));
   const unmasksToAccused = (nodeId: string) =>
     knowledgeGraph?.nodes.find(n => n.nodeId === nodeId)?.unmasksToSuspectId?.includes(effectiveSuspectId) ?? false;
-  const connectedNodeIds = new Set(placedNodes.filter(node =>
+  const identityNodeIds = placedNodes.filter(node =>
     (node.type === 'suspect' || node.type === 'alias' || node.isExplicitConversationPin) && (
       node.suspectId === effectiveSuspectId || node.nodeId === effectiveSuspectId ||
       node.nodeId === `node_${effectiveSuspectId}` || unmasksToAccused(node.nodeId) ||
       ((node.type === 'suspect' || node.type === 'alias') && node.label === accusedSuspectName)),
-  ).map(node => node.nodeId));
-  const pending = [...connectedNodeIds];
-  for (const nodeId of pending) {
-    for (const edge of canonicalActiveEdges) {
-      const otherId = edge.sourceNodeId === nodeId ? edge.targetNodeId
-        : edge.targetNodeId === nodeId ? edge.sourceNodeId : undefined;
-      if (otherId && placedNodeIds.has(otherId) && !connectedNodeIds.has(otherId)) {
-        connectedNodeIds.add(otherId);
-        pending.push(otherId);
-      }
-    }
-  }
+  ).map(node => node.nodeId);
+  const connectedNodeIds = collectLinkedNodeIds(new Set(identityNodeIds), canonicalActiveEdges, placedNodeIds);
 
-  const getRelationshipLabel = (relationship: string, sourceTitle: string, targetTitle: string): string => {
+  // A link between two plain records (order and phone number) names the culprit with no suspect card on it.
+  // Listing only: the clue count and the score keep using connectedNodeIds.
+  // The picker rule only answers for listed suspects, so ask with the accused listed.
+  const accusedListed = [...taggedSuspects, { suspectId: effectiveSuspectId } as TaggedEvidenceItem];
+  const identifyingNodeIds = isWrongSuspect ? [] : canonicalActiveEdges
+    .filter(edge => placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId) &&
+      getSuspectsOnBoard({ placedNodes, taggedSuspects: accusedListed, caseConfig, knowledgeGraph, edges: [edge] })
+        .some(suspect => suspect.id === effectiveSuspectId && suspect.isUnmasked))
+    .flatMap(edge => [edge.sourceNodeId, edge.targetNodeId]);
+  const listedNodeIds = collectLinkedNodeIds(
+    new Set([...connectedNodeIds, ...identifyingNodeIds]), canonicalActiveEdges, placedNodeIds,
+  );
+
+  const PHONE_NUMBER_PATTERN = /(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)/;
+
+  const getRelationshipLabel = (
+    relationship: string,
+    sourceTitle: string,
+    targetTitle: string,
+    sourceApp?: string,
+    targetApp?: string,
+  ): string => {
     const combined = `${sourceTitle} ${targetTitle}`.toLowerCase();
     if (relationship === 'contradicts_alibi') return 'Mâu thuẫn lời khai';
     if (relationship === 'occurred_at') return 'Trùng mốc thời gian';
     if (relationship === 'bridges_identity') {
-      if (combined.includes('0988') || combined.includes('sđt') || combined.includes('điện thoại') || combined.includes('cuộc gọi')) {
-        return 'Trùng số liên hệ';
-      }
-      if (combined.includes('160') || combined.includes('tiền') || combined.includes('hoàn') || combined.includes('ngân hàng')) {
+      const isBankingLink =
+        sourceApp === 'banking' ||
+        targetApp === 'banking' ||
+        combined.includes('160') ||
+        combined.includes('tiền') ||
+        combined.includes('hoàn') ||
+        combined.includes('ngân hàng') ||
+        combined.includes('techcornbank') ||
+        combined.includes('thẻ phụ') ||
+        combined.includes('giao dịch');
+      if (isBankingLink) {
         return 'Khớp dòng tiền';
+      }
+      const bothArePhoneTitles =
+        PHONE_NUMBER_PATTERN.test(sourceTitle) && PHONE_NUMBER_PATTERN.test(targetTitle);
+      const hasPhoneKeyword =
+        combined.includes('0988') ||
+        combined.includes('sđt') ||
+        combined.includes('điện thoại') ||
+        combined.includes('cuộc gọi');
+      if (hasPhoneKeyword || bothArePhoneTitles) {
+        return 'Trùng số liên hệ';
       }
       return 'Khớp danh tính';
     }
     return 'Mắt xích liên kết';
+  };
+
+  const isNodeForDifferentSuspect = (node: PlacedNode | CaseGraphNode | undefined): boolean => {
+    if (!node) return false;
+    const nodeSuspectId =
+      ('subjectSuspectId' in node && node.subjectSuspectId) ||
+      ('suspectId' in node && node.suspectId) ||
+      undefined;
+    if (nodeSuspectId && nodeSuspectId !== effectiveSuspectId && !nodeSuspectId.includes(effectiveSuspectId)) {
+      return Boolean(
+        caseConfig?.suspectPool?.some(s => s.suspectId === nodeSuspectId) ||
+        node.type === 'suspect',
+      );
+    }
+    return false;
   };
 
   const getConciseNodeSnippet = (node: PlacedNode | CaseGraphNode | undefined): string | undefined => {
@@ -305,7 +470,16 @@ export function calculateConfrontationPreflight({
 
     const sourceTitle = sourceNode?.label || edge.sourceNodeId;
     const targetTitle = targetNode?.label || edge.targetNodeId;
-    const isConnectedToSuspect = connectedNodeIds.has(edge.sourceNodeId) && connectedNodeIds.has(edge.targetNodeId);
+    const bothPlaced = placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId);
+    const isCulpritAlibiContradiction =
+      !isWrongSuspect &&
+      edge.relationship === 'contradicts_alibi' &&
+      bothPlaced &&
+      !isNodeForDifferentSuspect(sourceNode) &&
+      !isNodeForDifferentSuspect(targetNode);
+    const isConnectedToSuspect =
+      (listedNodeIds.has(edge.sourceNodeId) && listedNodeIds.has(edge.targetNodeId)) ||
+      isCulpritAlibiContradiction;
 
     verifiedStringsList.push({
       id: edge.edgeId,
@@ -316,7 +490,13 @@ export function calculateConfrontationPreflight({
       sourceSnippet: getConciseNodeSnippet(sourceNode),
       targetSnippet: getConciseNodeSnippet(targetNode),
       relationship: edge.relationship,
-      relationshipLabel: getRelationshipLabel(edge.relationship, sourceTitle, targetTitle),
+      relationshipLabel: getRelationshipLabel(
+        edge.relationship,
+        sourceTitle,
+        targetTitle,
+        sourceNode?.sourceAppId,
+        targetNode?.sourceAppId,
+      ),
       isSmokingGun,
       isConnectedToSuspect,
       hint: edge.explanationRoastHint,
@@ -363,22 +543,40 @@ export function calculateConfrontationPreflight({
     cluesFoundPercent = 0;
     successRate = 0;
     potentialStars = 0;
-    convictionChance = {
-      level: 'very_low',
-      label: 'Rất thấp',
-      genericWord: 'Very low',
-      displayText: 'Rất thấp (Very low)',
-    };
+    convictionChance = resolveConvictionChance(0);
+  } else if (explicitCluesFound === undefined && hasConfrontationScript(caseConfig)) {
+    // Scripted interrogation requires every beat's canonical edge(s) to succeed; partial chains stay < 100%.
+    const beats = caseConfig.confrontationScript.beats;
+    const totalBeats = beats.length;
+    const satisfiedBeats = beats.filter(beat =>
+      beat.choices.some(choice =>
+        isBeatChoiceSatisfied({ choice, activeEdges, knowledgeGraph, isWrongSuspect: false }),
+      ),
+    ).length;
+    const isAllBeatsSatisfied = totalBeats === 0 || satisfiedBeats === totalBeats;
+    successRate = isAllBeatsSatisfied
+      ? 100
+      : Math.min(99, Math.round((satisfiedBeats / totalBeats) * 100));
+    potentialStars = isAllBeatsSatisfied ? 3 : 0;
+    cluesFound = isAllBeatsSatisfied
+      ? totalClues
+      : Math.max(0, Math.min(totalClues - 1, Math.round((satisfiedBeats / totalBeats) * totalClues)));
+    cluesFound = Math.max(0, Math.min(totalClues, cluesFound));
+    cluesFoundDisplay = `${cluesFound}/${totalClues} manh mối`;
+    cluesFoundPercent = Math.round((cluesFound / totalClues) * 100);
+    convictionChance = resolveConvictionChance(successRate);
   } else {
-    // Correct culprit: Clue count is based strictly on actual clues found
+    // Correct culprit (non-scripted fallback): Clue count is based strictly on actual clues found
     const verifiedSmokingGunKeys = new Set(collectVerifiedSmokingGunEdgeIds(canonicalActiveEdges, requiredEdgeIds));
-    const distinctSmokingGunCount = verifiedSmokingGunKeys.size;
-    const requiredKeys = new Set(requiredEdgeIds);
+    const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
+    const distinctSmokingGunCount = requiredGroups.filter(group =>
+      group.some(reqKey => verifiedSmokingGunKeys.has(reqKey)),
+    ).length;
 
     // US-016 AC 6: 100% of required smoking-gun chain (or >= 3 distinct verified links) yields watertight 3-star victory
-    const isCompleteSmokingGunChain = requiredKeys.size > 0
-      ? [...requiredKeys].every(reqKey => verifiedSmokingGunKeys.has(reqKey))
-      : distinctSmokingGunCount >= 3;
+    const isCompleteSmokingGunChain = requiredGroups.length > 0
+      ? distinctSmokingGunCount === requiredGroups.length
+      : verifiedSmokingGunKeys.size >= 3;
 
     const smokingGunClueFloor = isCompleteSmokingGunChain
       ? 10
@@ -391,10 +589,13 @@ export function calculateConfrontationPreflight({
     if (explicitCluesFound !== undefined) {
       cluesFound = explicitCluesFound;
     } else {
-      // Without any verified smoking-gun link, ordinary clues alone cannot auto-reach 100% (2-3 stars).
-      const cappedClueCount = distinctSmokingGunCount === 0
-        ? Math.min(8, verifiedCluesList.length)
-        : verifiedCluesList.length;
+      // Without enough verified smoking-gun links, ordinary clues alone cannot auto-reach 2-3 stars or 100%.
+      const maxClueCap = isCompleteSmokingGunChain
+        ? totalClues
+        : distinctSmokingGunCount >= 2
+          ? Math.min(totalClues - 1, 9)
+          : Math.min(totalClues - 2, 8);
+      const cappedClueCount = Math.min(maxClueCap, verifiedCluesList.length);
       cluesFound = Math.max(cappedClueCount, smokingGunClueFloor);
     }
 
@@ -405,52 +606,20 @@ export function calculateConfrontationPreflight({
     if (cluesFound < 5) {
       successRate = 0;
       potentialStars = 0;
-      convictionChance = {
-        level: 'very_low',
-        label: 'Rất thấp',
-        genericWord: 'Very low',
-        displayText: 'Rất thấp (Very low)',
-      };
     } else if (cluesFound >= 5 && cluesFound <= 8) {
       // 5-8 clues: 30% to 90%
       successRate = Math.round(30 + ((cluesFound - 5) / 3) * 60);
       potentialStars = 1;
-      if (cluesFound === 5) {
-        convictionChance = {
-          level: 'low',
-          label: 'Thấp',
-          genericWord: 'Low',
-          displayText: 'Thấp (Low)',
-        };
-      } else {
-        convictionChance = {
-          level: 'high',
-          label: 'Cao',
-          genericWord: 'High chance',
-          displayText: 'Cao (High chance)',
-        };
-      }
     } else if (cluesFound === 9) {
       // 9 clues: 100% -> 2 stars
       successRate = 100;
       potentialStars = 2;
-      convictionChance = {
-        level: 'very_high',
-        label: 'Rất cao',
-        genericWord: 'Very high chance',
-        displayText: 'Rất cao (Very high chance)',
-      };
     } else {
       // 10 clues: 100% -> 3 stars
       successRate = 100;
       potentialStars = 3;
-      convictionChance = {
-        level: 'very_high',
-        label: 'Rất cao',
-        genericWord: 'Very high chance',
-        displayText: 'Rất cao (Very high chance)',
-      };
     }
+    convictionChance = resolveConvictionChance(successRate);
   }
 
   const isLowSuccessRate = successRate < 50;
@@ -494,13 +663,17 @@ export function evaluateConfrontation({
   const groundTruth = caseConfig.groundTruth;
   const culpritId = groundTruth.culpritSuspectId;
 
-  // 1. Identify canonical required smoking-gun edge IDs
-  const requiredEdgeIds = knowledgeGraph?.requiredSmokingGunEdgeIds ?? [...DEFAULT_REQUIRED_SMOKING_GUN_EDGE_IDS];
-  const requiredCount = requiredEdgeIds.length;
+  // 1. Identify canonical required smoking-gun edge IDs & groups
+  const requiredEdgeIds = resolveRequiredSmokingGunEdgeIds(knowledgeGraph);
+  const requiredGroups = resolveRequiredSmokingGunEdgeGroups(knowledgeGraph);
+  const requiredCount = requiredGroups.length;
 
   // 2. Identify verified smoking-gun edges in the player's active corkboard
   const verifiedSmokingGunEdgeIds = collectVerifiedSmokingGunEdgeIds(activeEdges, requiredEdgeIds);
-  const verifiedCount = verifiedSmokingGunEdgeIds.length;
+  const verifiedSet = new Set(verifiedSmokingGunEdgeIds);
+  const verifiedCount = requiredGroups.filter(group =>
+    group.some(edgeId => verifiedSet.has(edgeId)),
+  ).length;
 
   // 3. Preflight & RNG Calculation
   const preflight = calculateConfrontationPreflight({
@@ -564,7 +737,13 @@ export function evaluateConfrontation({
       husbandMood = 'broken';
       husbandDialogue =
         'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...';
-      wifeTitle = 'Nữ thám tử ghen tuông';
+      wifeTitle =
+        groundTruth.wifeTitle ||
+        (groundTruth.verdict === 'sugar_relationship'
+          ? 'Khắc tinh Sugar Mommy'
+          : groundTruth.verdict === 'innocent'
+            ? 'Vợ hiền thấu tình đạt lý'
+            : 'Nữ thám tử ghen tuông');
       narrativeRoast =
         groundTruth.narrativeRoast ||
         'Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp hủy họp! Anh fix bug hay fix luôn lời khai?';

@@ -8,6 +8,7 @@ import { getAvailableLevels, getCaseMasters, loadCaseByLevel, LevelSelectorSheet
 import { LocalStorageAdapter, type GameStateRepository } from '../features/session';
 import { PlaySession } from '../features/play-session';
 import { SharedPinLockpad } from '../features/locks';
+import { PinnedEvidenceContext, pinnedRecordIds, unpinRecord } from '../features/investigation';
 
 const WifeNotebookModal = lazy(() =>
   import('../features/wife-notebook').then(m => ({ default: m.WifeNotebookModal })),
@@ -16,13 +17,16 @@ import {
   GameStartupScreen,
   LevelSelectorHub,
   LevelContextBriefing,
-  LevelSwitchConfirmModal,
+  CaughtGameOverModal,
+  EpilogueNotice,
   buildHusbandProfiles,
   buildLevelCards,
   buildCaseBriefing,
   buildLockscreenConfig,
+  introAudioPlayer,
 } from '../features/game-flow';
-import type { CaseConfig } from '../shared/contracts/case-schema';
+import type { CaseConfig, EpilogueNotification } from '../shared/contracts/case-schema';
+import { ConfirmDialog } from '../shared/ui/ConfirmDialog';
 import type { AppDefinition, AppId } from '../shared/contracts/app-contracts';
 import type { GameFlowStage, LevelCardItem } from '../shared/contracts/game-flow';
 import { appTransition, transition } from '../shared/motion/transition';
@@ -30,17 +34,23 @@ import { AnchoredOverlay } from '../shared/ui/AnchoredOverlay';
 import { getAppBadgeCount } from '../shared/data/appBadge';
 import {
   TUTORIAL_STEP_DELAY_MS,
+  TutorialHintButton,
   TutorialPopupGuide,
   createInitialTutorialState,
   dismissCurrentPopup,
+  deriveLevel0Pins,
   readLevel0Status,
+  replayTutorialHint,
   resolveNextTutorialStep,
+  skipGoalWhenProgressed,
   skipTutorialGuide,
   triggerTutorialStep,
   writeLevel0Status,
   type TutorialProgressState,
 } from '../features/tutorial';
-import { RetainedAppView } from './RetainedAppView';
+import { RetainedApp } from './RetainedAppView';
+
+const getSourceApp = (id: string) => APP_REGISTRY[id];
 
 export function GameRoot({ repository, initialCaseConfig, initialStage = 'startup' }: {
   repository?: GameStateRepository;
@@ -49,20 +59,30 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [flowStage, setFlowStage] = useState<GameFlowStage>(initialStage);
-  const [isMuted, setIsMuted] = useState(false);
   const [briefingRecallOpen, setBriefingRecallOpen] = useState(false);
-  const [switchLevelConfirmOpen, setSwitchLevelConfirmOpen] = useState(false);
+  const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
+  const [pendingLevelCard, setPendingLevelCard] = useState<LevelCardItem | null>(null);
+  const [epilogue, setEpilogue] = useState<EpilogueNotification | null>(null);
+  const clearEpilogue = useCallback(() => setEpilogue(null), []);
   const [openNotebookCase, setOpenNotebookCase] = useState<string | null>(null);
   const [messageRoute, setMessageRoute] = useState<{ sessionId: number; threadId: string; request: number } | null>(null);
   const [game] = useState(() => new PlaySession({
     repository: repository ?? new LocalStorageAdapter(), loadCaseByLevel, getAvailableLevels, getAppDefinition,
     now: Date.now,
     schedule: (callback, delay) => { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
-    onCaught: () => window.alert('CHỒNG ĐÃ PHÁT HIỆN BẠN ĐANG LÉN XEM ĐIỆN THOẠI! Màn chơi sẽ được khởi động lại.'),
+    onCaught: () => {
+      setOpenNotebookCase(null);
+      setBriefingRecallOpen(false);
+      setRestartConfirmOpen(false);
+    },
   }, initialCaseConfig));
   const state = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
   useEffect(() => { void game.initialize(); return game.stop; }, [game]);
   const { caseConfig, activeAppId, pendingChallenge } = state;
+  const isMuted = state.playerProgress.audioMutePreference;
+  const handleToggleMute = useCallback(() => {
+    game.toggleAudioMute();
+  }, [game]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -115,10 +135,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     () => buildCaseBriefing(caseConfig, caseTitle, activeHusband),
     [caseConfig, caseTitle, activeHusband],
   );
-  const startupPreloadAssets = useMemo(
-    () => [husbands[0].portraitUrl, husbandWallpaperUrl],
-    [husbands],
-  );
+  // The start button waits only for the next screen's picture. The wallpaper loads while the player picks a case.
+  const startupPreloadAssets = useMemo(() => [husbands[0].portraitUrl], [husbands]);
+  useEffect(() => {
+    if (flowStage === 'level-selector') new Image().src = husbandWallpaperUrl;
+  }, [flowStage]);
   const lockscreenConfig = useMemo(
     () => buildLockscreenConfig(caseConfig, husbandWallpaperUrl, (appId) => {
       const def = APP_REGISTRY[appId];
@@ -129,25 +150,42 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     [caseConfig],
   );
 
-  const returnHome = () => {
-    if (activeAppId !== 'home') appTransition('close', activeAppId, game.returnHome);
-  };
-  const launch = (id: AppId) => {
-    if (id === activeAppId) return;
+  // Stable callbacks let retained apps and the closed notebook skip updates that do not concern them.
+  const returnHome = useCallback(() => {
+    const current = game.getSnapshot().activeAppId;
+    if (current !== 'home') appTransition('close', current, game.returnHome);
+  }, [game]);
+  const launch = useCallback((id: AppId) => {
+    if (id === game.getSnapshot().activeAppId) return;
     if (disabledAppIds.includes(id)) {
       const def = getAppDefinition(id);
       game.notify(`${def?.displayName ?? id}: Tính năng đang phát triển cho các màn sau.`);
       return;
     }
     appTransition('open', id, () => game.launch(id));
-  };
+  }, [game, disabledAppIds]);
+  const requestUnlock = useCallback((id: string) => transition('sheet-in', () => game.requestUnlock(id)), [game]);
+  const openMessages = useCallback((threadId: string) => {
+    if (!enabledAppIds.has('messages')) return false;
+    transition('push', () => {
+      const sessionId = game.getSnapshot().appSessionId;
+      setMessageRoute(route => ({ sessionId, threadId, request: (route?.request ?? 0) + 1 }));
+      game.launch('messages');
+    });
+    return true;
+  }, [game, enabledAppIds]);
+  const closeNotebook = useCallback(() => setOpenNotebookCase(null), []);
+  const navigateToSource = useCallback((appId: AppId) => {
+    setOpenNotebookCase(null);
+    launch(appId);
+  }, [launch]);
 
   const [lockscreenReturnStage, setLockscreenReturnStage] = useState<'level-selector' | 'level-context'>('level-context');
   const isLevel0 = caseConfig.levelNumber === 0;
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
   const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
   const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
-  const [confrontStarted, setConfrontStarted] = useState(false);
+  const [confrontationActive, setConfrontationActive] = useState(false);
   const [levelCompleted, setLevelCompleted] = useState(false);
 
   useEffect(() => {
@@ -155,7 +193,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       setTutorialState(createInitialTutorialState());
       setAppViews({});
       setVerifiedLevel0Edges([]);
-      setConfrontStarted(false);
+      setConfrontationActive(false);
       setLevelCompleted(false);
     }
   }, [isLevel0, state.appSessionId]);
@@ -177,30 +215,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     ));
   }, []);
 
-  const hasMessagesPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.sourceApp === 'messages'
-        && item.evidence?.clueRefId !== 'CLUE-ZOLA-07'
-        && item.evidence?.recordId !== 'msg_l0_002_05',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasPhonePin = useMemo(
-    () => state.taggedSuspects.some(item => item.sourceApp === 'phone'),
-    [state.taggedSuspects],
-  );
-  const hasAlibiMessagePin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'msg_l0_002_05' || item.evidence?.clueRefId === 'CLUE-ZOLA-07',
-    ),
-    [state.taggedSuspects],
-  );
-  const hasCafePhotoPin = useMemo(
-    () => state.taggedSuspects.some(
-      item => item.evidence?.recordId === 'photo_l0_001' || item.evidence?.clueRefId === 'CLUE-PHOT-05',
-    ),
-    [state.taggedSuspects],
-  );
+  const pinnedEvidence = useMemo(() => ({
+    recordIds: pinnedRecordIds(state.taggedSuspects),
+    unpin: (recordId: string) => game.updateTaggedSuspects(unpinRecord(game.getSnapshot().taggedSuspects, recordId)),
+  }), [game, state.taggedSuspects]);
+  const level0Pins = useMemo(() => deriveLevel0Pins(state.taggedSuspects), [state.taggedSuspects]);
+  useEffect(() => {
+    if (isLevel0) setTutorialState(prev => skipGoalWhenProgressed(prev, level0Pins));
+  }, [isLevel0, level0Pins, state.appSessionId]);
 
   const nextTutorialStep = useMemo(() => {
     if (!isLevel0 || flowStage !== 'phone-home') return null;
@@ -210,32 +232,23 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       activeAppId,
       notebookOpen,
       messagesThreadId: appViews.messages?.detailId ?? null,
-      phoneTab: appViews.phone?.tab ?? 'calls',
       phoneContactId: appViews.phone?.detailId ?? null,
-      photosDetailId: appViews.photos?.detailId ?? null,
-      photosInfoOpen: appViews.photos?.tab === 'info',
-      hasMessagesPin,
-      hasPhonePin,
-      hasAlibiMessagePin,
-      hasCafePhotoPin,
+      ...level0Pins,
       aliasVerified: verifiedLevel0Edges.includes('edge_l0_alias_identity'),
       alibiVerified: verifiedLevel0Edges.includes('edge_l0_alibi_photo'),
-      confrontStarted,
+      confrontationActive,
       levelCompleted,
       goalDismissed,
-    });
+    }, tutorialState.seenSteps);
   }, [
     isLevel0,
     flowStage,
     activeAppId,
     notebookOpen,
     appViews,
-    hasMessagesPin,
-    hasPhonePin,
-    hasAlibiMessagePin,
-    hasCafePhotoPin,
+    level0Pins,
     verifiedLevel0Edges,
-    confrontStarted,
+    confrontationActive,
     levelCompleted,
     tutorialState.seenSteps,
     tutorialState.activeStep,
@@ -252,10 +265,13 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         return undefined;
       }
     }
-    const timer = window.setTimeout(() => {
+    // Wait while the pin dialog is open, so a hint never covers its "Ghim" button.
+    const timer = window.setInterval(() => {
+      if (document.querySelector('.ios-evidence-modal')) return;
+      window.clearInterval(timer);
       setTutorialState(prev => triggerTutorialStep(prev, nextTutorialStep));
     }, TUTORIAL_STEP_DELAY_MS);
-    return () => window.clearTimeout(timer);
+    return () => window.clearInterval(timer);
   }, [
     nextTutorialStep,
     tutorialState.guideSkipped,
@@ -264,8 +280,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     tutorialState.activeStep,
   ]);
 
-  const handleSelectLevelCard = (card: LevelCardItem) => {
+  const handleSelectLevelCard = (card: LevelCardItem, replaceSave = false) => {
     if (card.comingSoon) return;
+    const ongoing = state.ongoingSession;
+    if (!replaceSave && ongoing && ongoing.caseId !== card.caseId
+      && (ongoing.taggedSuspects.length > 0 || ongoing.unlockedChallenges.length > 0)) {
+      setPendingLevelCard(card);
+      return;
+    }
     if (!card.isGuide && readLevel0Status() === 'not_started') {
       writeLevel0Status('skipped');
     }
@@ -277,6 +299,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       }
     }
     if (game.selectLevel(card.levelNumber)) {
+      introAudioPlayer.unlock();
       setLockscreenReturnStage('level-context');
       setFlowStage('level-context');
     }
@@ -313,7 +336,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               hasOngoingGame={Boolean(state.ongoingSession)}
               ongoingLevelNumber={state.ongoingSession?.levelNumber}
               isMuted={isMuted}
-              onToggleMute={() => setIsMuted(prev => !prev)}
+              onToggleMute={handleToggleMute}
               earnedStars={earnedStars}
               maxStars={maxStars}
               onContinue={() => {
@@ -342,8 +365,21 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 (state.playerProgress.bestStarRatings.case_00 ?? 0) > 0
               }
               isMuted={isMuted}
-              onToggleMute={() => setIsMuted(prev => !prev)}
-              onSelectLevel={handleSelectLevelCard}
+              onToggleMute={handleToggleMute}
+              onSelectLevel={card => handleSelectLevelCard(card)}
+            />
+            <ConfirmDialog
+              isOpen={pendingLevelCard !== null}
+              title="Bỏ màn đang chơi dở?"
+              message={`Màn ${state.ongoingSession?.levelNumber ?? ''} đang lưu ${state.ongoingSession?.taggedSuspects.length ?? 0} manh mối. Vào màn khác sẽ xóa toàn bộ.`}
+              stayLabel="Giữ lại"
+              confirmLabel="Vào màn khác"
+              onStay={() => setPendingLevelCard(null)}
+              onConfirm={() => {
+                const card = pendingLevelCard;
+                setPendingLevelCard(null);
+                if (card) handleSelectLevelCard(card, true);
+              }}
             />
           </motion.div>
         ) : flowStage === 'level-context' ? (
@@ -357,6 +393,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             <LevelContextBriefing
               briefing={activeBriefing}
               mode="entry"
+              isMuted={isMuted}
+              onToggleMute={handleToggleMute}
               onBack={() => setFlowStage('level-selector')}
               onStartInvestigation={() => {
                 setLockscreenReturnStage('level-context');
@@ -387,7 +425,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 setBriefingRecallOpen(false);
                 setFlowStage('startup');
               }}
-              onRestartLevel={game.restart}
+              onRestartLevel={() => {
+                if (state.taggedSuspects.length > 0 || state.unlockedChallenges.size > 0) setRestartConfirmOpen(true);
+                else void game.restart();
+              }}
               onOpenNotebook={() => setOpenNotebookCase(caseConfig.caseId)}
               onCloseNotebook={() => setOpenNotebookCase(null)}
               notebookOpen={notebookOpen}
@@ -407,8 +448,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onLockscreenBack={() => setFlowStage(lockscreenReturnStage)}
               onLockscreenPasscodeFail={game.failChallenge}
               onOpenBriefing={() => setBriefingRecallOpen(true)}
-              onRequestLevelSelector={() => setSwitchLevelConfirmOpen(true)}
-              hasBlockingOverlay={briefingRecallOpen || switchLevelConfirmOpen}
+              onRequestLevelSelector={() => {
+                // The save stays. The player is asked only if another level would replace it.
+                game.parkOngoingSession();
+                setOpenNotebookCase(null);
+                setBriefingRecallOpen(false);
+                setFlowStage('level-selector');
+              }}
+              hasBlockingOverlay={briefingRecallOpen || restartConfirmOpen || Boolean(pendingChallenge) || state.isCaught}
               renderLevelSelector={onClose => <LevelSelectorSheet levels={game.availableLevels()}
                 activeLevelNumber={caseConfig.levelNumber} unlockedMaxLevel={state.playerProgress.unlockedLevel}
                 starRatings={state.playerProgress.bestStarRatings}
@@ -424,42 +471,60 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   knowledgeGraph={caseConfig.knowledgeGraph}
                   currentStrikes={state.strikes}
                   maxStrikes={caseConfig.allowedStrikes}
-                  getSourceApp={id => APP_REGISTRY[id]}
+                  isMuted={isMuted}
+                  onToggleMute={handleToggleMute}
+                  getSourceApp={getSourceApp}
                   taggedSuspects={state.taggedSuspects}
                   isOpen={notebookOpen}
-                  onClose={() => setOpenNotebookCase(null)}
+                  onClose={closeNotebook}
                   onReturnHome={() => {
                     setOpenNotebookCase(null);
                     returnHome();
                   }}
-                  onNavigateToSource={(appId) => {
-                    setOpenNotebookCase(null);
-                    launch(appId);
-                  }}
+                  onNavigateToSource={navigateToSource}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
-                  onConfront={isLevel0 ? () => setConfrontStarted(true) : undefined}
+                  onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
                   onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
                   onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
+                  onCaught={game.catchInConfrontation}
+                  hasNextLevel={game.hasNextLevel()}
                   onConfrontationVictory={(stars, wifeTitle) => {
                     game.recordConfrontationVerdict(stars, wifeTitle);
                     if (isLevel0) {
                       writeLevel0Status('completed');
                     }
                   }}
+                  onEpilogue={setEpilogue}
                   onNextLevel={() => {
                     if (isLevel0) {
                       setOpenNotebookCase(null);
                       setLevelCompleted(true);
                       return;
                     }
-                    game.forgiveAndAdvanceLevel();
+                    setOpenNotebookCase(null);
+                    if (game.forgiveAndAdvanceLevel()) {
+                      introAudioPlayer.unlock();
+                      setLockscreenReturnStage('level-context');
+                      setFlowStage('level-context');
+                    } else {
+                      setFlowStage('level-selector');
+                    }
                   }}
                 />
                 </Suspense>
                 </AnchoredOverlay>
+                <TutorialHintButton
+                  visible={isLevel0 && flowStage === 'phone-home' && tutorialState.dismissedCurrentPopup
+                    && nextTutorialStep !== null && !confrontationActive && !levelCompleted}
+                  notebookOpen={notebookOpen}
+                  onPress={() => {
+                    if (nextTutorialStep) setTutorialState(prev => replayTutorialHint(prev, nextTutorialStep));
+                  }}
+                />
                 <TutorialPopupGuide
                   step={tutorialState.activeStep}
                   visible={isLevel0 && flowStage === 'phone-home' && !tutorialState.dismissedCurrentPopup}
+                  notebookOpen={notebookOpen}
                   onDismiss={() => setTutorialState(prev => dismissCurrentPopup(prev))}
                   onSkipGuide={() => setTutorialState(prev => skipTutorialGuide(prev))}
                   onEnterLevel1={() => {
@@ -476,7 +541,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     setTutorialState(createInitialTutorialState());
                     setAppViews({});
                     setVerifiedLevel0Edges([]);
-                    setConfrontStarted(false);
+                    setConfrontationActive(false);
                     setLevelCompleted(false);
                   }}
                 />
@@ -486,46 +551,69 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                       key="recall-briefing"
                       briefing={activeBriefing}
                       mode="recall"
+                      isMuted={isMuted}
+                      onToggleMute={handleToggleMute}
                       onClose={() => setBriefingRecallOpen(false)}
                     />
                   )}
                 </AnimatePresence>
-                <LevelSwitchConfirmModal
-                  isOpen={switchLevelConfirmOpen}
-                  onStay={() => setSwitchLevelConfirmOpen(false)}
+                <ConfirmDialog
+                  isOpen={restartConfirmOpen}
+                  title={`Chơi lại Màn ${caseConfig.levelNumber}?`}
+                  message="Mọi manh mối đã ghim và dây đã nối của màn này sẽ bị xóa."
+                  stayLabel="Giữ lại"
+                  confirmLabel="Chơi lại"
+                  onStay={() => setRestartConfirmOpen(false)}
                   onConfirm={() => {
-                    setSwitchLevelConfirmOpen(false);
+                    setRestartConfirmOpen(false);
+                    setOpenNotebookCase(null);
+                    void game.restart();
+                  }}
+                />
+                {pendingChallenge && <SharedPinLockpad key={`${caseConfig.caseId}:${pendingChallenge.challenge.challengeId}`}
+                  appName={pendingChallenge.appName}
+                  clueAppName={getAppDefinition(pendingChallenge.challenge.clueSourceApp as AppId)?.displayName} targetChallengeId={pendingChallenge.challenge.challengeId}
+                  expectedPin={pendingChallenge.challenge.expectedAnswer} currentStrikes={state.strikes}
+                  maxStrikes={caseConfig.allowedStrikes} onSuccess={id => transition('sheet-out', () => game.solveChallenge(id))}
+                  onFailStrike={game.failChallenge} onCancel={() => transition('sheet-out', game.cancelChallenge)} />}
+                <CaughtGameOverModal
+                  isOpen={state.isCaught}
+                  husbandName={caseConfig.husband.shortName}
+                  levelNumber={caseConfig.levelNumber}
+                  maxStrikes={caseConfig.allowedStrikes}
+                  reason={state.caughtReason}
+                  onRestart={() => {
+                    setOpenNotebookCase(null);
+                    void game.restart();
+                  }}
+                  onBackToLevels={() => {
                     setOpenNotebookCase(null);
                     void game.restart();
                     setFlowStage('level-selector');
                   }}
                 />
-                {pendingChallenge && <SharedPinLockpad key={`${caseConfig.caseId}:${pendingChallenge.challenge.challengeId}`}
-                  appName={pendingChallenge.appName} targetChallengeId={pendingChallenge.challenge.challengeId}
-                  expectedPin={pendingChallenge.challenge.expectedAnswer} currentStrikes={state.strikes}
-                  maxStrikes={caseConfig.allowedStrikes} onSuccess={id => transition('sheet-out', () => game.solveChallenge(id))}
-                  onFailStrike={game.failChallenge} onCancel={() => transition('sheet-out', game.cancelChallenge)} />}
               </>}
             >
-              {Object.values(APP_REGISTRY).map(({ appId, component: AppComponent }) => <RetainedAppView
-                key={appId} active={activeAppId === appId}>
-                <AppComponent key={appId === 'messages' ? currentMessageRoute?.request : undefined} caseData={contexts[appId]}
-                onTagSuspect={game.tag} onReturnHome={returnHome} onRequestUnlock={id => transition('sheet-in', () => game.requestUnlock(id))}
+              <PinnedEvidenceContext value={pinnedEvidence}>
+              {Object.values(APP_REGISTRY).map(({ appId }) => <RetainedApp
+                key={appId}
+                appId={appId}
+                active={activeAppId === appId}
+                instanceKey={appId === 'messages' ? currentMessageRoute?.request : undefined}
+                caseData={contexts[appId]}
+                onTagSuspect={game.tag}
+                onReturnHome={returnHome}
+                onRequestUnlock={requestUnlock}
                 unlockedChallenges={state.unlockedChallenges}
                 initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
                 onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}
-                onOpenMessages={threadId => {
-                  if (!enabledAppIds.has('messages')) return false;
-                  transition('push', () => {
-                    setMessageRoute(route => ({ sessionId: state.appSessionId, threadId, request: (route?.request ?? 0) + 1 }));
-                    game.launch('messages');
-                  });
-                  return true;
-                }} />
-              </RetainedAppView>)}
+                onOpenMessages={openMessages}
+              />)}
+              </PinnedEvidenceContext>
             </PhoneShell>
           </motion.div>
         )}
+        <EpilogueNotice notification={epilogue} onDone={clearEpilogue} />
     </div>
     </MotionConfig>
   );

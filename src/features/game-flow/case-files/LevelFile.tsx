@@ -6,6 +6,7 @@ import {
   IoStarOutline,
 } from "react-icons/io5";
 import type { LevelCardItem } from "../../../shared/contracts/game-flow";
+import { wifeNoteFor } from "../gameFlowData";
 import {
   AttachedPhoto,
   CoffeeRing,
@@ -65,6 +66,7 @@ export const LevelFile: React.FC<LevelFileProps> = ({
   const comingSoon = Boolean(level.comingSoon);
   const locked = !level.unlocked && !isGuide && !comingSoon;
   const stars = clamp(level.bestStars ?? 0, 0, 3);
+  const wifeNote = wifeNoteFor(level.levelNumber);
   const paperTone = isGuide ? "bg-game-paper-slip" : "bg-game-manila";
 
   return (
@@ -139,7 +141,8 @@ export const LevelFile: React.FC<LevelFileProps> = ({
               </RubberStamp>
             )}
             {locked && (
-              <RubberStamp tone="red" className="-rotate-6">
+              /* Darker red than the stamp token: the token is under 4.5:1 on manila. */
+              <RubberStamp tone="red" className="-rotate-6 !border-[#991B1B] !text-[#991B1B] !opacity-100">
                 Khóa
               </RubberStamp>
             )}
@@ -175,32 +178,38 @@ export const LevelFile: React.FC<LevelFileProps> = ({
             aria-hidden="true"
             className="border-t border-dashed border-game-ink/40"
           />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-20 top-[19rem]"
+          <p className={`text-ios-callout leading-snug ${INK_TEXT}`}>
+            {level.summary}
+          </p>
+
+          {/* Fills all leftover paper: the photo grows with the space and the note is taped over its corner. The note hides if it cannot fit whole. */}
+          <div
+            className="relative flex min-h-0 flex-1 items-center justify-center py-3 [container-type:size] [@media(max-height:700px)]:justify-end"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(71,55,25,0.22) 27px, rgba(71,55,25,0.22) 28px)",
             }}
-          />
-          <div className="flex items-start justify-between gap-3">
-            <p
-              className={`min-w-0 flex-1 text-ios-callout leading-snug ${INK_TEXT}`}
-            >
-              {level.summary}
-            </p>
-            {!isGuide && (
-              <div className="h-36 shrink-0 pr-1 pt-2">
-                <AttachedPhoto
-                  src={subjectPortraitUrl}
-                  tilt="rotate-3"
-                  className="h-full"
+          >
+            <AttachedPhoto
+              src={subjectPortraitUrl}
+              tilt="rotate-2"
+              className="h-full max-h-[min(26rem,88vw)]"
+            />
+            {wifeNote && !lockedFeedback && (
+              <p
+                data-wife-note="true"
+                className="absolute bottom-1 left-0 max-w-[15rem] [@container(max-height:3.25rem)]:hidden -rotate-2 rounded-[2px] bg-game-sticky px-4 pb-3 pt-4 font-handwriting text-ios-callout leading-snug text-game-ink shadow-md [@media(max-height:700px)]:pb-1.5 [@media(max-height:700px)]:pt-2.5 [@media(max-height:700px)]:max-w-[11rem] [@media(max-height:700px)]:text-ios-footnote"
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1.5 left-1/2 h-3.5 w-12 -translate-x-1/2 rotate-2 bg-game-tape/70"
                 />
-              </div>
+                {wifeNote}
+              </p>
             )}
           </div>
 
-          <div className="relative mt-auto flex flex-col gap-2">
+          <div className="relative flex flex-col gap-2">
             {locked && (
               <p
                 className={`flex items-center gap-2 text-ios-footnote ${INK_TEXT}`}

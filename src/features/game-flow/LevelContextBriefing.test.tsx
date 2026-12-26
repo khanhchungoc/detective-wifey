@@ -433,4 +433,19 @@ describe('LevelContextBriefing (US-037)', () => {
     (closeButtons[0].props.onClick as () => void)();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('offers the sound button only when the case has voice and a toggle is given', () => {
+    const render = (caseId: string, onToggleMute?: () => void) =>
+      renderToStaticMarkup(
+        <LevelContextBriefing
+          briefing={{ ...SAMPLE_BRIEFING, caseId }}
+          mode="entry"
+          isMuted
+          onToggleMute={onToggleMute}
+        />,
+      );
+    expect(render('case_01', vi.fn())).toContain('aria-label="Bật âm thanh"');
+    expect(render('case_00', vi.fn())).not.toContain('âm thanh');
+    expect(render('case_01')).not.toContain('âm thanh');
+  });
 });

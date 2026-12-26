@@ -82,7 +82,7 @@ export const UnorganizedDrawer: React.FC<UnorganizedDrawerProps> = ({
         type="button"
         onClick={onToggleOpen}
         aria-label={`Mở khay manh mối (${unplacedNodes.length} manh mối chưa đưa lên bảng)`}
-        className="corkboard-drawer absolute top-3 right-0 z-30 flex w-9 flex-col items-center gap-1 rounded-l-[6px] border-y border-l border-slate-700 bg-[#141A22] hover:bg-[#1B232E] px-1 py-1.5 shadow-lg backdrop-blur-md active:scale-95 transition-all cursor-pointer min-h-[44px] before:absolute before:inset-y-0 before:-inset-x-1"
+        className="corkboard-drawer absolute top-3 right-0 z-30 flex w-9 flex-col items-center gap-1 rounded-l-[6px] border-y border-l border-slate-700 bg-[#141A22] hover:bg-[#1B232E] px-1 py-1.5 shadow-lg active:scale-95 transition-all cursor-pointer min-h-[44px] before:absolute before:inset-y-0 before:-inset-x-1"
       >
         <IoChevronBackOutline className="text-sm text-[#FB7185]" />
         <span className="flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-[#E11D48] px-1 font-sans text-ios-caption-2 font-black text-white shadow">
@@ -114,7 +114,7 @@ export const UnorganizedDrawer: React.FC<UnorganizedDrawerProps> = ({
           if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation();
           drawerKeyDown(event);
         }}
-        className="corkboard-drawer absolute top-0 bottom-0 right-0 z-40 flex flex-col w-72 sm:w-80 max-w-[85vw] bg-[#0E131B] border-l border-slate-700/90 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-out"
+        className="corkboard-drawer absolute top-0 bottom-0 right-0 z-40 flex flex-col w-72 sm:w-80 max-w-[85vw] bg-[#0E131B] border-l border-slate-700/90 shadow-2xl transition-transform duration-300 ease-out"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 px-3.5 py-3 bg-[#141A22] shrink-0">

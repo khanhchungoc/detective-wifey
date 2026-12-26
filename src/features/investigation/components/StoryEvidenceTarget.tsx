@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { UniversalEvidenceItem } from '../../../shared/contracts/evidence';
+import { PinnedEvidenceContext } from '../pinnedEvidence';
+import './evidenceTarget.css';
 
 interface StoryEvidenceTargetProps {
   item: UniversalEvidenceItem;
@@ -38,6 +40,8 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   const isLongPressTriggeredRef = useRef(false);
   const windowCleanupRef = useRef<(() => void) | null>(null);
   const [isPressing, setIsPressing] = useState(false);
+  const { recordIds } = useContext(PinnedEvidenceContext);
+  const isPinned = Boolean(item.source && recordIds.has(item.source.recordId));
 
   const detachWindowListeners = () => {
     if (windowCleanupRef.current) {
@@ -187,6 +191,9 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
     <div
       role="button"
       data-evidence-target="true"
+      data-pinned={isPinned ? 'true' : undefined}
+      data-pressing={isPressing ? 'true' : undefined}
+      aria-description={isPinned ? 'Đã ghim' : undefined}
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled ? 'true' : undefined}
       onPointerDown={handlePointerDown}

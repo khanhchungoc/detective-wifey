@@ -67,11 +67,19 @@ describe('ContactAvatar', () => {
     });
   });
 
+  it('crops the wife slot to her face, away from the man beside her', () => {
+    const wife = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={6} />);
+    const neighbour = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={5} />);
+    expect(wife).toContain('background-size:836%');
+    expect(neighbour).toContain('background-size:400% 400%');
+    expect(renderToStaticMarkup(<ContactAvatarPhotoPreview name="Vợ" avatarIndex={6} />)).not.toContain('x="-600"');
+  });
+
   it('renders fullscreen aspect-preserving previews for persona, community, and standalone photo avatars', () => {
-    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={6} />);
+    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={5} />);
     expect(spriteHtml).toContain('viewBox="0 0 300 300"');
     expect(spriteHtml).toContain('preserveAspectRatio="xMidYMid meet"');
-    expect(spriteHtml).toContain('x="-600"');
+    expect(spriteHtml).toContain('x="-300"');
     expect(spriteHtml).toContain('y="-300"');
 
     const communityHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Ngọc Bích Hồng" avatarIndex={27} />);
@@ -82,6 +90,18 @@ describe('ContactAvatar', () => {
     const childHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Lớp Mầm Non Tuổi Thơ" />);
     expect(childHtml).toContain('<img ');
     expect(childHtml).toContain('object-contain');
+
+    expect(resolveContactAvatar('Nguyễn Thị Thu Hương', 15)).toMatchObject({ kind: 'photo' });
+    expect(hasContactAvatarPhoto('Nguyễn Thị Thu Hương', 15)).toBe(true);
+    const huongHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Nguyễn Thị Thu Hương" avatarIndex={15} />);
+    expect(huongHtml).toContain('<img ');
+    expect(huongHtml).toContain('nguyen-thi-thu-huong-avatar.webp');
+
+    expect(resolveContactAvatar('Trần Kiều Oanh', 29)).toMatchObject({ kind: 'photo' });
+    expect(hasContactAvatarPhoto('Trần Kiều Oanh', 29)).toBe(true);
+    const oanhHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Trần Kiều Oanh" avatarIndex={29} />);
+    expect(oanhHtml).toContain('<img ');
+    expect(oanhHtml).toContain('tran-kieu-oanh-avatar.webp');
 
     expect(renderToStaticMarkup(<ContactAvatarPhotoPreview name="Nhóm" isGroup />)).toBe('');
   });

@@ -29,6 +29,11 @@ import '@fontsource/bitter/vietnamese-700.css';
 import '@fontsource/bitter/latin-800.css';
 import '@fontsource/bitter/vietnamese-800.css';
 
+// Self-hosted Nunito: soft, light text for the notebook and interrogation (supports Vietnamese).
+import '@fontsource/nunito/latin-400.css';
+import '@fontsource/nunito/vietnamese-400.css';
+import '@fontsource/nunito/latin-500.css';
+import '@fontsource/nunito/vietnamese-500.css';
 // Self-hosted Shantell Sans for handwriting titles/notes (supports Vietnamese).
 import '@fontsource/shantell-sans/latin-400.css';
 import '@fontsource/shantell-sans/vietnamese-400.css';

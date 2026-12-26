@@ -9,7 +9,7 @@ import type {
 } from '../../shared/contracts/game-flow';
 import wifeMinhThuUrl from './assets/wife-minh-thu.webp';
 // 3:4 head-and-shoulders dossier portrait (not the phone wallpaper).
-import husbandPortraitUrl from './assets/husband-01-dossier-portrait.webp';
+import husbandPortraitUrl from '../../shared/assets/husband-01-dossier-portrait.webp';
 
 /** Portrait assets per husband universe. Names and facts come from master data, never from here. */
 const PORTRAITS: Record<string, { husband: string; wife: string }> = {
@@ -92,7 +92,7 @@ export function buildLevelCards(
   const cards: LevelCardItem[] = availableLevels.map((lvl) => {
     const isGuide = lvl.levelNumber === 0;
     const unlocked = isGuide || lvl.levelNumber <= Math.max(1, unlockedMaxLevel);
-    const activeAppCount = isGuide ? 3 : lvl.levelNumber === 1 ? 4 : lvl.levelNumber === 2 ? 6 : 8;
+    const activeAppCount = isGuide ? 3 : lvl.levelNumber === 1 ? 7 : lvl.levelNumber === 2 ? 10 : 12;
     const cleanTitle = lvl.levelTitle.replace(/^MÀN\s+\d+(?:\s*\([^)]*\))?:\s*/i, '').trim();
     return {
       caseId: lvl.caseId,
@@ -112,6 +112,18 @@ export function buildLevelCards(
   });
 
   return hasLevelZero ? cards : [fallbackGuideCard, ...cards];
+}
+
+/** The wife's margin note on each level file, by level number. No spoilers: never the culprit, solution or clue app. */
+const WIFE_NOTES: Record<number, string> = {
+  0: 'Tăng ca mà về vẫn tươi tỉnh thế? Cho em xin bí quyết.',
+  1: 'Lần đầu tiên trong đời quên điện thoại. Lạ chưa?',
+  2: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
+  3: 'Chưa đến lượt đâu. Anh cứ ngủ ngon đi đã.',
+};
+
+export function wifeNoteFor(levelNumber: number): string | undefined {
+  return WIFE_NOTES[levelNumber];
 }
 
 export const BRIEFING_HOOK_QUESTION = 'Bạn có đủ tỉnh táo để tìm ra bằng chứng?';
@@ -173,6 +185,8 @@ export function buildCaseBriefing(
     suspicionHook:
       storyBriefing?.suspicionHook ||
       `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
+    allowedStrikes: caseConfig.allowedStrikes,
+    hasPinLocks: caseConfig.lockChallenges.length > 0,
     introBeats,
   };
 }
@@ -189,7 +203,9 @@ export function buildLockscreenConfig(
   wallpaperUrl?: string,
   resolveAppIcon?: (appId: string) => LockscreenAppIconMeta | undefined,
 ): PhoneLockscreenConfig {
-  const isHarderLevel = caseConfig.levelNumber >= 2;
+  const lockscreenChallenge = caseConfig.lockChallenges.find(
+    (challenge) => challenge.targetType === 'app' && challenge.targetId === 'lockscreen',
+  );
   // Lock screen mirrors the case's own notification hooks, privacy-masked (no sender, no body).
   const notifications: LockscreenNotificationItem[] = (caseConfig.notifications ?? []).map((toast) => {
     const meta = resolveAppIcon?.(toast.sourceAppId);
@@ -217,10 +233,10 @@ export function buildLockscreenConfig(
     batteryPercent: caseConfig.deviceMetadata.batteryPercent || '42%',
     wallpaperUrl,
     notifications,
-    ...(isHarderLevel
+    ...(lockscreenChallenge
       ? {
-          passcode: caseConfig.lockChallenges[0]?.expectedAnswer || '1510',
-          passcodeHint: 'Gợi ý: Ngày kỷ niệm hoặc ngày đặc biệt trong hồ sơ.',
+          passcode: lockscreenChallenge.expectedAnswer,
+          passcodeHint: lockscreenChallenge.promptQuestion || 'Gợi ý: Ngày kỷ niệm hoặc ngày đặc biệt trong hồ sơ.',
         }
       : {}),
   };

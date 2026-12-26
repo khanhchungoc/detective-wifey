@@ -78,10 +78,8 @@ export function ControlCenter({
   const open = isControlled ? controlledOpen : internalOpen;
 
   const [initialHint, setInitialHint] = useState(() => !isNotificationHintSeen());
-  const [pendingChevron, setPendingChevron] = useState(false);
   const [pendingActionIndex, setPendingActionIndex] = useState<number | null>(null);
   const [instantClose, setInstantClose] = useState(false);
-  const pendingChevronTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingActionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -102,13 +100,8 @@ export function ControlCenter({
   useEffect(() => {
     if (open) {
       hadOpened.current = true;
-      setPendingChevron(false);
       setPendingActionIndex(null);
       setInstantClose(false);
-      if (pendingChevronTimer.current) {
-        clearTimeout(pendingChevronTimer.current);
-        pendingChevronTimer.current = null;
-      }
     } else {
       setPendingActionIndex(null);
       if (pendingActionTimer.current) {
@@ -123,9 +116,6 @@ export function ControlCenter({
 
   useEffect(() => {
     return () => {
-      if (pendingChevronTimer.current) {
-        clearTimeout(pendingChevronTimer.current);
-      }
       if (pendingActionTimer.current) {
         clearTimeout(pendingActionTimer.current);
       }
@@ -139,36 +129,7 @@ export function ControlCenter({
       setInitialHint(false);
       setNotificationHintSeen();
     }
-    setPendingChevron(false);
-    if (pendingChevronTimer.current) {
-      clearTimeout(pendingChevronTimer.current);
-      pendingChevronTimer.current = null;
-    }
     change(true);
-  };
-
-  const handleSwipeDown = () => {
-    if (showStatusBar) {
-      handleTriggerOpen();
-      return;
-    }
-
-    if (pendingChevron) {
-      handleTriggerOpen();
-    } else {
-      if (initialHint) {
-        setInitialHint(false);
-        setNotificationHintSeen();
-      }
-      setPendingChevron(true);
-      if (pendingChevronTimer.current) {
-        clearTimeout(pendingChevronTimer.current);
-      }
-      pendingChevronTimer.current = setTimeout(() => {
-        setPendingChevron(false);
-        pendingChevronTimer.current = null;
-      }, 3500);
-    }
   };
 
   const actions = [
@@ -176,7 +137,7 @@ export function ControlCenter({
     ...(onOpenBriefing ? [{ label: 'Hồ sơ vụ án', icon: IoDocumentTextOutline, run: onOpenBriefing, opensOverlayOrNavigates: true }] : []),
     { label: 'Chọn màn chơi', icon: IoLayersOutline, run: onOpenLevels, opensOverlayOrNavigates: true },
     ...(onRestartLevel ? [{ label: 'Chơi lại', icon: IoRefreshOutline, run: onRestartLevel, opensOverlayOrNavigates: true }] : []),
-    { label: 'Màn hình chính', icon: IoHomeOutline, run: onGoHome, opensOverlayOrNavigates: true },
+    { label: 'Về màn tiêu đề', icon: IoHomeOutline, run: onGoHome, opensOverlayOrNavigates: true },
   ];
 
   const handleActionClick = (index: number, run: () => void, opensOverlayOrNavigates: boolean) => {
@@ -200,8 +161,6 @@ export function ControlCenter({
     }, ACTION_TAP_FEEDBACK_MS);
   };
 
-  const showChevron = (!showStatusBar && pendingChevron) || (showStatusBar && initialHint);
-
   return <>
     <button data-control-center-trigger type="button" aria-label="Mở trung tâm điều khiển"
       aria-haspopup="dialog" aria-expanded={open} disabled={disabled} tabIndex={open ? -1 : 0}
@@ -221,20 +180,22 @@ export function ControlCenter({
         if (!active || active.id !== event.pointerId) return;
         const dx = event.clientX - active.x, dy = event.clientY - active.y;
         suppressClick.current = Math.hypot(dx, dy) > 6;
-        if (isControlSwipe(dx, dy, 'down')) handleSwipeDown();
+        if (isControlSwipe(dx, dy, 'down')) handleTriggerOpen();
       }} onPointerCancel={() => { start.current = null; suppressClick.current = true; }}
       onClick={event => {
         event.stopPropagation();
+        if (!suppressClick.current) handleTriggerOpen();
+        suppressClick.current = false;
       }}>
-      {showChevron && (
-        <span
-          data-notification-swipe-hint
-          className="glass-elevated mt-1 flex h-4 w-7 items-center justify-center rounded-full text-white/90 animate-[bounce_1s_ease-in-out_3]"
-          aria-hidden="true"
-        >
-          <IoChevronDown className="h-3 w-3" />
-        </span>
-      )}
+      <span
+        data-notification-swipe-hint
+        className={`glass-elevated mt-0.5 flex h-3.5 w-7 items-center justify-center rounded-full text-white/90 ${
+          initialHint ? 'animate-[bounce_1s_ease-in-out_3]' : ''
+        }`}
+        aria-hidden="true"
+      >
+        <IoChevronDown className="h-3 w-3" />
+      </span>
     </button>
 
     <div

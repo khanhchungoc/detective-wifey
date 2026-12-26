@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { readMessagingData } from './data';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
@@ -91,6 +91,8 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
   onReturnHome,
+  onRequestUnlock,
+  unlockedChallenges,
 }) => {
   const messagingData = readMessagingData(
     caseData.appsData?.['internet-messaging'],
@@ -118,6 +120,36 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   const [activeTab, setActiveTab] = useState<MessagingTab>('messages');
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [showCloudDrawer, setShowCloudDrawer] = useState(false);
+  const pendingUnlockRef = useRef<{ threadId: string; challengeId: string } | null>(null);
+
+  const getThreadLockChallengeId = useCallback(
+    (thread: MessagingThread): string | undefined => {
+      if (thread.lockChallengeId) return thread.lockChallengeId;
+      const matched = caseData.lockChallenges?.find(
+        (challenge) => challenge.targetType === 'chat' && challenge.targetId === thread.threadId,
+      );
+      return matched?.challengeId;
+    },
+    [caseData.lockChallenges],
+  );
+
+  const isThreadLocked = useCallback(
+    (thread: MessagingThread): boolean => {
+      const challengeId = getThreadLockChallengeId(thread);
+      if (!challengeId) return false;
+      return !unlockedChallenges?.has(challengeId);
+    },
+    [getThreadLockChallengeId, unlockedChallenges],
+  );
+
+  useEffect(() => {
+    const pending = pendingUnlockRef.current;
+    if (pending && unlockedChallenges?.has(pending.challengeId)) {
+      pendingUnlockRef.current = null;
+      swipeProgressRef.current = 0;
+      setSelectedThreadId(pending.threadId);
+    }
+  }, [unlockedChallenges]);
   const [avatarPreview, setAvatarPreview] = useState<{
     name: string;
     avatarIndex?: number;
@@ -294,9 +326,21 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
                 otherThreads={otherThreads}
                 cloudDocuments={cloudDocuments}
                 onSelectThread={(id) => {
+                  const targetThread =
+                    threads.find((t) => t.threadId === id) ||
+                    otherThreads.find((t) => t.threadId === id);
+                  if (targetThread && isThreadLocked(targetThread)) {
+                    const challengeId = getThreadLockChallengeId(targetThread);
+                    if (challengeId && onRequestUnlock) {
+                      pendingUnlockRef.current = { threadId: id, challengeId };
+                      onRequestUnlock(challengeId);
+                    }
+                    return;
+                  }
                   swipeProgressRef.current = 0;
                   setSelectedThreadId(id);
                 }}
+                isThreadLocked={isThreadLocked}
                 onTagSuspect={handleTag}
                 onReturnHome={onReturnHome}
                 onOpenMyDocuments={() => {

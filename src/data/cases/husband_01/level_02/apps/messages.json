@@ -1,0 +1,35 @@
+{
+  "unreadBadge": 0,
+  "threads": [
+    {
+      "threadId": "thread_l2_sms_bql",
+      "lastMessageTimestamp": "28/10 09:00",
+      "contactId": "contact_l2_017",
+      "isPinned": false,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "messageId": "msg_l2_sms_bql_01",
+          "timestamp": "28/10/2026 09:00",
+          "sender": "incoming",
+          "bodyText": "BQL CT2 An Bình thông báo lịch bảo trì thang máy tháp B từ 14h00 đến 15h30 ngày 31/10/2026."
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l2_sms_evn",
+      "lastMessageTimestamp": "25/10 08:35",
+      "contactId": "contact_l2_016",
+      "isPinned": false,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "messageId": "msg_l2_sms_evn_01",
+          "timestamp": "25/10/2026 08:35",
+          "sender": "incoming",
+          "bodyText": "EVN Ha Noi: Hoa don tien dien ky 10/2026 can ho 1206 CT2 An Binh la 1.185.000d. Han thanh toan 05/11/2026."
+        }
+      ]
+    }
+  ]
+}

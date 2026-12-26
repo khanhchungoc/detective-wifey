@@ -47,6 +47,7 @@ describe('SharedPinLockpad', () => {
     const html = renderToStaticMarkup(
       <SharedPinLockpad
         appName="VietPay"
+        clueAppName="GeeMail"
         targetChallengeId="lock_banking"
         expectedPin="1234"
         currentStrikes={3}
@@ -61,7 +62,9 @@ describe('SharedPinLockpad', () => {
     expect(html).toContain('NHẬP MÃ PIN 4 SỐ');
     expect(html).toContain('Thoát ra');
     expect(html).toContain('aria-label="Xóa"');
-    expect(html).toContain('3 / 4');
+    expect(html).toContain('3/4');
+    expect(html).toContain('Tìm manh mối về mã này trong GeeMail');
+    expect(html).toContain('Nhập sai PIN hay đối chất hụt đều mất 1 lượt.');
 
     for (const digit of ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
       expect(html).toContain(`>${digit}</button>`);

@@ -40,6 +40,18 @@ export interface BankingVault extends BankingNarrative {
   deposits: BankingDeposit[];
 }
 
+export interface BankingSubAccount extends BankingNarrative {
+  name: string;
+  accountNumber: string;
+  maskedAccountNumber: string;
+  balance: string;
+  maskedBalance: string;
+  tier?: MembershipTier;
+  details?: string;
+  lockChallengeId?: string;
+  transactions: BankingTransaction[];
+}
+
 export interface BankingData {
   accountNumber: string;
   maskedBalance: string;
@@ -51,4 +63,5 @@ export interface BankingData {
   quickActions: BankingQuickAction[];
   transactions: BankingTransaction[];
   vaults: BankingVault[];
+  subAccounts: BankingSubAccount[];
 }

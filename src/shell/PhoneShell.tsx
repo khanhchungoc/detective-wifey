@@ -19,6 +19,7 @@ import { useNavigationGuard } from './useNavigationGuard';
 import { AppErrorBoundary } from '../shared/ui/AppErrorBoundary';
 import { useDialogFocus } from '../shared/ui/useDialogFocus';
 import { useSwipeHome } from '../shared/gestures/useSwipeHome';
+import { runTopBackLayer } from '../shared/gestures/backStack';
 import defaultWallpaper from './assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { IoCamera, IoSearchOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 
@@ -80,6 +81,16 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 }) => {
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
+    onBack: () => {
+      if (runTopBackLayer()) return true;
+      if (isLocked && onLockscreenBack) {
+        onLockscreenBack();
+        return true;
+      }
+      if (activeAppId === 'home') return false;
+      onReturnHome();
+      return true;
+    },
   });
   const [isIOS] = useState(() => typeof navigator !== 'undefined' && detectDeviceMode(navigator) === 'ios');
   const [isMobile] = useState(() => typeof navigator !== 'undefined' && isMobileDevice(navigator));
@@ -257,8 +268,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       <div
         data-phone-screen
         data-notebook-open={notebookOpen}
-        inert={notebookOpen || controlCenterOpen || sheetOpen}
-        aria-hidden={notebookOpen || controlCenterOpen || sheetOpen}
+        inert={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
+        aria-hidden={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
         className="phone-screen-canvas flex-1 flex flex-col relative min-h-0 w-full h-full overflow-hidden"
         style={{
           ...systemInsets,
@@ -372,14 +383,16 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
             <div className="flex flex-col gap-3 shrink-0">
               {/* Search Pill */}
               <div className="flex justify-center mb-0.5 tall:mb-1">
-                <div
+                <button
+                  type="button"
+                  onClick={() => onNotify('Tìm kiếm: chức năng đang phát triển.')}
                   key={`search-${unlockBurstKey}`}
                   className={`glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90 ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
                   style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '48px', '--fly-scale': '1.18', '--fly-delay': '25ms' } as React.CSSProperties) : undefined}
                 >
                   <IoSearchOutline aria-hidden="true" className="w-3.5 h-3.5 text-sky-300" />
                   <span>Tìm kiếm</span>
-                </div>
+                </button>
               </div>
 
               {/* Frosted Glass Dock Tray (Fast Access Apps) */}

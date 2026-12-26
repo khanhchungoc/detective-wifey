@@ -1,0 +1,79 @@
+{
+  "unreadBadge": 0,
+  "cartCount": 0,
+  "chatUnreadCount": 0,
+  "browsingPatterns": [],
+  "recentSearches": [
+    { "id": "l2_search_01", "text": "yến sào chưng sẵn mẹ bầu" },
+    { "id": "l2_search_02", "text": "khăn lụa tơ tằm quà 20/10" },
+    { "id": "l2_search_03", "text": "nến thơm cao cấp" }
+  ],
+  "orders": [
+    {
+      "orderId": "order_l2_02",
+      "displayCode": "261027YSMBAU",
+      "suspectId": "husband_01",
+      "shopOrgId": "org_029",
+      "orderDate": "27/10/2026 16:08",
+      "recipientPersonId": "person_001",
+      "shippingAddress": "Căn hộ 1206, tòa CT2, chung cư An Bình, 18 ngõ 68 Trung Kính, Cầu Giấy, Hà Nội",
+      "status": "delivered",
+      "totalAmount": "1.450.000đ",
+      "paymentMethod": "Thanh toán trực tuyến",
+      "items": [
+        {
+          "productTitle": "Set 10 hũ Yến sào chưng sẵn ít đường cho mẹ bầu",
+          "variantName": "Hộp quà cao cấp",
+          "price": "1.450.000đ",
+          "quantity": 1
+        }
+      ],
+      "timestamp": "27/10/2026 16:08"
+    },
+    {
+      "orderId": "order_l2_01",
+      "displayCode": "261020IPH241",
+      "suspectId": "suspect_01",
+      "shopOrgId": "org_028",
+      "orderDate": "20/10/2026 11:20",
+      "recipientPersonId": "person_030",
+      "recipientName": "Chị Oanh",
+      "shippingAddress": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội",
+      "status": "delivered",
+      "totalAmount": "1.850.000đ",
+      "paymentMethod": "Thanh toán trực tuyến",
+      "clueRefId": "CLUE-POSH-07",
+      "items": [
+        {
+          "productTitle": "Set quà 20/10 Khăn lụa tơ tằm & Nến thơm Pháp",
+          "variantName": "Hộp nhung đỏ + Thiệp chúc mừng 20/10",
+          "price": "1.850.000đ",
+          "quantity": 1
+        }
+      ],
+      "timestamp": "20/10/2026 11:20"
+    }
+  ],
+  "chats": [
+    {
+      "chatId": "shopchat_l2_01",
+      "shopOrgId": "org_028",
+      "lastMessage": "Dạ shop đã ghi thiệp 'Chúc chị 20/10 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
+      "timestamp": "20/10 15:10",
+      "messages": [
+        {
+          "id": "sc_l2_01",
+          "sender": "me",
+          "text": "Shop ghi giúp mình thiệp 'Chúc chị 20/10 luôn rạng rỡ', giao sảnh Indochina Plaza 241 Xuân Thủy gọi số 0909 888 999 nhé.",
+          "time": "20/10 11:22"
+        },
+        {
+          "id": "sc_l2_02",
+          "sender": "shop",
+          "text": "Dạ shop đã ghi thiệp 'Chúc chị 20/10 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
+          "time": "20/10 15:10"
+        }
+      ]
+    }
+  ]
+}

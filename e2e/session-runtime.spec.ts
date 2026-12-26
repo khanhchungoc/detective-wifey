@@ -44,10 +44,7 @@ test.describe('Session & Case Runtime @smoke', () => {
     // Going back to the start screen via Control Center immediately offers "Tiếp tục" without reloading.
     const controlCenter = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
     await swipeDownControlCenter(page);
-    if (!(await controlCenter.isVisible())) {
-      await swipeDownControlCenter(page);
-    }
-    await controlCenter.getByRole('button', { name: 'Màn hình chính' }).click();
+    await controlCenter.getByRole('button', { name: 'Về màn tiêu đề' }).click();
     await expect(page.getByRole('button', { name: /Tiếp tục/ })).toBeVisible();
     await page.getByRole('button', { name: /Tiếp tục/ }).click();
     await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /1 manh mối/);
@@ -120,9 +117,9 @@ test.describe('Session & Case Runtime @smoke', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Bắt đầu' }).click();
     await page.locator('[data-husband-id="husband_01"]').click();
-    await page.locator('[data-level-tab="case_02"]').click();
+    await page.locator('[data-level-tab="case_03"]').click();
 
-    const comingSoon = page.locator('[data-level-file="case_02"]');
+    const comingSoon = page.locator('[data-level-file="case_03"]');
     await expect(comingSoon).toHaveAttribute('data-level-coming-soon', 'true');
     await expect(comingSoon).toContainText('Sắp ra mắt');
     // A coming-soon file has no start button and tapping it opens nothing.

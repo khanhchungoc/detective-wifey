@@ -57,6 +57,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   const reducedMotionRef = useRef(Boolean(options?.reducedMotion));
   reducedMotionRef.current = Boolean(options?.reducedMotion);
   const animationFrameRef = useRef<number | null>(null);
+  const isAnimatingRef = useRef(false);
   const [viewport, commitViewport] = useState<CorkboardViewport>(() => options?.initialViewport ?? {
     x: CANVAS_WIDTH / 2,
     y: CANVAS_HEIGHT / 2,
@@ -140,6 +141,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   const cancelAnimation = useCallback(() => {
     if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
     animationFrameRef.current = null;
+    isAnimatingRef.current = false;
   }, []);
 
   const isDragging = useRef(false);
@@ -189,16 +191,19 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
         animationFrameRef.current = requestAnimationFrame(step);
       } else {
         animationFrameRef.current = null;
+        isAnimatingRef.current = false;
         viewportRef.current = target;
         flushViewportCommit();
       }
     };
+    isAnimatingRef.current = true;
     animationFrameRef.current = requestAnimationFrame(step);
   }, [applyPlaneTransform, cancelAnimation, flushViewportCommit, planeRef, scheduleViewportUpdate]);
 
   useEffect(() => () => {
     if (animationFrameRef.current !== null) cancelAnimationFrame(animationFrameRef.current);
     animationFrameRef.current = null;
+    isAnimatingRef.current = false;
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     if (wheelSettleTimerRef.current !== null) window.clearTimeout(wheelSettleTimerRef.current);
@@ -400,6 +405,8 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   // Capture touch pointers before card drag handlers. One owner for the entire pinch,
   // including the remaining finger after the first finger lifts.
   const handleTouchPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // A new press is a new gesture. A touch pan emits no click, so its `moved` flag would swallow this tap.
+    if (e.isPrimary !== false) dragStart.current.moved = false;
     if (animationFrameRef.current !== null) return;
     const target = e.target as HTMLElement;
     if (e.button === 0 && !multiTouch.current && !lockedRef.current && !target.closest('button, .corkboard-control-dock, .corkboard-drawer')) {
@@ -448,6 +455,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
       const slop = e.pointerType === 'touch' ? 12 : 6;
       if (Math.hypot(e.clientX - captureTapStart.current.x, e.clientY - captureTapStart.current.y) > slop) {
         captureTapStart.current.moved = true;
+        lastTap.current = null;
       }
     }
     if (!touchPointers.current.has(e.pointerId)) return;
@@ -549,6 +557,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   return {
     viewport,
     viewportRef,
+    isAnimatingRef,
     isPinching,
     setViewport,
     zoomIn,

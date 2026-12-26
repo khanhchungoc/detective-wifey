@@ -141,7 +141,7 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
 
                 <div className="flex items-center justify-between pt-2 border-t border-white/10 text-ios-caption-1">
                   <span className="text-ios-caption-2 text-slate-400">
-                    Giới hạn: {level.allowedStrikes} Lượt nghi ngờ
+                    Sai {level.allowedStrikes} lần là bị lộ
                   </span>
 
                   {isUnlocked ? (

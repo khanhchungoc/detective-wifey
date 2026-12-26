@@ -15,8 +15,13 @@ import {
 import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { deriveNodesFromTaggedEvidence } from './WifeNotebookModal';
 import type { PlacedNode } from './types';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import { getKeyConnectionProgress, getSuspectsOnBoard, getVerifiedKeyEdgeIds } from './confrontationEngine';
+import type { CaseGraphEdge, CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
+import {
+  getKeyConnectionProgress,
+  getSuspectsOnBoard,
+  getVerifiedKeyEdgeIds,
+  isBeatChoiceSatisfied,
+} from './confrontationEngine';
 
 describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
   it('does not verify dinner messages against the office-dress order, including saved links', () => {
@@ -444,7 +449,7 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     });
   });
 
-  describe('Auto-Placement in 3 Centered Columns (placeNewNodesBelow)', () => {
+  describe('Auto-Placement in 2 columns (placeNewNodesBelow)', () => {
     const mockNodes = [
       {
         nodeId: 'node_order_1',
@@ -478,60 +483,47 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       },
     ];
 
-    it('places initial new nodes across 3 centered columns at row 0', async () => {
-      const { placeNewNodesBelow, CORKBOARD_COLUMNS_X, INITIAL_BASE_Y } = await import('./graphEngine');
-      const placed = placeNewNodesBelow([], mockNodes.slice(0, 3));
+    const many = (count: number) => Array.from({ length: count }, (_, i) => ({ ...mockNodes[0], nodeId: `n${i}`, label: `N${i}` }));
+    const overlaps = async (nodes: PlacedNode[]) => {
+      const { CARD_WIDTH, getEstimatedCardHeight } = await import('./graphEngine');
+      return nodes.filter((a, i) => nodes.slice(i + 1).some(b =>
+        Math.abs(a.x - b.x) < CARD_WIDTH &&
+        a.y < b.y + getEstimatedCardHeight(b) && b.y < a.y + getEstimatedCardHeight(a)));
+    };
 
-      expect(placed).toHaveLength(3);
-      expect(placed[0].x).toBe(CORKBOARD_COLUMNS_X[0]);
-      expect(placed[1].x).toBe(CORKBOARD_COLUMNS_X[1]);
-      expect(placed[2].x).toBe(CORKBOARD_COLUMNS_X[2]);
-      expect(placed.every(n => n.y === INITIAL_BASE_Y)).toBe(true);
+    it('places the first clues side by side in 2 centred columns', async () => {
+      const { placeNewNodesBelow, CARD_WIDTH, CANVAS_WIDTH, INITIAL_BASE_Y } = await import('./graphEngine');
+      const placed = placeNewNodesBelow([], many(5));
+      expect(placed).toHaveLength(5);
+      expect(new Set(placed.map(n => n.x)).size).toBe(2);
+      expect((Math.min(...placed.map(n => n.x)) + Math.max(...placed.map(n => n.x)) + CARD_WIDTH) / 2).toBe(CANVAS_WIDTH / 2);
+      expect(placed[0].y).toBe(INITIAL_BASE_Y);
+      expect(placed[1].y).toBe(INITIAL_BASE_Y);
+      expect(await overlaps(placed)).toEqual([]);
     });
 
-    it('fills a row of up to 6 cards across the wide board before wrapping to the next row', async () => {
-      const { placeNewNodesBelow, CARD_WIDTH, CORKBOARD_COLUMNS_X, CORKBOARD_ROW_HEIGHT, INITIAL_BASE_Y, MAX_ROW_COLUMNS, CANVAS_WIDTH } = await import('./graphEngine');
-      const many = Array.from({ length: MAX_ROW_COLUMNS + 1 }, (_, i) => ({ ...mockNodes[0], nodeId: `n${i}`, label: `N${i}` }));
-      const placed = placeNewNodesBelow([], many);
-
-      expect(placed).toHaveLength(7);
-      const firstRow = placed.slice(0, MAX_ROW_COLUMNS);
-      expect(firstRow.every(n => n.y === INITIAL_BASE_Y)).toBe(true);
-      expect(Math.min(...firstRow.map(n => n.x))).toBeGreaterThanOrEqual(30);
-      expect(Math.max(...firstRow.map(n => n.x)) + CARD_WIDTH).toBeLessThanOrEqual(CANVAS_WIDTH - 30);
-      // 7th card wraps to row 1, centered on the middle column
-      expect(placed[6].x).toBe(CORKBOARD_COLUMNS_X[1]);
-      expect(placed[6].y).toBe(INITIAL_BASE_Y + CORKBOARD_ROW_HEIGHT);
+    it('keeps the same columns when clues arrive one at a time and spills into new columns without overlap', async () => {
+      const { placeNewNodesBelow, CANVAS_HEIGHT, CANVAS_WIDTH, CARD_WIDTH, getEstimatedCardHeight } = await import('./graphEngine');
+      let board: PlacedNode[] = [];
+      for (const node of many(30)) board = [...board, ...placeNewNodesBelow(board, [node])];
+      expect(new Set(board.slice(0, 6).map(n => n.x)).size).toBe(2);
+      expect(Math.max(...board.map(n => n.y + getEstimatedCardHeight(n)))).toBeLessThanOrEqual(CANVAS_HEIGHT);
+      expect(Math.min(...board.map(n => n.x))).toBeGreaterThanOrEqual(20);
+      expect(Math.max(...board.map(n => n.x + CARD_WIDTH))).toBeLessThanOrEqual(CANVAS_WIDTH - 20);
+      expect(await overlaps(board)).toEqual([]);
     });
 
-    it('places 2 new clues side by side on the same row, centered under the cluster', async () => {
+    it('places new clues under a cluster the player moved, without moving saved cards', async () => {
       const { placeNewNodesBelow, CARD_WIDTH } = await import('./graphEngine');
       const existing: PlacedNode[] = [
-        {
-          nodeId: 'cluster_1',
-          type: 'record_clue',
-          label: 'Card 1',
-          x: 360,
-          y: 200,
-        },
-        {
-          nodeId: 'cluster_2',
-          type: 'record_clue',
-          label: 'Card 2',
-          x: 710,
-          y: 350,
-        },
+        { nodeId: 'cluster_1', type: 'record_clue', label: 'Card 1', x: 360, y: 200 },
+        { nodeId: 'cluster_2', type: 'record_clue', label: 'Card 2', x: 564, y: 350 },
       ];
-
-      const expectedCenter = Math.round((360 + 710 + CARD_WIDTH) / 2);
+      const before = structuredClone(existing);
       const placed = placeNewNodesBelow(existing, mockNodes.slice(0, 2));
-      expect(placed).toHaveLength(2);
-      // Must be on the same row below existing cards
-      expect(placed[0].y).toBe(placed[1].y);
-      expect(placed[0].y).toBeGreaterThan(450);
-      // Midpoint between the 2 cards must be exactly clusterCenter
-      const mid = (placed[0].x + placed[1].x + CARD_WIDTH) / 2;
-      expect(mid).toBe(expectedCenter);
+      expect(existing).toEqual(before);
+      expect((Math.min(...placed.map(n => n.x)) + Math.max(...placed.map(n => n.x)) + CARD_WIDTH) / 2).toBe((360 + 564 + CARD_WIDTH) / 2);
+      expect(await overlaps([...existing, ...placed])).toEqual([]);
     });
   });
 
@@ -617,6 +609,123 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
         'edge_order_name',
         'edge_alibi_contradiction',
       ]);
+    });
+
+    it('supports requiredSmokingGunEdgeGroups OR-alternatives without double counting and honors choice alternativeEdgeIds', () => {
+      const groupedKg: CaseKnowledgeGraph = {
+        requiredSmokingGunEdgeIds: ['edge_primary_mask', 'edge_strict_second'],
+        requiredSmokingGunEdgeGroups: [
+          ['edge_primary_mask', 'edge_alt_shopoo', 'edge_alt_phone'],
+          ['edge_strict_second'],
+        ],
+        nodes: [],
+        edges: [
+          {
+            edgeId: 'edge_primary_mask',
+            sourceNodeId: 'a',
+            targetNodeId: 'b',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_alt_shopoo',
+            sourceNodeId: 'a',
+            targetNodeId: 'c',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_alt_phone',
+            sourceNodeId: 'd',
+            targetNodeId: 'b',
+            relationship: 'bridges_identity',
+            isSmokingGun: true,
+          },
+          {
+            edgeId: 'edge_strict_second',
+            sourceNodeId: 'b',
+            targetNodeId: 'e',
+            relationship: 'contradicts_alibi',
+            isSmokingGun: true,
+          },
+        ],
+      };
+
+      const altShopooEdge: CaseGraphEdge = {
+        edgeId: 'edge_alt_shopoo',
+        sourceNodeId: 'a',
+        targetNodeId: 'c',
+        relationship: 'bridges_identity',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+      const primaryMaskEdge: CaseGraphEdge = {
+        edgeId: 'edge_primary_mask',
+        sourceNodeId: 'a',
+        targetNodeId: 'b',
+        relationship: 'bridges_identity',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+      const strictSecondEdge: CaseGraphEdge = {
+        edgeId: 'edge_strict_second',
+        sourceNodeId: 'b',
+        targetNodeId: 'e',
+        relationship: 'contradicts_alibi',
+        isSmokingGun: true,
+        isCanonical: true,
+      };
+
+      // Satisfying an alternative counts as 1/2
+      expect(getKeyConnectionProgress([altShopooEdge], groupedKg)).toEqual({
+        verifiedCount: 1,
+        requiredCount: 2,
+      });
+
+      // Adding another edge from the same OR-group must NOT double-count to 2/2
+      expect(getKeyConnectionProgress([altShopooEdge, primaryMaskEdge], groupedKg)).toEqual({
+        verifiedCount: 1,
+        requiredCount: 2,
+      });
+      expect(getVerifiedKeyEdgeIds([altShopooEdge, primaryMaskEdge], groupedKg)).toEqual([
+        'edge_alt_shopoo',
+        'edge_primary_mask',
+      ]);
+
+      // Completing group 2 reaches 2/2
+      expect(getKeyConnectionProgress([altShopooEdge, strictSecondEdge], groupedKg)).toEqual({
+        verifiedCount: 2,
+        requiredCount: 2,
+      });
+
+      // isBeatChoiceSatisfied accepts canonical alternativeEdgeIds unless accused suspect is wrong or edge is non-canonical
+      const choice = {
+        choiceId: 'c_or',
+        slot: 'up' as const,
+        wifeLine: 'Unmasked',
+        requiredEdgeIds: ['edge_primary_mask'],
+        alternativeEdgeIds: ['edge_alt_shopoo', 'edge_alt_phone'],
+        onTrue: { husbandLine: 'Caught', husbandMood: 'nervous' as const },
+        onFalse: { husbandLine: 'No proof', husbandMood: 'smug' as const },
+      };
+
+      expect(isBeatChoiceSatisfied({ choice, activeEdges: [], knowledgeGraph: groupedKg })).toBe(false);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [{ ...altShopooEdge, isCanonical: false }],
+        knowledgeGraph: groupedKg,
+      })).toBe(false);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [altShopooEdge],
+        knowledgeGraph: groupedKg,
+      })).toBe(true);
+      expect(isBeatChoiceSatisfied({
+        choice,
+        activeEdges: [altShopooEdge],
+        knowledgeGraph: groupedKg,
+        isWrongSuspect: true,
+      })).toBe(false);
     });
   });
 });

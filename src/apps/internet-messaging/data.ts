@@ -20,10 +20,19 @@ function message(data: Record<string, unknown>): MessagingMessage {
       'reaction',
       'imageAsset',
       'imageAlt',
+      'videoAsset',
+      'videoThumb',
+      'videoDuration',
     ] as const),
     sender: data.sender === 'me' ? 'me' : 'them',
     type:
-      data.type === 'location' ? 'location' : data.type === 'image' ? 'image' : 'text',
+      data.type === 'location'
+        ? 'location'
+        : data.type === 'image'
+          ? 'image'
+          : data.type === 'video'
+            ? 'video'
+            : 'text',
     isRead: data.isRead === true,
     senderContactId: text(data.senderContactId) || undefined,
     senderName: text(data.senderName) || undefined,
@@ -93,6 +102,7 @@ function thread(data: Record<string, unknown>): MessagingThread {
     isGroup: data.isGroup === true || undefined,
     memberCount: number(data.memberCount) || undefined,
     pinnedMessageId: text(data.pinnedMessageId) || undefined,
+    lockChallengeId: text(data.lockChallengeId) || undefined,
     messages: sortedMessages,
   };
 }

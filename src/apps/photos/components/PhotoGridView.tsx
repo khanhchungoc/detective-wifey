@@ -114,11 +114,11 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-[#000000] text-white overflow-hidden relative">
       {/* Top Header */}
-      <header className="px-4 pt-3 pb-2 flex flex-col shrink-0 border-b border-white/10 bg-[#000000] z-10">
+      <header className="px-4 pt-3 pb-2.5 flex flex-col gap-2.5 shrink-0 border-b border-white/10 bg-[#000000] z-10">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">
-              {isViewingHidden ? 'Mục bị ẩn' : 'Thư viện'}
+              {isViewingHidden ? 'Album ẩn' : 'Thư viện'}
             </h1>
             <p className="text-xs text-slate-400 font-medium">
               {isViewingHidden ? `${hiddenPhotos.length} ảnh đã mở khóa` : dateRangeSubtitle}
@@ -155,6 +155,59 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
             )}
           </div>
         </div>
+
+        {hasHiddenPhotos && (
+          <div
+            role="tablist"
+            aria-label="Điều hướng thư viện ảnh"
+            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#1C1C1E] border border-white/10"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isViewingHidden}
+              data-photos-tab="library"
+              onClick={() => onToggleViewHidden(false)}
+              className={`min-h-[44px] px-3 py-2 rounded-lg text-ios-footnote font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 ${
+                !isViewingHidden
+                  ? 'bg-[#2C2C2E] text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <span>Thư viện</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isViewingHidden}
+              data-photos-tab="hidden"
+              onClick={() => {
+                if (!isHiddenUnlocked) {
+                  onRequestUnlock();
+                } else {
+                  onToggleViewHidden(true);
+                }
+              }}
+              className={`min-h-[44px] px-3 py-2 rounded-lg text-ios-footnote font-semibold transition-all duration-150 flex items-center justify-center gap-1.5 ${
+                isViewingHidden
+                  ? 'bg-[#2C2C2E] text-white shadow-sm'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {isHiddenUnlocked ? (
+                <IoLockOpenOutline className="w-4 h-4 text-emerald-400 shrink-0" />
+              ) : (
+                <IoLockClosedOutline className="w-4 h-4 text-[#FFC107] shrink-0" />
+              )}
+              <span>Album ẩn</span>
+              {!isHiddenUnlocked && (
+                <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[#FFC107] text-ios-caption-2 font-bold">
+                  PIN
+                </span>
+              )}
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Main Scrollable Photostream & Collections */}
@@ -205,7 +258,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
 
                             {/* Video Duration Badge */}
                             {photo.isVideo && photo.duration && (
-                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-ios-caption-2 font-medium text-white flex items-center gap-0.5 shadow-sm">
+                              <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-ios-caption-2 font-sans tabular-nums font-medium text-white flex items-center gap-0.5 shadow-sm">
                                 <IoPlay className="w-2.5 h-2.5" />
                                 <span>{photo.duration}</span>
                               </span>
