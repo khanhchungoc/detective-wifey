@@ -4,9 +4,11 @@ import { appTransition, handoffLift, transition } from './transition';
 const box = (x: number, y: number, width: number, height: number) => ({ getBoundingClientRect: () => ({ x, y, width, height }) });
 
 function stubPhone({ measured = true } = {}) {
-  const animations: { frames: Keyframe[]; startTime?: number }[] = [];
+  const animations: { frames: Keyframe[]; startTime?: number; finish: () => void }[] = [];
   const animate = vi.fn((frames: Keyframe[]) => {
-    const animation = { frames, cancel: vi.fn(), finished: new Promise(() => {}) };
+    let finish = () => {};
+    const finished = new Promise<void>(resolve => { finish = resolve; });
+    const animation = { frames, cancel: vi.fn(), finished, finish };
     animations.push(animation);
     return animation;
   });
@@ -57,6 +59,20 @@ describe('live app close', () => {
     expect(goHome).toHaveBeenCalledOnce();
     expect(restore).toHaveBeenCalledOnce();
     expect(phone.surface.dataset.closing).toBeUndefined();
+  });
+
+  it('blends the flying copy into the real icon instead of swapping them in one frame', async () => {
+    const phone = stubPhone();
+    appTransition('close', 'photos', () => {});
+    phone.animations[2].finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(phone.icon.style.visibility).toBe('');
+    expect(phone.ghost.remove).not.toHaveBeenCalled();
+    const blend = phone.animations[4];
+    expect(blend.frames).toEqual([{ opacity: 1 }, { opacity: 0 }]);
+    blend.finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(phone.ghost.remove).toHaveBeenCalledOnce();
   });
 
   it('ignores a second close, and finishes the first before another action runs', async () => {

@@ -187,6 +187,8 @@ html[data-motion='open']::view-transition-new(phone-dock-apps) { animation: none
 /* App close: liveClose.ts moves the real card and a copy of its icon. The copy sits above the card and below the
    system bars. */
 [data-app-surface][data-closing] { border-radius: var(--app-card-radius); pointer-events: none; will-change: transform, opacity; }
+/* The wallpaper is under the bars as soon as the card leaves its place. */
+[data-app-leaving] :is(.phone-system-status, .phone-system-home) { color: #fff !important; }
 [data-close-ghost] { position: absolute; z-index: 11; margin: 0; pointer-events: none; will-change: transform, opacity; }
 /* Persistent overlays stay still when another region changes. Only unmatched
    snapshots represent an actual entrance or exit. */

@@ -77,6 +77,32 @@ test.describe('App switch animation', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the system bars take the home colors while the app card is lifted, and the app colors if it goes back', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+    const topColor = () => page.evaluate(() => document.querySelector('meta[name="theme-color"]')?.getAttribute('content'));
+    const homeColor = await topColor();
+    await launchApp(page, 'internet-messaging');
+    await expect.poll(topColor).not.toBe(homeColor);
+    const appColor = await topColor();
+
+    const { width, height } = page.viewportSize()!;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x: width / 2, y }] });
+    await touch('touchStart', height - 14);
+    for (const up of [20, 60, 100]) await touch('touchMove', height - 14 - up);
+    await expect.poll(topColor).toBe(homeColor);
+    await touch('touchMove', height - 20);
+    await touch('touchEnd');
+    await expect.poll(topColor).toBe(appColor);
+
+    await swipeUpHome(page);
+    await expect.poll(topColor).toBe(homeColor);
+    await expect(page.locator('[data-app-surface]')).toBeHidden();
+    await expect(page.locator('[data-app-leaving]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('opening an app transitions corners from rounded to pointy', async ({ page }) => {
     const errors = await startCleanPhone(page);
 
