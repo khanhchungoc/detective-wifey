@@ -28,7 +28,7 @@ File size limits live only in [budget.test.mjs](../../../../scripts/perf/budget.
 
 | Command | When |
 |---|---|
-| `npm run build` then `npm run perf:check` | Every change to UI, media, dependencies or loading. CI runs it too. |
+| `npm run build` then `npm run perf:check` | Once for each change to UI, media, dependencies or loading, after the user approves the result. CI runs it too. |
 | `node --test scripts/pwa.test.mjs` | Every change to the offline cache. Needs a build. |
 | `npm run perf:measure` | Before and after a change that claims to be faster, or that touches motion or gestures. |
 | `npm run audio:encode -- <folder>` | After you add or replace a voice recording. |
