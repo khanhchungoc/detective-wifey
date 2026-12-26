@@ -80,6 +80,10 @@ interface ConfrontationChoiceBase {
   wifeLine: string;
   /** Short neutral question printed on the choice card. The full wifeLine is still spoken once picked. */
   cardLabel?: string;
+  /** The choice shows when this suspect is on the board. Every red herring needs this or evidenceRefIds. */
+  aboutSuspectId?: string;
+  /** Record or chat ids that also make the choice relevant. Leads add the cards of their links by themselves. */
+  evidenceRefIds?: string[];
   onFalse: ConfrontationReply<'smug'>;
 }
 

@@ -64,6 +64,12 @@ async function seedLevel2UnlockedAndStart(page: Page): Promise<string[]> {
   await longPressAndPin(page, activeEvidence(page).filter({ hasText: '0909 888 999' }).first());
   await swipeUpHome(page);
 
+  // A red herring shows only while its evidence is pinned.
+  await launchApp(page, 'banking');
+  await page.getByRole('button', { name: 'Tài khoản & Thẻ', exact: true }).click();
+  await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'NGOC BICH HONG' }).first());
+  await swipeUpHome(page);
+
   await page.locator('[data-notebook-tab]').click();
   await expect(page.locator('[data-node-id]').first()).toBeVisible();
   return errors;
@@ -243,6 +249,15 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
             sourceApp: 'photos',
             timestamp: 4,
             evidence: { caseId: 'case_02', recordId: 'photo_l2_watch_purchase', clueRefId: 'CLUE-PHOT-WATCH-L2', title: 'IMG_9805.HEIC', snippet: '18.500.000đ' },
+          },
+          {
+            suspectId: 'tag_laptop',
+            displayName: 'Trang Bịp',
+            sourceApp: 'internet-messaging',
+            timestamp: 5,
+            conversationId: 'thread_l2_laptop',
+            messages: [{ recordId: 'msg_l2_lap_01', text: 'Cần ny 500 tỷ' }],
+            evidence: { caseId: 'case_02', recordId: 'msg_l2_lap_01', conversationId: 'thread_l2_laptop', title: 'Trang Bịp', snippet: 'Cần ny 500 tỷ' },
           },
         ];
         window.localStorage.setItem(

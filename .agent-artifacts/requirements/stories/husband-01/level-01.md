@@ -92,6 +92,8 @@ level: 1
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
+Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evidenceRefIds` hoặc thẻ của `requiredEdgeIds`). Quy tắc đầy đủ: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md), tiêu chí 4.
+
 Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh), đúng khẩu khí drama gia đình Việt.
 
 | Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse` - `smug`) |

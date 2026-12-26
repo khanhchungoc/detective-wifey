@@ -15,6 +15,7 @@
       "choices": [
         {
           "choiceId": "l2_choice_003",
+          "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Số 0909 888 999 là của ai?",
           "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!",
@@ -38,6 +39,11 @@
         },
         {
           "choiceId": "l2_choice_004",
+          "aboutSuspectId": "suspect_02",
+          "evidenceRefIds": [
+            "email_l2_02",
+            "tx_l2_hong"
+          ],
           "slot": "left",
           "cardLabel": "Chị Hồng chuyển 3 triệu rưỡi làm gì?",
           "wifeLine": "Chị Hồng Emerald tối nay chuyển cho anh 3 triệu rưỡi là tiền gì?",
@@ -48,6 +54,11 @@
         },
         {
           "choiceId": "l2_choice_005",
+          "aboutSuspectId": "suspect_03",
+          "evidenceRefIds": [
+            "tx_l2_huong_in",
+            "tx_l2_huong_out"
+          ],
           "slot": "right",
           "cardLabel": "Thu Hương vẫn nhắn cho anh à?",
           "wifeLine": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản 1.000đ nhắn tin cho anh à?",
@@ -60,7 +71,7 @@
     },
     {
       "beatId": "l2_beat_002",
-      "topic": "Hợp đồng bình phong & Thẻ phụ 1903 8866 5522",
+      "topic": "Anh còn khoản tiền nào khác?",
       "choices": [
         {
           "choiceId": "l2_choice_006",
@@ -82,6 +93,13 @@
         },
         {
           "choiceId": "l2_choice_007",
+          "aboutSuspectId": "suspect_06",
+          "evidenceRefIds": [
+            "tx_l2_vuong",
+            "tx_l2_phong",
+            "thread_l2_phong",
+            "note_l2_03"
+          ],
           "slot": "left",
           "cardLabel": "18 triệu anh chuyển đi đâu?",
           "wifeLine": "18 triệu anh chuyển cho Vượng Coin với Phòng Chứng Khoán là giấu quỹ đen nuôi ai?",
@@ -92,6 +110,11 @@
         },
         {
           "choiceId": "l2_choice_008",
+          "aboutSuspectId": "suspect_05",
+          "evidenceRefIds": [
+            "thread_l2_nhom95",
+            "tx_l2_linh"
+          ],
           "slot": "right",
           "cardLabel": "Linh Yoyo cho anh 2 triệu làm gì?",
           "wifeLine": "Linh Yoyo chuyển 2 triệu ghi 'Chị cho cưng nè' là sao?",
@@ -104,10 +127,13 @@
     },
     {
       "beatId": "l2_beat_003",
-      "topic": "Đồng hồ 18,5 triệu trong Album Ẩn & Tin nhắn 22:55",
+      "topic": "Đồng hồ mới của anh",
       "choices": [
         {
           "choiceId": "l2_choice_009",
+          "evidenceRefIds": [
+            "hist_l2_01"
+          ],
           "slot": "up",
           "cardLabel": "Đồng hồ của anh ở đâu ra?",
           "wifeLine": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá kẻo vợ nghi?!",
@@ -126,6 +152,10 @@
         },
         {
           "choiceId": "l2_choice_010",
+          "aboutSuspectId": "suspect_04",
+          "evidenceRefIds": [
+            "thread_l2_laptop"
+          ],
           "slot": "left",
           "cardLabel": "Trang Bịp bảo anh 'ngoan' là sao?",
           "wifeLine": "Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?",
@@ -138,10 +168,13 @@
     },
     {
       "beatId": "l2_beat_004",
-      "topic": "Video OT trên Zola & Bản đồ Grap tới Indochina Plaza",
+      "topic": "Tối đó anh thật sự ở đâu?",
       "choices": [
         {
           "choiceId": "l2_choice_011",
+          "evidenceRefIds": [
+            "video_office_ot"
+          ],
           "slot": "up",
           "cardLabel": "Tối đó anh có ở công ty thật không?",
           "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",

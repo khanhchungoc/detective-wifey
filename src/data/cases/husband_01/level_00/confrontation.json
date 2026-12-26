@@ -15,6 +15,7 @@
       "choices": [
         {
           "choiceId": "choice_l0_03",
+          "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Tùng Gara là ai?",
           "wifeLine": "Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?",
@@ -33,6 +34,10 @@
         },
         {
           "choiceId": "choice_l0_04",
+          "aboutSuspectId": "suspect_02",
+          "evidenceRefIds": [
+            "thread_l0_003"
+          ],
           "slot": "left",
           "cardLabel": "Chị Hằng In Ấn gọi anh làm gì?",
           "wifeLine": "Chị Hằng In Ấn gọi anh chiều nay là sao?",
@@ -50,7 +55,7 @@
         {
           "choiceId": "choice_l0_05",
           "slot": "up",
-          "cardLabel": "Bức ảnh bàn 2 ly nước là sao?",
+          "cardLabel": "Tối nay anh có ở công ty không?",
           "wifeLine": "20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?",
           "unverifiedWifeLine": "Tối nay anh có thật sự ngồi ở công ty không?",
           "requiredEdgeIds": [
