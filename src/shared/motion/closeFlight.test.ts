@@ -10,10 +10,9 @@ const lift = { x: 6, y: -90, scale: 0.82, vx: 0, vy: -1800 };
 const read = (frame: Keyframe) => (String(frame.transform).match(/-?[\d.]+(?:e-?\d+)?(?=px|,|\))/g) ?? []).map(Number).filter((_, i) => i !== 2);
 
 /** Absolute center and size of the card in each frame. */
-const path = (target: typeof icons.dock, from?: typeof lift) => closeFlight(target, 0.6, from).app.map(frame => {
+const path = (target: typeof icons.dock, from?: typeof lift) => closeFlight(target, 0.48, from).app.map(frame => {
   const [x, y, sx, sy] = read(frame);
-  const scale = from?.scale ?? 1;
-  return { x: (from?.x ?? 0) + x * scale, y: (from?.y ?? 0) + y * scale, sx: sx * scale, sy: sy * scale };
+  return { x, y, sx, sy };
 });
 
 describe('close flight', () => {
@@ -40,6 +39,14 @@ describe('close flight', () => {
     });
   });
 
+  it('moves at once: the first frames are already close to full speed, so the start does not hesitate', () => {
+    for (const { target, from } of cases) {
+      const frames = path(target, from);
+      const widths = frames.slice(1).map((frame, i) => frames[i].sx - frame.sx);
+      expect(widths[0]).toBeGreaterThan(Math.max(...widths) * 0.4);
+    }
+  });
+
   it('rises above the release point first, then falls to a dock icon and bounces a little', () => {
     for (const from of [undefined, lift]) {
       const ys = path(icons.dock, from).map(frame => frame.y);
@@ -57,13 +64,13 @@ describe('close flight', () => {
   });
 
   it('keeps the card and the icon layer on the same path', () => {
-    const { app, icon } = closeFlight(icons.dock, 0.6, lift);
+    const { app, icon } = closeFlight(icons.dock, 0.48, lift);
     app.forEach((frame, i) => {
       const [ax, ay, asx] = read(frame);
       const [ix, iy, isx] = read(icon[i]);
-      expect(lift.x + ax * lift.scale).toBeCloseTo(icons.dock.dx + ix);
-      expect(lift.y + ay * lift.scale).toBeCloseTo(icons.dock.dy + iy);
-      expect(asx * lift.scale).toBeCloseTo(isx * icons.dock.scaleX);
+      expect(ax).toBeCloseTo(icons.dock.dx + ix);
+      expect(ay).toBeCloseTo(icons.dock.dy + iy);
+      expect(asx).toBeCloseTo(isx * icons.dock.scaleX);
     });
   });
 });

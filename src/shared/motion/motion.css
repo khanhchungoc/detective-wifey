@@ -7,7 +7,7 @@
   --ios-sheet-open-duration: .28s;
   --ios-sheet-close-duration: .24s;
   --ios-app-open-duration: .4s;
-  --ios-app-close-duration: .6s;
+  --ios-app-close-duration: .48s;
   --ios-app-duration: var(--ios-app-open-duration);
   --ios-app-fade-duration: .10s;
   --ios-motion-blur-radius: 0px;
@@ -66,7 +66,6 @@ html[data-motion='close']::view-transition-group(*) { animation-duration: var(--
   mix-blend-mode: normal;
 }
 ::view-transition-image-pair(phone-app),
-::view-transition-image-pair(phone-app-icon),
 ::view-transition-old(phone-app-grid),
 ::view-transition-old(phone-dock-apps) {
   will-change: transform, opacity;
@@ -86,16 +85,6 @@ html:is([data-motion='sheet-in'], [data-motion='sheet-out'])::view-transition-ne
 /* Closing card keeps a static corner clip (compositor-only, scales down with the card);
    opening card animates clip-path from squircle (22.5%) to square (0%) so corners end pointy. */
 ::view-transition-old(phone-app) { border-radius: var(--app-card-radius); overflow: clip; }
-/* Close morph: detached icon ghost rides the card's path and fades in to 1 while the real
-   dock/grid icon stays hidden underneath until transition cleanup, preventing premature pop-in. */
-::view-transition-group(phone-app-icon) { z-index: 11; animation: none; }
-html[data-motion='close']::view-transition-old(phone-app-icon) { animation: none; opacity: 0; }
-html[data-motion='close']::view-transition-new(phone-app-icon) {
-  border-radius: 22.5%;
-  overflow: hidden;
-  animation: ios-app-fade-in calc(var(--ios-app-close-duration) * .3) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .15);
-}
 ::view-transition-group(system-status), ::view-transition-group(system-home) { z-index: 40; }
 ::view-transition-group(notification-banner),
 ::view-transition-group(phone-sheet), ::view-transition-group(evidence-modal),
@@ -195,22 +184,10 @@ html[data-motion='open']::view-transition-old(phone-dock-apps) {
   animation: ios-dock-out var(--ios-app-open-duration) var(--ease-ios-spring) both;
 }
 html[data-motion='open']::view-transition-new(phone-dock-apps) { animation: none; opacity: 0; }
-html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-app),
-html[data-motion='close']:not([data-swipe-motion])::view-transition-group(phone-app-icon) {
-  animation: none;
-}
-/* The close flight itself is a sampled spring: closeFlight.ts plays it on these two image pairs. */
-html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app),
-html[data-motion='close']:not([data-swipe-motion])::view-transition-image-pair(phone-app-icon) {
-  transform-origin: 50% 50%;
-  animation: none;
-}
-html[data-motion='close']::view-transition-old(phone-app) {
-  /* Crossfade smoothly into the flying uniform app icon, leaving the resting icon intact underneath. */
-  animation: ios-app-fade-out calc(var(--ios-app-close-duration) * .3) linear both;
-  animation-delay: calc(var(--ios-app-close-duration) * .15);
-  z-index: 2;
-}
+/* App close: liveClose.ts moves the real card and a copy of its icon. The copy sits above the card and below the
+   system bars. */
+[data-app-surface][data-closing] { border-radius: var(--app-card-radius); pointer-events: none; will-change: transform, opacity; }
+[data-close-ghost] { position: absolute; z-index: 11; margin: 0; pointer-events: none; will-change: transform, opacity; }
 /* Persistent overlays stay still when another region changes. Only unmatched
    snapshots represent an actual entrance or exit. */
 ::view-transition-old(phone-sheet), ::view-transition-old(evidence-modal),
