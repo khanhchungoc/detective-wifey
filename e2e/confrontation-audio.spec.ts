@@ -83,7 +83,8 @@ async function enterConfrontation(page: Page): Promise<Locator> {
 }
 
 test.describe('Level 2 Confrontation Audio & Text Sync', () => {
-  test.use({ reducedMotion: 'no-preference' });
+  // The offline cache of a built app would answer with the real clips instead of the test clips.
+  test.use({ reducedMotion: 'no-preference', serviceWorkers: 'block' });
 
   test('plays wife choice audio before triggering husband audio, syncs text past 1600ms, gates choices, and handles missing clips + mute', async ({ page }) => {
     const wifeOpeningWav = createTestWavBuffer(2.4, 0.7);

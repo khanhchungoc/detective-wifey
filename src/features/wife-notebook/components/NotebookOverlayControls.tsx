@@ -94,17 +94,31 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
               className={`${PILL_BUTTON} tabular-nums`}
             >
               <PinAndString />
-              <span className="flex flex-col items-start text-ios-caption-1 leading-4">
-                <span>Dây khớp {verifiedKeyCount}/{requiredKeyCount}</span>
-                <span className="text-game-paper/75">{placedCount} manh mối</span>
-              </span>
+              {verifiedKeyCount}/{requiredKeyCount}
             </button>
             <button type="button" onClick={onAutoArrange} aria-label="Xếp gọn" title="Xếp gọn các manh mối" className={PILL_BUTTON}>
               <IoGridOutline className="h-4 w-4" aria-hidden="true" />
-              Xếp gọn
             </button>
+            {/* Undo for the last delete, cut or arrange. It lives in the bar, so it never covers a card. */}
+            {activeUndo && (
+              <button
+                type="button"
+                data-undo-action
+                onClick={onExecuteUndo}
+                onMouseEnter={onPauseUndoTimer}
+                onMouseLeave={onResumeUndoTimer}
+                onFocus={onPauseUndoTimer}
+                onBlur={onResumeUndoTimer}
+                aria-label={`Hoàn tác: ${activeUndo.message}`}
+                title="Hoàn tác"
+                className={`${PILL_BUTTON} animate-fadeIn motion-reduce:animate-none`}
+              >
+                <IoArrowUndoOutline className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
           </>
         )}
+        <span role="status" className="sr-only">{activeUndo?.message}</span>
       </div>
 
       {/* The one main action in the centre, and close on its own. */}
@@ -161,31 +175,6 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
           </span>
         )}
       </div>
-
-      {/* Undo slip */}
-      {activeUndo && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-24 left-4 right-4 z-50 flex animate-fadeIn items-center justify-between gap-3 rounded-[2px] border border-game-paper-border bg-game-paper px-4 py-2 text-game-ink shadow-2xl motion-reduce:animate-none sm:absolute sm:left-1/2 sm:right-auto sm:w-[360px] sm:-translate-x-1/2"
-          onMouseEnter={onPauseUndoTimer}
-          onMouseLeave={onResumeUndoTimer}
-          onFocus={onPauseUndoTimer}
-          onBlur={onResumeUndoTimer}
-        >
-          <span className="relative line-clamp-2 min-w-0 break-words text-ios-footnote font-medium">
-            {activeUndo.message}
-          </span>
-          <button
-            type="button"
-            onClick={onExecuteUndo}
-            className="relative flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-game-crimson-deep px-3 font-sans text-ios-footnote font-semibold text-white transition-transform duration-100 active:scale-[0.97] active:opacity-75 motion-reduce:transition-none"
-          >
-            <IoArrowUndoOutline className="h-4 w-4" aria-hidden="true" />
-            <span>Hoàn tác</span>
-          </button>
-        </div>
-      )}
     </>
   );
 };

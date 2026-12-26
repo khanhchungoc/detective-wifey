@@ -150,7 +150,7 @@ export function EvidenceCard({
 
       {/* Masking tape and crimson marker pin at top centre; strings knot around this pin. */}
       <div className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center" style={{ top: PIN_OFFSET_Y - 10 }}>
-        <div aria-hidden="true" className="absolute top-1.5 h-2.5 w-10 -rotate-2 rounded-[1px] bg-game-tape/75 shadow-sm" />
+        <div aria-hidden="true" className="absolute top-1.5 h-2.5 w-10 -rotate-2 rounded-[1px] bg-game-tape/75" />
         <div className={`board-pin relative h-5 w-5 rounded-full transition-transform duration-150 ${isDragging ? 'scale-110' : ''}`} />
       </div>
 

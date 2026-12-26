@@ -430,6 +430,10 @@ export function autoArrangeNodes(
   const order = nodes.map((_, i) => i).sort((a, b) => degrees[b] - degrees[a]);
   const positions = nodes.map(() => ({ x: 0, y: 0 }));
 
+  // A phone shows two cards side by side. A small set stays in two columns, a big one needs the wide board.
+  const columnHeight = sizes.reduce((sum, size) => sum + size.height + size.padY * 2 + 28, 0) / 2;
+  const fitsTwoColumns = nodes.length <= 8 && columnHeight <= CANVAS_HEIGHT - 200;
+  const maxWidth = fitsTwoColumns ? 2.5 * Math.max(...sizes.map(size => size.width)) : Infinity;
   const packed = new Set<number>();
   const score = () => {
     let crossings = 0;
@@ -478,6 +482,9 @@ export function autoArrangeNodes(
         Math.abs(candidate.x - positions[j].x) < (sizes[i].width + sizes[j].width) / 2 + sizes[i].padX + sizes[j].padX + 28 - 1e-6 &&
         Math.abs(candidate.y - positions[j].y) < (sizes[i].height + sizes[j].height) / 2 + sizes[i].padY + sizes[j].padY + 28 - 1e-6)) continue;
       positions[i] = candidate;
+      const lefts = [...packed].map(j => positions[j].x - sizes[j].width / 2);
+      const rights = [...packed].map(j => positions[j].x + sizes[j].width / 2);
+      if (Math.max(...rights) - Math.min(...lefts) > maxWidth) continue;
       // Prefer a small footprint around the hub, then choose the clearest strings within that footprint.
       const halfWidth = Math.max(...[...packed].map(j => Math.abs(positions[j].x) + sizes[j].width / 2 + sizes[j].padX));
       const halfHeight = Math.max(...[...packed].map(j => Math.abs(positions[j].y) + sizes[j].height / 2 + sizes[j].padY));

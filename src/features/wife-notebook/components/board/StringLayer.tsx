@@ -63,7 +63,7 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId,
         {strings.map(({ edgeId, pathD, width, color }) => (
           <g key={edgeId} data-edge-under={edgeId}>
             {/* Soft shadow on the board */}
-            <path d={pathD} stroke={YARN_SHADOW} strokeWidth={width} strokeOpacity={0.3} fill="none" strokeLinecap="round" transform="translate(1, 3)" />
+            <path d={pathD} stroke={YARN_SHADOW} strokeWidth={width} strokeOpacity={0.3} fill="none" strokeLinecap="round" transform="translate(0, 3)" />
             <path d={pathD} stroke={color} strokeWidth={width} strokeOpacity={0.85} fill="none" strokeLinecap="round" />
           </g>
         ))}

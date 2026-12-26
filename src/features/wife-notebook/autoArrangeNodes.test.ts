@@ -62,6 +62,17 @@ describe('notebook auto layout', () => {
     expect(autoArrangeNodes(arranged, [], dimensions)).toEqual(arranged);
   });
 
+  it.each([3, 5, 8])('keeps %i cards in two columns, so a phone shows them without a sideways pan', count => {
+    const nodes = makeNodes(count);
+    const edges = nodes.slice(1).map((_, i) => makeEdge(0, i + 1));
+    const arranged = autoArrangeNodes(nodes, edges, () => ({ width: 176, height: 160 }));
+    const xs = arranged.map(n => n.x);
+    const ys = arranged.map(n => n.y);
+    expect(Math.max(...xs) - Math.min(...xs) + 176).toBeLessThan(176 * 2.5);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys) + 160).toBeLessThanOrEqual(CANVAS_HEIGHT);
+  });
+
   it('puts the most-connected card in the middle and reduces yarn crossings within a compact layout', () => {
     const nodes = makeNodes(9).map(n => ({ ...n, subtitle: 'Details' }));
     // Put the hub last in input to verify placement uses connections, not array order.
