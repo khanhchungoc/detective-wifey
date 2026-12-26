@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { EpilogueNotification } from '../../../../shared/contracts/case-schema';
-import { NotificationBanner } from '../../../../shared/ui/NotificationBanner';
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
@@ -21,7 +19,6 @@ import { VerdictPanel } from './VerdictPanel';
 
 export interface ScriptedRoomProps {
   session: ScriptedConfrontationState;
-  epilogueNotification?: EpilogueNotification;
   maxStrikes: number;
   isMuted: boolean;
   onToggleMute?: () => void;
@@ -158,9 +155,8 @@ function getTurnKey(session: ScriptedConfrontationState, turn: Turn): string {
 
 /** Scripted interrogation: lamp stage, evidence table, typed transcript and paper question cards. */
 export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
-  const { session, maxStrikes, epilogueNotification } = props;
+  const { session, maxStrikes } = props;
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [isEpilogueDismissed, setIsEpilogueDismissed] = useState(false);
   const turn = useConfrontationDialogueTurn({
     isOpen: true,
     session,
@@ -189,10 +185,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     if (!isLeaveAsked) dialogRef.current?.focus({ preventScroll: true });
   }, [dialogRef, isLeaveAsked]);
   const stampLanded = useStampLanded(turn.displayPhase === 'resolved' && turn.isDeckReady, prefersReducedMotion);
-  const epilogueToast =
-    epilogueNotification && stampLanded && !isEpilogueDismissed
-      ? { toastId: 'epilogue', ...epilogueNotification }
-      : null;
 
   // The new count shows only once the husband's deflection is on screen.
   const strikesLeft = turn.displayPhase === 'failed' ? session.newStrikesRemaining : session.currentStrikes;
@@ -237,15 +229,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             onToggleMute={props.onToggleMute}
             onBack={requestBack}
           />
-          {/* Anchored under the header so it never covers close or mute. */}
-          <div className="relative z-30 h-0">
-            <NotificationBanner
-              top="8px"
-              toast={epilogueToast}
-              onClose={() => setIsEpilogueDismissed(true)}
-              onClick={() => setIsEpilogueDismissed(true)}
-            />
-          </div>
           <div className="relative flex min-h-[96px] flex-1 items-end justify-center">
             <div className="absolute inset-0 flex items-end justify-center overflow-hidden">
               <HusbandCharacterImage
