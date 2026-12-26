@@ -175,7 +175,7 @@ timestamp: "2026-12-15"
 >   1. **Stage**: Overhead lamp cone on the unframed comic husband (`husband-01-comic-{confident,smug,nervous,broken}.svg`). All four moods share the head, hair and shirt of the canonical mugshot (`src/shared/assets/husband-01-dossier-portrait.webp`), which is the only husband photo in game screens. Header: close, title strip with tally marks (`role="progressbar"`), sound, and suspicion meter (`IoEyeOutline`).
 >   2. **Paper transcript**: The husband's reply is the largest text. The wife's line is above it and is never truncated. Long lines scroll. Lines type out in sync with the recorded audio, and a tap skips.
 >   3. **Question cards**: Flat paper cards with red numbers. Beat and ending choices print the short neutral `cardLabel`, and the full `wifeLine` is spoken after the pick. Beat choices are shuffled once per opened room, so position and length never give away the answer. Keys `1`-`4` and the arrow keys follow the displayed order.
->   4. **Endings and verdict**: Divorce papers versus wedding ring, then a large red verdict stamp on a case sheet with stars, Wife Title and roast. The epilogue banner waits until the stamp lands. The roast share button stays hidden until US-017 ships.
+>   4. **Endings and verdict**: Divorce papers versus wedding ring, then a large red verdict stamp on a case sheet with stars, Wife Title and roast. No phone notification shows in the room. The epilogue message waits until the player leaves the verdict, then shows for 7 seconds under the header of the next screen (`EpilogueNotice`). The roast share button stays hidden until US-017 ships.
 
 ```
 ┌────────────────────────────────────────────────────────┐

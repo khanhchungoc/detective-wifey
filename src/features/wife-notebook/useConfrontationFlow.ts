@@ -12,7 +12,7 @@ import {
 } from './confrontationEngine';
 import type { PlacedNode, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import type { CaseConfig } from '../../shared/contracts/case-schema';
+import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
 
 interface UseConfrontationFlowParams {
   caseId?: string;
@@ -27,6 +27,7 @@ interface UseConfrontationFlowParams {
   onClose: () => void;
   onApplyConfrontationStrike?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
+  onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
   onCaught?: () => void;
 }
@@ -44,6 +45,7 @@ export function useConfrontationFlow({
   onClose,
   onApplyConfrontationStrike,
   onConfrontationVictory,
+  onEpilogue,
   onNextLevel,
   onCaught,
 }: UseConfrontationFlowParams) {
@@ -210,6 +212,11 @@ export function useConfrontationFlow({
     });
   }, [caseConfig, edges, knowledgeGraph, onConfrontationVictory, placedNodes]);
 
+  const releaseEpilogue = useCallback(() => {
+    const epilogue = caseConfig?.epilogueNotification;
+    if (epilogue && scriptedConfrontation?.phase === 'resolved') onEpilogue?.(epilogue);
+  }, [caseConfig, onEpilogue, scriptedConfrontation]);
+
   const handleCloseConfrontation = useCallback(() => {
     // The room calls this twice for one close, so the game-over screen is guarded.
     if (
@@ -222,20 +229,22 @@ export function useConfrontationFlow({
       onCaught?.();
       onClose();
     }
+    releaseEpilogue();
     setIsConfronting(false);
     setScriptedConfrontation(null);
-  }, [onCaught, onClose, scriptedConfrontation]);
+  }, [onCaught, onClose, releaseEpilogue, scriptedConfrontation]);
 
   const handleCancelConfrontation = useCallback(() => {
     setIsConfirmingConfrontation(false);
   }, []);
 
   const handleForgiveAndAdvance = useCallback(() => {
+    releaseEpilogue();
     setIsConfronting(false);
     setScriptedConfrontation(null);
     onNextLevel?.();
     onClose();
-  }, [onClose, onNextLevel]);
+  }, [onClose, onNextLevel, releaseEpilogue]);
 
   return {
     isConfirmingConfrontation,

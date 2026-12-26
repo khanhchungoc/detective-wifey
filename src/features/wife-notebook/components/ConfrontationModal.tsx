@@ -1,5 +1,4 @@
 import React from 'react';
-import type { EpilogueNotification } from '../../../shared/contracts/case-schema';
 import '../notebook.css';
 import './interrogation/interrogation.css';
 import type { ConfrontationEvaluationResult, ScriptedConfrontationState } from '../confrontationEngine';
@@ -10,8 +9,6 @@ export interface ConfrontationModalProps {
   isOpen: boolean;
   session?: ScriptedConfrontationState | null;
   evaluation?: ConfrontationEvaluationResult | null;
-  /** Hook into the next level, shown once as a banner after the ending resolves. */
-  epilogueNotification?: EpilogueNotification;
   maxStrikes: number;
   isMuted?: boolean;
   onToggleMute?: () => void;

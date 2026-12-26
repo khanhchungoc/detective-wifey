@@ -191,8 +191,8 @@ test.describe('Level 1 main game loop', () => {
 
     // Win outcome: verdict roast, advance action, and no failure warning.
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toBeVisible();
-    // Epilogue hook into Level 2 appears once after the ending.
-    await expect(page.getByText(/Anh chan so em that a/)).toBeVisible();
+    // No phone notification may cover the verdict.
+    const epilogue = page.getByRole('alert').filter({ hasText: 'Anh chan so em that a' });
     // The share card (US-017) does not exist yet, so its button must stay hidden.
     await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByRole('button', { name: /Qua màn/ })).toBeVisible();
@@ -203,6 +203,12 @@ test.describe('Level 1 main game loop', () => {
       const raw = window.localStorage.getItem('detective:v2:jealous_wife:progress');
       return raw ? (JSON.parse(raw) as { unlockedLevel?: number }).unlockedLevel : undefined;
     })).toBe(2);
+
+    // The hook into Level 2 waits until the player leaves the verdict, then goes away by itself.
+    await expect(epilogue).toHaveCount(0);
+    await interrogation.getByRole('button', { name: /Qua màn/ }).click();
+    await expect(epilogue).toBeVisible();
+    await expect(epilogue).toHaveCount(0, { timeout: 10_000 });
 
     expect(errors).toEqual([]);
   });

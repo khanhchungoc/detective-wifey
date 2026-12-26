@@ -18,13 +18,14 @@ import {
   LevelSelectorHub,
   LevelContextBriefing,
   CaughtGameOverModal,
+  EpilogueNotice,
   buildHusbandProfiles,
   buildLevelCards,
   buildCaseBriefing,
   buildLockscreenConfig,
   introAudioPlayer,
 } from '../features/game-flow';
-import type { CaseConfig } from '../shared/contracts/case-schema';
+import type { CaseConfig, EpilogueNotification } from '../shared/contracts/case-schema';
 import { ConfirmDialog } from '../shared/ui/ConfirmDialog';
 import type { AppDefinition, AppId } from '../shared/contracts/app-contracts';
 import type { GameFlowStage, LevelCardItem } from '../shared/contracts/game-flow';
@@ -61,6 +62,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const [briefingRecallOpen, setBriefingRecallOpen] = useState(false);
   const [restartConfirmOpen, setRestartConfirmOpen] = useState(false);
   const [pendingLevelCard, setPendingLevelCard] = useState<LevelCardItem | null>(null);
+  const [epilogue, setEpilogue] = useState<EpilogueNotification | null>(null);
+  const clearEpilogue = useCallback(() => setEpilogue(null), []);
   const [openNotebookCase, setOpenNotebookCase] = useState<string | null>(null);
   const [messageRoute, setMessageRoute] = useState<{ sessionId: number; threadId: string; request: number } | null>(null);
   const [game] = useState(() => new PlaySession({
@@ -491,6 +494,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                       writeLevel0Status('completed');
                     }
                   }}
+                  onEpilogue={setEpilogue}
                   onNextLevel={() => {
                     if (isLevel0) {
                       setOpenNotebookCase(null);
@@ -609,6 +613,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
             </PhoneShell>
           </motion.div>
         )}
+        <EpilogueNotice notification={epilogue} onDone={clearEpilogue} />
     </div>
     </MotionConfig>
   );

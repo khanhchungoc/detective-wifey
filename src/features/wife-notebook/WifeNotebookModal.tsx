@@ -32,7 +32,7 @@ import './notebook.css';
 import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
-import type { CaseConfig } from '../../shared/contracts/case-schema';
+import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
 import { buildRideRouteLookup } from '../../shared/map/tripRouteResolver';
 
 export { restoreCorkboardState, deriveNodesFromTaggedEvidence } from './corkboardState';
@@ -59,6 +59,8 @@ export interface WifeNotebookModalProps {
   onApplyConfrontationStrike?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
   onVerifiedEdgesChange?: (verifiedEdgeIds: string[]) => void;
+  /** Phone message held during the confrontation, released when the player leaves a won one. */
+  onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
   onCaught?: () => void;
   hasNextLevel?: boolean;
@@ -84,6 +86,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   onApplyConfrontationStrike,
   onConfrontationVictory,
   onVerifiedEdgesChange,
+  onEpilogue,
   onNextLevel,
   onCaught,
   hasNextLevel = true,
@@ -272,6 +275,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     onClose,
     onApplyConfrontationStrike,
     onConfrontationVictory,
+    onEpilogue,
     onNextLevel,
     onCaught,
   });
@@ -507,7 +511,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           isOpen={confrontation.isConfronting}
           session={confrontation.scriptedConfrontation}
           evaluation={confrontation.confrontationEvaluation}
-          epilogueNotification={caseConfig?.epilogueNotification}
           maxStrikes={maxStrikes || caseConfig?.allowedStrikes || 5}
           hasNextLevel={hasNextLevel}
           isMuted={isMuted}
