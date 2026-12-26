@@ -86,7 +86,7 @@ Animations follow Apple's core motion principles: steep entry with gentle decele
 | `--ease-ios-spring` | `cubic-bezier(0.16, 1, 0.3, 1)` | $0.32\text{s}$–$0.35\text{s}$ | Modal bottom sheet slides, toast drop-downs ($\le 8\%$ bounce) |
 | `--ease-ios-default` | `cubic-bezier(0.40, 0, 0.20, 1)` | $0.35\text{s}$ | Screen push/pop transitions, drawer slide-overs (steep entry, long settle) |
 | `--ios-app-open-duration` | `cubic-bezier(0.40, 0, 0.20, 1)` | $0.45\text{s}$ | Pure iOS standard app zoom-in launch from launcher icon |
-| `--ios-app-close-duration` | Sampled springs in `closeFlight.ts` | $0.60\text{s}$ | App throw to home: rise, arc and land on the icon |
+| `--ios-app-close-duration` | Sampled springs in `closeFlight.ts` | $0.48\text{s}$ | App throw to home: rise, arc and land on the icon |
 | `--ease-micro-tap` | `cubic-bezier(0.4, 0, 0.2, 1)` | $0.08\text{s}$–$0.10\text{s}$ | Keypad button presses, app icon touch darken & active scale down |
 | `--ease-shake` | `cubic-bezier(0.36, 0.07, 0.19, 0.97)` | $0.40\text{s}$ | PIN lockpad and input error vibration oscillation |
 
@@ -99,7 +99,7 @@ Animations follow Apple's core motion principles: steep entry with gentle decele
    - App dismiss is a throw. The app keeps the finger speed (the home button uses a fixed speed), rises, then a spring pulls it down to the icon with a small bounce. Position and size have separate springs. Do not add a middle stop: the speed drops to zero there, and the app seems to hang. Do not use one steep curve for both: the flight ends too early and the throw is lost.
    - Screen push / pop navigation: $350\text{ms}$.
    - App zoom launch: $450\text{ms}$.
-   - App dismiss to home: $600\text{ms}$, with most of the travel in the first $300\text{ms}$.
+   - App dismiss to home: $480\text{ms}$, with most of the travel in the first $250\text{ms}$. The card moves on the first frame after release: `liveClose.ts` moves the real card, and the home screen takes over behind the icon. Do not use a view transition here: it holds the card still while it takes pictures of both screens.
 3. **Intentional Anchor Points**:
    - App expansion transforms originate from the tapped icon's measured viewport bounds (`--app-dx`, `--app-dy`, `--app-scale-x`, `--app-scale-y`), never a generic center point.
    - Micro-cards and sheets slide from their trailing origin edges.
