@@ -5,7 +5,7 @@ import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { STRIKE_LABEL, strikesLeftText } from '../../../shared/strikes';
 import '../notebook.css';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../confrontationEngine';
-import { ActionButton } from './ActionButton';
+import { ActionButton } from '../../../shared/ui/ActionButton';
 import { ConfrontationBrief, type GetSourceApp } from './dossier/ConfrontationBrief';
 import { SuspectDossierStage } from './dossier/SuspectDossierStage';
 

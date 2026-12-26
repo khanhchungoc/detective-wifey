@@ -142,6 +142,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
    - `#F6E271` matte yellow paper tab with `-1.5deg` tilt, `#0F172A` `font-handwriting` text, used for card titles and `"Đề xuất"` first-play highlights.
 7. **Embossed Verdict Stamp (`.game-stamp`)**:
    - Rotated (`-6deg` to `-10deg`) uppercase `#DC2626` or `#22C55E` bordered stamp (`BẮT QUẢ TANG`, `ĐÃ HOÀN THÀNH`, `SẮP RA MẮT`).
+* **Game Popups (`ConfirmDialog`, `ActionButton` in `src/shared/ui`)**: Every "are you sure" popup uses `ConfirmDialog`: one dossier card with a thin even border, the `font-notebook` font, a left-aligned title, one message and two buttons. The safe choice is red, first and focused. The choice that leaves or deletes is dark and second. Do not add a coloured side border, an icon or a different button colour. `CaughtGameOverModal` uses the same card and buttons.
 
 ---
 
