@@ -33,6 +33,7 @@ function baseTutorialContext(overrides: Partial<Level0TutorialContext> = {}): Le
     confrontationActive: false,
     levelCompleted: false,
     goalDismissed: true,
+    controlCenterLearned: true,
     ...overrides,
   };
 }
@@ -115,6 +116,17 @@ describe('Level 0 Tutorial state helpers', () => {
     expect(next({ ...pins, aliasVerified: true })).toBe('find_contradiction');
     expect(next({ ...pins, aliasVerified: true, alibiVerified: true })).toBe('start_confrontation');
     expect(next({ levelCompleted: true, confrontationActive: true })).toBe('complete');
+  });
+
+  it('shows the menu tip once at the start, and never holds back step 2', () => {
+    const fresh = baseTutorialContext({ controlCenterLearned: false });
+    expect(resolveNextTutorialStep(fresh)).toBe('open_control_center');
+    expect(resolveNextTutorialStep({ ...fresh, goalDismissed: false })).toBeNull();
+    expect(resolveNextTutorialStep(fresh, ['goal', 'open_control_center'])).toBe('open_messages');
+    // The player opened the menu before, left the home screen, or already has a pin.
+    expect(resolveNextTutorialStep({ ...fresh, controlCenterLearned: true })).toBe('open_messages');
+    expect(resolveNextTutorialStep({ ...fresh, activeAppId: 'messages' })).toBe('open_messages');
+    expect(resolveNextTutorialStep({ ...fresh, hasMessagesPin: true })).toBe('find_contact');
   });
 
   it('resumes the normal steps after an early confrontation closes without victory', () => {
@@ -252,6 +264,7 @@ describe('TutorialPopupGuide component', () => {
 
   const allSteps: readonly TutorialStepId[] = [
     'goal',
+    'open_control_center',
     'open_messages',
     'pin_message',
     'find_contact',
@@ -268,6 +281,14 @@ describe('TutorialPopupGuide component', () => {
   it('renders nothing when hidden or when step is null', () => {
     expect(renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step="goal" visible={false} />)).toBe('');
     expect(renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={null} visible={true} />)).toBe('');
+  });
+
+  it('keeps every guide card short, because players do not like to read', () => {
+    for (const step of allSteps.filter(id => id !== 'complete')) {
+      const html = renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={step} visible={true} />);
+      const body = html.match(/<p>(.*?)<\/p>/)![1].replace(/<[^>]+>/g, '');
+      expect(body.split(/\s+/).length, `${step}: ${body}`).toBeLessThanOrEqual(12);
+    }
   });
 
   it('never uses backdrop-blur, border-l-4, 0,4 giây, Zola, font-mono, or em dashes across all steps', () => {
@@ -296,10 +317,7 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('bg-black/35');
     expect(html).toContain('Bước 1 / 9');
     expect(html).toContain('Chào mừng thám tử');
-    expect(html).toContain('Lướt các ứng dụng trên máy để tìm chi tiết lạ');
-    expect(html).toContain('Nhấn giữ vào thông tin nghi ngờ để ghim lại');
-    expect(html).toContain('Vào Sổ tay nối các manh mối khớp nhau');
-    expect(html).toContain('Bấm Đối chất để hỏi thẳng mặt anh ấy');
+    for (const line of ['Tìm', 'Ghim', 'Nối', 'Đối chất']) expect(html).toContain(`</span>${line}</li>`);
     expect(html).toContain('Bắt đầu thôi');
     expect(html).toContain('border-0 bg-transparent px-2 min-h-[44px]');
     expect(html).toContain('>Bỏ qua</button>');
@@ -309,15 +327,16 @@ describe('TutorialPopupGuide component', () => {
 
   it('renders coach cards with placement, numbering, guidance and Đã hiểu action', () => {
     const cases: Array<[TutorialStepId, 'top' | 'bottom', string, string, string]> = [
+      ['open_control_center', 'bottom', 'Mẹo', 'Vuốt xuống', 'Mở menu game.'],
       ['open_messages', 'top', 'Bước 2 / 9', 'Mở Tin nhắn', 'Tùng Gara'],
-      ['pin_message', 'top', 'Bước 3 / 9', 'Ghim manh mối đầu tiên', 'nhấn giữ'],
-      ['find_contact', 'top', 'Bước 4 / 9', 'Tra danh bạ', 'Vuốt lên'],
+      ['pin_message', 'top', 'Bước 3 / 9', 'Ghim manh mối đầu tiên', 'Nhấn giữ'],
+      ['find_contact', 'top', 'Bước 4 / 9', 'Tra danh bạ', 'Danh bạ'],
       ['pin_contact_note', 'top', 'Bước 5 / 9', 'Ghim ghi chú bí mật', 'Ghi chú'],
-      ['open_notebook', 'top', 'Bước 6 / 9', 'Mở Sổ tay điều tra', 'mép phải màn hình'],
-      ['connect_alias', 'bottom', 'Bước 7 / 9', 'Nối dây vạch mặt', 'Chạm vào bảng để phóng to'],
-      ['find_contradiction', 'bottom', 'Bước 8 / 9', 'Tự tìm lời nói dối', 'Lê Ngọc Vy'],
+      ['open_notebook', 'top', 'Bước 6 / 9', 'Mở Sổ tay điều tra', 'mép phải'],
+      ['connect_alias', 'bottom', 'Bước 7 / 9', 'Nối dây vạch mặt', 'Phóng to bảng'],
+      ['find_contradiction', 'bottom', 'Bước 8 / 9', 'Tự tìm lời nói dối', 'Ảnh'],
       ['start_confrontation', 'top', 'Bước 9 / 9', 'Bắt đầu Đối chất', 'Đối chất'],
-      ['wrong_clue', 'top', 'Gợi ý', 'Chưa khớp lắm', 'chưa liên quan'],
+      ['wrong_clue', 'top', 'Gợi ý', 'Chưa khớp lắm', 'Tùng Gara'],
     ];
 
     for (const [step, placement, eyebrow, title, snippet] of cases) {
@@ -337,7 +356,7 @@ describe('TutorialPopupGuide component', () => {
     }
   });
 
-  it('renders confrontation_rules centered, with the strike rule and no star promise', () => {
+  it('renders confrontation_rules centered, with one short rule and no star promise', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="confrontation_rules" visible={true} />,
     );
@@ -345,10 +364,8 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('bg-black/35');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('Luật đối chất');
-    expect(html).toContain('quay lại điều tra thêm');
-    expect(html).toContain('đều mất 1 lượt');
+    expect(html).toContain('Chọn câu có bằng chứng. Màn 0 không tính thua.');
     expect(html).not.toContain('sao');
-    expect(html).toContain('Màn 0 là màn tập nên bạn cứ thử thoải mái');
     expect(html).toContain('Vào hỏi tội thôi');
   });
 
@@ -389,8 +406,8 @@ describe('TutorialPopupGuide component', () => {
 
     expect(html).toContain('bg-black/35');
     expect(html).toContain('Xuất sắc, xong Màn 0');
-    expect(html).toContain('Xem - Ghim - Nối dây - Đối chất.');
-    expect(html).toContain('Nhắc nhỏ trước khi vào Màn 1');
+    expect(html).toContain('Tìm, Ghim, Nối, Đối chất.');
+    expect(html).toContain('Từ Màn 1');
     expect(html).toContain('đều mất 1 lượt.');
     expect(html).not.toContain('sao');
     expect(html).toContain('Vào Màn 1 ngay');

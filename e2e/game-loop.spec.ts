@@ -231,10 +231,12 @@ test.describe('Level 1 main game loop', () => {
     await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
 
     await choose(interrogation, 'choice_001');
-    await choose(interrogation, 'choice_003');
+    // Only Lan Anh is on the board, so the wife asks about Lan Anh and never mentions Khoa BE.
+    await expect(interrogation.locator('[data-choice-id]')).toHaveCount(1);
+    await choose(interrogation, 'choice_010');
 
     // Lose outcome: Thịnh deflects, only "return to investigation" is offered, no verdict roast.
-    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Khoa là dev backend, nhắn việc với anh suốt/);
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Lan Anh thu quỹ sinh nhật sếp/);
     await expect(interrogation.getByText('Mất 1 lượt.')).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText('nhầm người');
     // The life is saved as soon as the run fails, so a reload cannot refund it.

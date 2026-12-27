@@ -140,7 +140,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
       {menuOpen && (
         <div
           aria-hidden="true"
-          className="glass-scrim absolute inset-0 z-20"
+          className="bg-slate-900/20 backdrop-blur-sm absolute inset-0 z-20"
           onClick={onCloseMenu}
         />
       )}
@@ -156,7 +156,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
             transition={{ duration: 0.12, ease: 'easeOut' }}
             className="glass-toast-light absolute bottom-[72px] inset-x-3 z-40 rounded-[22px] p-2 text-[var(--ios-label-primary)] max-h-[264px] overflow-y-auto"
           >
-            <div className="px-2.5 py-1 flex items-center gap-1.5 text-ios-caption-2 text-[var(--ios-label-secondary)] tracking-wide">
+            <div className="px-2.5 py-1 flex items-center gap-1.5 text-ios-caption-2 text-[var(--ios-label-secondary)]">
               <IoTimeOutline aria-hidden="true" className="w-3.5 h-3.5" />
               <span>GỢI Ý TỪ LỊCH SỬ</span>
             </div>
@@ -178,7 +178,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
                     >
                       <IoGlobeOutline aria-hidden="true" className="w-4 h-4 text-[#0284C7] shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-ios-subheadline font-semibold text-[var(--ios-label-primary)] truncate">
+                        <p className="text-ios-subheadline text-[var(--ios-label-primary)] truncate">
                           {page.title}
                         </p>
                         <p className="text-ios-caption-1 text-[var(--ios-label-secondary)] font-sans truncate">
@@ -282,7 +282,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
                 className="min-h-[52px] px-1.5 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 hover:bg-slate-900/5 active:scale-[0.98] transition-all text-[var(--ios-label-primary)]"
               >
                 <IoHomeOutline aria-hidden="true" className="w-[18px] h-[18px]" />
-                <span className="text-ios-caption-1 font-semibold">Trang đầu</span>
+                <span className="text-ios-caption-1">Trang đầu</span>
               </button>
               <button
                 type="button"
@@ -294,7 +294,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
                 className="min-h-[52px] px-1.5 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 hover:bg-slate-900/5 active:scale-[0.98] transition-all text-[var(--ios-label-primary)]"
               >
                 <IoBookOutline aria-hidden="true" className="w-[18px] h-[18px]" />
-                <span className="text-ios-caption-1 font-semibold">Lịch sử</span>
+                <span className="text-ios-caption-1">Lịch sử</span>
               </button>
               <button
                 type="button"
@@ -306,7 +306,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
                 className="min-h-[52px] px-1.5 py-2 rounded-2xl flex flex-col items-center justify-center gap-1 hover:bg-slate-900/5 active:scale-[0.98] transition-all text-[var(--ios-label-primary)]"
               >
                 <IoCopyOutline aria-hidden="true" className="w-[18px] h-[18px]" />
-                <span className="text-ios-caption-1 font-semibold tabular-nums">
+                <span className="text-ios-caption-1 tabular-nums">
                   Thẻ ({tabCount})
                 </span>
               </button>
@@ -337,9 +337,9 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
 
           <form
             onSubmit={handleFormSubmit}
-            className="glass-elevated flex-1 min-w-0 min-h-[44px] h-11 rounded-full px-3 flex items-center gap-2 text-[var(--ios-label-dark-primary)]"
+            className="glass-toast-light flex-1 min-w-0 min-h-[44px] h-11 rounded-full px-3 flex items-center gap-2 text-[var(--ios-label-primary)]"
           >
-            <IoDocumentTextOutline aria-hidden="true" className="w-4 h-4 text-[var(--ios-label-dark-secondary)] shrink-0" />
+            <IoDocumentTextOutline aria-hidden="true" className="w-4 h-4 text-[var(--ios-label-secondary)] shrink-0" />
             <label htmlFor={inputId} className="sr-only">
               Tìm kiếm hoặc nhập địa chỉ web
             </label>
@@ -366,13 +366,13 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              className="flex-1 min-w-0 bg-transparent text-ios-footnote text-[var(--ios-label-dark-primary)] placeholder:text-[var(--ios-label-dark-tertiary)] font-sans focus:outline-none text-center focus:text-left"
+              className="flex-1 min-w-0 bg-transparent text-ios-footnote text-[var(--ios-label-primary)] placeholder:text-[var(--ios-label-tertiary)] font-sans focus:outline-none text-center focus:text-left"
             />
             <button
               type="button"
               onClick={onReload}
               aria-label="Tải lại trang"
-              className="touch-target-min w-11 h-11 -mr-2.5 flex items-center justify-center rounded-full text-[var(--ios-label-dark-secondary)] hover:bg-white/15 active:scale-95 transition-all shrink-0"
+              className="touch-target-min w-11 h-11 -mr-2.5 flex items-center justify-center rounded-full text-[var(--ios-label-secondary)] hover:bg-slate-900/5 active:scale-95 transition-all shrink-0"
             >
               <IoRefresh aria-hidden="true" className="w-4 h-4" />
             </button>
@@ -388,7 +388,7 @@ export const BrowserToolbar: React.FC<BrowserToolbarProps> = ({
             aria-controls={menuOpen ? menuId : undefined}
             className={`touch-target-min w-11 h-11 rounded-full flex items-center justify-center transition-all shrink-0 active:scale-95 ${
               menuOpen
-                ? 'bg-[#007AFF] text-white shadow-lg border border-white/40'
+                ? 'bg-[#007AFF] text-white shadow-lg border border-white/50'
                 : 'glass-toast-light text-[var(--ios-label-primary)] hover:brightness-105'
             }`}
           >

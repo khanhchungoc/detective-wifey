@@ -49,6 +49,7 @@ timestamp: "2026-12-15"
 * **Scripted Beat-by-Beat Interrogation (`caseConfig.confrontationScript`)**:
   1. **Beat 1 (`opening`)**: Presents 2 opening questions (`1`, `2`) in the vertical numbered choice list. Each choice returns a distinct `confident` denial from the husband and advances to Beat 2.
   2. **Beats 2..N (`beat`)**: Types out the husband's reply (`13px` muted subtitle with tap/key-to-skip) before revealing and enabling up to 4 numbered vertical choices (`1`-`4` keys, touch, or `ArrowUp`/`ArrowDown`). `isBeatChoiceSatisfied` checks whether the selected option is a valid lead whose `requiredEdgeIds` are all connected as canonical edges on the corkboard (and the accused suspect matches `groundTruth.culpritSuspectId`):
+     - **Relevant questions only**: `getVisibleBeatChoices` keeps the questions that match evidence on the board. The rules are in US-016, criterion 4.
      - **False Branch (`failed` / `smug`)**: Missing/unverified evidence, red herring choices, or wrong-suspect accusations trigger the husband's `smug` rebuttal, lock `canAccuse = false` (hiding all accusation/verdict actions), show only `[Quay lại điều tra]`, and cost **1 life at once**, so a reload cannot refund it. When no life is left, the game over screen opens after the player leaves the result.
      - **True Branch (`nervous` -> `broken`)**: Advances progress along the `- • -` rail, shifts mood through `nervous` on intermediate beats to `broken` on the final key evidence beat, and unlocks `ending` (`canAccuse = true`).
   3. **Step `End` (`ending` -> `resolved`)**: Unlocks final verdict lines from `script.ending` (e.g., divorce vs forgive) after the breakdown reply finishes typing, stamps the case verdict matching `groundTruth.verdict`, awards 3 stars, Wife Title, comedic roast summary, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
@@ -72,7 +73,7 @@ export interface ScriptedConfrontationState {
   husbandMood: ConfrontationMood;
   husbandLine: string | null;
   lastWifeLine: string | null;
-  topic: string | null;
+  topic: string | null; // null outside beats, and when the lead has no card on the board
   beatIndex: number;
   totalBeats: number;
   currentStepIndex: number;

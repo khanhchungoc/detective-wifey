@@ -21,7 +21,8 @@ describe('US-003 Internet Messaging App Module Suite', () => {
 
   it('keeps the alias ordinary while the dinner clue spans the alias thread and the wife alibi', () => {
     const data = readMessagingData(loadCase('case_01').appsData['internet-messaging']);
-    assert.equal(data.threads!.length, 15);
+    assert.equal(data.threads!.length, 12);
+    assert.equal(data.threads!.findIndex(item => item.threadId === 'thread_003'), 8, 'Khoa BE remains at position #9');
     assert.equal(data.otherThreads!.some(thread => thread.threadId === 'thread_903'), false, 'Old alias thread is gone');
     const thread = data.threads!.find(thread => thread.contactName === 'Khoa BE');
     assert.ok(thread);

@@ -1,5 +1,6 @@
 export type TutorialStepId =
   | 'goal'
+  | 'open_control_center'
   | 'open_messages'
   | 'pin_message'
   | 'find_contact'

@@ -71,6 +71,22 @@ export function CommsApp(props: VirtualAppProps) {
   useEffect(() => {
     onViewChange?.({ tab, detailId: contact?.id ?? null });
   }, [onViewChange, tab, contact?.id]);
+  const notesSection = contact && (
+    <section className={`phone-notes ${contact.notes ? 'phone-notes-interactive' : ''}`}>
+      <button
+        type="button"
+        className="phone-notes-toggle"
+        aria-expanded={notesOpen}
+        onClick={() => setNotesOpen(!notesOpen)}
+      >
+        <span>Ghi chú</span>
+        <IoChevronDownOutline aria-hidden="true" className={`phone-notes-chevron ${notesOpen ? 'is-open' : ''}`} />
+      </button>
+      {notesOpen && (contact.notes
+        ? <div className="phone-notes-card"><p>{contact.notes}</p></div>
+        : <p className="phone-notes-empty">Chưa có ghi chú</p>)}
+    </section>
+  );
   return <div ref={rootRef} className="min-h-[44px] communication-app phone-app">
     <CommunicationHeader title="Điện thoại" />
     <main className="communication-scroll">
@@ -174,27 +190,9 @@ export function CommsApp(props: VirtualAppProps) {
           {contact.secondaryPhone && <><dt>Công việc</dt><dd>{contact.secondaryPhone}</dd></>}
         </dl>,
       )}
-      <section className={`phone-notes ${contact.notes ? 'phone-notes-interactive' : ''}`}>
-        <button
-          type="button"
-          className="phone-notes-toggle"
-          aria-expanded={notesOpen}
-          onClick={() => setNotesOpen(!notesOpen)}
-        >
-          <span>Ghi chú</span>
-          <IoChevronDownOutline aria-hidden="true" className={`phone-notes-chevron ${notesOpen ? 'is-open' : ''}`} />
-        </button>
-        {notesOpen && (contact.notes
-          ? evidence.wrap(
-              contact,
-              contact.name,
-              contactEvidenceSnippet(contact),
-              <div className="phone-notes-card">
-                <p>{contact.notes}</p>
-              </div>,
-            )
-          : <p className="phone-notes-empty">Chưa có ghi chú</p>)}
-      </section>
+      {contact.notes
+        ? evidence.wrap(contact, contact.name, contactEvidenceSnippet(contact), notesSection)
+        : notesSection}
     </BottomSheet>}
     <AnimatePresence>
       {avatarPreview && (

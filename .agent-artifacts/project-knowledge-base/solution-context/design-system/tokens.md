@@ -56,7 +56,7 @@ To match iOS 27 Liquid Glass while keeping zero-JS runtime performance across mo
 
 | Glass Tier | Class Name | Core Tokens & Recipe | Target Components |
 |---|---|---|---|
-| **Subtle Liquid Glass** | `.glass-subtle` | `--ios27-glass-blur-regular` (`24px`), `saturate(185%) brightness(1.06)`, `oklab` top-to-bottom sheen, bright top specular rim, darkened outer hairline | Home Search pill, Lockscreen widgets & circular buttons, Control Center tiles, Clock widget (`.phone-clock-widget`) |
+| **Subtle Liquid Glass** | `.glass-subtle` | `--ios27-glass-blur-regular` (`24px`), `saturate(185%) brightness(1.06)`, `oklab` top-to-bottom sheen, bright top specular rim, darkened outer hairline | Lockscreen widgets & circular buttons, Control Center tiles, Clock widget (`.phone-clock-widget`) |
 | **Dock Liquid Glass** | `.glass-dock` | `--ios27-glass-blur-dock` (`32px`), `saturate(185%) brightness(1.06)`, crisp lit rim, darkened outer edge, deep floating shadow | Home Dock tray |
 | **Elevated Liquid Glass** | `.glass-elevated` | `--ios27-glass-blur-elevated` (`28px`), `saturate(165%)`, dark tinted `oklab` sheen, specular top rim, darkened outer edge | System Alert pill, Lockscreen notification cards, AssistiveTouch orb, Exit modal, PWA sheet |
 | **Floating Menu Glass** | `.assistive-menu-glass` | `--ios27-glass-blur-dock` (`32px`), `saturate(170%)`, 145deg `oklab` dark sheen, bright specular rim | AssistiveTouch expanded menu |

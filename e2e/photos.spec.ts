@@ -7,7 +7,7 @@ import {
 
 test.describe('Photos App', () => {
   test('opens Photos gallery, views photo detail, and pins photo evidence via long-press', async ({ page }) => {
-    const errors = await startCleanPhone(page);
+    const errors = await startCleanPhone(page, 'case_02');
 
     await launchApp(page, 'photos');
 

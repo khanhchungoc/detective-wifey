@@ -7,9 +7,10 @@ import { detectDeviceMode, detectFullscreen, isMobileDevice, shouldShowStatusBar
 import { systemForeground } from './systemChrome';
 import { StatusBar } from './components/StatusBar';
 import { AppIconSquircle } from './components/AppIconSquircle';
+import { GameToast } from '../shared/ui/GameToast';
 import { NotificationBanner } from '../shared/ui/NotificationBanner';
 import { NotebookTab } from './components/NotebookTab';
-import { ControlCenter, isControlSwipe, setNotificationHintSeen } from './components/ControlCenter';
+import { ControlCenter, isControlSwipe } from './components/ControlCenter';
 import { PwaGuideSheet } from './components/PwaGuideSheet';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
 import { PhoneLockscreen } from './components/PhoneLockscreen';
@@ -21,7 +22,7 @@ import { useDialogFocus } from '../shared/ui/useDialogFocus';
 import { useSwipeHome } from '../shared/gestures/useSwipeHome';
 import { runTopBackLayer } from '../shared/gestures/backStack';
 import defaultWallpaper from './assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
-import { IoCamera, IoSearchOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
+import { IoCamera } from 'react-icons/io5';
 
 export interface PhoneShellProps {
   deviceMetadata: DeviceMetadata;
@@ -56,8 +57,18 @@ export interface PhoneShellProps {
   onLockscreenBack?: () => void;
   onLockscreenPasscodeFail?: () => void;
   onOpenBriefing?: () => void;
+  onControlCenterOpen?: () => void;
   onRequestLevelSelector?: () => void;
   hasBlockingOverlay?: boolean;
+}
+
+const HOME_BOTTOM_CHROME = '#090d16';
+
+/** Colors of the real phone's status bar and of the area behind its navigation bar. */
+function paintSystemBars(top: string, bottom: string): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', top);
+  document.documentElement.style.backgroundColor = bottom;
+  if (document.body) document.body.style.backgroundColor = bottom;
 }
 
 /** Phone presentation and transient OS state. Gameplay is supplied by the host. */
@@ -65,7 +76,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
   grayedOutAppIds, appBadgeCounts,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
-  onLaunchApp: handleLaunchApp, onReturnHome, onGoToStartScreen, onRestartLevel,
+  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
   enableNavigationGuard = true,
   isLocked = false,
@@ -76,9 +87,23 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   onLockscreenBack,
   onLockscreenPasscodeFail,
   onOpenBriefing,
+  onControlCenterOpen,
   onRequestLevelSelector,
   hasBlockingOverlay = false,
 }) => {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const homeChrome = deviceMetadata.pwaThemeColor || '#0f172a';
+  const topChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.themeColor || homeChrome;
+  const bottomChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || HOME_BOTTOM_CHROME;
+  /** The bars belong to the home screen as soon as the app card leaves its place, before the app has closed. */
+  const showHomeBars = (leaving: boolean) => {
+    shellRef.current?.toggleAttribute('data-app-leaving', leaving);
+    paintSystemBars(leaving ? homeChrome : topChrome, leaving ? HOME_BOTTOM_CHROME : bottomChrome);
+  };
+  const onReturnHome = () => {
+    if (activeAppId !== 'home') showHomeBars(true);
+    requestHome();
+  };
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
     onBack: () => {
@@ -113,7 +138,6 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   }, [isLocked]);
   const pwa = usePwa();
   const previousApp = useRef(activeAppId);
-  const shellRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const homeSwipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
   const suppressHomeClick = useRef(false);
@@ -132,7 +156,6 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
     const dy = event.clientY - active.y;
     if (isControlSwipe(dx, dy, 'down')) {
       suppressHomeClick.current = true;
-      setNotificationHintSeen();
       setControlCenterOpen(true);
     }
   };
@@ -149,6 +172,9 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       event.preventDefault();
     }
   };
+  useEffect(() => {
+    if (controlCenterOpen) onControlCenterOpen?.();
+  }, [controlCenterOpen, onControlCenterOpen]);
   const sheetOpen = showLevelSheet || showPwaGuide;
   const sheetKeyDown = useDialogFocus(sheetOpen, sheetRef, () => {
     setShowLevelSheet(false); setShowPwaGuide(false);
@@ -226,7 +252,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       setIsFullscreen(detectFullscreen());
     } catch {
       setIsFullscreen(detectFullscreen());
-      onNotify('Không thể bật chế độ toàn màn hình. Vui lòng thử lại.');
+      onNotify('Chưa bật được');
     }
   };
 
@@ -239,22 +265,16 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const shellGesturesEnabled = activeAppId !== 'home' && !notebookOpen && !controlCenterOpen && !sheetOpen;
   const shellHomeSwipeHandlers = useSwipeHome({
     onHome: onReturnHome,
+    onLift: showHomeBars,
     enabled: shellGesturesEnabled,
     triggerAreaHeight: 72,
     getContainer: () => shellRef.current,
   });
 
   useEffect(() => {
-    const topChrome = notebookOpen
-      ? '#080b0f'
-      : activeAppDefinition?.themeColor || deviceMetadata.pwaThemeColor || '#0f172a';
-    const bottomChrome = notebookOpen
-      ? '#080b0f'
-      : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || '#090d16';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', topChrome);
-    document.documentElement.style.backgroundColor = bottomChrome;
-    if (document.body) document.body.style.backgroundColor = bottomChrome;
-  }, [notebookOpen, activeAppDefinition, deviceMetadata.pwaThemeColor]);
+    shellRef.current?.removeAttribute('data-app-leaving');
+    paintSystemBars(topChrome, bottomChrome);
+  }, [activeAppId, topChrome, bottomChrome]);
 
   return (
     <div
@@ -296,21 +316,6 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
           handleLaunchApp(toast.sourceAppId as AppId);
         }}
       />
-
-      {/* 3. System Alert Toast (iOS Dynamic Pill / HUD) */}
-      {systemAlertToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="glass-elevated absolute left-1/2 -translate-x-1/2 z-[75] max-w-[90%] w-auto px-4 py-2 rounded-full text-white flex items-center justify-center gap-2 animate-slideDown pointer-events-none select-none"
-          style={{ top: 'calc(var(--phone-system-top, 59px) + 8px)' }}
-        >
-          <IoShieldCheckmarkOutline className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span className="text-ios-caption-1 font-medium tracking-tight text-white/95 whitespace-nowrap overflow-hidden text-ellipsis">
-            {systemAlertToast}
-          </span>
-        </div>
-      )}
 
       {/* 4. Active Screen Content */}
       <div className="phone-motion-content flex-1 flex flex-col relative min-h-0 overflow-hidden">
@@ -367,7 +372,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                         isOpen={activeAppId === app.appId}
                         onClick={() => {
                           if (isGrayedOut) {
-                            onNotify(`${app.displayName}: Tính năng đang phát triển cho các màn sau.`);
+                            onNotify('Sắp ra mắt');
                           } else {
                             handleLaunchApp(app.appId);
                           }
@@ -379,22 +384,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
               </div>
             </div>
 
-            {/* Bottom Section: IoSearchOutline Pill, Dock, Home Bar */}
+            {/* Bottom Section: Dock, Home Bar */}
             <div className="flex flex-col gap-3 shrink-0">
-              {/* Search Pill */}
-              <div className="flex justify-center mb-0.5 tall:mb-1">
-                <button
-                  type="button"
-                  onClick={() => onNotify('Tìm kiếm: chức năng đang phát triển.')}
-                  key={`search-${unlockBurstKey}`}
-                  className={`glass-subtle rounded-full px-4 min-h-[44px] flex items-center gap-1.5 text-ios-caption-1 text-white/90 ${unlockBurstKey > 0 ? 'ios-unlock-fly-in-glass' : ''}`}
-                  style={unlockBurstKey > 0 ? ({ '--fly-x': '0px', '--fly-y': '48px', '--fly-scale': '1.18', '--fly-delay': '25ms' } as React.CSSProperties) : undefined}
-                >
-                  <IoSearchOutline aria-hidden="true" className="w-3.5 h-3.5 text-sky-300" />
-                  <span>Tìm kiếm</span>
-                </button>
-              </div>
-
               {/* Frosted Glass Dock Tray (Fast Access Apps) */}
               <div
                 key={`dock-${unlockBurstKey}`}
@@ -414,7 +405,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                         isOpen={activeAppId === app.appId}
                         onClick={() => {
                           if (isGrayedOut) {
-                            onNotify(`${app.displayName}: Tính năng đang phát triển cho các màn sau.`);
+                            onNotify('Sắp ra mắt');
                           } else {
                             handleLaunchApp(app.appId);
                           }
@@ -427,7 +418,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                       app={{ displayName: 'Camera', icon: IoCamera, themeGradient: 'from-slate-400 to-slate-600' }}
                       hideLabel
                       isGrayedOut
-                      onClick={() => onNotify('Camera: chức năng đang phát triển.')}
+                      onClick={() => onNotify('Sắp ra mắt')}
                     />
                   )}
                 </div>
@@ -460,7 +451,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
             <AppErrorBoundary
               onErrorFallback={() => {
                 onReturnHome();
-                onNotify('Ứng dụng tạm thời không phản hồi. Vui lòng thử lại!');
+                onNotify('Lỗi, thử lại');
               }}
             >
               {children}
@@ -494,6 +485,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         disabled={isLocked || notebookOpen || showLevelSheet || showPwaGuide || hasBlockingOverlay}
         isFullscreen={isFullscreen}
         showStatusBar={showStatusBar}
+        showHint={activeAppId === 'home'}
         onToggleFullscreen={handleToggleFullscreen}
         onGoHome={onGoToStartScreen ?? onReturnHome}
         onOpenLevels={() => {
@@ -561,6 +553,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         />
       )}
 
+      <GameToast message={systemAlertToast} />
     </div>
   );
 };

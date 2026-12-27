@@ -1,7 +1,7 @@
-import React, { memo, useLayoutEffect, useMemo, useRef } from 'react';
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../graphEngine';
-import { formatCorkboardTransform, formatSurfaceTransform } from '../useCorkboardGestures';
+import { formatBoardTransform } from '../useCorkboardGestures';
 import chalkboardBoardUrl from '../assets/chalkboard-board.webp';
 import detectiveOfficeWallUrl from '../assets/detective-office-wall.webp';
 import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-desktop.webp';
@@ -77,16 +77,20 @@ interface CorkboardCanvasProps {
 
 export { calculateYarnStringCurve } from '../graphEngine';
 
-type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'planeRef' | 'surfaceRef' | 'isOpen'> & {
+type CorkboardContentsProps = Omit<CorkboardCanvasProps, 'viewport' | 'planeRef' | 'surfaceRef' | 'isOpen' | 'mode'> & {
   zoomRef: React.RefObject<number>;
+  isWallRef: React.RefObject<boolean>;
+  cancelDragRef: React.RefObject<() => void>;
 };
 
-// Camera changes only move the parent plane; cards and strings keep their render.
+// Camera and view-mode changes only touch the parent plane; cards and strings keep their render.
+// The mode arrives as a ref, so the switch does not redraw every card on the first frame of a flight.
 const CorkboardContents = memo(function CorkboardContents({
   zoomRef,
   viewportRef: externalViewportRef,
   isAnimatingRef,
-  mode = 'focus',
+  isWallRef,
+  cancelDragRef,
   getSourceApp,
   isPinching = false,
   placedNodes,
@@ -134,7 +138,8 @@ const CorkboardContents = memo(function CorkboardContents({
     viewportRef: externalViewportRef,
     isAnimatingRef,
     isPinching,
-    mode,
+    isWallRef,
+    cancelDragRef,
     onSelectNode,
     onSelectCard,
     onMoveNode,
@@ -142,7 +147,6 @@ const CorkboardContents = memo(function CorkboardContents({
 
   const stackedNodes = [...placedNodes].sort((a, b) =>
     cardStack.indexOf(a.nodeId) - cardStack.indexOf(b.nodeId));
-  const pairingSource = activePairing.sourceNodeId ? nodeMap.get(activePairing.sourceNodeId) : undefined;
 
   return (
     <>
@@ -185,7 +189,6 @@ const CorkboardContents = memo(function CorkboardContents({
         selectedEdgeId={selectedEdgeId}
         onSelectEdge={onSelectEdge}
       />
-      {pairingSource && mode === 'focus' && <LooseString source={pairingSource} />}
       <KeyMatch verifiedKeyEdgeIds={verifiedKeyEdgeIds} edges={edges} nodeMap={nodeMap} />
     </>
   );
@@ -201,34 +204,28 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
   isOpen: _isOpen = true,
   ...contentsProps
 }) => {
-  const { placedNodes, onSelectCard, onSelectEdge } = contentsProps;
+  const { placedNodes, activePairing, onSelectCard, onSelectEdge } = contentsProps;
+  const pairingSource = mode === 'focus' && activePairing.sourceNodeId
+    ? placedNodes.find(node => node.nodeId === activePairing.sourceNodeId)
+    : undefined;
+  const isWallRef = useRef(mode === 'wall');
+  isWallRef.current = mode === 'wall';
+  const cancelDragRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (mode === 'wall') cancelDragRef.current();
+  }, [mode]);
   const zoomRef = useRef(viewport.zoom);
   useLayoutEffect(() => {
     zoomRef.current = externalViewportRef?.current.zoom ?? viewport.zoom;
   }, [externalViewportRef, viewport.zoom]);
-  const planeStyle: React.CSSProperties = {
+  // Neither layer uses CSS zoom: it would lay out every card again and wrap text differently at each size.
+  const boardTransform: React.CSSProperties = {
     left: '50%',
     top: '50%',
     transformOrigin: '0 0',
-    transform: formatCorkboardTransform(viewport),
-    // Permanently promoted: dropping the layer after each pan/zoom/flight made cards flash for a frame.
-    willChange: 'transform',
+    transform: formatBoardTransform(viewport),
   };
-  const planeSizeStyle: React.CSSProperties = {
-    width: `${CANVAS_WIDTH}px`,
-    height: `${CANVAS_HEIGHT}px`,
-    zoom: viewport.zoom,
-  };
-  // Surface plane never uses CSS zoom: it scales purely on the GPU from a fixed 1800x1200 img
-  // so zooming never invalidates GPU tiles or causes black-tile checkerboarding on mobile.
-  const surfaceStyle: React.CSSProperties = {
-    left: '50%',
-    top: '50%',
-    transformOrigin: '0 0',
-    transform: formatSurfaceTransform(viewport),
-    willChange: 'transform',
-  };
-  const surfaceSizeStyle: React.CSSProperties = {
+  const boardSizeStyle: React.CSSProperties = {
     width: `${CANVAS_WIDTH}px`,
     height: `${CANVAS_HEIGHT}px`,
   };
@@ -262,8 +259,8 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       <div aria-hidden="true" className="notebook-wall-veil pointer-events-none absolute inset-0 z-[5]" />
 
       {/* Chalkboard surface + physical 4-rail mitered dark brown wooden frame: moves forward in front of the wall & lamp */}
-      <div ref={surfaceRef} aria-hidden="true" className="pointer-events-none absolute z-[10]" style={surfaceStyle}>
-        <div className="notebook-board-surface" style={surfaceSizeStyle}>
+      <div ref={surfaceRef} aria-hidden="true" className="pointer-events-none absolute z-[10]" style={{ ...boardTransform, willChange: 'transform' }}>
+        <div className="notebook-board-surface" style={boardSizeStyle}>
           <div className="notebook-board-frame">
             <div className="notebook-board-rail-top" />
             <div className="notebook-board-rail-bottom" />
@@ -286,16 +283,18 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
 
       {placedNodes.length === 0 && <EmptyBoardNote />}
 
-      {/* Zoomable & Pannable Virtual Plane (GPU transform during gestures, crisp CSS zoom when settled) */}
-      <div ref={planeRef} className="absolute z-[12]" style={planeStyle}>
-        <div className="relative" style={planeSizeStyle}>
+      {/* Zoomable & pannable card plane: fixed layout size, scaled only by the GPU transform */}
+      <div ref={planeRef} className="absolute z-[12]" style={boardTransform}>
+        <div className="relative" style={boardSizeStyle}>
           <CorkboardContents
             {...contentsProps}
             viewportRef={externalViewportRef}
             isAnimatingRef={isAnimatingRef}
-            mode={mode}
+            isWallRef={isWallRef}
+            cancelDragRef={cancelDragRef}
             zoomRef={zoomRef}
           />
+          {pairingSource && <LooseString source={pairingSource} />}
         </div>
       </div>
 

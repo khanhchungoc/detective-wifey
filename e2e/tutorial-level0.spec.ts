@@ -4,6 +4,7 @@ import {
   collectErrors,
   launchApp,
   openLevelToLockscreen,
+  swipeDownControlCenter,
   touchSwipe,
 } from './helpers/phone';
 
@@ -110,7 +111,18 @@ test.describe('Level 0 tutorial popup motion', () => {
       'goal scrim stops blocking pointer events on close',
     ).toBe(true);
 
-    // Wait for Step 2 coach card (triggers ~1.5s after Step 1 dismissal) and verify open + close motion.
+    // The menu tip comes first: it marks the arrow, and the swipe it asks for closes it for good.
+    const arrow = page.locator('[data-notification-swipe-hint]');
+    await expect(page.locator('[data-tutorial-step="open_control_center"]')).toBeVisible({ timeout: 4000 });
+    await expect(arrow).toBeVisible();
+    await swipeDownControlCenter(page);
+    const menu = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
+    await expect(menu.getByRole('button', { name: 'Chơi lại' })).toBeInViewport();
+    await expect(page.locator('[data-tutorial-step]')).toHaveCount(0);
+    await menu.getByRole('button', { name: 'Đóng trung tâm điều khiển' }).click();
+    await expect(arrow).toHaveCount(0);
+
+    // Wait for Step 2 coach card (triggers ~1.5s after the menu closes) and verify open + close motion.
     await installPopupProbe(page, 'open_messages');
     const messagesCoach = page.locator('[data-tutorial-step="open_messages"]');
     await expect(messagesCoach).toHaveCount(0);

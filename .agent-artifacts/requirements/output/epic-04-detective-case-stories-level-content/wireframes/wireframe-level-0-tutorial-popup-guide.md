@@ -38,17 +38,18 @@ Thẻ trượt vào và ra theo phía đặt. Chế độ giảm chuyển độn
 
 | Mã bước | Nhãn | Tiêu đề | Nội dung chính |
 |---|---|---|---|
-| `goal` | Bước 1 / 9 | Chào mừng thám tử | 4 việc cần làm; nút `Bắt đầu thôi` |
-| `open_messages` | Bước 2 / 9 | Mở Tin nhắn | Đọc cuộc trò chuyện "Tùng Gara" |
-| `pin_message` | Bước 3 / 9 | Ghim manh mối đầu tiên | Nhấn giữ tin đáng nghi nhất, chạm Ghim |
-| `find_contact` | Bước 4 / 9 | Tra danh bạ | Vuốt lên, mở Điện thoại, Danh bạ, "Tùng Gara" |
-| `pin_contact_note` | Bước 5 / 9 | Ghim ghi chú bí mật | Mở Ghi chú, nhấn giữ để ghim |
-| `open_notebook` | Bước 6 / 9 | Mở Sổ tay điều tra | Biểu tượng cuốn sổ nhỏ ở mép phải màn hình |
-| `connect_alias` | Bước 7 / 9 | Nối dây vạch mặt | Chạm bảng để phóng to, chạm 2 thẻ |
-| `find_contradiction` | Bước 8 / 9 | Tự tìm lời nói dối | Gợi ý duy nhất: lời nhắn cho "Vợ" và ảnh cùng tối |
-| `start_confrontation` | Bước 9 / 9 | Bắt đầu Đối chất | Nút Đối chất trong Sổ tay |
-| `wrong_clue` | Gợi ý | Chưa khớp lắm | Hiện 1 lần khi ghim chi tiết không liên quan |
-| `confrontation_rules` | Luật đối chất | Chuẩn bị Đối chất | Cách hỏi, quay lại điều tra, cách tính sao; nút `Vào hỏi tội thôi` |
+| `goal` | Bước 1 / 9 | Chào mừng thám tử | Chồng bạn đang giấu gì đó. 4 việc: Tìm, Ghim, Nối, Đối chất; nút `Bắt đầu thôi` |
+| `open_control_center` | Mẹo | Vuốt xuống | Mở menu game. (Hiện 1 lần, sau Bước 1) |
+| `open_messages` | Bước 2 / 9 | Mở Tin nhắn | Đọc tin của "Tùng Gara". |
+| `pin_message` | Bước 3 / 9 | Ghim manh mối đầu tiên | Nhấn giữ tin đáng nghi, chọn Ghim. |
+| `find_contact` | Bước 4 / 9 | Tra danh bạ | Mở Điện thoại, tìm "Tùng Gara" trong Danh bạ. |
+| `pin_contact_note` | Bước 5 / 9 | Ghim ghi chú bí mật | Nhấn giữ Ghi chú, chọn Ghim. |
+| `open_notebook` | Bước 6 / 9 | Mở Sổ tay điều tra | Chạm cuốn sổ ở mép phải. |
+| `connect_alias` | Bước 7 / 9 | Nối dây vạch mặt | Phóng to bảng, chạm 2 thẻ "Tùng Gara". |
+| `find_contradiction` | Bước 8 / 9 | Tự tìm lời nói dối | So tin nhắn cho "Vợ" với Ảnh tối đó. Ghim và nối. |
+| `start_confrontation` | Bước 9 / 9 | Bắt đầu Đối chất | Đủ bằng chứng rồi. Chạm Đối chất. |
+| `wrong_clue` | Gợi ý | Chưa khớp lắm | Xem lại "Tùng Gara" nhé. (Hiện 1 lần) |
+| `confrontation_rules` | Luật đối chất | Chuẩn bị Đối chất | Chọn câu có bằng chứng. Màn 0 không tính thua. |
 
 ## 3. Nút `Xem lại gợi ý`
 
@@ -62,9 +63,9 @@ Thẻ trượt vào và ra theo phía đặt. Chế độ giảm chuyển độn
 +------------------------------------+
 |        [Icon Checkmark Circle]     |
 |        Xuất sắc, xong Màn 0        |
-| Xem - Ghim - Nối dây - Đối chất.   |
-| Hỏi tội khi chưa đủ chứng cứ sẽ    |
-| bị trừ lượt nghi ngờ.              |
+| Tìm, Ghim, Nối, Đối chất.          |
+| Từ Màn 1: Nhập sai PIN hay đối     |
+| chất hụt đều mất 1 lượt.           |
 | [       Vào Màn 1 ngay          ]  |
 | [        Chơi lại Màn 0         ]  |
 +------------------------------------+

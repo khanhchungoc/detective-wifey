@@ -17,6 +17,8 @@ export interface Level0TutorialContext {
   confrontationActive: boolean;
   levelCompleted: boolean;
   goalDismissed: boolean;
+  /** The player opened the pull-down menu before, now or in an earlier game. */
+  controlCenterLearned: boolean;
 }
 
 export interface Level0PinnedTag {
@@ -59,6 +61,10 @@ export function resolveNextTutorialStep(
 
   const missingAliasPin = !ctx.hasMessagesPin || !ctx.hasPhonePin;
   if (ctx.hasUnrelatedPin && missingAliasPin && !seenSteps.includes('wrong_clue')) return 'wrong_clue';
+
+  // A side tip at the start: only on the home screen, where its arrow shows, and only once.
+  const atStart = ctx.activeAppId === 'home' && !ctx.notebookOpen && !ctx.hasMessagesPin && !ctx.hasPhonePin;
+  if (atStart && !ctx.controlCenterLearned && !seenSteps.includes('open_control_center')) return 'open_control_center';
 
   if (!ctx.hasMessagesPin) {
     return ctx.activeAppId === 'messages' && ctx.messagesThreadId === 'thread_l0_001'

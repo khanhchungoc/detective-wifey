@@ -36,7 +36,7 @@
 
 > **Mobile Viewport Invariant**: To prevent gesture collision with OS back navigation (`useSwipeBack`), horizontal/vertical panning is constrained to single-finger drag on empty canvas. Two-finger pinch gestures zoom continuously between 0.5x and 2.0x centered around the touch midpoint, with `touch-action: none` applied to the canvas container. Double-tapping empty canvas toggles between 1.0x and 1.5x zoom.
 >
-> **Crisp Zoom Rendering Invariant**: Panning (`transform: translate(...)`) and zooming (CSS `zoom`) must remain decoupled on separate wrappers—never apply `transform: scale(...)` on the virtual plane containing rotated evidence cards, which causes 1x GPU bitmap upscaling and blurry card text when `zoom > 1`.
+> **Crisp Zoom Rendering Invariant**: Cards keep one fixed layout size. Pan and zoom use one GPU transform (`translate3d(...) scale(...)`) on the card plane and on the chalkboard. Never use CSS `zoom` here: it lays out every card again, so the zoom pauses and text lines wrap differently. During movement the plane holds `will-change: transform`. At rest the hint is removed, so the browser redraws the text sharply at the new size.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────┐

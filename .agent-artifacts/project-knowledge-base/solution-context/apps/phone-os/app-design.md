@@ -90,7 +90,7 @@ A lightweight, token-efficient implementation of iOS frosted glass that avoids e
 
 | Glass Tier | Target Components | CSS Recipe (Fills, Blur & Border) |
 |---|---|---|
-| **Subtle Glass** (`.glass-subtle`) | Dock tray, Search pill, Keypad buttons | `background: rgba(255, 255, 255, 0.12);`<br>`backdrop-filter: blur(16px);`<br>`border: 1px solid rgba(255, 255, 255, 0.18);` |
+| **Subtle Glass** (`.glass-subtle`) | Dock tray, Keypad buttons | `background: rgba(255, 255, 255, 0.12);`<br>`backdrop-filter: blur(16px);`<br>`border: 1px solid rgba(255, 255, 255, 0.18);` |
 | **Elevated Glass** (`.glass-elevated`) | Shared PIN keypad surface, Modals, Action sheets | `background: rgba(30, 41, 59, 0.85);`<br>`backdrop-filter: blur(20px);`<br>`border: 1px solid rgba(255, 255, 255, 0.12);`<br>`box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);` |
 | **Light Toast Glass** (`.glass-toast-light`) | Standard incoming notification toasts | `background: rgba(255, 255, 255, 0.92);`<br>`backdrop-filter: blur(16px);`<br>`border: 1px solid #E2E8F0;`<br>`box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);` |
 
@@ -173,7 +173,6 @@ To ensure high-fidelity parity with contemporary iOS while remaining 100% compli
 | **Cellular Signal** | `cellular-outline` | Outline / Fill | `cellularbars` | 4-bar status bar cellular strength |
 | **Wi-Fi** | `wifi-outline` | Outline / Fill | `wifi` | 3-arc Wi-Fi connection indicator |
 | **Battery Level** | `battery-half-outline` | Outline / Fill | `battery.75` | Horizontal capsule with dynamic charge fill |
-| **Search Pill** | `search-outline` | Outline | `magnifyingglass` | Home launcher search bar icon |
 | **App: Zola** | `chatbubble-ellipses-outline` | Outline / Fill | `message.fill` | Rounded parody chat bubble |
 | **App: Techcornbank** | `card-outline` | Outline / Fill | `creditcard.fill` | Digital payment card with EMV stripe |
 | **App: Shopoo** | `bag-handle-outline` | Outline / Fill | `bag.fill` | Minimalist e-commerce shopping bag |

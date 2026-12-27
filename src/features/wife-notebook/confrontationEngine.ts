@@ -2,6 +2,7 @@ import type {
   CaseConfig,
   ConfrontationBeatChoice,
   ConfrontationMood,
+  ConfrontationScript,
   ConfrontationSlot,
   VerdictType,
 } from '../../shared/contracts/case-schema';
@@ -11,6 +12,7 @@ import {
   hasConfrontationScript,
   isBeatChoiceSatisfied,
 } from './confrontationScoring';
+import { getVisibleBeatChoices, isChoiceRelevant, isLeadChoice, type BoardEvidence } from './confrontationRelevance';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
 export type { SuspectOnBoard } from './confrontationSuspects';
@@ -210,6 +212,22 @@ function toActiveChoices(
   });
 }
 
+/** Cards and heading of one beat. The heading names the lead's clue, so it hides together with the lead. */
+function presentBeat(
+  script: ConfrontationScript,
+  beatIndex: number,
+  evidence: BoardEvidence,
+  beatContext: BeatChoiceDisplayContext,
+): Pick<ScriptedConfrontationState, 'topic' | 'choices'> {
+  const visible = getVisibleBeatChoices(script, beatIndex, evidence);
+  return {
+    topic: visible.some(choice => isLeadChoice(choice) && isChoiceRelevant(choice, evidence))
+      ? script.beats[beatIndex].topic
+      : null,
+    choices: toActiveChoices(visible, beatContext),
+  };
+}
+
 /**
  * Initializes a beat-by-beat scripted confrontation session if `caseConfig.confrontationScript` exists.
  * Returns null when absent so callers fall back safely to `evaluateConfrontation`.
@@ -272,6 +290,7 @@ export function advanceScriptedConfrontation(
     caseConfig,
     knowledgeGraph,
     activeEdges,
+    placedNodes,
   }: Omit<ScriptedConfrontationParams, 'currentStrikes'>,
 ): ScriptedConfrontationState {
   if (!hasConfrontationScript(caseConfig)) return state;
@@ -280,6 +299,9 @@ export function advanceScriptedConfrontation(
     activeEdges,
     knowledgeGraph,
     isWrongSuspect: state.isWrongSuspect,
+  };
+  const evidence: BoardEvidence = {
+    caseConfig, knowledgeGraph, activeEdges, placedNodes, isWrongSuspect: state.isWrongSuspect,
   };
 
   if (state.phase === 'opening') {
@@ -323,7 +345,6 @@ export function advanceScriptedConfrontation(
       };
     }
 
-    const firstBeat = script.beats[0];
     return {
       ...state,
       phase: 'beat',
@@ -334,16 +355,13 @@ export function advanceScriptedConfrontation(
       husbandLine: choice.husbandLine,
       lastHusbandAudioId,
       husbandMood: choice.husbandMood,
-      topic: firstBeat.topic,
-      choices: toActiveChoices(firstBeat.choices, beatContext),
+      ...presentBeat(script, 0, evidence, beatContext),
       canAccuse: false,
     };
   }
 
   if (state.phase === 'beat') {
-    const currentBeat = script.beats[state.beatIndex];
-    if (!currentBeat) return state;
-    const choice = currentBeat.choices.find(item => item.choiceId === choiceId);
+    const choice = getVisibleBeatChoices(script, state.beatIndex, evidence).find(item => item.choiceId === choiceId);
     if (!choice) return state;
 
     const presentation = resolveBeatChoicePresentation(choice, beatContext);
@@ -380,7 +398,6 @@ export function advanceScriptedConfrontation(
     const nextBeatIndex = state.beatIndex + 1;
 
     if (nextBeatIndex < script.beats.length) {
-      const nextBeat = script.beats[nextBeatIndex];
       return {
         ...state,
         phase: 'beat',
@@ -393,8 +410,7 @@ export function advanceScriptedConfrontation(
         husbandLine: reply.husbandLine,
         lastHusbandAudioId,
         husbandMood: reply.husbandMood,
-        topic: nextBeat.topic,
-        choices: toActiveChoices(nextBeat.choices, beatContext),
+        ...presentBeat(script, nextBeatIndex, evidence, beatContext),
         canAccuse: false,
       };
     }

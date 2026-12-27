@@ -138,7 +138,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
               <>
                 <button
                   type="button"
-                  onClick={() => onShowToast('Đang hiển thị toàn bộ thư viện')}
+                  onClick={() => onShowToast('Đang xem tất cả')}
                   className="w-9 h-9 rounded-full bg-[#1C1C1E] flex items-center justify-center text-white/80 hover:text-white active:scale-[0.97] active:opacity-75 min-w-[44px] min-h-[44px] transition-all duration-100"
                   aria-label="Lọc thư viện"
                 >
@@ -146,7 +146,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onShowToast('Chế độ chọn không khả dụng trong chế độ điều tra')}
+                  onClick={() => onShowToast('Không chọn được')}
                   className="px-3.5 py-1.5 rounded-full bg-[#1C1C1E] text-xs font-semibold text-white/90 hover:text-white active:scale-[0.97] active:opacity-75 min-h-[44px] flex items-center justify-center transition-all duration-100"
                 >
                   Chọn
@@ -286,7 +286,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
                 <div className="rounded-2xl bg-[#1C1C1E] border border-white/10 divide-y divide-white/10 overflow-hidden">
                   {/* People Collection */}
                   <div
-                    onClick={() => onShowToast('Đang nhận diện từ thư viện ảnh')}
+                    onClick={() => onShowToast('Đang nhận diện ảnh')}
                     className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.98] active:opacity-75 transition-all duration-100"
                   >
                     <div className="flex items-center gap-3">
@@ -303,7 +303,7 @@ export const PhotoGridView: React.FC<PhotoGridViewProps> = ({
 
                   {/* Events Collection */}
                   <div
-                    onClick={() => onShowToast('Lịch sử ngày kỷ niệm và sự kiện')}
+                    onClick={() => onShowToast('Các ngày kỷ niệm')}
                     className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.98] active:opacity-75 transition-all duration-100"
                   >
                     <div className="flex items-center gap-3">

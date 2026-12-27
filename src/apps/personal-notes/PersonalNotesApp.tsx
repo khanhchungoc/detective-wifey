@@ -20,8 +20,9 @@ import { useMotionState } from '../../shared/motion/useMotionState';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
 import { extractNoteMeta, filterNotes, groupNotes, readAppData, type NoteMeta, type PersonalNote } from './data';
 import './personalNotes.css';
+import { GameToast } from '../../shared/ui/GameToast';
 
-const READ_ONLY_TOAST = 'Ghi chú chỉ hỗ trợ xem trên thiết bị này';
+const READ_ONLY_TOAST = 'Chỉ xem được';
 
 export const PersonalNotesApp: React.FC<VirtualAppProps> = ({
   caseData,
@@ -106,7 +107,7 @@ export const PersonalNotesApp: React.FC<VirtualAppProps> = ({
         </button>
         <button
           type="button"
-          onClick={() => showToast('Đang hiển thị tất cả ghi chú')}
+          onClick={() => showToast('Đang xem tất cả')}
           aria-label="Tùy chọn"
           className="notes-glass-button touch-target-min inline-flex items-center justify-center rounded-full text-white"
         >
@@ -318,15 +319,7 @@ export const PersonalNotesApp: React.FC<VirtualAppProps> = ({
         }
       />
 
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="notes-glass-pill pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full text-ios-footnote text-white whitespace-nowrap"
-        >
-          {toastMessage}
-        </div>
-      )}
+      <GameToast message={toastMessage} inApp />
 
       {evidenceItem && (
         <UniversalEvidenceModal

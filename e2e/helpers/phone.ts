@@ -74,6 +74,24 @@ export async function unlockBySwipeUp(page: Page): Promise<void> {
 export async function startCleanPhone(page: Page, caseId = 'case_01'): Promise<string[]> {
   const errors = collectErrors(page);
   await clearStorageOnFirstLoad(page);
+  if (caseId === 'case_02') {
+    await page.addInitScript(() => {
+      if (!window.sessionStorage.getItem('e2e:l2-unlocked')) {
+        window.localStorage.setItem(
+          'detective:v2:jealous_wife:progress',
+          JSON.stringify({
+            schemaVersion: 2,
+            unlockedHusbandId: 'husband_01',
+            unlockedLevel: 2,
+            bestStarRatings: { case_01: 3 },
+            earnedWifeTitles: ['Nữ thám tử ghen tuông'],
+            audioMutePreference: false,
+          }),
+        );
+        window.sessionStorage.setItem('e2e:l2-unlocked', '1');
+      }
+    });
+  }
   await openLevelToLockscreen(page, caseId);
   await unlockBySwipeUp(page);
   await expect(page.locator('.phone-shell')).toBeVisible();

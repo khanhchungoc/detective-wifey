@@ -24,8 +24,8 @@ test.describe('Phone Shell @smoke', () => {
     await page.getByRole('button', { name: 'Về trang chủ' }).click();
     await expect(page.locator('[data-app-surface]')).toBeHidden();
 
-    // Launch Photos and return via upward swipe from home bar
-    await launchApp(page, 'photos');
+    // Launch Safali and return via upward swipe from home bar
+    await launchApp(page, 'web-browser');
     await swipeUpHome(page);
     await expect(page.locator('[data-app-surface]')).toBeHidden();
 

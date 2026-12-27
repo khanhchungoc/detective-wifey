@@ -44,7 +44,7 @@ The home screen launcher reproduces the iOS SpringBoard interface, organizing ap
 │  └──────────┘   └──────────┘   └──────────┘   └───────┘│
 │     GeeMail       InkedLin         Tim         Notes   │
 │                                                        │
-│                 ••••   [ [Search] Tìm kiếm ]           │
+│                 ••••                                   │
 │                                                        │
 │ ┌────────────────────────────────────────────────────┐ │
 │ │  (Frosted Glass Dock - Strict Zero-Label Invariant)│ │

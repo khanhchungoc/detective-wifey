@@ -13,6 +13,7 @@ import {
   type BrowserNavState,
 } from './data';
 import { WebBrowserApp, appDefinition } from './WebBrowserApp';
+import { BrowserPageView } from './components/BrowserViews';
 import { loadCase } from '../../features/case-runtime';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
@@ -112,7 +113,7 @@ describe('Safali WebBrowserApp', () => {
     expect(state.entries[state.index].view).toBe('page');
   });
 
-  it('renders iOS 27 Safali Start Page by default (not history) with Phone OS glass classes and no Nhấn giữ hint', () => {
+  it('renders iOS 27 Safali Light Liquid Glass Start Page by default with recent preview and no Nhấn giữ hint', () => {
     const level1 = loadCase('case_01');
     const html = renderToStaticMarkup(createElement(WebBrowserApp, {
       caseData: {
@@ -131,11 +132,53 @@ describe('Safali WebBrowserApp', () => {
     expect(html).toContain('Safali');
     expect(html).toContain('Trang bắt đầu');
     expect(html).toContain('Truy cập nhanh');
-    expect(html).toContain('glass-subtle');
-    expect(html).toContain('glass-elevated');
+    expect(html).toContain('Gần đây');
+    expect(html).toContain('Xem tất cả');
+    expect(html).toContain('Thẻ đang mở');
+    expect(html).toContain('bg-[#EFF4FB]');
     expect(html).toContain('glass-toast-light');
-    expect(html).not.toContain('Cách bảo quản bưởi');
+    expect(html).not.toContain('glass-subtle');
+    expect(html).not.toContain('glass-elevated');
+    expect(html).toContain('Cách bảo quản bưởi');
+    expect(html).not.toContain('Váy lụa dáng suông');
     expect(html).not.toContain('safali://history');
     expect(html).not.toContain('Nhấn giữ');
+  });
+
+  it('renders BrowserPageView with WebPageGraphic and structured page fields without a duplicate top URL bar', () => {
+    const level1 = readAppData(loadCase('case_01').appsData['web-browser']);
+    const dressPage = level1.history.find(item => item.id === 'hist_026')!;
+    const dressHtml = renderToStaticMarkup(createElement(BrowserPageView, {
+      page: dressPage,
+      caseId: 'case_01',
+      husbandShortName: husbandFixture.shortName,
+      onTriggerEvidence: vi.fn(),
+    }));
+
+    expect(dressHtml).toContain('<svg');
+    expect(dressHtml).toContain('Váy lụa dáng suông - bảng size');
+    expect(dressHtml).toContain('4.9 sao - 128 đánh giá - 389.000đ');
+    expect(dressHtml).toContain('Chất liệu');
+    expect(dressHtml).toContain('Lụa mềm');
+    expect(dressHtml).toContain('<table');
+    expect(dressHtml).toContain('64cm');
+    expect(dressHtml).toContain('Đánh giá người mua');
+    expect(dressHtml).toContain('linh***');
+    expect(dressHtml).toContain('1m56 46kg mặc S vừa khít eo, vải mát.');
+    expect(dressHtml).toContain('<aside');
+    expect(dressHtml).toContain('Chất lụa ít co giãn, ưu tiên chọn theo số đo vòng eo.');
+    expect(dressHtml).not.toContain(dressPage.url);
+    expect(dressHtml).not.toContain('Bảng chọn size');
+
+    const gridTab = level1.tabs.find(item => item.id === 'tab_001')!;
+    const gridHtml = renderToStaticMarkup(createElement(BrowserPageView, {
+      page: gridTab,
+      caseId: 'case_01',
+      husbandShortName: husbandFixture.shortName,
+      onTriggerEvidence: vi.fn(),
+    }));
+    expect(gridHtml).toContain('Ghi chú nhanh');
+    expect(gridHtml).toContain('repeat(auto-fit, minmax(160px, 1fr))');
+    expect(gridHtml).not.toContain(gridTab.url);
   });
 });

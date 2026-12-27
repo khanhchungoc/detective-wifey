@@ -5,6 +5,7 @@ import { MessagingCloudDocument } from '../types';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { StoryEvidenceTarget } from '../../../features/investigation';
+import { GameToast } from '../../../shared/ui/GameToast';
 
 interface MessagingMyDocumentsViewProps {
   documents: MessagingCloudDocument[];
@@ -139,7 +140,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
           </button>
           <button
             type="button"
-            onClick={() => showToast('Đang hiển thị chế độ danh mục chi tiết')}
+            onClick={() => showToast('Đang xem danh mục')}
             className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg"
             aria-label="Danh sách tài liệu"
           >
@@ -347,7 +348,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                         className="relative max-w-[85%] rounded-2xl overflow-hidden shadow-sm border border-slate-300/80 cursor-pointer active:scale-[0.99] transition-all bg-slate-900 group"
                       >
                         <div
-                          onClick={() => showToast('Nhấn giữ ảnh để ghim vào Sổ tay')}
+                          onClick={() => showToast('Nhấn giữ để ghim')}
                           className="w-full h-full"
                         >
                           {/* Photo Graphic Canvas */}
@@ -458,7 +459,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                         className="max-w-[80%]"
                       >
                         <div
-                          onClick={() => showToast('Nhấn giữ tin nhắn để ghim vào Sổ tay')}
+                          onClick={() => showToast('Nhấn giữ để ghim')}
                           className="w-full bg-[#D8EBFD] rounded-2xl p-2.5 shadow-xs border border-sky-200/80 cursor-pointer active:scale-[0.99] transition-all"
                         >
                           {/* Forward Sender line */}
@@ -512,7 +513,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                       className="w-full max-w-[88%]"
                     >
                       <div
-                        onClick={() => showToast('Nhấn giữ tài liệu để ghim vào Sổ tay')}
+                        onClick={() => showToast('Nhấn giữ để ghim')}
                         className="w-full bg-[#EAF4FE] rounded-2xl p-2.5 shadow-xs border border-sky-200/80 cursor-pointer active:scale-[0.99] transition-all"
                       >
                         {/* Forward Sender line */}
@@ -597,7 +598,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          showToast('Nhấn giữ tài liệu để ghim vào Sổ tay');
+                          showToast('Nhấn giữ để ghim');
                         }}
                         className="w-7 h-7 rounded-full bg-white shadow-xs border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-90 transition-all"
                         aria-label="Chia sẻ / Ghim bằng chứng"
@@ -638,7 +639,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
       <footer className="h-[52px] bg-white border-t border-slate-200 px-2 flex items-center gap-1 shrink-0 select-none shadow-sm z-10">
         <button
           type="button"
-          onClick={() => showToast('Biểu cảm chỉ hỗ trợ trong cuộc trò chuyện')}
+          onClick={() => showToast('Không dùng được')}
           className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-700 active:scale-95 transition-all rounded-lg"
           aria-label="Biểu cảm"
         >
@@ -646,7 +647,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
         </button>
 
         <div
-          onClick={() => showToast('Cloud cá nhân: Nhấn giữ tài liệu để ghim vào Sổ Tay')}
+          onClick={() => showToast('Nhấn giữ để ghim')}
           className="flex-1 h-9 px-3.5 bg-slate-100 hover:bg-slate-200/70 rounded-full flex items-center text-ios-subheadline text-slate-400 select-none border border-slate-200/80 cursor-text transition-all"
         >
           <span>Tin nhắn</span>
@@ -654,7 +655,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
 
         <button
           type="button"
-          onClick={() => showToast('Tuỳ chọn Cloud: Tự động sao lưu đang bật')}
+          onClick={() => showToast('Đang tự sao lưu')}
           className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-700 active:scale-95 transition-all rounded-lg"
           aria-label="Thêm tuỳ chọn"
         >
@@ -663,7 +664,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
 
         <button
           type="button"
-          onClick={() => showToast('Ghi âm không khả dụng trong Cloud')}
+          onClick={() => showToast('Không dùng được')}
           className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-slate-700 active:scale-95 transition-all rounded-lg"
           aria-label="Tin nhắn thoại"
         >
@@ -680,14 +681,7 @@ export const MessagingMyDocumentsView: React.FC<MessagingMyDocumentsViewProps> =
         </button>
       </footer>
 
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="absolute top-16 inset-x-4 z-50 flex justify-center pointer-events-none">
-          <div className="px-3.5 py-1.5 bg-slate-900/90 text-white text-ios-footnote font-semibold rounded-full shadow-lg animate-fadeIn">
-            {toastMessage}
-          </div>
-        </div>
-      )}
+      <GameToast message={toastMessage} inApp />
 
       {/* Evidence Sheet (CLUE-ZOLA-07 Pinning to Notebook) */}
       {evidenceSheetDoc && (

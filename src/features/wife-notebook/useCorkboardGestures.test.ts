@@ -211,7 +211,7 @@ describe('corkboard mobile gesture ownership', () => {
     expect(updates).toEqual([{ x: 950, y: 970, zoom: 1 }]);
   });
 
-  it('drives the board surface with absolute GPU scale so the chalkboard pans and zooms without CSS zoom re-raster', () => {
+  it('drives the board surface with absolute GPU scale so the chalkboard and cards pan and zoom together', () => {
     updates.length = 0;
     const plane = { style: { transform: '', willChange: '' } } as unknown as HTMLDivElement;
     const surface = { style: { transform: '', willChange: '' } } as unknown as HTMLDivElement;
@@ -230,7 +230,9 @@ describe('corkboard mobile gesture ownership', () => {
     expect(surface.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
 
     handlers.onPointerUp(pointer(1, 250, 330));
-    expect(plane.style.transform).toBe('translate3d(-950px, -970px, 0)');
+    expect(plane.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
+    // The hint is held only while moving, so the browser redraws sharp text at rest.
+    expect(plane.style.willChange).toBe('');
     expect(surface.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
   });
 
@@ -351,8 +353,7 @@ describe('corkboard mobile gesture ownership', () => {
     expect(updates).toHaveLength(0);
   });
 
-  it('flies the camera on the GPU plane, scales surface absolutely, and keeps plane relative scale until React commits the new zoom', () => {
-    vi.spyOn(performance, 'now').mockReturnValue(0);
+  it('flies the camera with one transform for cards and chalkboard, and starts its clock after the first frame', () => {
     const plane = { style: { transform: '', willChange: '' } } as unknown as HTMLDivElement;
     const surface = { style: { transform: '', willChange: '' } } as unknown as HTMLDivElement;
     const { animateTo, containerProps: handlers } = useCorkboardGestures({
@@ -361,22 +362,26 @@ describe('corkboard mobile gesture ownership', () => {
       surfaceRef: { current: surface },
     });
     animateTo({ x: 400, y: 500, zoom: 1 }, 400);
-    flushFrame(200);
+    // A slow first frame (the view change) must not eat into the flight.
+    flushFrame(100);
+    flushFrame(1000);
+    expect(plane.style.transform).toBe('translate3d(-180px, -180px, 0) scale(0.2)');
+    flushFrame(1200);
     expect(plane.style.transform).toContain('scale(');
-    expect(surface.style.transform).toContain('scale(');
-    expect(surface.style.transform).not.toBe(plane.style.transform);
+    expect(plane.style.transform).not.toContain('scale(0.2)');
+    expect(plane.style.willChange).toBe('transform');
+    expect(surface.style.transform).toBe(plane.style.transform);
     expect(updates).toHaveLength(0);
 
     // Input is ignored mid-flight so a stray drag cannot fight the animation.
     handlers.onPointerDown(pointer(1, 100, 100));
     handlers.onPointerMove(pointer(1, 200, 200));
 
-    flushFrame(400);
+    flushFrame(1400);
     expect(updates).toEqual([{ x: 400, y: 500, zoom: 1 }]);
-    // Surface uses absolute zoom (1), while plane retains scale(5) until React commits zoom: 1 atomically.
     expect(surface.style.transform).toBe('translate3d(-400px, -500px, 0) scale(1)');
-    expect(plane.style.transform).toBe('translate3d(-400px, -500px, 0) scale(5)');
-    vi.restoreAllMocks();
+    expect(plane.style.transform).toBe('translate3d(-400px, -500px, 0) scale(1)');
+    expect(plane.style.willChange).toBe('');
   });
 
   it('attaches a non-passive native wheel listener on boardRef so trackpad pinch zooms the board without zooming the page', () => {
@@ -491,6 +496,8 @@ describe('corkboard mobile gesture ownership', () => {
     expect(isAnimatingRef.current).toBe(false);
     animateTo({ x: 500, y: 500, zoom: 0.4 }, 300);
     expect(isAnimatingRef.current).toBe(true);
+    flushFrame(0);
+    flushFrame(0);
     flushFrame(150);
     expect(isAnimatingRef.current).toBe(true);
     flushFrame(300);

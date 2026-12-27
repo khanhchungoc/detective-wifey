@@ -17,16 +17,16 @@ export const CompleteCard: React.FC<CompleteCardProps> = ({ titleId, onEnterLeve
       Xuất sắc, xong Màn 0
     </h2>
     <p className="mt-2 text-ios-subheadline text-game-text-secondary">
-      Bạn đã nắm trọn 4 bước điều tra: Xem - Ghim - Nối dây - Đối chất.
+      Tìm, Ghim, Nối, Đối chất.
     </p>
 
     <div className="mt-4 w-full rounded-xl border border-white/10 bg-game-elevated p-3.5 text-left">
       <div className="mb-1 flex items-center gap-2 text-game-text">
         <IoAlertCircleOutline aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-game-amber" />
-        <span className="text-ios-footnote font-semibold">Nhắc nhỏ trước khi vào Màn 1</span>
+        <span className="text-ios-footnote font-semibold">Từ Màn 1</span>
       </div>
       <p className="text-ios-footnote text-game-text-secondary">
-        {STRIKE_SHARED_NOTE} Nhớ nối đủ các cặp bằng chứng chốt trước khi Đối chất nhé.
+        {STRIKE_SHARED_NOTE}
       </p>
     </div>
 

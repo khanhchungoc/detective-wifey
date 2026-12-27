@@ -121,6 +121,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
   - Handwritten Polaroid captions (e.g., husband nickname on Husband Carousel Polaroid)
   - Corkboard chalk annotations
 - **Touch Targets & Gutters**: Inherits [accessibility-layout.md](accessibility-layout.md): minimum `44x44px` interactive targets (`.touch-target-min`), `16px` (`px-4`) standard horizontal gutter, `8px` spacing rhythm, and `375px-430px` mobile-first portrait layout (centered desktop frame).
+- **Minimal Text**: Players do not like to read. A label has 1 to 3 words. A toast has 4 words at most. A guide card has one short sentence, about 10 words. Story text (chats, dialogue, case files) is content, so this rule does not apply to it.
 
 ---
 
@@ -143,6 +144,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
 7. **Embossed Verdict Stamp (`.game-stamp`)**:
    - Rotated (`-6deg` to `-10deg`) uppercase `#DC2626` or `#22C55E` bordered stamp (`BẮT QUẢ TANG`, `ĐÃ HOÀN THÀNH`, `SẮP RA MẮT`).
 * **Game Popups (`ConfirmDialog`, `ActionButton` in `src/shared/ui`)**: Every "are you sure" popup uses `ConfirmDialog`: one dossier card with a thin even border, the `font-notebook` font, a left-aligned title, one message and two buttons. The safe choice is red, first and focused. The choice that leaves or deletes is dark and second. Do not add a coloured side border, an icon or a different button colour. `CaughtGameOverModal` uses the same card and buttons.
+* **Game Toast (`GameToast` in `src/shared/ui`)**: The only toast for game messages. A small `game-paper` slip with `game-ink` text on one line. No icon, tape or tilt. It sits in the center, above the dock, fades in with a small rise, and never takes a touch.
 
 ---
 

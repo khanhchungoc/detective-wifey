@@ -43,19 +43,19 @@ describe('Level 1 story content through runtime adapters', () => {
     expect(level01.deviceMetadata).toEqual({ narrativeTime: '23:45', batteryPercent: '8%', carrierTag: '5G', pwaThemeColor: '#0f172a' });
     expect(new Set(level01.activeAppIds)).toEqual(new Set(Object.keys(data)));
     expect(messaging.threads!.map(item => item.threadId)).toEqual([
-      // Late friend and group chatter buries the alias thread mid-list.
+      // Late friend and group chatter buries the alias thread mid-list (position #9).
       'thread_001', 'thread_002', 'thread_046', 'thread_047', 'thread_004', 'thread_048', 'thread_005',
-      'thread_006', 'thread_003', 'thread_007', 'thread_008', 'thread_009', 'thread_010', 'thread_011', 'thread_012',
+      'thread_006', 'thread_003', 'thread_008', 'thread_010', 'thread_012',
     ]);
     expect(messaging.otherThreads!.map(item => item.threadId)).toEqual(['thread_013']);
-    expect(banking.transactions.filter(row => num(row.id) <= 20)).toHaveLength(20);
-    expect(shop.orders.map(order => order.orderId).filter(id => num(id) <= 9).sort()).toEqual([
-      'order_001', 'order_002', 'order_003', 'order_004', 'order_005', 'order_006', 'order_007', 'order_008', 'order_009',
+    expect(banking.transactions.filter(row => num(row.id) <= 15)).toHaveLength(15);
+    expect(shop.orders.map(order => order.orderId).filter(id => num(id) <= 8).sort()).toEqual([
+      'order_001', 'order_002', 'order_003', 'order_004', 'order_005', 'order_006', 'order_007', 'order_008',
     ]);
-    expect(shop.chats.map(chat => chat.shopId).filter(id => num(id) <= 5).sort()).toEqual([
-      'shopchat_001', 'shopchat_002', 'shopchat_003', 'shopchat_004', 'shopchat_005',
+    expect(shop.chats.map(chat => chat.shopId).filter(id => num(id) <= 4).sort()).toEqual([
+      'shopchat_001', 'shopchat_002', 'shopchat_003', 'shopchat_004',
     ]);
-    expect(phone.calls.filter(call => num(call.id) <= 14)).toHaveLength(14);
+    expect(phone.calls).toHaveLength(12);
     expect(phone.contacts).toHaveLength(32);
     // SMS threads are optional per contact, but each one that exists belongs to a saved contact and has content.
     const contactIds = new Set(phone.contacts.map(contact => contact.id));
@@ -63,7 +63,8 @@ describe('Level 1 story content through runtime adapters', () => {
     expect(messaging.threads!.filter(item => !item.isGroup).every(item => item.messages.length >= 3)).toBe(true);
     expect(messaging.threads!.flatMap(item => item.messages).filter(message => message.type === 'image')).toHaveLength(2);
     expect(data['ride-hailing'].trips.length).toBeGreaterThanOrEqual(20);
-    expect(data['web-browser'].history.filter((row: { id: string }) => num(row.id) <= 8)).toHaveLength(8);
+    expect(data['web-browser'].history).toHaveLength(7);
+    expect(data['web-browser'].history[5].id).toBe('hist_026');
     expect(data['web-browser'].tabs.map((tab: { title: string }) => tab.title)).toEqual(['CSS grid căn cột', 'So sánh bình nóng lạnh']);
     expect(readPhotosData(data.photos).albums.flatMap(album => album.photos)).toHaveLength(16);
     expect(data['personal-notes'].notes.filter((note: { id: string }) => num(note.id) <= 6)).toHaveLength(6);
@@ -192,14 +193,15 @@ describe('Level 1 story content through runtime adapters', () => {
 
   it('keeps every innocent suspect explainable from readable records', () => {
     const text = (id: string) => thread(id).messages.map(message => message.text).join(' ');
-    expect(text('thread_007')).toContain('Quỹ nhóm mình mỗi người 100');
-    expect(text('thread_009')).toContain('buổi đánh giá lại cột sống');
+    const smsText = (id: string) => sms.threads.find(item => item.id === id)!.messages.map(message => message.body).join(' ');
     expect(text('thread_008')).toContain('trượt Vĩ mô');
-    expect(text('thread_011')).toContain('ký sổ');
     expect(text('thread_010')).toContain('Bình nóng lạnh nhà mình hỏng');
     expect(text('thread_004')).toContain('bình nóng lạnh nhà mẹ em');
+    expect(smsText('thread_028')).toContain('bảng kê công tác phí');
+    expect(smsText('thread_027')).toContain('Lịch tập tuần này');
     expect(sms.threads.find(item => item.id === 'thread_015')!.messages.at(-1)!.body).toContain('vang mat buoi PT 18:00');
     expect(banking.transactions.find(row => row.id === 'tx_006')).toMatchObject({ memo: 'Coc', formattedAmount: '- 1.500.000 đ' });
+    expect(shop.orders.find(order => order.orderId === 'order_003')).toMatchObject({ recipientName: 'Đỗ Thị Mai', clueRefId: 'CLUE-POSH-06' });
     expect(shop.chats.find(chat => chat.shopId === 'shopchat_002')!.messages.map(message => message.text).join(' ')).toContain('Team Dev');
   });
 

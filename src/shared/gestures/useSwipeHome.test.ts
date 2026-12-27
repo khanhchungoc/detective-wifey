@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as motion from '../motion/transition';
 import { createSwipeHomeEngine, isSwipeHomeGesture } from './useSwipeHome';
 
 describe('useSwipeHome pure geometry calculation (isSwipeHomeGesture)', () => {
@@ -197,6 +198,29 @@ describe('useSwipeHome engine interaction suite', () => {
 
     expect(onHome).not.toHaveBeenCalled();
     engine.dispose();
+  });
+
+  it('hands the finger speed to the close flight, and none after the finger rested', () => {
+    vi.useFakeTimers();
+    const handoff = vi.spyOn(motion, 'handoffLift');
+    for (const rest of [0, 200]) {
+      const container = { getBoundingClientRect: () => ({ bottom: 800 }), querySelector: () => ({ style: {} }) };
+      const engine = createSwipeHomeEngine({ onHome: vi.fn(), getContainer: () => container as unknown as HTMLElement });
+      vi.advanceTimersByTime(1000);
+      engine.onTouchStart({ touches: [{ clientX: 195, clientY: 780 }] });
+      for (let step = 1; step <= 8; step++) {
+        vi.advanceTimersByTime(16);
+        engine.onTouchMove({ touches: [{ clientX: 195, clientY: 780 - step * 32 }] });
+      }
+      vi.advanceTimersByTime(rest);
+      engine.onTouchEnd({ changedTouches: [{ clientX: 195, clientY: 524 }] });
+      engine.dispose();
+    }
+    const speeds = handoff.mock.calls.map(([pose]) => pose.vy!);
+    expect(speeds[0]).toBeCloseTo(-2000, -1);
+    expect(speeds[1]).toBe(0);
+    handoff.mockRestore();
+    vi.useRealTimers();
   });
 
   it('triggers on desktop mouse drag upward in bottom area', () => {

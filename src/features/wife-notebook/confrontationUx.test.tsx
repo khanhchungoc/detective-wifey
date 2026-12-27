@@ -80,10 +80,11 @@ describe('confirm step', () => {
 });
 
 describe('leaving and finishing', () => {
-  it('offers a free way out under a single card only', () => {
-    const single = play(['choice_001']);
-    expect(room({ ...single, choices: single.choices.slice(0, 1) })).toContain('Để em tìm thêm bằng chứng');
-    expect(room(single)).not.toContain('Để em tìm thêm bằng chứng');
+  it('offers a free way out in every beat, so the button never hints at the answer', () => {
+    const beat = play(['choice_001']);
+    expect(room({ ...beat, choices: beat.choices.slice(0, 1) })).toContain('Để em tìm thêm bằng chứng');
+    expect(room(beat)).toContain('Để em tìm thêm bằng chứng');
+    expect(room(play([]))).not.toContain('Để em tìm thêm bằng chứng');
   });
 
   it('asks before dropping answers already given', () => {

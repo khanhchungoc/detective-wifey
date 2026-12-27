@@ -91,17 +91,8 @@ Execute the following verification commands in order. All checks must pass with 
    ```bash
    python .agents/skills/develop-virtual-app/scripts/validate_app_design.py --app-id <appId> --component src/apps/<appId>/<AppName>App.tsx
    ```
-2. Add or update the app's vertical-slice tests (skip for unimplemented stub apps):
-   - Co-located unit tests in `src/apps/<appId>/*.test.{ts,tsx}`
-   - Matching browser E2E slice in `e2e/<appId>.spec.ts` covering navigation and 380ms long-press evidence pinning
-3. Run fast targeted slice checks during iteration:
-   ```bash
-   npx tsc -b
-   npx vitest run src/apps/<appId>
-   npx playwright test e2e/<appId>.spec.ts
-   ```
-4. Before PR to `main`, run full verification (`npm test`, `npm run test:e2e`, `npm run build`, `node --test scripts/pwa.test.mjs`).
-5. Inspect touch targets ($\ge 44 \times 44\text{px}$) and transition latency ($< 100\text{ms}$).
+2. Follow the Verify stages in the harness role file `frontend-game-developer.md`. For a new app, add one Playwright test that covers navigation and 380ms long-press evidence pinning.
+3. Inspect touch targets ($\ge 44 \times 44\text{px}$) and transition latency ($< 100\text{ms}$).
 
 ## Conditional Branching & Fallbacks
 

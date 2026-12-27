@@ -8,7 +8,7 @@ import {
 
 test.describe('Grap (Ride-Hailing) Cau Giay Map & Trip History', () => {
   test('opens activity history, inspects simulated Cau Giay route map, pins evidence, and navigates back', async ({ page }) => {
-    const errors = await startCleanPhone(page);
+    const errors = await startCleanPhone(page, 'case_02');
 
     await launchApp(page, 'ride-hailing');
 
@@ -18,9 +18,9 @@ test.describe('Grap (Ride-Hailing) Cau Giay Map & Trip History', () => {
     await nav.getByRole('button', { name: 'Hoạt động' }).click();
     await expect(page.getByRole('heading', { name: 'Hoạt động' })).toBeVisible();
 
-    // Tap a multi-street Cau Giay trip card (Nha -> Sieu thi) to open full-screen route map
+    // Tap a multi-street Cau Giay trip card (Indochina Plaza -> Chung cu An Binh) to open full-screen route map
     const multiStreetTrip = page.locator('[data-app-instance]:not([hidden]) [role="button"]').filter({
-      hasText: 'Siêu thị',
+      hasText: 'Indochina Plaza',
     }).first();
     await multiStreetTrip.scrollIntoViewIfNeeded();
     await expect(multiStreetTrip).toBeVisible();

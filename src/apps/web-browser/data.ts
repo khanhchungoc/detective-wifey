@@ -1,6 +1,36 @@
 import { record, records, text } from '../../shared/data/read';
 import type { UniversalEvidenceItem } from '../../features/investigation';
 
+export interface WebPageSection {
+  heading?: string;
+  body?: string;
+  items?: string[];
+}
+
+export interface WebPageTable {
+  headers: string[];
+  rows: string[][];
+}
+
+export type WebPageIllustration =
+  | 'dress'
+  | 'weather'
+  | 'pomelo'
+  | 'grid'
+  | 'motorbike'
+  | 'keyboard'
+  | 'heater';
+
+export interface WebPageHighlight {
+  label: string;
+  value: string;
+}
+
+export interface WebPageReview {
+  author: string;
+  text: string;
+}
+
 export interface WebPage {
   id: string;
   title: string;
@@ -9,6 +39,15 @@ export interface WebPage {
   time?: string;
   timestamp?: string;
   clueRefId?: string;
+  siteName?: string;
+  category?: string;
+  illustration?: WebPageIllustration;
+  subtitle?: string;
+  highlights?: WebPageHighlight[];
+  sections?: WebPageSection[];
+  table?: WebPageTable;
+  reviews?: WebPageReview[];
+  note?: string;
 }
 
 export interface WebBrowserData {
@@ -28,11 +67,88 @@ export interface BrowserNavState {
   index: number;
 }
 
+const WEB_PAGE_ILLUSTRATIONS: ReadonlySet<WebPageIllustration> = new Set([
+  'dress',
+  'weather',
+  'pomelo',
+  'grid',
+  'motorbike',
+  'keyboard',
+  'heater',
+]);
+
+function readStringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.map(text).filter(item => item.length > 0)
+    : [];
+}
+
+function readWebPageIllustration(value: unknown): WebPageIllustration | undefined {
+  const raw = text(value) as WebPageIllustration;
+  return WEB_PAGE_ILLUSTRATIONS.has(raw) ? raw : undefined;
+}
+
+function readWebPageHighlights(value: unknown): WebPageHighlight[] {
+  return records(value)
+    .map(item => ({
+      label: text(item.label),
+      value: text(item.value),
+    }))
+    .filter(item => item.label.length > 0 && item.value.length > 0);
+}
+
+function readWebPageReviews(value: unknown): WebPageReview[] {
+  return records(value)
+    .map(item => ({
+      author: text(item.author),
+      text: text(item.text),
+    }))
+    .filter(item => item.author.length > 0 && item.text.length > 0);
+}
+
+function readWebPageSection(value: unknown): WebPageSection | null {
+  const row = record(value);
+  const heading = text(row.heading);
+  const body = text(row.body);
+  const items = readStringList(row.items);
+  if (!heading && !body && items.length === 0) return null;
+
+  return {
+    ...(heading ? { heading } : {}),
+    ...(body ? { body } : {}),
+    ...(items.length > 0 ? { items } : {}),
+  };
+}
+
+function readWebPageTable(value: unknown): WebPageTable | undefined {
+  const raw = record(value);
+  const headers = readStringList(raw.headers);
+  const rows = Array.isArray(raw.rows)
+    ? raw.rows
+        .filter(Array.isArray)
+        .map(row => row.map(text))
+        .filter(row => row.some(cell => cell.length > 0))
+    : [];
+  if (headers.length === 0 && rows.length === 0) return undefined;
+  return { headers, rows };
+}
+
 function readWebPage(value: unknown): WebPage {
   const row = record(value);
   const time = text(row.time);
   const timestamp = text(row.timestamp);
   const clueRefId = text(row.clueRefId);
+  const siteName = text(row.siteName);
+  const category = text(row.category);
+  const illustration = readWebPageIllustration(row.illustration);
+  const subtitle = text(row.subtitle);
+  const highlights = readWebPageHighlights(row.highlights);
+  const sections = records(row.sections)
+    .map(readWebPageSection)
+    .filter((section): section is WebPageSection => section !== null);
+  const table = readWebPageTable(row.table);
+  const reviews = readWebPageReviews(row.reviews);
+  const note = text(row.note);
 
   return {
     id: text(row.id),
@@ -42,6 +158,15 @@ function readWebPage(value: unknown): WebPage {
     ...(time ? { time } : {}),
     ...(timestamp ? { timestamp } : {}),
     ...(clueRefId ? { clueRefId } : {}),
+    ...(siteName ? { siteName } : {}),
+    ...(category ? { category } : {}),
+    ...(illustration ? { illustration } : {}),
+    ...(subtitle ? { subtitle } : {}),
+    ...(highlights.length > 0 ? { highlights } : {}),
+    ...(sections.length > 0 ? { sections } : {}),
+    ...(table ? { table } : {}),
+    ...(reviews.length > 0 ? { reviews } : {}),
+    ...(note ? { note } : {}),
   };
 }
 
