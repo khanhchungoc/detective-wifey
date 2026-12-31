@@ -87,22 +87,29 @@ interface ConfrontationChoiceBase {
   onFalse: ConfrontationReply<'smug'>;
 }
 
-/** Lead: true when every requiredEdgeIds (or any alternativeEdgeIds) is connected on the notebook. Red herring: no requiredEdgeIds, always onFalse. */
+/** Lead: the beat's one real question, won by the beat's evidence. Red herring: no isLead, always onFalse. */
 export type ConfrontationBeatChoice =
   | (ConfrontationChoiceBase & {
-      requiredEdgeIds: string[];
-      /** Equivalent canonical edge IDs that also satisfy this lead when multiple proof paths exist. */
-      alternativeEdgeIds?: string[];
-      /** Fallback weaker question shown when requiredEdgeIds are not yet satisfied, avoiding spoilers. */
+      isLead: true;
+      /** Asked instead of wifeLine when the beat is won by combined evidence only. */
+      combinedWifeLine?: string;
+      /** Weaker question asked while the beat is not won, avoiding spoilers. */
       unverifiedWifeLine?: string;
       onTrue: ConfrontationReply<'nervous' | 'broken'>;
+      /** The first entry whose deniable evidence is proven replaces onFalse. */
+      deniedReplies?: ConfrontationDeniedReply[];
     })
   | (ConfrontationChoiceBase & {
-      requiredEdgeIds?: never;
-      alternativeEdgeIds?: never;
+      isLead?: never;
+      combinedWifeLine?: never;
       unverifiedWifeLine?: never;
       onTrue?: never;
+      deniedReplies?: never;
     });
+
+export interface ConfrontationDeniedReply extends ConfrontationReply<'smug'> {
+  evidenceId: string;
+}
 
 export interface ConfrontationBeat {
   beatId: string;
@@ -248,6 +255,9 @@ export type {
   GraphEdgeType,
   CaseGraphNode,
   CaseGraphEdge,
+  BoardString,
+  CaseEvidence,
+  CombinedEvidence,
   CaseKnowledgeGraph,
 } from './knowledge-graph';
 

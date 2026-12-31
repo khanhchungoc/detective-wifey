@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
-import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve, clampCardPosition } from '../../graphEngine';
 import type { CorkboardViewport, PlacedNode } from '../../types';
 
 interface CardDragOptions {
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   nodeMap: ReadonlyMap<string, PlacedNode>;
-  isKeyEdge: (edge: CaseGraphEdge) => boolean;
+  isKeyEdge: (edge: BoardString) => boolean;
   svgRef: RefObject<SVGSVGElement | null>;
   zoomRef: RefObject<number>;
   viewportRef?: RefObject<CorkboardViewport>;

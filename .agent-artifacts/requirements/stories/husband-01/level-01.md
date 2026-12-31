@@ -5,7 +5,9 @@ level: 1
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 1: Điện thoại ngoài phòng tắm
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) chứa hợp đồng đối chất, bảng phân bổ ứng dụng, bảng Nodes & Edges (`CaseKnowledgeGraph`) và tiêu chí nghiệm thu kỹ thuật. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-01-storyboard.md](level-01-storyboard.md) và [level-01-phone-data.md](level-01-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa file cấu hình `src/data/cases/husband_01/level_01.json`.
+**Trạng thái**: đã duyệt, đã có trong game. Còn thiếu bản thu cho các câu ở mục 3.4.
+
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) chứa hợp đồng đối chất, bảng phân bổ ứng dụng, bảng Nodes, Edges và Evidence (`knowledgeGraph`) và tiêu chí nghiệm thu kỹ thuật. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-01-storyboard.md](level-01-storyboard.md) và [level-01-phone-data.md](level-01-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa gói cấu hình `src/data/cases/husband_01/level_01/`.
 
 ---
 
@@ -36,7 +38,7 @@ level: 1
 | `suspect_05` | Thảo PT California | Nữ, 24 tuổi, huấn luyện viên cá nhân | `internet-messaging` | "Thảo PT California" | Bẫy nghi ngờ (Vô tội) |
 | `suspect_06` | Mai Lễ Tân | Nữ, 24 tuổi, lễ tân tòa Minh An | `internet-messaging` | "Mai Lễ Tân" | Bẫy nghi ngờ (Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn là `"Khoa BE"`. Không đưa tên thật hoặc chữ "Marketing" vào bộ chọn trước khi cạnh `edge_order_phone` được xác thực.
+> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn là `"Khoa BE"`. Không đưa tên thật hoặc chữ "Marketing" vào bộ chọn trước khi `evidence_identity` được chứng minh.
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 
@@ -81,29 +83,46 @@ level: 1
 - **Bị Giật Lại Máy (hết 5 lượt nghi ngờ)**:
   > *"Thịnh bước ra từ phòng tắm, giật lại máy: 'Em soi máy anh hay kiểm kê cả công ty đấy? Mai anh còn đi làm!'"*
 
-### 3.3. Thang Ngụy biện Khi Đối chất Sớm ("Chối bay chối biến")
+### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-| Số lượng Bằng chứng | Thái độ Người Chồng | Lời Thoại Ngụy biện Điển hình | Kết quả |
-|---|---|---|---|
-| **0 Thẻ (Cáo buộc non)** | Hùng hổ, tự tin | *"Em lại xem clip bắt ghen trên TikTok rồi đúng không? Anh họp tới tối mịt, giờ chỉ muốn đi ngủ."* | Thất bại (Không thuyết phục) |
-| **1 Thẻ (Lột mặt nạ Khoa BE)** | Giật mình, phân bua | *"Khoa... Khoa là dev mới bên anh. Nó nhờ anh đặt hộ váy cho người yêu nên để số nó thôi!"* | Chiến thắng 1 Sao (Thắng non) |
-| **2 Thẻ (Thêm tên người nhận váy)** | Toát mồ hôi, bao biện | *"À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"* | Chiến thắng 2 Sao (Thuyết phục) |
-| **3 Thẻ (Đủ tam giác bằng chứng)** | Cúi đầu nhận tội | *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | Chiến thắng Tuyệt đối 3 Sao |
+*Mood luôn `smug`, vẫn mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+
+| beatId | evidenceId | husbandLine |
+|---|---|---|
+| `beat_003` | `evidence_meeting_cancelled` | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
-Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evidenceRefIds` hoặc thẻ của `requiredEdgeIds`). Quy tắc đầy đủ: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md), tiêu chí 4.
+*Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md). Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất.*
 
-Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh), đúng khẩu khí drama gia đình Việt.
+#### Câu hỏi chính (`isLead: true`)
 
-| Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse` - `smug`) |
-|---|---|---|---|---|
-| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_001`): *"{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?"* | `confident`: *"Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"* | - |
-| **Nhịp 2 (`beat_001`)** | Khoa BE là ai? | `up` (`choice_003`, `['edge_order_phone']`): Đủ EVD (`wifeLine`): *"Dev backend nào mà dùng chung số 0988886677 với người nhận váy lụa size S?"* / Thiếu EVD (`unverifiedWifeLine`): *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | `nervous`: *"Khoa... Khoa là dev mới bên anh. Nó nhờ anh đặt hộ váy cho người yêu nên để số nó thôi!"* | Thiếu cạnh: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"*. `left` (`choice_004`): *"Thợ điện nào nửa đêm dặn 'không để bà ấy biết'?"* -> roast thợ điện. `right` (`choice_005`): *"Thảo PT đợi anh tối nay là sao?"* -> roast Thảo. Trừ 1 strike khi thoát |
-| **Nhịp 3 (`beat_002`)** | Váy size S gửi cho ai? | `up` (`choice_006`, `['edge_order_name']`): Đủ EVD (`wifeLine`): *"Người yêu Khoa nào? Nhóm công ty ghim rõ Nguyễn Thị Thu Hương bên Marketing, cũng chính là 'Khoa BE'! Tôi mặc size M, còn váy size S là anh mua cho cô ta đúng không?"* / Thiếu EVD (`unverifiedWifeLine`): *"Đơn váy ghi người nhận Nguyễn Thị Thu Hương, kèm thiệp '15/09 - 15/10'. Bạn gái cậu Khoa thật à?"* | `nervous`: *"À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"* | Thiếu cạnh: *"Thì người yêu thằng Khoa tên Hương chứ ai! Nó nhờ anh đặt hộ gửi sảnh công ty rồi kẹp thiệp giúp. Em không có bằng chứng lại đi suy diễn à?"*. `left` (`choice_007`): *"Lẵng hoa gửi Đỗ Thị Mai là sao?"* -> roast Mai. `right` (`choice_008`): *"Bé Ngọc dặn anh 'đừng kể gì' là chuyện gì?"* -> roast Ngọc. Trừ 1 strike khi thoát |
-| **Nhịp 4 (`beat_003`)** | Tối nay anh thật sự ở đâu? | `up` (`choice_009`, `['edge_alibi_contradiction']`): Đủ EVD (`wifeLine`): *"20:46 anh nhắn tôi là sếp Tuấn Anh đang chốt nốt. Thế mà 20:48 thẻ anh lại quẹt 640 nghìn ở Cơm Niêu Phố Cổ! Trong khi sếp Tuấn Anh bay Đà Nẵng từ 6 giờ rồi."* / Thiếu EVD (`unverifiedWifeLine`): *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* -> mở khóa `ending` | Thiếu cạnh: *"Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?"*. `down` (`choice_010`): *"8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"* -> roast Lan Anh. Trừ 1 strike khi thoát |
-| **Bước `End` (`ending`)** | Phán quyết của vợ (vợ nói bí mật) | `left` (`choice_011`): *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi."* / `right` (`choice_012`): *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: ly hôn: *"Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!"*; tha thứ: *"Anh chặn ngay. Anh thề với em và con, không có lần sau."* -> dấu `BẮT QUẢ TANG NGOẠI TÌNH`, 3 Sao + Roast Card | - |
-| **Hậu kết (`epilogue`)** | Móc nối Màn 2 | Không lựa chọn | Thông báo ngân hàng mới: `+1.000 đ` từ `NGUYEN THI THU HUONG`, lời nhắn *"Anh chan so em that a?"* | - |
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
+|---|---|---|---|---|---|---|---|
+| `beat_001` | Khoa BE là ai? (thẻ: "Khoa BE thật ra là ai?") | `choice_003` / `up` | *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | *"'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"* | - | `nervous`: *"Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"* | `smug`: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"* |
+| `beat_002` | Chỉ là đồng nghiệp thôi à? (thẻ: "Đồng nghiệp kiểu gì?") | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Thứ 5 tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
+| `beat_003` | Tối nay anh thật sự ở đâu? (thẻ: "Anh họp với sếp Tuấn Anh thật à?") | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
+
+#### Mở màn, bẫy nghi ngờ và kết thúc
+
+| Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
+|---|---|---|---|
+| `opening` | `choice_001` / `left` | *"{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?"* | `confident`: *"Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"* |
+| `beat_001` bẫy | `choice_004` / `left` | *"Thợ điện nào nửa đêm dặn \"không để bà ấy biết\"?"* | `smug`: *"Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"* |
+| `beat_001` bẫy | `choice_005` / `right` | *"Thảo PT đợi anh tối nay là sao?"* | `smug`: *"Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."* |
+| `beat_002` bẫy | `choice_007` / `left` | *"Lẵng hoa gửi Đỗ Thị Mai là sao?"* | `smug`: *"Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."* |
+| `beat_002` bẫy | `choice_008` / `right` | *"Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?"* | `smug`: *"Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"* |
+| `beat_003` bẫy | `choice_010` / `down` | *"8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"* | `smug`: *"Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."* |
+| `ending` | `choice_011` / `left` (`divorce`) | *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi."* | `broken`: *"Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!"* |
+| `ending` | `choice_012` / `right` (`forgive`) | *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em và con, không có lần sau."* |
+| `epilogue` | - | - | Thông báo ngân hàng: `+1.000 đ` từ `NGUYEN THI THU HUONG`, lời nhắn *"Anh chan so em that a?"* |
+
+Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
+
+#### Lời thoại mới cần thu âm (9)
+- `choice_003`: `wife`, `husband_true`.
+- `choice_006`: `wife`, `wife_unverified`, `husband_true`, `husband_false`.
+- `choice_009`: `wife`, `husband_false`, `husband_denied_evidence_meeting_cancelled`.
 
 ---
 
@@ -114,7 +133,7 @@ Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh),
 - **Số lượt nghi ngờ tối đa (`allowedStrikes`)**: 5
 - **Số app có manh mối kết tội**: 5 (`internet-messaging`, `ecommerce`, `banking`, `phone`, `web-browser`); `messages` chỉ chứa bằng chứng giải oan. `ride-hailing` (Grap) chưa hoàn thiện nên bị khóa xám ở Màn 1. Cạnh họp bị hủy có 2 đường tới: nhóm Team Dev và tin sếp Tuấn Anh "đang ở Đà Nẵng" trong nhóm poker.
 - **Số câu đố mã khóa (`lockChallenges`)**: 0
-- **Độ khó tăng thêm (theo yêu cầu duyệt)**: mồi meme thợ điện ở thông báo đầu; 5 bẫy nghi ngờ, mỗi bẫy có một khoảnh khắc trông có tội và đều nằm trong ngày D; 3 cạnh bắt buộc thay vì 2; nội dung chuyển khoản chung chung ("CK", "Coc"), phải đọc chat để giải oan.
+- **Độ khó tăng thêm (theo yêu cầu duyệt)**: mồi meme thợ điện ở thông báo đầu; 5 bẫy nghi ngờ, mỗi bẫy có một khoảnh khắc trông có tội và đều nằm trong ngày D; 3 câu hỏi, mỗi câu cần một chứng cứ; nội dung chuyển khoản chung chung ("CK", "Coc"), phải đọc chat để giải oan.
 - **Thời gian giải án mục tiêu**: 5-7 phút.
 
 ### 4.2. Bảng Phân bổ Trạng thái Ứng dụng
@@ -156,43 +175,62 @@ Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh),
 ### 5.1. Liên kết Sơ đồ Mermaid (Timeline & Clue-to-Suspect Graph)
 - Xem Mục 3 và Mục 4 của [level-01-storyboard.md](level-01-storyboard.md).
 
-### 5.2. Bảng Dữ Liệu Nodes & Edges (Compiler & Tooling SSOT)
-*Đồng bộ với `LEVEL_01_KNOWLEDGE_GRAPH` trong `src/features/wife-notebook/level01Fixture.ts` khi dev hiện thực hóa.*
+### 5.2. Đồ thị và Chứng cứ (`knowledgeGraph` trong `meta.json`)
+*Đồng bộ với `src/data/cases/husband_01/level_01/meta.json`, trường `knowledgeGraph`.*
 
-#### Danh sách Nodes (13 nodes)
-| Node ID | Loại (`type`) | Tên hiển thị (`label`) | App nguồn / Record ID | Clue ID (nếu có) | Vỏ bọc ban đầu (`isInitialDisguise`) |
+#### Nodes
+| nodeId | type | label | App nguồn / Record ID | clueId | isInitialDisguise |
 |---|---|---|---|---|---|
 | `node_suspect_01` | `suspect` | Nguyễn Thị Thu Hương · Marketing | - | - | `false` |
 | `node_alias_01` | `alias` | Khoa BE | `internet-messaging` / `thread_003` | `CLUE-ZOLA-01` | `true` |
 | `node_alias_01_group` | `alias` | Khoa BE (nhóm toàn công ty) | `internet-messaging` / `msg_012_0004` | `CLUE-ZOLA-08` | `true` |
 | `node_bridge_phone` | `bridge_id` | SĐT: 0988886677 | `phone` / `contact_011` | - | `false` |
 | `node_bridge_name` | `bridge_id` | Nguyễn Thị Thu Hương - Marketing Executive | `internet-messaging` / `msg_012_0001` | `CLUE-ZOLA-08` | `false` |
-| `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S + thiệp "15/09 - 15/10" | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
-| `node_record_booking` | `record_clue` | Khoa BE: đặt chỗ hôm trước lúc 7h30 | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
+| `node_record_hr_thanks` | `record_clue` | HR trả lời Khoa BE: "Cảm ơn Hương nha" | `internet-messaging` / `msg_012_0005` | `CLUE-ZOLA-08` | `false` |
+| `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S gửi Nguyễn Thị Thu Hương | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
+| `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
+| `node_record_one_month` | `record_clue` | Khoa BE 14/10 21:12: "Thứ 5 tròn 1 tháng rồi đó a" | `internet-messaging` / `msg_003_0008` | `CLUE-ZOLA-01` | `false` |
+| `node_record_booking` | `record_clue` | Khoa BE: "vẫn cơm niêu như hôm trước" | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
 | `node_record_dev_cancel` | `record_clue` | Team Dev 17:30: họp dời sang T2 | `internet-messaging` / `msg_002_0012` | `CLUE-ZOLA-09` | `false` |
 | `node_record_wife_1855` | `record_clue` | Báo vợ 18:55: "họp sprint với cả team" | `internet-messaging` / `msg_005_0079` | `CLUE-ZOLA-09` | `false` |
 | `node_record_wife_alibi` | `record_clue` | Báo vợ 20:46: "sếp Tuấn Anh đang chốt nốt" | `internet-messaging` / `msg_005_0082` | `CLUE-ZOLA-09` | `false` |
 | `node_record_bank_receipt` | `record_clue` | COM NIEU PHO CO -640.000đ (20:48) | `banking` / `tx_003` | `CLUE-BANK-07` | `false` |
 | `node_record_phone_call` | `record_clue` | Gọi Khoa BE 23:20 (96s) | `phone` / `call_001` | `CLUE-PHONE-01` | `false` |
-| `node_timeline_dinner` | `timeline_slot` | Tối 15/10 (18:55 - 20:48) | - | - | `false` |
 
-#### Danh sách Edges & Smoking Guns (11 edges)
-| Edge ID | Nút Nguồn (`source`) | Nút Đích (`target`) | Loại quan hệ (`relationship`) | Bằng chứng chốt (`isSmokingGun`) | Record ID nguồn / đích | Trường / nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Tập bằng chứng tối thiểu phải ghim (Record ID / Message ID) | Kết luận được phép | Ca đạt / ca không đạt | Lời ngụy biện / bóc trần của Chồng |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `edge_alias_phone` | `node_alias_01` | `node_bridge_phone` | `bridges_identity` | `false` | `thread_003` / `contact_011` | Danh bạ "Khoa BE" có SĐT `0988886677`; bỏ khoảng trắng, `+84` = `0` | `contact_011` | "Khoa BE" dùng số này | Đạt: ghim thẻ liên hệ có số. Không đạt: chỉ ghim tên luồng không có số | - |
-| `edge_call_phone` | `node_record_phone_call` | `node_bridge_phone` | `bridges_identity` | `false` | `call_001` / `contact_011` | Cuộc gọi hiển thị số đầy đủ `0988886677` | `call_001` | Cuộc gọi đêm tới cùng số | Đạt: số khớp. Không đạt: ghim `call_013` (số `0912345801`) | - |
-| `edge_alias_group` | `node_alias_01` | `node_alias_01_group` | `bridges_identity` | `false` | `thread_003` / `msg_012_0004` | Cùng tên danh bạ "Khoa BE" và cùng `contact_011` | `msg_012_0004` + `contact_011` | "Khoa BE" có trong nhóm toàn công ty | Đạt: ghim tin "Team MKT nhờ cả nhà share..." Không đạt: ghim tin của Nam Dev | - |
-| `edge_group_name` | `node_alias_01_group` | `node_bridge_name` | `bridges_identity` | `false` | `msg_012_0005` / `msg_012_0001` | HR trả lời tin của "Khoa BE": "Cảm ơn Hương nha"; tin ghim ghi Nguyễn Thị Thu Hương - Marketing | `msg_012_0005` + `msg_012_0001` | "Khoa BE" được gọi là Hương | Đạt: ghim cả hai tin. Không đạt: chỉ ghim tin ghim | - |
-| `edge_order_phone` | `node_record_ecommerce_order` | `node_bridge_phone` | `bridges_identity` | `true` | `order_005` / `contact_011` | SĐT người nhận đơn váy `0988886677` = SĐT "Khoa BE" (lột mặt nạ) | `order_005` (chi tiết giao nhận) + `contact_011` hoặc `call_001` | Người nhận váy size S chính là "Khoa BE" | Đạt: số khớp đủ 10 chữ số. Không đạt: ghim `order_003` (số Mai) hoặc `order_004` (số mẹ) | *"Khoa... Khoa là dev mới bên anh. Nó nhờ anh đặt hộ váy cho người yêu nên để số nó thôi!"* |
-| `edge_order_name` | `node_record_ecommerce_order` | `node_bridge_name` | `bridges_identity` | `true` | `order_005` / `msg_012_0001` | Tên người nhận `Nguyễn Thị Thu Hương` khớp tên trong tin ghim HR (có dấu, so khớp không phân biệt hoa thường) | `order_005` + `msg_012_0001` | Người nhận váy là Hương phòng Marketing | Đạt: tên khớp. Không đạt: ghim `order_003` (Đỗ Thị Mai) hoặc `order_006` (Nguyễn Bảo Ngọc) | *"À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"* |
-| `edge_name_suspect` | `node_bridge_name` | `node_suspect_01` | `bridges_identity` | `false` | `msg_012_0001` / `suspect_01` | Tên pháp lý và chức danh nhân sự | `msg_012_0001` | Xác định nghi phạm thật | Tự động sau `edge_order_name` hoặc `edge_group_name` | - |
-| `edge_alibi_contradiction` | `node_record_wife_alibi` | `node_record_bank_receipt` | `contradicts_alibi` | `true` | `msg_005_0082` / `tx_003` | Cùng ngày 15/10: 20:46 khai đang họp, 20:48 quẹt thẻ tại quán ăn | `msg_005_0082` + `tx_003` | Lời khai họp là giả | Đạt: đúng cặp tin 20:46 và `tx_003`. Không đạt: ghép `msg_005_0082` với `tx_005` (20:10) hoặc `tx_004` (20:30) vì chuyển khoản online không chứng minh vị trí | *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* |
-| `edge_meeting_cancelled` | `node_record_dev_cancel` | `node_record_wife_1855` | `contradicts_alibi` | `false` | `msg_002_0012` / `msg_005_0079` | Họp dời sang thứ Hai lúc 17:30 (Thịnh đã trả lời "Ok ông 👍"), 18:55 vẫn khai họp | `msg_002_0012` + `msg_005_0079` | Thịnh biết không có họp | Đạt: ghim đủ hai tin. Không đạt: ghim tin 09:05 về bản fix cart | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
-| `edge_booking_receipt` | `node_record_booking` | `node_record_bank_receipt` | `occurred_at` | `false` | `msg_003_0014` / `tx_003` | Bàn 7h30 cùng tối; thanh toán 20:48 cùng tối D | `msg_003_0014` + `tx_003` | Bữa tối có thể là cuộc hẹn với "Khoa BE" (gợi hướng, không tự chứng minh) | Đạt: cùng ngày D. Không đạt: ghép với `tx_013` ngày 13/10 | - |
-| `edge_dinner_slot` | `node_record_wife_1855` | `node_timeline_dinner` | `occurred_at` | `false` | `msg_005_0079` / - | Mốc tối D | `msg_005_0079` | Neo khung giờ | - | - |
+#### Edges (chỉ dây đúng)
+| edgeId | beatId | sourceNodeId | targetNodeId | relationship | Nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Ca đạt / ca không đạt | explanationRoastHint |
+|---|---|---|---|---|---|---|---|
+| `edge_alias_phone` | `beat_001` | `node_alias_01` | `node_bridge_phone` | `bridges_identity` | Danh bạ "Khoa BE" có SĐT `0988886677`; bỏ khoảng trắng, `+84` = `0` (`thread_003` / `contact_011`) | Đạt: ghim thẻ liên hệ có số. Không đạt: chỉ ghim tên luồng không có số | Danh bạ "Khoa BE" có số 0988886677. |
+| `edge_call_phone` | `beat_001` | `node_record_phone_call` | `node_bridge_phone` | `bridges_identity` | Cuộc gọi hiển thị số đầy đủ `0988886677` (`call_001` / `contact_011`) | Đạt: số khớp. Không đạt: ghim `call_013` (số `0912345801`) | Cuộc gọi đêm tới cùng số 0988886677. |
+| `edge_alias_group` | `beat_001` | `node_alias_01` | `node_alias_01_group` | `bridges_identity` | Cùng tên danh bạ "Khoa BE" và cùng `contact_011` (`thread_003` / `msg_012_0004`) | Đạt: ghim tin "Team MKT nhờ cả nhà share..." Không đạt: ghim tin của Nam Dev | "Khoa BE" có mặt trong nhóm toàn công ty. |
+| `edge_order_phone` | `beat_001` | `node_record_ecommerce_order` | `node_bridge_phone` | `bridges_identity` | SĐT người nhận đơn váy `0988886677` = SĐT "Khoa BE" (lột mặt nạ) (`order_005` / `contact_011`) | Đạt: số khớp đủ 10 chữ số. Không đạt: ghim `order_003` (số Mai) hoặc `order_004` (số mẹ) | - |
+| `edge_order_name` | `beat_001` | `node_record_ecommerce_order` | `node_bridge_name` | `bridges_identity` | Tên người nhận `Nguyễn Thị Thu Hương` khớp tên trong tin ghim HR (có dấu, so khớp không phân biệt hoa thường) (`order_005` / `msg_012_0001`) | Đạt: tên khớp. Không đạt: ghim `order_003` (Đỗ Thị Mai) hoặc `order_006` (Nguyễn Bảo Ngọc) | - |
+| `edge_alias_name` | `beat_001` | `node_alias_01` | `node_bridge_name` | `bridges_identity` | Tin ghim ghi Nguyễn Thị Thu Hương - Marketing (`msg_012_0001`) | Đạt: nối chat "Khoa BE" với thẻ nhóm công ty. Một mình tin chào mừng chưa đủ chứng cứ | - |
+| `edge_alias_thanks` | `beat_001` | `node_alias_01` | `node_record_hr_thanks` | `bridges_identity` | HR trả lời tin của "Khoa BE": "Cảm ơn Hương nha" (`msg_012_0005`) | Đạt: nối chat "Khoa BE" với thẻ nhóm công ty có tin này. Một mình tin này chưa cho biết họ tên đầy đủ | - |
+| `edge_one_month` | `beat_002` | `node_record_gift_card` | `node_record_one_month` | `occurred_at` | Mốc 15/10 thứ Năm là tròn 1 tháng từ 15/09 (`shopmsg_004_0009`, `msg_003_0008`) | Đạt: ghim thiệp và tin 14/10. Không đạt: ghim tin đặt bàn `msg_003_0014` | - |
+| `edge_alibi_contradiction` | `beat_003` | `node_record_wife_alibi` | `node_record_bank_receipt` | `contradicts_alibi` | Cùng ngày 15/10: 20:46 khai đang họp, 20:48 quẹt thẻ tại quán ăn (`msg_005_0082` / `tx_003`) | Đạt: đúng cặp tin 20:46 và `tx_003`. Không đạt: ghép `msg_005_0082` với `tx_005` (20:10) hoặc `tx_004` (20:30) vì chuyển khoản online không chứng minh vị trí | Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi... |
+| `edge_alibi_1855_receipt` | `beat_003` | `node_record_wife_1855` | `node_record_bank_receipt` | `contradicts_alibi` | 18:55 khai "họp sprint với cả team, chắc 9h", 20:48 quẹt thẻ tại quán ăn (`msg_005_0079` / `tx_003`) | Đạt: đúng cặp tin 18:55 và `tx_003`. Không đạt: ghép với chuyển khoản online `tx_004`, `tx_005` | - |
+| `edge_meeting_cancelled` | `beat_003` | `node_record_dev_cancel` | `node_record_wife_1855` | `contradicts_alibi` | Họp dời sang thứ Hai lúc 17:30 (Thịnh đã trả lời "Ok ông 👍"), 18:55 vẫn khai họp (`msg_002_0012` / `msg_005_0079`) | Đạt: ghim đủ hai tin. Không đạt: ghim tin 09:05 về bản fix cart | - |
+| `edge_booking_receipt` | `beat_003` | `node_record_booking` | `node_record_bank_receipt` | `bridges_identity` | "cơm niêu" trong tin = `COM NIEU PHO CO` trên giao dịch, không phân biệt dấu và hoa thường (`msg_003_0014` / `tx_003`) | Đạt: cùng "cơm niêu", không cần so giờ. Không đạt: ghép với `tx_013` (`COM VAN PHONG`) | "Cơm niêu" trong chat và COM NIEU PHO CO trên thẻ là một quán. |
 
-- **Danh sách Cạnh Bắt buộc để Thắng 3 Sao (`requiredSmokingGunEdgeIds`)**:
-  `['edge_order_phone', 'edge_order_name', 'edge_alibi_contradiction']`
+#### Evidence
+*Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
+
+| evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
+|---|---|---|---|---|---|
+| `evidence_identity` | `beat_001` | `undeniable` | `node_record_ecommerce_order + node_bridge_phone` `node_alias_01 + node_bridge_name + node_record_hr_thanks` | `suspect_01` | "Khoa BE" là Nguyễn Thị Thu Hương |
+| `evidence_recipient` | `beat_001` | `deniable` | `node_record_ecommerce_order + node_bridge_name` | - | Người nhận váy là Hương, chưa chứng minh Hương là Khoa BE |
+| `evidence_one_month` | `beat_002` | `undeniable` | `node_record_gift_card + node_record_one_month` | - | Hai người kỷ niệm tròn một tháng |
+| `evidence_alibi_receipt` | `beat_003` | `undeniable` | `node_record_wife_alibi + node_record_bank_receipt` `node_record_wife_1855 + node_record_bank_receipt` | - | Lời khai họp là giả |
+| `evidence_meeting_cancelled` | `beat_003` | `deniable` | `node_record_dev_cancel + node_record_wife_1855` | - | Anh biết họp đã dời |
+| `evidence_booking_receipt` | `beat_003` | `undeniable` | `node_record_booking + node_record_bank_receipt` | - | Tối nay anh ăn ở quán cơm niêu như đã hẹn "Khoa BE" |
+
+#### Ghép chứng cứ (`combinedEvidence`)
+
+| beatId | evidenceId 1 | evidenceId 2 |
+|---|---|---|
+
+Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số điện thoại).
 
 ### 5.3. Thử thách Mã khóa & Câu đố (Dành cho Màn 2 & Màn 3)
 *(Màn 1 không có câu đố mã khóa: `lockChallenges: []`)*
@@ -202,10 +240,10 @@ Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh),
 ## 6. Lộ trình Phá án & Bảng Điều tra Nối dây
 
 - **Đường suy luận chính**:
-  1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" ở "chỗ hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
-  2. Mua sắm: đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. So với mỏ neo vợ size M. Đối chiếu SĐT với danh bạ "Khoa BE" -> **SG1** (`edge_order_phone`).
-  3. Nhóm "Technosoft - Toàn công ty": tin ghim HR có tên thật + chức danh; "Khoa BE" đăng việc Marketing, HR gọi là "Hương" -> **SG2** (`edge_order_name`).
-  4. Chat vợ 20:46 "sếp Tuấn Anh đang chốt nốt" + ngân hàng 20:48 quẹt thẻ COM NIEU PHO CO -> **SG3** (`edge_alibi_contradiction`). Bằng chứng cộng thêm: Team Dev 17:30 hủy họp, sếp bay Đà Nẵng.
+  1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" bằng "cơm niêu như hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
+  2. Câu 1 "Khoa BE là ai?": đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. Đối chiếu SĐT với danh bạ "Khoa BE", hoặc nối chat "Khoa BE" với thẻ nhóm "Technosoft - Toàn công ty" đã ghim cả tin chào mừng và tin HR trả lời "Cảm ơn Hương nha" (`evidence_identity`). Size S lệch size M của vợ là manh mối để đọc, không tính điểm.
+  3. Câu 2 "Chỉ là đồng nghiệp thôi à?": thiệp "15/09 - 15/10 ♡" trong chat shop váy và tin 14/10 của "Khoa BE" về tròn 1 tháng (`evidence_one_month`).
+  4. Câu 3 "Tối nay anh thật sự ở đâu?": tin "vẫn cơm niêu như hôm trước" của "Khoa BE" và ngân hàng quẹt thẻ COM NIEU PHO CO (`evidence_booking_receipt`). Đường phụ: tin báo vợ 18:55 hoặc 20:46 với cùng giao dịch (`evidence_alibi_receipt`). Team Dev 17:30 dời họp với tin 18:55 là chứng cứ chối được. Tin sếp "đang ở Đà Nẵng" trong nhóm poker chỉ là chi tiết phụ.
 - **Các bẫy nghi ngờ và đường giải oan (người chơi đọc được trước đối chất)**:
 
 | Nghi phạm | Khoảnh khắc trông có tội | Đường giải oan (app khác hoặc cùng luồng) |
@@ -224,7 +262,7 @@ Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh),
 ## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
 
 ### 7.1. File Cấu hình Đích
-`src/data/cases/husband_01/level_01.json`, `src/features/wife-notebook/level01Fixture.ts`, và `levelTitle` / `storySnippet` của Màn 1 trong `src/features/case-runtime/caseRuntime.ts`.
+`src/data/cases/husband_01/level_01/` gồm `meta.json` (chứa `knowledgeGraph` ở mục 5.2), `contacts.json`, `confrontation.json` (mục 3.3 và 3.4) và `apps/*.json`; `levelTitle` / `storySnippet` của Màn 1 trong `src/features/case-runtime/caseRuntime.ts`.
 
 ### 7.2. Yêu cầu Cấu trúc Mock Data & Chuẩn Gói 3 File Theo Màn (+ 1 File Hồ sơ Chồng)
 - Hồ sơ gốc [husband-profile.md](husband-profile.md) đã cập nhật: vỏ bọc Màn 1 là "Khoa BE"; tên, SĐT, sinh nhật Mẹ.
@@ -241,5 +279,4 @@ Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất (giận lạnh),
 2. Clue IDs dùng trong màn: `CLUE-ZOLA-01`, `CLUE-ZOLA-08`, `CLUE-ZOLA-09`, `CLUE-ZOLA-10`, `CLUE-ZOLA-11`, `CLUE-POSH-05`, `CLUE-POSH-06`, `CLUE-BANK-07`, `CLUE-PHONE-01`, `CLUE-MSG-02`, `CLUE-BROW-05` (`hist_026` xem bảng size S trước giờ đặt đơn).
 3. Huy hiệu đỏ (badge) chỉ phản ánh dữ liệu chưa đọc thật: Zola = 8 (Cư dân 2, Team Dev 2, Poker 3, thợ điện 1), các app khác 0. "Khoa BE" không bao giờ có tin chưa đọc.
 3. Kết quả đọc duyệt ngữ nghĩa: đã đi xuôi dòng thời gian và ngược từ hai thông báo; không có bản ghi sau 23:45 D; giờ hai thông báo trùng giờ tin trong luồng; số `0988886677` chỉ thuộc "Khoa BE" và người nhận `order_005`; xưng hô `em - anh` với thợ điện và `con - mẹ` với Mẹ đã kiểm. Khoảng trống có chủ đích: vị trí Thịnh 18:00 - 19:20 không được app nào ghi.
-4. Khoảng trống runtime đã biết: `edge_group_name` không nối được trên Bảng Điều tra vì cả nhóm `thread_012` là một thẻ; cạnh này không bắt buộc. `edge_order_name` và `edge_alias_group` vẫn chạy từ thẻ nhóm.
-5. Ca kiểm tra bàn giao cho đọc duyệt triển khai: ca đạt/không đạt ở bảng Edges; bộ chọn nghi phạm không lộ tên thật trước `edge_order_phone`; tên người gửi trong nhóm hiện theo danh bạ; thông báo hậu kết `+1.000 đ` chỉ hiện sau bước `ending` (cần xác nhận runtime hỗ trợ thông báo hậu kết).
+4. Ca kiểm tra bàn giao cho đọc duyệt triển khai: ca đạt/không đạt ở bảng Edges; bộ chọn nghi phạm không lộ tên thật trước `evidence_identity`; tên người gửi trong nhóm hiện theo danh bạ; thông báo hậu kết `+1.000 đ` chỉ hiện sau bước `ending` (cần xác nhận runtime hỗ trợ thông báo hậu kết).

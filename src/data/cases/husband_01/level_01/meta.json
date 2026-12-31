@@ -140,5 +140,326 @@
     "sourceAppId": "banking",
     "senderTitle": "Ngân hàng • Vừa xong",
     "snippetBody": "+1.000 đ từ NGUYEN THI THU HUONG: Anh chan so em that a?"
+  },
+  "knowledgeGraph": {
+    "nodes": [
+      {
+        "nodeId": "node_suspect_01",
+        "type": "suspect",
+        "label": "Nguyễn Thị Thu Hương · Marketing",
+        "subtitle": "Marketing Technosoft",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_alias_01",
+        "type": "alias",
+        "label": "Khoa BE",
+        "subtitle": "Zola: hẹn khao, \"vẫn cơm niêu như hôm trước\"",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "thread_003",
+        "clueRefId": "CLUE-ZOLA-01",
+        "unmasksToSuspectId": "node_suspect_01",
+        "isInitialDisguise": true
+      },
+      {
+        "nodeId": "node_alias_01_group",
+        "type": "alias",
+        "label": "Khoa BE (nhóm toàn công ty)",
+        "subtitle": "Nhóm Technosoft: bài đăng nhờ cả nhà share",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_012_0004",
+        "clueRefId": "CLUE-ZOLA-08",
+        "unmasksToSuspectId": "node_suspect_01",
+        "isInitialDisguise": true
+      },
+      {
+        "nodeId": "node_bridge_phone",
+        "type": "bridge_id",
+        "label": "SĐT: 0988886677",
+        "subtitle": "Danh bạ \"Khoa BE\" & người nhận đơn váy",
+        "sourceAppId": "phone",
+        "recordRefId": "contact_011",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_bridge_name",
+        "type": "bridge_id",
+        "label": "Nguyễn Thị Thu Hương - Marketing Executive",
+        "subtitle": "Tin ghim HR trong nhóm toàn công ty",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_012_0001",
+        "clueRefId": "CLUE-ZOLA-08",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_hr_thanks",
+        "type": "record_clue",
+        "label": "HR trả lời Khoa BE: \"Cảm ơn Hương nha\"",
+        "subtitle": "Nhóm toàn công ty, 15/10 10:20",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_012_0005",
+        "clueRefId": "CLUE-ZOLA-08",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_ecommerce_order",
+        "type": "record_clue",
+        "label": "Váy lụa be size S gửi Nguyễn Thị Thu Hương",
+        "subtitle": "Người nhận và SĐT 0988886677",
+        "sourceAppId": "ecommerce",
+        "recordRefId": "order_005",
+        "clueRefId": "CLUE-POSH-05",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_gift_card",
+        "type": "record_clue",
+        "label": "Thiệp trong hộp váy: \"15/09 - 15/10 ♡\"",
+        "subtitle": "Chat với shop váy, 12/10 20:15",
+        "sourceAppId": "ecommerce",
+        "recordRefId": "chat:shopchat_004:message:shopmsg_004_0009",
+        "clueRefId": "CLUE-POSH-05",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_one_month",
+        "type": "record_clue",
+        "label": "Khoa BE 14/10 21:12: \"Thứ 5 tròn 1 tháng rồi đó a\"",
+        "subtitle": "Zola: nhắc vụ khao tròn 1 tháng",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_003_0008",
+        "clueRefId": "CLUE-ZOLA-01",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_booking",
+        "type": "record_clue",
+        "label": "Khoa BE: \"vẫn cơm niêu như hôm trước\"",
+        "subtitle": "Zola: hẹn ăn tối 15/10",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_003_0014",
+        "clueRefId": "CLUE-ZOLA-01",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_dev_cancel",
+        "type": "record_clue",
+        "label": "Team Dev 17:30: họp dời sang T2",
+        "subtitle": "Họp sprint đã bị hủy",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_002_0012",
+        "clueRefId": "CLUE-ZOLA-09",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_wife_1855",
+        "type": "record_clue",
+        "label": "Báo vợ 18:55: \"họp sprint với cả team\"",
+        "subtitle": "Lời khai ngoại phạm đầu tiên",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_005_0079",
+        "clueRefId": "CLUE-ZOLA-09",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_wife_alibi",
+        "type": "record_clue",
+        "label": "Báo vợ 20:46: \"sếp Tuấn Anh đang chốt nốt\"",
+        "subtitle": "Lời khai ngoại phạm qua tin nhắn",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_005_0082",
+        "clueRefId": "CLUE-ZOLA-09",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_bank_receipt",
+        "type": "record_clue",
+        "label": "COM NIEU PHO CO -640.000đ (20:48)",
+        "subtitle": "Quẹt thẻ nhà hàng lệch lời khai họp 2 phút",
+        "sourceAppId": "banking",
+        "recordRefId": "tx_003",
+        "clueRefId": "CLUE-BANK-07",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_phone_call",
+        "type": "record_clue",
+        "label": "Gọi Khoa BE 23:20 (96s)",
+        "subtitle": "Gọi ngoài giờ cho \"Khoa BE\"",
+        "sourceAppId": "phone",
+        "recordRefId": "call_001",
+        "clueRefId": "CLUE-PHONE-01",
+        "isInitialDisguise": false
+      }
+    ],
+    "edges": [
+      {
+        "edgeId": "edge_alias_phone",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_alias_01",
+        "targetNodeId": "node_bridge_phone",
+        "relationship": "bridges_identity",
+        "explanationRoastHint": "Danh bạ \"Khoa BE\" có số 0988886677."
+      },
+      {
+        "edgeId": "edge_call_phone",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_record_phone_call",
+        "targetNodeId": "node_bridge_phone",
+        "relationship": "bridges_identity",
+        "explanationRoastHint": "Cuộc gọi đêm tới cùng số 0988886677."
+      },
+      {
+        "edgeId": "edge_alias_group",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_alias_01",
+        "targetNodeId": "node_alias_01_group",
+        "relationship": "bridges_identity",
+        "explanationRoastHint": "\"Khoa BE\" có mặt trong nhóm toàn công ty."
+      },
+      {
+        "edgeId": "edge_order_phone",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_record_ecommerce_order",
+        "targetNodeId": "node_bridge_phone",
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_order_name",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_record_ecommerce_order",
+        "targetNodeId": "node_bridge_name",
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_alias_name",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_alias_01",
+        "targetNodeId": "node_bridge_name",
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_alias_thanks",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_alias_01",
+        "targetNodeId": "node_record_hr_thanks",
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_one_month",
+        "beatId": "beat_002",
+        "sourceNodeId": "node_record_gift_card",
+        "targetNodeId": "node_record_one_month",
+        "relationship": "occurred_at"
+      },
+      {
+        "edgeId": "edge_alibi_contradiction",
+        "beatId": "beat_003",
+        "sourceNodeId": "node_record_wife_alibi",
+        "targetNodeId": "node_record_bank_receipt",
+        "relationship": "contradicts_alibi",
+        "explanationRoastHint": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
+      },
+      {
+        "edgeId": "edge_alibi_1855_receipt",
+        "beatId": "beat_003",
+        "sourceNodeId": "node_record_wife_1855",
+        "targetNodeId": "node_record_bank_receipt",
+        "relationship": "contradicts_alibi"
+      },
+      {
+        "edgeId": "edge_meeting_cancelled",
+        "beatId": "beat_003",
+        "sourceNodeId": "node_record_dev_cancel",
+        "targetNodeId": "node_record_wife_1855",
+        "relationship": "contradicts_alibi"
+      },
+      {
+        "edgeId": "edge_booking_receipt",
+        "beatId": "beat_003",
+        "sourceNodeId": "node_record_booking",
+        "targetNodeId": "node_record_bank_receipt",
+        "relationship": "bridges_identity",
+        "explanationRoastHint": "\"Cơm niêu\" trong chat và COM NIEU PHO CO trên thẻ là một quán."
+      }
+    ],
+    "evidence": [
+      {
+        "evidenceId": "evidence_identity",
+        "beatId": "beat_001",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_ecommerce_order",
+            "node_bridge_phone"
+          ],
+          [
+            "node_alias_01",
+            "node_bridge_name",
+            "node_record_hr_thanks"
+          ]
+        ],
+        "unmasksSuspectId": "suspect_01"
+      },
+      {
+        "evidenceId": "evidence_recipient",
+        "beatId": "beat_001",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_record_ecommerce_order",
+            "node_bridge_name"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_one_month",
+        "beatId": "beat_002",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_gift_card",
+            "node_record_one_month"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_alibi_receipt",
+        "beatId": "beat_003",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_wife_alibi",
+            "node_record_bank_receipt"
+          ],
+          [
+            "node_record_wife_1855",
+            "node_record_bank_receipt"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_meeting_cancelled",
+        "beatId": "beat_003",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_record_dev_cancel",
+            "node_record_wife_1855"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_booking_receipt",
+        "beatId": "beat_003",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_booking",
+            "node_record_bank_receipt"
+          ]
+        ]
+      }
+    ]
   }
 }

@@ -45,9 +45,13 @@ export function deriveLines(root = repo) {
       for (const beat of script.beats ?? []) {
         for (const c of beat.choices) {
           talk(c.choiceId, beat.beatId, 'wife', 'wife', c.onTrue ? 'onTrue_lead' : 'red_herring', c.wifeLine);
+          talk(c.choiceId, beat.beatId, 'wife_combined', 'wife', 'combined', c.combinedWifeLine);
           talk(c.choiceId, beat.beatId, 'wife_unverified', 'wife', 'unverified', c.unverifiedWifeLine);
           talk(c.choiceId, beat.beatId, 'husband_true', 'husband', 'onTrue', c.onTrue?.husbandLine, c.onTrue?.husbandMood);
           talk(c.choiceId, beat.beatId, 'husband_false', 'husband', 'onFalse', c.onFalse?.husbandLine, c.onFalse?.husbandMood);
+          for (const d of c.deniedReplies ?? []) {
+            talk(c.choiceId, beat.beatId, `husband_denied_${d.evidenceId}`, 'husband', 'denied', d.husbandLine, d.husbandMood);
+          }
         }
       }
       for (const c of script.ending ?? []) {
@@ -180,6 +184,7 @@ function save(root, line, pcm, expectedClips) {
   };
   if (index < 0) manifest.items.push(item);
   else manifest.items[index] = item;
+  if (manifest.pendingClips) manifest.pendingClips = manifest.pendingClips.filter(({ id }) => id !== line.id);
   Object.assign(manifest, { generatedAt: new Date().toISOString(), totalClips: manifest.items.length, expectedClips });
   const { items, ...head } = manifest;
   writeJson(file, { ...head, items });

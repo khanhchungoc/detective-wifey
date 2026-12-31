@@ -27,27 +27,30 @@ function edit(root, file, change) {
   fs.writeFileSync(path.join(root, file), JSON.stringify(data));
 }
 
-test('derived lines match every existing clip', () => {
+test('every line has a matching clip or is listed as pending', () => {
   const lines = new Map(deriveLines().map((line) => [`${line.folder}/${line.id}`, line]));
-  let count = 0;
   for (const type of ['intro', 'confrontation']) {
     for (const level of fs.readdirSync(path.join(repo, 'public/audio', type))) {
-      for (const item of readJson(path.join(repo, 'public/audio', type, level, 'manifest.json')).items) {
-        const line = lines.get(`${type}/${level}/${item.id}`);
+      const { items, pendingClips = [] } = readJson(path.join(repo, 'public/audio', type, level, 'manifest.json'));
+      for (const item of [...items, ...pendingClips]) {
+        const key = `${type}/${level}/${item.id}`;
+        const line = lines.get(key);
         assert.ok(line, item.id);
-        for (const key of ['phase', 'speaker', 'sourceText', 'choiceId', 'variant', 'beatId', 'mood']) {
-          if (item[key] !== undefined) assert.equal(line[key], item[key], `${item.id} ${key}`);
+        for (const field of ['phase', 'speaker', 'sourceText', 'choiceId', 'variant', 'beatId', 'mood']) {
+          if (item[field] !== undefined) assert.equal(line[field], item[field], `${item.id} ${field}`);
         }
-        count += 1;
+        lines.delete(key);
       }
     }
   }
-  assert.ok(count >= 70);
+  assert.deepEqual([...lines.values()].filter(({ folder }) => fs.existsSync(path.join(repo, 'public/audio', folder))).map(({ id }) => id), []);
 });
 
 test('dry run makes no network call and skips existing clips', async () => {
   assert.equal(await main([], { fetchFn: noFetch, log: quiet }), 0);
-  assert.ok(plan({ level: 'level_01' }).every((line) => line.status === 'skip'));
+  const pending = readJson(path.join(repo, 'public/audio/confrontation/level_01/manifest.json')).pendingClips.map(({ id }) => id);
+  const todo = plan({ level: 'level_01' }).filter((line) => line.status !== 'skip').map(({ id }) => id);
+  assert.deepEqual(todo.sort(), pending.sort());
 });
 
 test('changed legacy line is blocked until --replace-legacy with --ids', (t) => {
@@ -97,6 +100,19 @@ test('--run writes a WAV master and a manifest item', async (t) => {
   // A later run keeps the clip. Naming it remakes it.
   assert.equal(plan({ root, level: 'level_00' }).find(({ id }) => id === 'intro_l0_1').status, 'skip');
   assert.equal(plan({ root, ids: ['intro_l0_1'] })[0].status, 'make');
+});
+
+test('--run takes a new clip off the pending list', async (t) => {
+  const root = sandbox(t);
+  const file = 'public/audio/confrontation/level_01/manifest.json';
+  const id = 'choice_009_husband_denied_evidence_meeting_cancelled';
+  edit(root, file, (m) => { m.pendingClips = [{ id }, { id: 'other' }]; m.items = m.items.filter((item) => item.id !== id); });
+  edit(root, 'audio-masters/voice-profiles.json', (p) => { p.husband_01.husband.voiceId = 'v1'; });
+  const fetchFn = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(48000) });
+  assert.equal(await main(['--run', '--ids', id], { root, fetchFn, env: {}, log: quiet }), 0);
+  const manifest = readJson(path.join(root, file));
+  assert.deepEqual(manifest.pendingClips, [{ id: 'other' }]);
+  assert.ok(manifest.items.some((item) => item.id === id));
 });
 
 test('--design writes previews and --save-voice stores the new voiceId once', async (t) => {

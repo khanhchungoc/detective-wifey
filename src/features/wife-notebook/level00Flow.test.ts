@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadCase } from '../case-runtime';
 import { resolveContactAvatar } from '../../shared/ui/ContactAvatar';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
-import { createEdgeBetweenNodes, evaluateUnmaskedSuspects } from './graphEngine';
+import { createEdgeBetweenNodes, evaluateUnmaskedSuspects, getStringLinks } from './evidenceEngine';
 import { getSuspectsOnBoard } from './confrontationSuspects';
 import {
   advanceScriptedConfrontation,
@@ -112,11 +112,8 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(photoNode).toBeDefined();
 
       const aliasEdgeRes = createEdgeBetweenNodes(kg, [], zolaNode!.nodeId, phoneNode!.nodeId, placedNodes);
-      expect(aliasEdgeRes.newEdge).toMatchObject({
-        edgeId: 'edge_l0_alias_identity',
-        isCanonical: true,
-        isSmokingGun: true,
-      });
+      expect(getStringLinks(kg, aliasEdgeRes.newEdge!, placedNodes).map(edge => edge.edgeId))
+        .toContain('edge_l0_alias_identity');
 
       const alibiEdgeRes = createEdgeBetweenNodes(
         kg,
@@ -125,14 +122,11 @@ describe('Level 0 suggested clues & confrontation flow', () => {
         photoNode!.nodeId,
         placedNodes,
       );
-      expect(alibiEdgeRes.newEdge).toMatchObject({
-        edgeId: 'edge_l0_alibi_photo',
-        isCanonical: true,
-        isSmokingGun: true,
-      });
+      expect(getStringLinks(kg, alibiEdgeRes.newEdge!, placedNodes).map(edge => edge.edgeId))
+        .toContain('edge_l0_alibi_photo');
 
       const activeEdges = [aliasEdgeRes.newEdge!, alibiEdgeRes.newEdge!];
-      const unmaskedIds = evaluateUnmaskedSuspects(kg, activeEdges);
+      const unmaskedIds = evaluateUnmaskedSuspects(kg, activeEdges, placedNodes);
       expect(unmaskedIds).toContain('node_suspect_01');
 
       const suspectsOnBoard = getSuspectsOnBoard({
@@ -235,7 +229,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
   };
 
   it('keeps lead lines spoiler-free until their edge is connected', () => {
-    const [beat1, beat2] = case00.confrontationScript!.beats.map(beat => beat.choices.find(c => c.requiredEdgeIds)!);
+    const [beat1, beat2] = case00.confrontationScript!.beats.map(beat => beat.choices.find(c => c.isLead)!);
     const lineFor = (edgeIds: string[], choiceIds: string[], leadId: string) =>
       connectedSession(edgeIds, choiceIds).choices.find(c => c.choiceId === leadId)!.wifeLine;
     const both = ['edge_l0_alias_identity', 'edge_l0_alibi_photo'];

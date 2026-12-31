@@ -112,7 +112,7 @@ Album duy nhất: `album_l0_001` (**"Ảnh gần đây"**, không có album ẩn
 
 | Photo ID | Tiêu đề (`title`) | Ngày / Giờ (`date` / `timestamp`) | Vị trí EXIF (`exif.locationName`) | Mô tả hiển thị (`description`) | Ghi chú pháp y |
 |---|---|---|---|---|---|
-| `photo_l0_001` | Bàn nước tối cuối tuần | `12/09` / `12/09/2026 20:25` | `Góc Phố Coffee - 45 Nguyễn Khang, Cầu Giấy` | `12/09 20:25 - Hai ly nước trên bàn gỗ sát cửa sổ tầng 2, góc ghế vắt chiếc áo khoác nam.` | **`CLUE-PHOT-05`** (Smoking Gun phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang`) |
+| `photo_l0_001` | Bàn nước tối cuối tuần | `12/09` / `12/09/2026 20:25` | `Góc Phố Coffee - 45 Nguyễn Khang, Cầu Giấy` | `12/09 20:25 - Hai ly nước trên bàn gỗ sát cửa sổ tầng 2, góc ghế vắt chiếc áo khoác nam.` | **`CLUE-PHOT-05`** (Chứng cứ phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang`) |
 | `photo_l0_002` | Góc bàn làm việc | `12/09` / `12/09/2026 11:10` | `Văn phòng Technosoft - 28 Duy Tân` | `12/09 11:10 - Màn hình code và cốc cà phê sữa đá buổi sáng thứ Bảy.` | Sinh hoạt (bẫy kiểm tra giờ chụp: chụp buổi sáng, không phải 20:10) |
 | `photo_l0_003` | Mâm cơm trưa ở nhà | `12/09` / `12/09/2026 12:15` | `Chung cư An Bình - Trung Kính` | `12/09 12:15 - Bữa trưa canh bí đỏ và thịt rang vợ nấu.` | Sinh hoạt |
 | `photo_l0_004` | Đôi giày đá bóng mới | `11/09` / `11/09/2026 18:40` | `Chung cư An Bình - Trung Kính` | `11/09 18:40 - Đôi giày sân cỏ nhân tạo mới mở hộp.` | Sinh hoạt |

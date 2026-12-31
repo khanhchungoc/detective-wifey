@@ -255,7 +255,7 @@ describe('save compatibility and ordering', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     storage.set('detective:v2:case_01:corkboard_state', JSON.stringify({
       placedNodes: [{ nodeId: 'node_alias_01', label: 'Khoa BE', x: 0, y: 0 }],
-      edges: [{ edgeId: 'edge_order_name', sourceNodeId: 'a', targetNodeId: 'b', isCanonical: true, isSmokingGun: true }],
+      edges: [{ edgeId: 'edge_order_name', sourceNodeId: 'a', targetNodeId: 'b' }],
     }));
 
     await game.restart();

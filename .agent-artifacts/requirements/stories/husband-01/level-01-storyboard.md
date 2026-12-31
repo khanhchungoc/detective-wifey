@@ -65,7 +65,7 @@ level: 1
 | `ACT-10` | D 15:30 - 15:35 | Anh Tuấn Thợ Điện | Thịnh chuyển cọc 1.500.000đ; Tuấn: "Anh nhận cọc rồi nhé" | Ngân hàng | `banking` + `internet-messaging` | `tx_006`, `thread_004` (Giải oan thợ điện) | Nội dung chuyển khoản chỉ ghi "Coc" |
 | `ACT-11` | D 16:05 - 16:21 | Vợ | "Em khám xong rồi. Tối về em có chuyện muốn nói 🙂" | Bệnh viện | `internet-messaging` | `thread_005` (Cài cảm xúc) | Thư biết mình có thai 6 tuần |
 | `EVT-05` | D 17:30 - 17:33 | Team Dev | Nam: "Sếp Tuấn Anh 6h bay Đà Nẵng, họp sprint tối nay dời sang T2 nhé ae"; Thịnh: "Ok ông 👍" | - | `internet-messaging` | `thread_002` / `msg_002_0012` (`CLUE-ZOLA-09`) | Thịnh biết không còn cuộc họp nào |
-| `EVT-06` | D 17:35 - 17:40 | Hương ("Khoa BE") | Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"; Khoa: "Ok a, e đặt chỗ hôm trước lúc 7h30 nha." | Quán Cơm Niêu Phố Cổ (không nêu tên trong chat) | `internet-messaging` | `thread_003` / `msg_003_0014` (`CLUE-ZOLA-01`) | Cuộc họp bị hủy biến thành buổi hẹn |
+| `EVT-06` | D 17:35 - 17:40 | Hương ("Khoa BE") | Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"; Khoa: "Ok a, vẫn cơm niêu như hôm trước nha." | Quán Cơm Niêu Phố Cổ (chat chỉ nhắc món "cơm niêu") | `internet-messaging` | `thread_003` / `msg_003_0014` (`CLUE-ZOLA-01`) | Cuộc họp bị hủy biến thành buổi hẹn |
 | `ACT-12` | D 18:00 | Thịnh rời văn phòng | Lan Anh sau đó nhắn thấy Thịnh về từ 6h | Sảnh Minh An | - | (Không có bản ghi trực tiếp) | Không có app nào ghi vị trí 18:00 - 19:20 (khoảng trống có chủ đích) |
 | `ACT-13` | D 18:20 - 18:45 | Thảo PT | "A tới chưa? E đợi a nãy giờ 😤"; "A ko tới thì e trừ buổi nha a" | Gym tầng 5 | `internet-messaging` | `thread_009` (Bẫy nghi ngờ trong giờ tối) | Thịnh quên lịch tập |
 | `EVT-07` | D 18:52 - 18:56 | Vợ | Vợ: canh cua mồng tơi, mấy giờ về; Thịnh: "Tối nay họp sprint với cả team, chắc 9h. Vợ ăn trước nhé ❤️" | - | `internet-messaging` | `thread_005` / `msg_005_0079` (`CLUE-ZOLA-09`) | Lời khai giả lần 1 (sau khi họp đã hủy) |
@@ -74,7 +74,7 @@ level: 1
 | `ACT-15` | D 19:50 - 20:13 | Bé Ngọc | Ngọc xin 1,2tr học lại môn Vĩ mô; Thịnh chuyển 20:10; tin cuối "Nhớ là a đừng kể gì nha 🙊" | Ngân hàng | `internet-messaging` + `banking` | `thread_008`, `tx_005` (`CLUE-ZOLA-10`) | Bản xem trước bị cắt trông như che giấu; đọc trọn luồng thấy "mẹ mà biết thì e toi" |
 | `ACT-16` | D 19:58 - 20:31 | Lan Anh | "6h thấy a về sớm thế, mỗi a chưa đóng quỹ sinh nhật anh Tuấn Anh 😤"; Thịnh chuyển 500k lúc 20:30: "A ứng luôn cho cả nhóm" | Ngân hàng | `internet-messaging` + `banking` | `thread_007`, `tx_004` (Giải oan Lan Anh + phá ngoại phạm phụ) | Chuyển tiền cho phụ nữ giữa buổi tối, nhưng là quỹ chung |
 | `EVT-09` | D 20:45 - 20:46 | Vợ | Vợ: "Họp xong chưa anh?"; Thịnh: "Chưa em, sếp Tuấn Anh đang chốt nốt." | - | `internet-messaging` | `thread_005` / `msg_005_0082` (`CLUE-ZOLA-09`) | Lời khai giả lần 2; sếp Tuấn Anh đã bay Đà Nẵng |
-| `EVT-10` | D 20:48 | Cơm Niêu Phố Cổ | Quẹt thẻ 640.000đ | Quán | `banking` | `tx_003` (`CLUE-BANK-07`) | Smoking Gun ngoại phạm: 2 phút sau lời khai họp |
+| `EVT-10` | D 20:48 | Cơm Niêu Phố Cổ | Quẹt thẻ 640.000đ | Quán | `banking` | `tx_003` (`CLUE-BANK-07`) | Chứng cứ ngoại phạm: 2 phút sau lời khai họp |
 | `EVT-11` | D 21:31 - 21:33 | Hương ("Khoa BE") | Thịnh: "Mai a xem lại banner cho e nhé."; Khoa: "Vâng ạ, e gửi file từ sáng." | - | `internet-messaging` | `thread_003` | Kết luồng bằng chuyện công việc, giữ vỏ bọc đồng nghiệp |
 | `EVT-12` | D 22:10 | Vợ | Thịnh: "Anh về tới hầm rồi." | Hầm xe CT2 An Bình | `internet-messaging` | `thread_005` | Về nhà bằng xe máy |
 | `ACT-17` | D 22:58 | Anh Tuấn Thợ Điện | "Sáng mai anh vào lắp sớm. Em yên tâm, không để bà ấy biết đâu." | - | `internet-messaging` | `thread_004`, `toast_001` (`CLUE-ZOLA-11`) | Mồi meme: "bà ấy" nghe như "bà xã", thực ra là mẹ Thịnh |
@@ -101,7 +101,7 @@ flowchart TD
     T6["15:30 - ACT-10<br/>Cọc 1,5tr cho TRAN VAN TUAN<br/>📱 banking (tx_006)"]
     T7["16:05 - ACT-11<br/>Vợ: Tối về em có chuyện muốn nói<br/>📱 internet-messaging (thread_005)"]
     T8["17:30 - EVT-05<br/>Team Dev: họp sprint dời sang T2, Thịnh: Ok ông<br/>📱 internet-messaging (thread_002)"]
-    T9["17:35 - 17:40 - EVT-06<br/>Thịnh: xong sớm, khao luôn nhé? Khoa: đặt chỗ hôm trước 7h30<br/>📱 internet-messaging (thread_003)"]
+    T9["17:35 - 17:40 - EVT-06<br/>Thịnh: xong sớm, khao luôn nhé? Khoa: vẫn cơm niêu như hôm trước<br/>📱 internet-messaging (thread_003)"]
   end
 
   subgraph D_DAY_NIGHT ["3. Tối D-Day: ngoại phạm giả & các bẫy nghi ngờ"]
@@ -124,7 +124,7 @@ flowchart TD
 
 ## 4. Sơ đồ Mạng lưới Nghi phạm -> Vỏ bọc -> Ứng dụng -> Nút Manh mối (Mermaid Clue & Suspect Graph)
 
-*Bố cục 4 cột từ Trái sang Phải (`ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES`), khớp bảng Nodes & Edges tại [level-01.md](level-01.md#52-bảng-dữ-liệu-nodes--edges-compiler--tooling-ssot).*
+*Bố cục 4 cột từ Trái sang Phải (`ALL_SUSPECTS -> ALIASES -> APPS -> CLUE_NODES`), khớp mục 5.2 tại [level-01.md](level-01.md#52-đồ-thị-và-chứng-cứ-knowledgegraph-trong-metajson).*
 
 ```mermaid
 flowchart LR
@@ -142,6 +142,7 @@ flowchart LR
     Alias_KhoaGroup["node_alias_01_group<br/>'Khoa BE' trong nhóm toàn công ty"]
     Bridge_Phone["node_bridge_phone<br/>SĐT: 0988886677"]
     Bridge_Name["node_bridge_name<br/>Tên pháp lý: Nguyễn Thị Thu Hương - Marketing"]
+    Record_Thanks["node_record_hr_thanks (CLUE-ZOLA-08)<br/>HR: Cảm ơn Hương nha"]
     Alias_TuanDien["'Anh Tuấn Thợ Điện' (0912345801)"]
     Alias_Ngoc["'Bé Ngọc KTX'"]
     Alias_LanAnh["'Lan Anh Kế Toán'"]
@@ -158,14 +159,15 @@ flowchart LR
   end
 
   subgraph CLUE_NODES ["4. 🔍 NÚT MANH MỐI & LIÊN KẾT (CLUE NODES & EDGES)"]
-    Record_Order["node_record_ecommerce_order (CLUE-POSH-05)<br/>Váy lụa be size S, người nhận Hương 0988886677, thiệp 15/09 - 15/10"]
-    Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: đặt chỗ hôm trước lúc 7h30"]
+    Record_Order["node_record_ecommerce_order (CLUE-POSH-05)<br/>Váy lụa be size S, người nhận Hương 0988886677"]
+    Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: 15/09 - 15/10"]
+    Record_Month["node_record_one_month (CLUE-ZOLA-01)<br/>14/10 21:12: Thứ 5 tròn 1 tháng"]
+    Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: vẫn cơm niêu như hôm trước"]
     Record_DevCancel["node_record_dev_cancel (CLUE-ZOLA-09)<br/>17:30 họp sprint dời sang T2, Thịnh: Ok ông"]
     Record_Wife1855["node_record_wife_1855 (CLUE-ZOLA-09)<br/>18:55: họp sprint với cả team"]
     Record_Wife2046["node_record_wife_alibi (CLUE-ZOLA-09)<br/>20:46: sếp Tuấn Anh đang chốt nốt"]
     Record_Receipt["node_record_bank_receipt (CLUE-BANK-07)<br/>20:48 COM NIEU PHO CO -640.000đ"]
     Record_Call["node_record_phone_call (CLUE-PHONE-01)<br/>23:20 gọi Khoa BE 96s"]
-    Slot_Dinner["node_timeline_dinner<br/>Tối 15/10 (18:55 - 20:48)"]
     Proof_TuanDien["Mẹ: bình nóng lạnh hỏng + cọc 1,5tr TRAN VAN TUAN (CLUE-ZOLA-11)"]
     Proof_Ngoc["Ngọc trượt Vĩ mô, sợ mẹ biết + tx_005 (CLUE-ZOLA-10)"]
     Proof_LanAnh["Quỹ sinh nhật anh Tuấn Anh + tx_004"]
@@ -177,7 +179,6 @@ flowchart LR
   %% 1. Suspects -> Aliases
   Suspect_Huong -->|"uses_alias"| Alias_Khoa
   Suspect_Huong -->|"uses_alias"| Alias_KhoaGroup
-  Bridge_Name <-->|"edge_name_suspect (bridges_identity)"| Suspect_Huong
   Suspect_TuanDien --> Alias_TuanDien
   Suspect_Ngoc --> Alias_Ngoc
   Suspect_LanAnh --> Alias_LanAnh
@@ -197,6 +198,8 @@ flowchart LR
 
   %% 3. Apps -> Clue Nodes
   App_Shop --> Record_Order
+  App_Shop --> Record_Card
+  App_Chat --> Record_Month
   App_Chat --> Record_Booking
   App_Chat --> Record_DevCancel
   App_Chat --> Record_Wife1855
@@ -211,17 +214,18 @@ flowchart LR
   App_Shop --> Proof_Heater
 
   %% 4. Direct Clue <-> Clue Edges
-  Alias_Khoa <-->|"edge_alias_phone (bridges_identity)"| Bridge_Phone
-  Record_Call <-->|"edge_call_phone (bridges_identity)"| Bridge_Phone
-  Alias_Khoa <-->|"edge_alias_group (bridges_identity)"| Alias_KhoaGroup
-  Alias_KhoaGroup <-->|"edge_group_name (bridges_identity)"| Bridge_Name
-  Record_Order <==>|"🔥 SG1 edge_order_phone (bridges_identity): người nhận váy trùng số Khoa BE"| Bridge_Phone
-  Record_Order <==>|"🔥 SG2 edge_order_name (bridges_identity): người nhận váy = Hương Marketing"| Bridge_Name
-  Record_Wife2046 <==>|"🔥 SG3 edge_alibi_contradiction (contradicts_alibi): 20:46 họp vs 20:48 quẹt thẻ"| Record_Receipt
+  Alias_Khoa <==>|"evidence_identity: edge_alias_name (bridges_identity)"| Bridge_Name
+  Alias_Khoa <==>|"evidence_identity: edge_alias_thanks (bridges_identity)"| Record_Thanks
+  Record_Order <==>|"evidence_identity: edge_order_phone (bridges_identity)"| Bridge_Phone
+  Alias_Khoa -.->|"edge_alias_phone (bridges_identity)"| Bridge_Phone
+  Record_Call -.->|"edge_call_phone (bridges_identity)"| Bridge_Phone
+  Alias_Khoa -.->|"edge_alias_group (bridges_identity)"| Alias_KhoaGroup
+  Record_Order -.->|"evidence_recipient: edge_order_name (bridges_identity)"| Bridge_Name
+  Record_Card <==>|"evidence_one_month: edge_one_month (occurred_at)"| Record_Month
+  Record_Wife2046 <==>|"evidence_alibi_receipt: edge_alibi_contradiction (contradicts_alibi)"| Record_Receipt
   Record_DevCancel -.->|"edge_meeting_cancelled (contradicts_alibi)"| Record_Wife1855
-  Record_Booking -.->|"edge_booking_receipt (occurred_at)"| Record_Receipt
-  Record_Wife1855 -.->|"occurred_at"| Slot_Dinner
-  Record_Receipt -.->|"occurred_at"| Slot_Dinner
+  Record_Wife1855 <==>|"evidence_alibi_receipt: edge_alibi_1855_receipt (contradicts_alibi)"| Record_Receipt
+  Record_Booking <==>|"evidence_booking_receipt: edge_booking_receipt (bridges_identity)"| Record_Receipt
 
   %% 5. Red Herring Exonerations
   Alias_TuanDien -.->|"Giải oan: quà sinh nhật mẹ"| Proof_TuanDien

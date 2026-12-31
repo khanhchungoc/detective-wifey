@@ -5,6 +5,8 @@ level: 2
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 2: Sugar Baby của Phú bà
 
+**Trạng thái**: đã duyệt, đã có trong game. Còn thiếu bản thu cho các câu ở mục 3.4.
+
 > **Thẩm quyền Tác giả**: Tài liệu SSOT cho **Màn 2 (`case_02`, `levelNumber: 2`)** của người chồng Nguyễn Huy Thịnh (`husband_01`). Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [friend-aliases.md](../friend-aliases.md), [level-02-storyboard.md](level-02-storyboard.md) và [level-02-phone-data.md](level-02-phone-data.md).
 
 ---
@@ -12,16 +14,8 @@ level: 2
 ## 1. Bối cảnh Vụ án & Thông số Độ khó
 
 - **Thời điểm điều tra**: `23:10`, Thứ Sáu `30/10/2026` (`narrativeDate: "2026-10-30"`, `narrativeTime: "23:10"`). Hai tuần sau Màn 1; vợ (Trần Minh Thư) đang mang thai **8 tuần**.
-- **Độ khó**: Trung bình (`allowedStrikes: 4`, 1 mã PIN 4 số dùng chung **`3010`** đặt tại **Album Ẩn trong `Photos`** (`challengeId: "lock_photos"`, `targetType: "album"`, `targetId: "album_hidden"`) và **Trò chuyện ẩn trong `Zola`** (`challengeId: "lock_zola_chat"`, `targetType: "chat"`, `targetId: "thread_l2_oanh"`)). Hũ Quỹ Đen trong `Techcornbank` **mở sẵn** không khóa PIN. Màn hình khóa ngoài **không** yêu cầu passcode.
-- **Phạm vi Ứng dụng (11/12 app mở)**:
-  - Mở khóa (11): `internet-messaging` (Zola), `banking` (Techcornbank), `ecommerce` (Shopoo), `phone`, `messages`, `photos`, `web-browser` (Safali), `personal-notes` (Ghi chú), `email` (GeeMail), `ride-hailing` (Grap), `team-collaboration` (Tim).
-  - Giữ khóa xám (1): `professional-network` (InkedLin) dành cho Màn 3.
-- **Kết luận Sự thật (`groundTruth`)**:
-  - `verdict`: `sugar_relationship`
-  - `culpritSuspectId`: `suspect_01`
-  - `wifeTitle`: `"Khắc tinh Sugar Baby"`
-  - `narrativeRoast`: *"Hợp đồng bảo trì 3 triệu mà số lạ 0909 888 999 - Phó TGĐ Trần Kiều Oanh chuyển hẳn 32 triệu gọi bé cưng, còn mua đồng hồ 18,5 triệu giấu trong Album Ẩn PIN 3010 rồi bảo vợ là fake 300k! Video quay từ 18:12 mà 21:25 gửi vợ, trong khi Grap chở thẳng sang Indochina Plaza 241 Xuân Thủy mừng sinh nhật phú bà. Làm Sugar Baby mà còn non lắm!"*
-  - `overJealousRoast`: *"Chị Hồng Emerald trả công cài phần mềm POS quán cafe rồi tặng vợ bầu voucher gội đầu đấy! Em ghen nhầm phú bà thật rồi."*
+- **Độ khó**: Trung bình (`allowedStrikes: 4`), một mã PIN 4 số dùng chung `3010` cho 3 chỗ khóa (mục 5.3). Màn hình khóa ngoài không yêu cầu passcode.
+- **Phạm vi Ứng dụng (10/12 app mở)**: xem mục 4.2.
 
 ---
 
@@ -29,74 +23,180 @@ level: 2
 
 | Suspect ID | Tên hiển thị ban đầu | Danh tính thật | App phát hiện đầu tiên | Vai trò |
 |---|---|---|---|---|
-| `suspect_01` | `Số lạ 0909 888 999` (trước lột mặt nạ) / `Trần Kiều Oanh` (sau SG1) | Trần Kiều Oanh (43t, sinh `30/10/1983`, Phó TGĐ An Phát Holdings, SĐT `0909 888 999`) | `internet-messaging` | **Kẻ chủ mưu (Sugar Mommy)** |
-| `suspect_02` | `Hồng Emerald` | Ngọc Bích Hồng (34t, Chủ chuỗi Cafe & Spa) | `banking` | Bẫy Sugar Mommy #1 (Vô tội) |
-| `suspect_03` | `Nguyễn Thị Thu Hương` | Nguyễn Thị Thu Hương (25t, Marketing, đã chuyển chi nhánh) | `banking` | Bẫy người cũ Màn 1 (Vô tội) |
-| `suspect_04` | `Trang Bịp` | Hồng Trang (27t, bạn bè) | `internet-messaging` | Bẫy nghi ngờ (Vô tội) |
-| `suspect_05` | `Linh Yoyo` | Linh (31t, kế toán, bạn nhóm 95) | `banking` | Bẫy chuyển khoản (Vô tội) |
-| `suspect_06` | `Vượng Coin` | Lương Ngọc Vượng (34t, IT, coin thủ) | `banking` | Bẫy dòng tiền `18tr` (Vô tội) |
+| `suspect_01` | Số lạ 0909 888 999 | Trần Kiều Oanh (43t, sinh `30/10/1983`, Phó TGĐ An Phát Holdings, SĐT `0909 888 999`) | `internet-messaging` | **Kẻ chủ mưu (Sugar Mommy)** |
+| `suspect_02` | Hồng Emerald | Ngọc Bích Hồng (34t, chủ chuỗi Cafe & Spa) | `banking` | Bẫy (vô tội) |
+| `suspect_03` | Nguyễn Thị Thu Hương | Nguyễn Thị Thu Hương (25t, Marketing, đã chuyển chi nhánh) | `banking` | Bẫy người cũ Màn 1 (vô tội) |
+| `suspect_04` | Trang Bịp | Hồng Trang (27t, bạn bè) | `internet-messaging` | Bẫy (vô tội) |
+| `suspect_05` | Linh Yoyo | Linh (31t, kế toán, bạn nhóm 95) | `banking` | Bẫy (vô tội) |
+| `suspect_06` | Vượng Coin | Lương Ngọc Vượng (34t, IT, coin thủ) | `banking` | Bẫy dòng tiền (vô tội) |
 
 ---
 
-## 3. Đồ Thị Bằng Chứng (`CaseKnowledgeGraph`)
+## 3. Sự thật, Lời Roasting & Kịch bản Đối chất
 
-### 3.1. Danh sách Nodes (12 nodes)
+### 3.1. Kết luận Sự thật (`groundTruth`)
+- **`verdict`**: `sugar_relationship`
+- **`culpritSuspectId`**: `suspect_01`
+- **`wifeTitle`**: "Khắc tinh Sugar Baby"
 
-| Node ID | Loại (`type`) | Tên hiển thị (`label`) | App nguồn (`sourceAppId`) | Record ID (`recordRefId`) | Alternate Record IDs | Clue ID | Vỏ bọc (`isInitialDisguise`) |
+### 3.2. Lời Roasting Kết thúc Vụ án
+- **Chiến thắng (`narrativeRoast`)**:
+  > *"Hợp đồng bảo trì 3 triệu/tháng qua STK 1903 8866 5522 chỉ là bình phong: đúng số tài khoản Thẻ phụ đó đã nhận tới 42 triệu từ số lạ 0909 888 999 - Phó TGĐ Trần Kiều Oanh! Mua đồng hồ 18,5 triệu giấu ảnh trong Album Ẩn PIN 3010 rồi nói dối vợ là fake 300k, trong khi Grap chở thẳng từ 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy tới 22:55 mới về. Làm Sugar Baby mà còn non lắm!"*
+- **Ghen nhầm (`overJealousRoast`)**:
+  > *"Chị Hồng Emerald trả công cài phần mềm POS quán cafe rồi tặng vợ bầu voucher gội đầu đấy! Em ghen nhầm phú bà thật rồi."*
+
+### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
+
+*Mood luôn `smug`, vẫn mất 1 lượt. Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+
+| beatId | evidenceId | husbandLine |
+|---|---|---|
+| `l2_beat_003` | `evidence_l2_watch_payment` | *"Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!"* |
+| `l2_beat_003` | `evidence_l2_watch_search` | *"Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!"* |
+| `l2_beat_004` | `evidence_l2_video_time` | *"Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!"* |
+
+### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
+
+*Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md). Không câu nào có ghép chứng cứ.*
+
+#### Câu hỏi chính (`isLead: true`)
+
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
 |---|---|---|---|---|---|---|---|
-| `node_suspect_01` | `suspect` | Trần Kiều Oanh · Phó TGĐ An Phát | - | - | - | - | `false` |
-| `node_l2_phone_unknown` | `alias` | Số lạ 0909 888 999 | `phone` | `call_l2_01` | `call_l2_02` | `CLUE-PHONE-02` | `true` (unmasks -> `node_suspect_01`) |
-| `node_l2_zola_oanh` | `alias` | Số lạ 0909 888 999 (Zola · Khác) | `internet-messaging` | `thread_l2_oanh` | `msg_l2_oanh_01..04` | `CLUE-ZOLA-12` | `true` (unmasks -> `node_suspect_01`) |
-| `node_l2_email_contract` | `bridge_id` | HĐ-AP-2026-8386 · Trần Kiều Oanh (0909 888 999) | `email` | `email_l2_01` | - | `CLUE-MAIL-01` | `false` |
-| `node_l2_vault_secret` | `record_clue` | Hũ Quỹ Ngoài Techcornbank: +32.000.000đ | `banking` | `vault_secret_02` | `vault_secret_02:deposit-0..2` | `CLUE-BANK-08` | `false` |
-| `node_l2_photo_watch` | `record_clue` | Album Ẩn (PIN 3010): Ảnh mua đồng hồ 18.500.000đ | `photos` | `photo_l2_watch_purchase` | - | `CLUE-PHOT-WATCH-L2` | `false` |
-| `node_l2_browser_watch` | `record_clue` | Safali: Giấu đồng hồ tưởng hàng fake 300k & Phú bà U45 | `web-browser` | `hist_l2_01` | `hist_l2_02` | `CLUE-BROW-06` | `false` |
-| `node_l2_shopoo_gift` | `record_clue` | Shopoo: Quà 20/10 gửi Indochina Plaza 241 Xuân Thủy | `ecommerce` | `order_l2_01` | - | `CLUE-POSH-07` | `false` |
-| `node_l2_photo_video` | `record_clue` | Photos: Video văn phòng quay lúc 18:12 | `photos` | `video_office_ot` | - | `CLUE-PHOT-VIDEO-OFFICE` | `false` |
-| `node_l2_zola_wife_video` | `record_clue` | Zola Vợ 21:25: Bị vợ ép quay video OT, gửi clip 18:12 | `internet-messaging` | `thread_l2_wife` | `msg_l2_wife_video` | `CLUE-ZOLA-13` | `false` |
-| `node_l2_grap_trip` | `record_clue` | Grap Map: 19:00 đi Indochina Plaza & 22:55 về An Bình | `ride-hailing` | `trip_l2_01` | `trip_l2_02` | `CLUE-GRAP-04` | `false` |
-| `node_l2_tim_server` | `record_clue` | Tim #server-ops 18:05: Nam Dev cho nghỉ sớm | `team-collaboration` | `ch_server_ops` | `tim_msg_01`, `tim_msg_02` | `CLUE-TIM-01` | `false` |
+| `l2_beat_001` | Số lạ 0909 888 999 là ai? (thẻ: "Số 0909 888 999 là của ai?") | `l2_choice_003` / `up` | *"Số lạ 0909 888 999 không lưu tên trong máy anh là ai thế?"* | *"Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, nhưng số 0909 888 999 chính là số của bà Oanh đúng không?!"* | - | `nervous`: *"À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!"* | `smug`: *"Khách hàng VIP người ta không thích lưu số mà hay bật tự xóa cho bảo mật hệ thống thôi. Em không có bằng chứng lại đa nghi rồi!"* |
+| `l2_beat_002` | Anh còn khoản tiền nào khác? (thẻ: "An Phát trả anh những khoản nào?") | `l2_choice_006` / `up` | *"Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?"* | *"Cái hợp đồng bảo trì bên An Phát ghi chỉ có 3 triệu một tháng, nhưng cái thẻ phụ đứng tên anh lại nhận tới 42 triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!"* | - | `nervous`: *"Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà..."* | `smug`: *"Hợp đồng làm ăn có thưởng nóng dự án là chuyện bình thường. Em không có bằng chứng lại quy chụp anh à?"* |
+| `l2_beat_003` | Đồng hồ mới của anh (thẻ: "Đồng hồ của anh ở đâu ra?") | `l2_choice_009` / `up` | *"Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake 300k à?"* | *"Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi?! Bà ta còn khen 'chiếc hồi chiều' đeo hợp với anh lắm!"* | - | `nervous`: *"Chị ấy... chị ấy cho tiền bảo anh mua đeo đi dự sinh nhật cho xứng, anh sợ em xót tiền rồi nghi ngờ nên mới giấu ảnh và nói là hàng fake..."* | `smug`: *"Anh đã bảo hàng fake 300k ngoài chợ rồi, em cứ soi mói cái đồng hồ làm gì?"* |
+| `l2_beat_004` | Tối đó anh thật sự ở đâu? (thẻ: "Tối đó anh có ở công ty thật không?") | `l2_choice_011` / `up` | *"Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?"* | *"21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!"* | - | `broken`: *"Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi..."* | `smug`: *"Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?"* |
 
-### 3.2. Danh sách Edges & 4 Smoking Guns (`edges`)
+#### Mở màn, bẫy nghi ngờ và kết thúc
 
-| Edge ID | Nguồn -> Đích | Quan hệ | Smoking Gun | Giải thích / Gợi ý Roast |
-|---|---|---|---|---|
-| `edge_l2_sg1_mask` | `node_l2_phone_unknown` <-> `node_l2_email_contract` | `bridges_identity` | **TRUE (SG1)** | Số lạ `0909 888 999` không lưu danh bạ trùng khớp hoàn toàn với Phó TGĐ **Trần Kiều Oanh** (sinh `30/10/1983`) trong phần Bên A hợp đồng `HĐ-AP-2026-8386`. |
-| `edge_l2_sg2_vault` | `node_l2_email_contract` <-> `node_l2_vault_secret` | `bridges_identity` | **TRUE (SG2)** | Hợp đồng bảo trì chỉ `3.000.000đ/tháng`, nhưng Hũ Quỹ Ngoài Techcornbank nhận tới `32.000.000đ` từ `TRAN KIEU OANH` kèm lời nhắn gọi *"bé cưng"* và cho tiền mua đồng hồ. |
-| `edge_l2_sg3_gift` | `node_l2_photo_watch` <-> `node_l2_browser_watch` | `contradicts_alibi` | **TRUE (SG3)** | Album Ẩn (PIN `3010`) giấu ảnh chụp mua chiếc đồng hồ Thụy Sĩ tem giá `18.500.000đ` tại tiệm, còn Safali lộ lịch sử tìm cách nói dối vợ là *"hàng fake 300k"*. |
-| `edge_l2_sg4_alibi` | `node_l2_photo_video` <-> `node_l2_grap_trip` | `contradicts_alibi` | **TRUE (SG4)** | Video gốc trong Photos quay từ `18:12` (monitor phụ hiện `18:12`), còn bản đồ Grap Cầu Giấy chứng minh `19:00` Thịnh đi từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy` và `22:55` mới về tới `Chung cư An Bình` lúc `23:10`. |
-| `edge_l2_zola_mask` | `node_l2_zola_oanh` <-> `node_l2_phone_unknown` | `bridges_identity` | `false` | Chat tự xóa 24h ở tab `Khác` với số lạ `0909 888 999` trùng khớp lịch sử cuộc gọi Điện thoại. |
-| `edge_l2_watch_vault` | `node_l2_photo_watch` <-> `node_l2_vault_secret` | `bridges_identity` | `false` | Chiếc đồng hồ `18.500.000đ` trong Album Ẩn mua ngay sau khoản tiền chu cấp từ `TRAN KIEU OANH` trong Hũ Quỹ Techcornbank. |
-| `edge_l2_shopoo_mask` | `node_l2_shopoo_gift` <-> `node_l2_email_contract` | `bridges_identity` | `false` | Đơn quà 20/10 trên Shopoo gửi tới `Indochina Plaza · 241 Xuân Thủy` dùng đúng số `0909 888 999` của bà Oanh. |
-| `edge_l2_video_time` | `node_l2_zola_wife_video` <-> `node_l2_photo_video` | `contradicts_alibi` | `false` | Bị vợ ép quay video lúc `21:25` nhưng gửi lại clip gốc quay từ `18:12`, lệch hơn 3 tiếng. |
-| `edge_l2_tim_alibi` | `node_l2_tim_server` <-> `node_l2_zola_wife_video` | `contradicts_alibi` | `false` | Nam Dev cho cả team nghỉ từ `18:05` trên Tim, bác bỏ lời khai OT đêm cùng Nam. |
-| `edge_l2_grap_zola` | `node_l2_grap_trip` <-> `node_l2_zola_wife_video` | `contradicts_alibi` | `false` | Chuyến GrapCar `19:00` rời `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy` mừng sinh nhật bà Oanh. |
+| Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
+|---|---|---|---|
+| `opening` | `l2_choice_001` / `left` | *"{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?"* | `confident`: *"Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi."* |
+| `l2_beat_001` bẫy | `l2_choice_004` / `left` | *"Chị Hồng Emerald tối nay chuyển cho anh 3 triệu rưỡi là tiền gì?"* | `smug`: *"Chị Hồng trả công anh cài phần mềm POS cho 2 quán cafe, còn gửi email tặng vợ bầu voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi."* |
+| `l2_beat_001` bẫy | `l2_choice_005` / `right` | *"Nguyễn Thị Thu Hương vẫn còn chuyển khoản 1.000đ nhắn tin cho anh à?"* | `smug`: *"Tin đó từ đêm 15/10 rồi! Sáng 17/10 anh chuyển trả 1.000đ dứt khoát ghi rõ đừng làm phiền gia đình tôi nữa rồi em ơi."* |
+| `l2_beat_002` bẫy | `l2_choice_007` / `left` | *"18 triệu anh chuyển cho Vượng Coin với Phòng Chứng Khoán là giấu quỹ đen nuôi ai?"* | `smug`: *"Tiền anh ngu đi đu đỉnh coin với chứng khoán lỗ chổng vó ra đấy! Em đọc tin nhắn anh Vượng với anh Phòng xem anh còn đồng nào không."* |
+| `l2_beat_002` bẫy | `l2_choice_008` / `right` | *"Linh Yoyo chuyển 2 triệu ghi 'Chị cho cưng nè' là sao?"* | `smug`: *"Linh Yoyo trả tiền bàn nhậu nhóm 95 hôm qua anh ứng trước, bà ấy hay đùa nhây thế trong nhóm chat đấy thôi!"* |
+| `l2_beat_003` bẫy | `l2_choice_010` / `left` | *"Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?"* | `smug`: *"Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!"* |
+| `ending` | `l2_choice_012` / `left` (`divorce`) | *"Tôi đang bầu 8 tuần mà anh đi làm Sugar Baby cho người ta. Cầm chiếc đồng hồ 18 triệu rưỡi của anh mà sang Indochina Plaza ở luôn với phú bà đi."* | `broken`: *"Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh lúc con mình mới 8 tuần!"* |
+| `ending` | `l2_choice_013` / `right` (`forgive`) | *"Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con."* | `broken`: *"Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!"* |
+| `epilogue` | - | - | InkedLin: *"Bạn có 1 lời mời kết nối mới từ một tài khoản ẩn danh cùng công ty..."* |
 
-- **`requiredSmokingGunEdgeIds`**: `["edge_l2_sg1_mask", "edge_l2_sg2_vault", "edge_l2_sg3_gift", "edge_l2_sg4_alibi"]`.
+Thắng cả 4 câu là 3 sao với danh hiệu "Khắc tinh Sugar Baby", thiếu một câu thì không thắng.
+
+#### Lời thoại mới cần thu âm (6 câu)
+- `l2_choice_003`: `wife`, `wife_unverified`.
+- `l2_choice_009`: `wife`; `husband_denied_evidence_l2_watch_payment` và `husband_denied_evidence_l2_watch_search` (cùng một câu).
+- `l2_choice_011`: `wife`; `husband_denied_evidence_l2_video_time`.
 
 ---
 
-## 4. Kịch bản Đối chất 4 Nhịp (`confrontation.json`)
+## 4. Cấu hình Ứng dụng & Mồi nhử Thông báo
 
-Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evidenceRefIds` hoặc thẻ của `requiredEdgeIds`). Quy tắc đầy đủ: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md), tiêu chí 4.
+### 4.1. Phân cấp Độ khó
+- Màn 2, `allowedStrikes: 4`, 4 câu hỏi, 3 chỗ khóa chung một PIN.
 
-| Giai đoạn | Chủ đề | Lựa chọn chính (`requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Bẫy nghi ngờ / Nhánh False (`onFalse` - `smug`) |
-|---|---|---|---|---|
-| **Mở màn (`opening`)** | Khơi mào | `left`: *"{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?"* | `confident`: *"Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi."* | - |
-| **Nhịp 1 (`beat_001`)** | Số lạ `0909 888 999` là ai? | `up` (`edge_l2_sg1_mask`): *"Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!"* | `nervous`: *"À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!"* | Bẫy `left` (Hồng Emerald): roast POS & voucher gội đầu bầu. Bẫy `right` (Thu Hương): roast trả 1.000đ & chuyển chi nhánh. |
-| **Nhịp 2 (`beat_002`)** | Anh còn khoản tiền nào khác? | `up` (`edge_l2_sg2_subaccount`): *"Cái hợp đồng bảo trì bên An Phát ghi chỉ có 3 triệu một tháng, nhưng cái thẻ phụ đứng tên anh lại nhận tới 42 triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!"* | `nervous`: *"Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà..."* | Bẫy `left` (Vượng Coin): roast thua lỗ đầu tư. Bẫy `right` (Linh Yoyo): roast trả tiền nhậu nhóm 95. |
-| **Nhịp 3 (`beat_003`)** | Đồng hồ mới của anh | `up` (`edge_l2_sg3_gift`): *"Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá kẻo vợ nghi?!"* | `nervous`: *"Chị ấy... chị ấy cho tiền bảo anh mua đeo đi dự sinh nhật cho xứng, anh sợ em xót tiền rồi nghi ngờ nên mới giấu ảnh và nói là hàng fake..."* | Bẫy `left` (Trang Bịp): roast đùa 500 tỷ khi nhờ tư vấn laptop cùng Bách Chut. |
-| **Nhịp 4 (`beat_004`)** | Tối đó anh thật sự ở đâu? | `up` (`edge_l2_sg4_alibi`): *"21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!"* | `broken`: *"Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi..."* | Thiếu EVD: *"Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?"* |
-| **Kết thúc (`ending`)** | Phán quyết của vợ | `left` (`divorce`): *"Tôi đang bầu 8 tuần mà anh đi làm Sugar Baby cho người ta. Cầm chiếc đồng hồ 18 triệu rưỡi của anh mà sang Indochina Plaza ở luôn với phú bà đi."* / `right` (`forgive`): *"Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con."* | `broken`: ly hôn / tha thứ -> Danh hiệu **`Khắc tinh Sugar Baby`**, 3 Sao + Roast Card | - |
-| **Hậu kết (`epilogue`)** | Móc nối Màn 3 | Không lựa chọn | Thông báo `InkedLin` (Màn 3): *"Bạn có 1 lời mời kết nối mới từ một tài khoản ẩn danh cùng công ty..."* | - |
+### 4.2. Bảng Phân bổ Trạng thái Ứng dụng
+
+| App ID | Có clue / chỉ sinh hoạt | Event / Activity ID nguồn |
+|---|---|---|
+| `internet-messaging` | Clue, giải oan | `EVT-05`, `EVT-10`, `EVT-11`, `ACT-03`, `ACT-05` |
+| `banking` | Clue, giải oan | `EVT-04`, `EVT-05`, `EVT-06`, `ACT-01`..`ACT-03`, `ACT-05` |
+| `ecommerce` | Clue, sinh hoạt | `EVT-03` |
+| `phone` | Clue, giải oan | `EVT-09`, `ACT-04` |
+| `photos` | Clue | `EVT-06`, `EVT-08` |
+| `ride-hailing` | Clue | `EVT-09`, `EVT-11` |
+| `web-browser` | Clue, sinh hoạt | `EVT-07` |
+| `personal-notes` | Gợi ý PIN, sinh hoạt | `EVT-02` |
+| `email` | Clue, giải oan | `EVT-01`, `ACT-05` |
+| `messages` | Chỉ sinh hoạt | - |
+| `team-collaboration`, `professional-network` | Khóa xám | - |
+
+### 4.3. Thông số Thiết bị & Thông báo Khởi phát
+- `narrativeTime`: `23:10`, `batteryPercent`: `34%`, `carrierTag`: `5G`, `pwaThemeColor`: `#0f172a`.
+- `toast_l2_01` (`internet-messaging`, `Zola • 22:55`): "Bạn có 1 tin nhắn mới (Nội dung đã ẩn)"
+- `toast_l2_02` (`banking`, `Techcornbank • 21:40`): "+3.500.000 đ từ NGOC BICH HONG: Gui em Thinh" (mồi bẫy Hồng Emerald)
 
 ---
 
-## 5. Khóa Bảo mật & Thông báo Khởi phát
+## 5. Đồ Thị Bằng Chứng
 
-- **`lockChallenges`** (1 mã PIN `3010` dùng chung cho 2 nơi giấu, không gợi ý lộ trong prompt — nhường phần dẫn đường cho Giác quan thứ 6):
-  - `lock_photos`: `targetType: "album"`, `targetId: "album_hidden"`, `lockType: "numeric_pin"`, `expectedAnswer: "3010"`, `clueSourceApp: "email"`, `promptQuestion: "Nhập mã PIN 4 số mở Album Ẩn"`
-  - `lock_zola_chat`: `targetType: "chat"`, `targetId: "thread_l2_oanh"`, `lockType: "numeric_pin"`, `expectedAnswer: "3010"`, `clueSourceApp: "email"`, `promptQuestion: "Nhập mã PIN 4 số mở Trò chuyện ẩn"`
-- **Thông báo Đẩy (`notifications`)**:
-  - `toast_l2_01` (`internet-messaging`, `Zola • 22:55`): `"Bạn có 1 tin nhắn mới (Nội dung đã ẩn)"`
-  - `toast_l2_02` (`banking`, `Techcornbank • 21:40`): `"+3.500.000 đ từ NGOC BICH HONG: Gui em Thinh"` (mồi bẫy Sugar Mommy Hồng Emerald)
+### 5.1. Liên kết Sơ đồ Mermaid
+- Xem mục 3 và 4 của [level-02-storyboard.md](level-02-storyboard.md).
+
+### 5.2. Đồ thị và Chứng cứ (`knowledgeGraph` trong `meta.json`)
+*Đồng bộ với `src/data/cases/husband_01/level_02/meta.json`, trường `knowledgeGraph`.*
+
+#### Nodes
+| nodeId | type | label | App nguồn / Record ID | clueId | isInitialDisguise |
+|---|---|---|---|---|---|
+| `node_suspect_01` | `suspect` | Trần Kiều Oanh · Phó TGĐ An Phát | - | - | `false` |
+| `node_l2_zola_oanh` | `alias` | Số lạ 0909 888 999 (Zola · Khác) | `internet-messaging` / `thread_l2_oanh` | `CLUE-ZOLA-12` | `true` |
+| `node_l2_phone_unknown` | `alias` | Số lạ 0909 888 999 | `phone` / `call_l2_01` | `CLUE-PHONE-02` | `true` |
+| `node_l2_email_contract` | `bridge_id` | HĐ-AP-2026-8386 · STK 1903 8866 5522 | `email` / `email_l2_01` | `CLUE-MAIL-01` | `false` |
+| `node_l2_shopoo_gift` | `record_clue` | Shopoo: Quà 20/10 gửi Chị Oanh (0909 888 999) | `ecommerce` / `order_l2_01` | `CLUE-POSH-07` | `false` |
+| `node_l2_sub_account` | `record_clue` | Thẻ phụ Techcornbank · STK 1903 8866 5522 | `banking` / `sub_account_02` | `CLUE-BANK-08` | `false` |
+| `node_l2_photo_watch` | `record_clue` | Album Ẩn (PIN 3010): Ảnh mua đồng hồ 18.500.000đ | `photos` / `photo_l2_watch_purchase` | `CLUE-PHOT-WATCH-L2` | `false` |
+| `node_l2_zola_wife_video` | `record_clue` | Zola Vợ 21:25: Gửi video bảo đang ngồi OT công ty | `internet-messaging` / `thread_l2_wife` | `CLUE-ZOLA-13` | `false` |
+| `node_l2_grap_trip` | `record_clue` | Grap Map: 19:00 đi Indochina Plaza & 22:55 về An Bình | `ride-hailing` / `trip_l2_01` | `CLUE-GRAP-04` | `false` |
+| `node_l2_photo_video` | `record_clue` | Photos: Video văn phòng quay lúc 18:12 | `photos` / `video_office_ot` | `CLUE-PHOT-VIDEO-OFFICE` | `false` |
+| `node_l2_browser_watch` | `record_clue` | Safali: So đồng hồ Thụy Sĩ với hàng fake 300k | `web-browser` / `hist_l2_01` | `CLUE-BROW-06` | `false` |
+
+#### Edges (chỉ dây đúng)
+| edgeId | beatId | sourceNodeId | targetNodeId | relationship | Nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Ca đạt / ca không đạt | explanationRoastHint |
+|---|---|---|---|---|---|---|---|
+| `edge_l2_sg1_mask` | `l2_beat_001` | `node_l2_zola_oanh` | `node_l2_email_contract` | `bridges_identity` | Số `0909 888 999` của luồng Zola trùng SĐT Bên A trong hợp đồng | Đạt: mở khóa chat và nối với email. Không đạt: nối với email Hồng Emerald | Số lạ 0909 888 999 giấu tin nhắn tự xóa trên Zola chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong Bên A hợp đồng HĐ-AP-2026-8386. |
+| `edge_l2_sg1_mask_shopoo` | `l2_beat_001` | `node_l2_zola_oanh` | `node_l2_shopoo_gift` | `bridges_identity` | Số `0909 888 999` trùng SĐT nhận đơn `order_l2_01` | Đạt: nối luồng Zola với đơn quà. Không đạt: nối với `order_l2_02` (gửi vợ) | Số lạ 0909 888 999 trên Zola trùng khớp hoàn toàn với người nhận 'Chị Oanh' trên đơn quà 20/10 Shopoo gửi Indochina Plaza. |
+| `edge_l2_sg1_mask_phone` | `l2_beat_001` | `node_l2_phone_unknown` | `node_l2_email_contract` | `bridges_identity` | Số trần trong nhật ký gọi trùng SĐT Bên A | Đạt: nối `call_l2_01` với email. Không đạt: nối cuộc gọi của Vợ | Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh trong hợp đồng HĐ-AP-2026-8386. |
+| `edge_l2_sg1_mask_phone_shopoo` | `l2_beat_001` | `node_l2_phone_unknown` | `node_l2_shopoo_gift` | `bridges_identity` | Số trần trong nhật ký gọi trùng SĐT nhận đơn quà | Đạt: nối `call_l2_01` với `order_l2_01`. Không đạt: nối với `order_l2_02` | Số lạ 0909 888 999 trên nhật ký cuộc gọi trùng khớp với SĐT nhận đơn quà 20/10 của Chị Oanh trên Shopoo. |
+| `edge_l2_sg2_subaccount` | `l2_beat_002` | `node_l2_email_contract` | `node_l2_sub_account` | `bridges_identity` | STK `1903 8866 5522` của Bên B trong hợp đồng là Thẻ phụ; người chuyển là `TRAN KIEU OANH` | Đạt: nối email với `sub_account_02`. Không đạt: nối email với tài khoản chính | Hợp đồng HĐ-AP-2026-8386 ghi nhận phí bảo trì chỉ 3.000.000đ/tháng qua STK 1903 8866 5522, nhưng Thẻ phụ đúng STK 1903 8866 5522 lại nhận tới 42.000.000đ từ TRAN KIEU OANH. Hợp đồng chỉ là bình phong! |
+| `edge_l2_sg3_gift` | `l2_beat_003` | `node_l2_photo_watch` | `node_l2_zola_oanh` | `bridges_identity` | Ảnh đồng hồ chụp lúc 16:25 khớp tin "Chiếc hồi chiều đeo hợp với em lắm" | Đạt: ghim ảnh trong Album Ẩn và luồng Zola số lạ. Không đạt: ghim ảnh ở tab Thư viện | Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn bà Oanh khen "chiếc hồi chiều" đeo hợp với anh. |
+| `edge_l2_sg4_alibi` | `l2_beat_004` | `node_l2_zola_wife_video` | `node_l2_grap_trip` | `contradicts_alibi` | 21:25 khai đang ở công ty, Grap đi Indochina Plaza 19:00 và về lúc 22:55 | Đạt: nối tin video với `trip_l2_01`. Không đạt: nối với chuyến 08:15 | Zola 21:25 gửi video khẳng định đang ngồi OT ở công ty, nhưng bản đồ Grap chứng minh 19:00 chồng đã rời 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy và 22:55 mới đi thẳng về nhà. |
+| `edge_l2_zola_phone` | `l2_beat_001` | `node_l2_zola_oanh` | `node_l2_phone_unknown` | `bridges_identity` | Cùng số `0909 888 999` ở Zola và Điện thoại | Đạt: nối hai thẻ số lạ. Một mình dây này không lộ tên | Chat tự xóa 24h ở tab Khác với số lạ 0909 888 999 trùng khớp lịch sử cuộc gọi Điện thoại. |
+| `edge_l2_watch_subaccount` | `l2_beat_003` | `node_l2_photo_watch` | `node_l2_sub_account` | `bridges_identity` | Ảnh đồng hồ 18.500.000đ lúc 16:25 khớp giao dịch Thẻ phụ -18.500.000đ lúc 16:25 | Đạt: nối ảnh với `sub_account_02`. Không đạt: nối ảnh với giao dịch vest | Chiếc đồng hồ 18.500.000đ trong Album Ẩn khớp đúng giao dịch quẹt Thẻ phụ -18.500.000đ tại Đồng hồ Hải Triều lúc 16:25. |
+| `edge_l2_watch_browser` | `l2_beat_003` | `node_l2_photo_watch` | `node_l2_browser_watch` | `contradicts_alibi` | Ảnh đồng hồ có hộp gỗ, thẻ bảo hành, tem giá; trang đã xem nói hàng fake 300k không có mấy thứ này | Đạt: nối ảnh với `hist_l2_01`. Không đạt: nối với `hist_l2_03` | Safali còn lịch sử so đồng hồ Thụy Sĩ với hàng fake 300k. |
+| `edge_l2_shopoo_email` | `l2_beat_001` | `node_l2_shopoo_gift` | `node_l2_email_contract` | `bridges_identity` | Cùng số và địa chỉ Indochina Plaza | Đạt: nối đơn quà với email. Một mình dây này không chứng minh số lạ | Đơn quà 20/10 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 và địa chỉ của bà Oanh trong hợp đồng. |
+| `edge_l2_video_time` | `l2_beat_004` | `node_l2_zola_wife_video` | `node_l2_photo_video` | `contradicts_alibi` | Gửi lúc 21:25, video quay lúc 18:12 | Đạt: nối tin video với `video_office_ot`. Không đạt: nối với `photo_002` | Bị vợ ép quay video lúc 21:25 nhưng gửi lại clip gốc quay từ 18:12, lệch hơn 3 tiếng. |
+| `edge_l2_grap_photo_video` | `l2_beat_004` | `node_l2_photo_video` | `node_l2_grap_trip` | `occurred_at` | Video quay 18:12 ở văn phòng, rời văn phòng 19:00 | Đạt: nối video với `trip_l2_01`. Một mình dây này không lộ lời nói dối | Video gốc quay lúc 18:12 tại văn phòng trước khi bắt Grap lúc 19:00 sang Indochina Plaza. |
+
+#### Evidence
+*Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
+
+| evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
+|---|---|---|---|---|---|
+| `evidence_l2_identity` | `l2_beat_001` | `undeniable` | `node_l2_zola_oanh + node_l2_email_contract` `node_l2_zola_oanh + node_l2_shopoo_gift` `node_l2_phone_unknown + node_l2_email_contract` `node_l2_phone_unknown + node_l2_shopoo_gift` | `suspect_01` | Số lạ là Trần Kiều Oanh |
+| `evidence_l2_sub_account` | `l2_beat_002` | `undeniable` | `node_l2_email_contract + node_l2_sub_account` | - | Hợp đồng là bình phong cho tiền chu cấp |
+| `evidence_l2_watch_message` | `l2_beat_003` | `undeniable` | `node_l2_photo_watch + node_l2_zola_oanh` | - | Đồng hồ gắn với bà Oanh |
+| `evidence_l2_watch_payment` | `l2_beat_003` | `deniable` | `node_l2_photo_watch + node_l2_sub_account` | - | Đồng hồ là hàng thật, trả bằng Thẻ phụ |
+| `evidence_l2_watch_search` | `l2_beat_003` | `deniable` | `node_l2_photo_watch + node_l2_browser_watch` | - | Đồng hồ là hàng thật, không phải fake 300k |
+| `evidence_l2_video_grap` | `l2_beat_004` | `undeniable` | `node_l2_zola_wife_video + node_l2_grap_trip` | - | Anh không ở công ty tối đó |
+| `evidence_l2_video_time` | `l2_beat_004` | `deniable` | `node_l2_zola_wife_video + node_l2_photo_video` | - | Video không quay lúc gửi |
+
+#### Ghép chứng cứ (`combinedEvidence`)
+*Màn 2 không ghép. Ở câu 4, người chơi có thể bắc cầu: video 21:25 nối clip 18:12, rồi clip 18:12 nối chuyến Grap. Nhóm ba thẻ này chứa đủ `evidence_l2_video_grap` nên không chối được.*
+
+| beatId | evidenceId 1 | evidenceId 2 |
+|---|---|---|
+
+### 5.3. Thử thách Mã khóa
+
+| Challenge ID | Loại Đối tượng | ID Đối tượng / App | Loại Khóa | Đáp án / Mã PIN | App Chứa Manh mối | Câu hỏi Gợi ý |
+|---|---|---|---|---|---|---|
+| `lock_photos` | `album` | `album_hidden` | `numeric_pin` | `3010` | `email` | *"Nhập mã PIN 4 số mở Album Ẩn"* |
+| `lock_zola_chat` | `chat` | `thread_l2_oanh` | `numeric_pin` | `3010` | `email` | *"Nhập mã PIN 4 số mở Trò chuyện ẩn"* |
+| `lock_banking_sub` | `account` | `sub_account_02` | `numeric_pin` | `3010` | `email` | *"Nhập mã PIN 4 số mở Thẻ phụ Techcornbank"* |
+
+---
+
+## 6. Lộ trình Phá án & Bảng Điều tra Nối dây
+
+- **Gợi ý PIN**: `note_l2_01` nhắc "BD chị" (4 số); hợp đồng `email_l2_01` ghi ngày sinh `30/10/1983`, nên PIN là `3010`.
+- **Đường suy luận**: câu 1 nối số lạ với hợp đồng hoặc đơn quà; câu 2 nối hợp đồng với Thẻ phụ; câu 3 nối ảnh đồng hồ với tin 22:55; câu 4 nối video 21:25 với chuyến Grap.
+- **Bảng nối dây**: theo [US-015](../../output/epic-03-wife-notebook-verdict-social-sharing/us-015-wife-split-section-investigation-notebook-suspect-evidence-linkage-hub.md#corkboard-canvas-layout--swimlane-architecture).
+
+---
+
+## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
+
+- **Đích**: `src/data/cases/husband_01/level_02/` gồm `meta.json` (mục 5.2), `contacts.json`, `confrontation.json` (mục 3.3 và 3.4) và `apps/*.json`.
+- **Kiểm tra**: chạy `sync_clues.py verify-spec` và `validate` cho file này; kiểm tra ca đạt/không đạt ở bảng Edges.

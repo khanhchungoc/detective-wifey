@@ -11,7 +11,7 @@ import {
   type ScriptedConfrontationState,
 } from './confrontationEngine';
 import type { PlacedNode, TaggedEvidenceItem } from './types';
-import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
 
 interface UseConfrontationFlowParams {
@@ -19,7 +19,7 @@ interface UseConfrontationFlowParams {
   caseConfig?: CaseConfig;
   knowledgeGraph: CaseKnowledgeGraph;
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   taggedSuspects?: TaggedEvidenceItem[];
   unmaskedSuspectIds: string[];
   currentStrikes?: number;

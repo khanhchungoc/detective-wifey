@@ -1,4 +1,4 @@
-import type { CaseGraphNode, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { CaseGraphNode, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { AppId } from '../../shared/contracts/app-contracts';
 import type { EvidenceSource, PinnedMessageEntry } from '../../shared/contracts/evidence';
 
@@ -21,7 +21,7 @@ export interface UndoAction {
   affectedNodeId: string;
   restoredNode?: CaseGraphNode;
   restoredPlacedNode?: PlacedNode;
-  restoredEdges?: CaseGraphEdge[];
+  restoredEdges?: BoardString[];
   restoredMessage?: PinnedMessageEntry;
   targetSuspectId?: string;
   targetConversationId?: string;
@@ -56,8 +56,7 @@ export interface PairingState {
 
 export interface WifeNotebookState {
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
-  requiredSmokingGunEdgeIds: string[];
+  edges: BoardString[];
   activePairing: PairingState;
   unmaskedSuspectIds: string[];
   activeContradictions: string[];

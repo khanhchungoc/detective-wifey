@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { autoArrangeNodes, calculateClueCardsCenter, calculateYarnStringCurve, CANVAS_HEIGHT, CANVAS_WIDTH, clampCardPosition } from './graphEngine';
 import type { PlacedNode } from './types';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 
 const makeNodes = (count: number): PlacedNode[] => Array.from({ length: count }, (_, i) => ({
   nodeId: `n${i}`, type: 'record_clue', label: `Clue ${i}`, x: i * 50, y: i * 20,
 }));
-const makeEdge = (source: number, target: number): CaseGraphEdge => ({
+const makeEdge = (source: number, target: number): BoardString => ({
   edgeId: `${source}-${target}`, sourceNodeId: `n${source}`, targetNodeId: `n${target}`,
-  relationship: 'bridges_identity', isSmokingGun: false,
-});
+  relationship: 'bridges_identity',});
 
-function countCrossings(nodes: PlacedNode[], edges: CaseGraphEdge[], height = 120) {
+function countCrossings(nodes: PlacedNode[], edges: BoardString[], height = 120) {
   let crossings = 0;
   for (const edge of edges) {
     const source = nodes.find(n => n.nodeId === edge.sourceNodeId)!;

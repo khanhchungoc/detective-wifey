@@ -1,31 +1,38 @@
 import { useCallback, useEffect, useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
-import type { CaseGraphEdge, CaseGraphNode, CaseKnowledgeGraph } from '../../../../shared/contracts/knowledge-graph';
-import { getVerifiedKeyEdgeIds } from '../../confrontationEngine';
+import type { BoardString, CaseGraphNode, CaseKnowledgeGraph } from '../../../../shared/contracts/knowledge-graph';
+import { createEdgeBetweenNodes, evaluateBoard } from '../../evidenceEngine';
 import { pruneEdgesToNodes } from '../../corkboardState';
-import { areNodesConnected, autoArrangeNodes, createEdgeBetweenNodes } from '../../graphEngine';
+import { areNodesConnected, autoArrangeNodes } from '../../graphEngine';
 import type { BoardNotice, CorkboardViewport, PairingState, PlacedNode, UndoAction } from '../../types';
 
 const NOTICE_MS = 2600;
 export const LINK_NOTICES = {
-  match: 'Khớp. Đã nối đúng một mắt xích.',
-  noMatch: 'Đã nối. Hai manh mối này chưa khớp.',
+  match: 'Khớp. Chứng cứ này anh ta không chối được.',
+  combined: 'Hai manh mối này ghép lại thì hết đường chối.',
+  partial: 'Có liên quan, nhưng anh ta vẫn chối được.',
+  noMatch: 'Hai manh mối này chưa khớp.',
   repeat: 'Hai thẻ này đã nối rồi.',
 } as const;
 
 /** The line that answers one link attempt, or null when there is nothing to add. */
 export function describeLink(
   graph: CaseKnowledgeGraph,
-  edges: CaseGraphEdge[],
-  newEdge: CaseGraphEdge | null,
+  edges: BoardString[],
+  newEdge: BoardString | null,
   isDuplicate: boolean,
+  cards: readonly CaseGraphNode[] = [],
 ): Omit<BoardNotice, 'id'> | null {
   if (isDuplicate) return { text: LINK_NOTICES.repeat };
   if (!newEdge) return null;
-  if (getVerifiedKeyEdgeIds([...edges, newEdge], graph).includes(newEdge.edgeId)) {
-    return { text: LINK_NOTICES.match, isMatch: true };
-  }
-  // A second route to an already counted link is not wrong, so it stays quiet.
-  return newEdge.isSmokingGun ? null : { text: LINK_NOTICES.noMatch };
+  const before = evaluateBoard(graph, edges, cards);
+  const after = evaluateBoard(graph, [...edges, newEdge], cards);
+  const completesUndeniable = graph.evidence.some(evidence => evidence.strength === 'undeniable' &&
+    after.provenIds.has(evidence.evidenceId) && !before.provenIds.has(evidence.evidenceId));
+  if (completesUndeniable) return { text: LINK_NOTICES.match, isMatch: true };
+  if (after.combinedPairs.length > before.combinedPairs.length) return { text: LINK_NOTICES.combined, isMatch: true };
+  if (!after.links.has(newEdge.edgeId)) return { text: LINK_NOTICES.noMatch };
+  // A second route inside an already red group is not wrong, so it stays quiet.
+  return after.redStringIds.includes(newEdge.edgeId) ? null : { text: LINK_NOTICES.partial };
 }
 
 /** Puts the earlier positions back, leaving cards that arrived since where they are. */
@@ -38,7 +45,7 @@ export function restorePositions(nodes: PlacedNode[], before: readonly PlacedNod
 }
 
 /** Adds a cut string again, unless the two cards were linked again in the meantime. */
-export function restoreEdge(edges: CaseGraphEdge[], cut: CaseGraphEdge): CaseGraphEdge[] {
+export function restoreEdge(edges: BoardString[], cut: BoardString): BoardString[] {
   return areNodesConnected(edges, cut.sourceNodeId, cut.targetNodeId) ? edges : [...edges, cut];
 }
 
@@ -52,14 +59,14 @@ interface BoardActionsParams {
   knowledgeGraph: CaseKnowledgeGraph;
   allTaggedNodes: CaseGraphNode[];
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   activePairing: PairingState;
   setActivePairing: Dispatch<SetStateAction<PairingState>>;
   setSelectedCardId: Dispatch<SetStateAction<string | null>>;
   setSelectedEdgeId: Dispatch<SetStateAction<string | null>>;
   setPlacedNodes: Dispatch<SetStateAction<PlacedNode[]>>;
-  setEdges: Dispatch<SetStateAction<CaseGraphEdge[]>>;
-  saveCorkboard: (caseId: string | undefined, nodes: PlacedNode[], edges: CaseGraphEdge[], viewport?: CorkboardViewport) => void;
+  setEdges: Dispatch<SetStateAction<BoardString[]>>;
+  saveCorkboard: (caseId: string | undefined, nodes: PlacedNode[], edges: BoardString[], viewport?: CorkboardViewport) => void;
   pushUndo: (action: UndoAction) => void;
   boardRef: RefObject<HTMLDivElement | null>;
   boardModeRef: RefObject<'wall' | 'focus' | undefined>;
@@ -117,7 +124,7 @@ export function useBoardActions({
       nodeId,
       allTaggedNodes,
     );
-    const answer = describeLink(knowledgeGraph, edges, newEdge, isDuplicate);
+    const answer = describeLink(knowledgeGraph, edges, newEdge, isDuplicate, allTaggedNodes);
     if (answer) setNotice({ ...answer, id: Date.now() });
 
     if (newEdge && !isDuplicate) {
@@ -128,9 +135,10 @@ export function useBoardActions({
       });
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         try {
-          if (newEdge.isSmokingGun) {
+          const after = evaluateBoard(knowledgeGraph, [...edges, newEdge], allTaggedNodes);
+          if (after.redStringIds.includes(newEdge.edgeId)) {
             navigator.vibrate([50, 50, 80]);
-          } else if (newEdge.isCanonical) {
+          } else if (after.links.has(newEdge.edgeId)) {
             navigator.vibrate([40, 50, 40]);
           } else {
             navigator.vibrate(20);

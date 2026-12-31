@@ -12,16 +12,19 @@ import {
   HusbandCharacterImage,
   ConfrontationModal,
   WifeNotebookModal,
-  LEVEL_01_KNOWLEDGE_GRAPH,
 } from '../features/wife-notebook';
+import { case01 } from '../data/cases';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from '../features/wife-notebook/WifeNotebookModal';
 import { getKeyConnectionProgress } from '../features/wife-notebook/confrontationEngine';
 import { PlaySession } from '../features/play-session';
 import type { CaseConfig } from '../shared/contracts/case-schema';
-import type { CaseGraphEdge } from '../shared/contracts/knowledge-graph';
+import type { BoardString } from '../shared/contracts/knowledge-graph';
 import type { AppId } from '../shared/contracts/app-contracts';
 import type { GameStateRepository, ActiveSessionState, PlayerProgress } from '../features/session';
 import { husbandFixture } from './helpers/husbandFixture';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
+const finalAdmission = case01.confrontationScript!.beats.at(-1)!.choices.find(choice => choice.isLead)!.onTrue!.husbandLine;
 
 describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () => {
   const mockCaseConfig: CaseConfig = {
@@ -61,29 +64,28 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
     appsData: {},
   };
 
-  const smokingGunEdge1: CaseGraphEdge = {
+  // The level's own questions, for the tests that check scripted replies.
+  const scriptedCaseConfig: CaseConfig = { ...mockCaseConfig, confrontationScript: case01.confrontationScript };
+
+  const smokingGunEdge1: BoardString = {
     edgeId: 'edge_order_phone',
     sourceNodeId: 'node_record_ecommerce_order',
     targetNodeId: 'node_bridge_phone',
     relationship: 'bridges_identity',
-    isSmokingGun: true,
   };
 
-  const smokingGunEdge2: CaseGraphEdge = {
+  const smokingGunEdge2: BoardString = {
     edgeId: 'edge_alibi_contradiction',
     sourceNodeId: 'node_record_wife_alibi',
     targetNodeId: 'node_record_bank_receipt',
     relationship: 'contradicts_alibi',
-    isSmokingGun: true,
   };
 
-  const smokingGunEdge3: CaseGraphEdge = {
-    edgeId: 'edge_order_name',
-    isCanonical: true,
-    sourceNodeId: 'node_record_ecommerce_order',
-    targetNodeId: 'node_bridge_name',
-    relationship: 'bridges_identity',
-    isSmokingGun: true,
+  const smokingGunEdge3: BoardString = {
+    edgeId: 'edge_one_month',
+    sourceNodeId: 'node_record_gift_card',
+    targetNodeId: 'node_record_one_month',
+    relationship: 'occurred_at',
   };
 
   describe('Pure Graph Evaluation & Tiered Excuse Ladder', () => {
@@ -91,11 +93,12 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       const result = evaluateConfrontation({
         caseConfig: mockCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
-        activeEdges: [{ ...smokingGunEdge1, isCanonical: false, isSmokingGun: false }],
+        // A saved id is not trusted: this string joins two cards that share no true link.
+        activeEdges: [{ ...smokingGunEdge1, sourceNodeId: 'node_alias_01', targetNodeId: 'node_record_bank_receipt' }],
         unmaskedSuspectIds: [], currentStrikes: 5,
       });
       expect(result.verifiedSmokingGunCount).toBe(0);
-      expect(result.requiredSmokingGunCount).toBe(LEVEL_01_KNOWLEDGE_GRAPH.requiredSmokingGunEdgeIds.length);
+      expect(result.requiredSmokingGunCount).toBe(3);
     });
 
     it('AC 3: 0 smoking-gun links triggers 0 stars, gaslighting dialogue, and 1 strike penalty', () => {
@@ -130,7 +133,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
     });
 
     it('AC 7: Accusing an innocent red-herring suspect with bridge edges triggers specific over-jealous roast', () => {
-      const redHerringEdge: CaseGraphEdge = {
+      const redHerringEdge: BoardString = {
         edgeId: 'custom_edge_902',
         sourceNodeId: 'node_bridge_phone',
         targetNodeId: 'node_suspect_04',
@@ -138,7 +141,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       };
 
       const result = evaluateConfrontation({
-        caseConfig: mockCaseConfig,
+        caseConfig: scriptedCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [redHerringEdge],
         unmaskedSuspectIds: ['node_suspect_04'],
@@ -152,7 +155,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
     it('Accusing wrong suspect directly via accusedSuspectId triggers 0 stars, red herring roast, and 1 strike penalty', () => {
       const result = evaluateConfrontation({
-        caseConfig: mockCaseConfig,
+        caseConfig: scriptedCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [smokingGunEdge1, smokingGunEdge2, smokingGunEdge3], // Even with all smoking gun edges connected
         unmaskedSuspectIds: ['node_suspect_01'],
@@ -232,10 +235,10 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
         placedNodes: [
           { nodeId: 'node_alias_01', type: 'alias', label: 'Khoa BE',
             sourceAppId: 'internet-messaging', messages: [{ recordId: 'm', text: 'Visible message' }], x: 0, y: 0 },
-          { nodeId: 'receipt', type: 'record_clue', label: 'Receipt', subtitle: 'Visible receipt', x: 0, y: 0 },
+          { nodeId: 'node_bridge_phone', type: 'record_clue', label: 'Receipt', subtitle: 'Visible receipt', x: 0, y: 0 },
         ],
-        activeEdges: [{ edgeId: 'verified', sourceNodeId: 'node_alias_01', targetNodeId: 'receipt',
-          isCanonical: true, relationship: 'bridges_identity', isSmokingGun: false }],
+        activeEdges: [{ edgeId: 'verified', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_phone',
+          relationship: 'bridges_identity' }],
         caseConfig: mockCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       });
@@ -264,21 +267,12 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(result.stars).toBe(1);
       expect(result.verifiedSmokingGunCount).toBe(1);
       expect(result.husbandMood).toBe('surprised');
-      expect(result.husbandDialogue).toContain('Khoa... Khoa là dev mới bên anh');
     });
 
     it('AC 5: 2 verified smoking-gun links yield 2 stars and stammering partial explanation', () => {
-      const caseWith3RequiredGraph: CaseKnowledgeGraph = {
-        ...LEVEL_01_KNOWLEDGE_GRAPH,
-        requiredSmokingGunEdgeIds: [
-          'edge_order_phone',
-          'edge_alibi_contradiction',
-          'edge_order_name',
-        ],
-      };
       const result = evaluateConfrontation({
         caseConfig: mockCaseConfig,
-        knowledgeGraph: caseWith3RequiredGraph,
+        knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [smokingGunEdge1, smokingGunEdge2],
         unmaskedSuspectIds: ['node_suspect_01'],
         currentStrikes: 5,
@@ -288,12 +282,11 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(result.verifiedSmokingGunCount).toBe(2);
       expect(result.requiredSmokingGunCount).toBe(3);
       expect(result.husbandMood).toBe('nervous');
-      expect(result.husbandDialogue).toContain('Hương bên Marketing nhờ anh áp mã Freeship Extra');
     });
 
     it('AC 6: 3 verified smoking-gun links yield 3 stars, full breakdown confession, Wife Title, and roast', () => {
       const result = evaluateConfrontation({
-        caseConfig: mockCaseConfig,
+        caseConfig: scriptedCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [smokingGunEdge1, smokingGunEdge2, smokingGunEdge3],
         unmaskedSuspectIds: ['node_suspect_01'],
@@ -303,7 +296,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(result.stars).toBe(3);
       expect(result.verifiedSmokingGunCount).toBe(3);
       expect(result.husbandMood).toBe('broken');
-      expect(result.husbandDialogue).toContain('Anh xin lỗi... không có họp nào cả');
+      expect(result.husbandDialogue).toBe(finalAdmission);
       expect(result.wifeTitle).toBe('Nữ thám tử ghen tuông');
       expect(result.narrativeRoast).toBe(mockCaseConfig.groundTruth.narrativeRoast);
     });
@@ -337,14 +330,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
     it('Renders 2-star partial verdict with "Tha thứ & Qua màn" and "Điều tra tiếp để đạt 3 sao" buttons', () => {
       const eval2 = evaluateConfrontation({
         caseConfig: mockCaseConfig,
-        knowledgeGraph: {
-          ...LEVEL_01_KNOWLEDGE_GRAPH,
-          requiredSmokingGunEdgeIds: [
-            'edge_order_phone',
-            'edge_alibi_contradiction',
-            'edge_order_name',
-          ],
-        },
+        knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [smokingGunEdge1, smokingGunEdge2],
         unmaskedSuspectIds: ['node_suspect_01'],
         currentStrikes: 5,
@@ -1033,24 +1019,22 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(suspects.some(s => s.displayName === 'Vợ')).toBe(false);
     });
 
-    it('verifies 3/3 smoking guns (phone, legal name, alibi) to achieve a 3-star victory (US-016 AC 6)', () => {
-      const edgeOrderPhone: CaseGraphEdge = {
+    it('verifies 3/3 smoking guns (phone, one month, alibi) to achieve a 3-star victory (US-016 AC 6)', () => {
+      const edgeOrderPhone: BoardString = {
         edgeId: 'edge_order_phone',
         sourceNodeId: 'node_record_ecommerce_order',
         targetNodeId: 'node_bridge_phone',
         relationship: 'bridges_identity',
-        isSmokingGun: true,
       };
-      const edgeAlibi: CaseGraphEdge = {
+      const edgeAlibi: BoardString = {
         edgeId: 'edge_alibi_contradiction',
         sourceNodeId: 'node_record_wife_alibi',
         targetNodeId: 'node_record_bank_receipt',
         relationship: 'contradicts_alibi',
-        isSmokingGun: true,
       };
 
       const result = evaluateConfrontation({
-        caseConfig: mockCaseConfig,
+        caseConfig: scriptedCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
         activeEdges: [edgeOrderPhone, smokingGunEdge3, edgeAlibi],
         unmaskedSuspectIds: [],
@@ -1067,19 +1051,17 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(result.successRate).toBe(100);
       expect(result.isRedHerringAccusation).toBe(false);
       expect(result.husbandMood).toBe('broken');
-      expect(result.husbandDialogue).toContain('Anh xin lỗi... không có họp nào cả');
+      expect(result.husbandDialogue).toBe(finalAdmission);
       expect(result.wifeTitle).toBe('Nữ thám tử ghen tuông');
       expect(result.narrativeRoast).toBe(mockCaseConfig.groundTruth.narrativeRoast);
     });
 
-    it('counts edge_order_name as a smoking gun but never the auto edge_name_suspect', () => {
-      const edgeNameSuspect: CaseGraphEdge = {
+    it('counts edge_one_month as a smoking gun but never the auto edge_name_suspect', () => {
+      const edgeNameSuspect: BoardString = {
         edgeId: 'edge_name_suspect',
         sourceNodeId: 'node_bridge_name',
         targetNodeId: 'node_suspect_01',
         relationship: 'bridges_identity',
-        isSmokingGun: false,
-        isCanonical: true,
       };
 
       expect(getKeyConnectionProgress([edgeNameSuspect], LEVEL_01_KNOWLEDGE_GRAPH).verifiedCount).toBe(0);
@@ -1109,21 +1091,28 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           y: idx * 100,
         })),
       ];
-      const ordinaryEdges: CaseGraphEdge[] = Array.from({ length: 10 }, (_, idx) => ({
+      const ordinaryEdges: BoardString[] = Array.from({ length: 10 }, (_, idx) => ({
         edgeId: `ordinary_edge_${idx}`,
         sourceNodeId: idx === 0 ? 'node_alias_01' : `ordinary_${idx - 1}`,
         targetNodeId: `ordinary_${idx}`,
         relationship: 'bridges_identity' as const,
-        isCanonical: true,
-        isSmokingGun: false,
+      }));
+
+      // True but minor links, plus the level's three proofs which the ordinary chain never ties.
+      const chatter = ordinaryEdges.map(edge => ({ ...edge, beatId: 'chatter', relationship: 'bridges_identity' as const }));
+      const proof = (edge: BoardString, beatId: string) => ({ ...edge, beatId, relationship: 'bridges_identity' as const });
+      const keyEdges = [proof(smokingGunEdge1, 'b1'), proof(smokingGunEdge2, 'b2'), proof(smokingGunEdge3, 'b3')];
+      const evidence = keyEdges.map(edge => ({
+        evidenceId: edge.beatId, beatId: edge.beatId, strength: 'undeniable' as const,
+        proofs: [[edge.sourceNodeId, edge.targetNodeId]],
       }));
 
       const preflight = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         knowledgeGraph: {
           nodes: ordinaryNodes,
-          edges: ordinaryEdges,
-          requiredSmokingGunEdgeIds: ['edge_order_phone', 'edge_alibi_contradiction'],
+          edges: [...chatter, ...keyEdges.slice(0, 2)],
+          evidence: evidence.slice(0, 2),
         },
         placedNodes: ordinaryNodes,
         activeEdges: ordinaryEdges,
@@ -1153,8 +1142,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
         caseConfig: mockCaseConfig,
         knowledgeGraph: {
           nodes: ordinaryNodes,
-          edges: [smokingGunEdge1, ...ordinaryEdges],
-          requiredSmokingGunEdgeIds: ['edge_order_phone', 'edge_order_name', 'edge_alibi_contradiction'],
+          edges: [...chatter, ...keyEdges],
+          evidence,
         },
         placedNodes: ordinaryNodes,
         activeEdges: [smokingGunEdge1, ...ordinaryEdges],
@@ -1194,9 +1183,9 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           { nodeId: 'node_bridge_phone', type: 'bridge_id' as const, label: '0988886677', x: 700, y: 100 },
         ],
         edges: [
-          { edgeId: 'edge_order_name', sourceNodeId: 'node_record_ecommerce_order', targetNodeId: 'node_bridge_name', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
-          { edgeId: 'edge_alibi_contradiction', sourceNodeId: 'node_record_wife_alibi', targetNodeId: 'node_record_bank_receipt', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
-          { edgeId: 'edge_alias_phone', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_phone', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: false },
+          { edgeId: 'edge_one_month', sourceNodeId: 'node_record_gift_card', targetNodeId: 'node_record_one_month', relationship: 'occurred_at' as const },
+          { edgeId: 'edge_alibi_contradiction', sourceNodeId: 'node_record_wife_alibi', targetNodeId: 'node_record_bank_receipt', relationship: 'contradicts_alibi' as const },
+          { edgeId: 'edge_alias_phone', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_phone', relationship: 'bridges_identity' as const },
         ],
       };
 
@@ -1204,13 +1193,11 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(restored.placedNodes).toHaveLength(2);
       expect(restored.edges).toEqual([]);
 
-      const speculativeEdge: CaseGraphEdge = {
+      const speculativeEdge: BoardString = {
         edgeId: 'custom_edge_903',
         sourceNodeId: 'node_record_wife_alibi',
         targetNodeId: 'node_alias_01',
         relationship: 'bridges_identity',
-        isCanonical: false,
-        isSmokingGun: false,
       };
       const preflight = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,

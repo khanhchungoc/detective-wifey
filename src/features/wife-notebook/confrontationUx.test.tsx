@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import {
   advanceScriptedConfrontation,
   calculateConfrontationPreflight,
@@ -14,16 +13,16 @@ import { ConfrontationModal } from './components/ConfrontationModal';
 import { LeaveDialog } from './components/interrogation/LeaveDialog';
 import { needsLeaveConfirm } from './components/interrogation/ScriptedRoom';
 
-const phoneEdge: CaseGraphEdge = {
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
+
+const phoneEdge: BoardString = {
   edgeId: 'edge_order_phone',
   sourceNodeId: 'node_record_ecommerce_order',
   targetNodeId: 'node_bridge_phone',
   relationship: 'bridges_identity',
-  isCanonical: true,
-  isSmokingGun: true,
 };
 
-function play(choiceIds: string[], options: { strikes?: number; suspect?: string; edges?: CaseGraphEdge[] } = {}) {
+function play(choiceIds: string[], options: { strikes?: number; suspect?: string; edges?: BoardString[] } = {}) {
   const ctx = { caseConfig: case01, knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH, activeEdges: options.edges ?? [] };
   return choiceIds.reduce<ScriptedConfrontationState>(
     (state, id) => advanceScriptedConfrontation(state, id, ctx),

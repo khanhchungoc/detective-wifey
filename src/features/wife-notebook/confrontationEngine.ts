@@ -2,16 +2,17 @@ import type {
   CaseConfig,
   ConfrontationBeatChoice,
   ConfrontationMood,
+  ConfrontationReply,
   ConfrontationScript,
   ConfrontationSlot,
   VerdictType,
 } from '../../shared/contracts/case-schema';
-import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 import {
   hasConfrontationScript,
-  isBeatChoiceSatisfied,
 } from './confrontationScoring';
+import { evaluateBoard } from './evidenceEngine';
 import { getVisibleBeatChoices, isChoiceRelevant, isLeadChoice, type BoardEvidence } from './confrontationRelevance';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
@@ -19,7 +20,6 @@ export type { SuspectOnBoard } from './confrontationSuspects';
 export {
   hasConfrontationScript,
   isBeatChoiceSatisfied,
-  getVerifiedKeyEdgeIds,
   getKeyConnectionProgress,
   calculateConfrontationPreflight,
   evaluateConfrontation,
@@ -57,7 +57,7 @@ export interface ActiveConfrontationChoice {
 export interface ScriptedConfrontationParams {
   caseConfig: CaseConfig;
   knowledgeGraph?: CaseKnowledgeGraph;
-  activeEdges: readonly CaseGraphEdge[];
+  activeEdges: readonly BoardString[];
   placedNodes?: readonly PlacedNode[];
   accusedSuspectId?: string;
   currentStrikes: number;
@@ -102,7 +102,7 @@ function resolveFailureCause(
   matched: boolean,
 ): ConfrontationFailureCause {
   if (isWrongSuspect) return 'wrong_suspect';
-  return choice.requiredEdgeIds?.length && !matched ? 'missing_link' : 'red_herring';
+  return choice.isLead && !matched ? 'missing_link' : 'red_herring';
 }
 
 function resolveIsWrongSuspect(
@@ -136,49 +136,55 @@ function resolveVerdictWifeTitle(groundTruth: CaseConfig['groundTruth']): string
 }
 
 interface BeatChoiceDisplayContext {
-  activeEdges: readonly CaseGraphEdge[];
+  activeEdges: readonly BoardString[];
   knowledgeGraph?: CaseKnowledgeGraph;
+  placedNodes?: readonly PlacedNode[];
   isWrongSuspect?: boolean;
 }
 
-function resolveBeatChoicePresentation(
+export function resolveBeatChoicePresentation(
   choice: ConfrontationBeatChoice,
-  context?: BeatChoiceDisplayContext,
-): { wifeLine: string; wifeAudioId: string; expectedHusbandAudioId: string; matched: boolean } {
-  if (!choice.requiredEdgeIds?.length) {
-    return {
-      wifeLine: choice.wifeLine,
-      wifeAudioId: `${choice.choiceId}_wife`,
-      expectedHusbandAudioId: `${choice.choiceId}_husband_false`,
-      matched: false,
-    };
-  }
+  beatId: string,
+  context: BeatChoiceDisplayContext,
+): {
+  wifeLine: string;
+  wifeAudioId: string;
+  expectedHusbandAudioId: string;
+  reply: ConfrontationReply<ConfrontationMood>;
+  matched: boolean;
+} {
+  const { choiceId } = choice;
+  const denial = {
+    wifeLine: choice.wifeLine,
+    wifeAudioId: `${choiceId}_wife`,
+    expectedHusbandAudioId: `${choiceId}_husband_false`,
+    reply: choice.onFalse,
+    matched: false,
+  };
+  if (!choice.isLead) return denial;
 
-  const matched = context
-    ? isBeatChoiceSatisfied({
-        choice,
-        activeEdges: context.activeEdges,
-        knowledgeGraph: context.knowledgeGraph,
-        isWrongSuspect: context.isWrongSuspect,
-      })
-    : false;
-
-  if (matched && choice.onTrue) {
+  // A wrong accusation proves nothing, whatever the board holds.
+  const board = context.isWrongSuspect
+    ? undefined
+    : evaluateBoard(context.knowledgeGraph, context.activeEdges, context.placedNodes);
+  const win = board?.wonBeats.get(beatId);
+  if (win) {
+    const combined = win === 'combined' && choice.combinedWifeLine;
     return {
-      wifeLine: choice.wifeLine,
-      wifeAudioId: `${choice.choiceId}_wife`,
-      expectedHusbandAudioId: `${choice.choiceId}_husband_true`,
+      wifeLine: combined || choice.wifeLine,
+      wifeAudioId: combined ? `${choiceId}_wife_combined` : `${choiceId}_wife`,
+      expectedHusbandAudioId: `${choiceId}_husband_true`,
+      reply: choice.onTrue,
       matched: true,
     };
   }
 
+  const denied = choice.deniedReplies?.find(reply => board?.provenIds.has(reply.evidenceId));
   return {
+    ...denial,
     wifeLine: choice.unverifiedWifeLine ?? choice.wifeLine,
-    wifeAudioId: choice.unverifiedWifeLine
-      ? `${choice.choiceId}_wife_unverified`
-      : `${choice.choiceId}_wife`,
-    expectedHusbandAudioId: `${choice.choiceId}_husband_false`,
-    matched: false,
+    wifeAudioId: choice.unverifiedWifeLine ? `${choiceId}_wife_unverified` : `${choiceId}_wife`,
+    ...(denied ? { reply: denied, expectedHusbandAudioId: `${choiceId}_husband_denied_${denied.evidenceId}` } : {}),
   };
 }
 
@@ -187,11 +193,11 @@ function toActiveChoices(
     | ConfrontationBeatChoice
     | { choiceId: string; slot: ConfrontationSlot; wifeLine: string; cardLabel?: string }
   >,
-  beatContext?: BeatChoiceDisplayContext,
+  beat?: { beatId: string; context: BeatChoiceDisplayContext },
 ): ActiveConfrontationChoice[] {
   return items.map(item => {
-    if ('onFalse' in item) {
-      const presentation = resolveBeatChoicePresentation(item, beatContext);
+    if (beat && 'onFalse' in item) {
+      const presentation = resolveBeatChoicePresentation(item, beat.beatId, beat.context);
       return {
         choiceId: item.choiceId,
         slot: item.slot,
@@ -224,7 +230,7 @@ function presentBeat(
     topic: visible.some(choice => isLeadChoice(choice) && isChoiceRelevant(choice, evidence))
       ? script.beats[beatIndex].topic
       : null,
-    choices: toActiveChoices(visible, beatContext),
+    choices: toActiveChoices(visible, { beatId: script.beats[beatIndex].beatId, context: beatContext }),
   };
 }
 
@@ -298,6 +304,7 @@ export function advanceScriptedConfrontation(
   const beatContext: BeatChoiceDisplayContext = {
     activeEdges,
     knowledgeGraph,
+    placedNodes,
     isWrongSuspect: state.isWrongSuspect,
   };
   const evidence: BoardEvidence = {
@@ -364,7 +371,7 @@ export function advanceScriptedConfrontation(
     const choice = getVisibleBeatChoices(script, state.beatIndex, evidence).find(item => item.choiceId === choiceId);
     if (!choice) return state;
 
-    const presentation = resolveBeatChoicePresentation(choice, beatContext);
+    const presentation = resolveBeatChoicePresentation(choice, script.beats[state.beatIndex].beatId, beatContext);
     const spokenWifeLine = presentation.wifeLine;
     const lastWifeAudioId = presentation.wifeAudioId;
 
@@ -378,9 +385,9 @@ export function advanceScriptedConfrontation(
         phase: 'failed',
         lastWifeLine: spokenWifeLine,
         lastWifeAudioId,
-        husbandLine: choice.onFalse.husbandLine,
+        husbandLine: presentation.reply.husbandLine,
         lastHusbandAudioId: presentation.expectedHusbandAudioId,
-        husbandMood: choice.onFalse.husbandMood,
+        husbandMood: presentation.reply.husbandMood,
         choices: [],
         canAccuse: false,
         stars: 0,

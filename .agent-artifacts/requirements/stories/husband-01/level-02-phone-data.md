@@ -5,7 +5,7 @@ level: 2
 
 # Dữ liệu Điện thoại Chi tiết - Màn 2: Sugar Baby của Phú bà
 
-> **Mục đích**: Đặc tả nội dung cho 11 ứng dụng mở khóa của Màn 2 (`case_02`, thời điểm `23:10` Thứ Sáu `30/10/2026`), đảm bảo đồng bộ 100% với `src/data/cases/husband_01/level_02/apps/*.json`.
+> **Mục đích**: Đặc tả nội dung cho 10 ứng dụng mở khóa của Màn 2 (`case_02`, thời điểm `23:10` Thứ Sáu `30/10/2026`), đảm bảo đồng bộ 100% với `src/data/cases/husband_01/level_02/apps/*.json`.
 
 ---
 
@@ -13,16 +13,16 @@ level: 2
 - **Tab `Ưu tiên` (`threads`)**:
   - **`thread_l2_wife` (Vợ)**:
     - `21:18` Vợ: *"Anh ơi hơn 9 giờ rồi vẫn chưa xong à? Lần trước anh cũng bảo họp rồi nói dối em đấy. Anh quay cho em cái video tại văn phòng xem có thật đang OT không đi!"*
-    - `21:25` Thịnh (`msg_l2_wife_video`, `type: "video"`, `videoAsset: "office-server-clip"`): *"Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty với Nam Dev tới 11h đây này. Em cứ ăn cháo rồi nghỉ sớm đi nhé, mai anh mua yến sào bù ❤️"*
+    - `21:25` Thịnh (`msg_l2_wife_video`, `type: "video"`, `videoAsset: "office-server-clip"`): *"Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty tới 11h đây này. Em cứ ăn cháo rồi nghỉ sớm đi nhé, mai anh mua yến sào bù ❤️"*
     - `21:27` Vợ: *"Thôi được rồi, anh làm xong thì về sớm nhé."*
     - `23:06` Thịnh: *"Anh về tới sảnh rồi vợ ơi."*
   - **`thread_l2_hong` (Hồng Emerald)**, **`thread_l2_vuong` (Vượng Coin)**, **`thread_l2_phong` (Phòng Chứng Khoán)**, **`thread_l2_nhom95` (Nhóm Bạn 95 - Linh Yoyo)**, **`thread_l2_laptop` (Hội Tư Vấn Laptop - Trang Bịp, Bách Chut)**: giữ nguyên tuyến bẫy vô tội giải oan.
 - **Tab `Khác` (`otherThreads`)**:
   - **`thread_l2_oanh` (`0909 888 999`)** - **khóa PIN `3010` (`lockChallengeId: "lock_zola_chat"`)**, ẩn nội dung preview ở danh sách cho tới khi mở khóa, `systemBanner: "Người lạ chưa kết bạn - Tin nhắn tự xóa sau 24 giờ đang bật"`:
-    - `15:45` Them: *"Chị gửi thêm vào chỗ cũ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ."*
+    - `15:45` Them: *"Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ."*
     - `16:32` Me: *"Em lấy xong rồi ạ, đẹp quá chị ơi em chụp lại cất kỹ rồi. Tối nay em báo ở nhà bận việc."*
     - `17:50` Them (`msg_l2_oanh_03`): *"Ừ, 19h qua chỗ cũ ăn tối mừng sinh nhật chị nhé. Nhớ đừng lưu số chị vào máy."*
-    - `22:55` Them: *"Em về tới nơi chưa? Nhớ cất kỹ món chiều nay không lại rắc rối."* (unread: 1)
+    - `22:55` Them: *"Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm."* (unread: 1)
 - **Danh bạ Zola (`contacts`)**: Không chứa `0909 888 999` / Trần Kiều Oanh.
 
 ## 2. `photos` (Thư viện Ảnh & Video - 2 Tab `Thư viện` | `Album ẩn`)
@@ -43,10 +43,8 @@ level: 2
   - `driverNote`: `"Đón sảnh tháp Đông Indochina Plaza 241 Xuân Thủy, về thẳng sảnh CT2 An Bình (tới nơi lúc 23:10)."`
 - Các chuyến sinh hoạt khác: `30/10 08:15` (An Bình -> 28 Duy Tân), `29/10 18:20` (28 Duy Tân -> An Bình).
 
-## 4. `team-collaboration` (Tim)
-- Kênh **`#server-ops`** (`ch_server_ops`): `18:05` Nam Dev cho cả team nghỉ sớm, `18:06` Thịnh xác nhận `"Ok ông 👍"`.
-- Kênh **`#hr-announcements`** (`ch_hr`): `25/10` thông báo Thu Hương chuyển chi nhánh TP.HCM.
-- Kênh **`#general-dev`** (`ch_general`): tin sinh hoạt sprint.
+## 4. `team-collaboration` và `professional-network`
+- Khóa xám ở Màn 2.
 
 ## 5. `personal-notes` (Ghi chú)
 - `note_l2_01` (`"Note nhanh"`): `"- Trả tiền ăn nhóm 95\n- Pass mấy chỗ giấu: đổi hết sang BD chị (4 số) cho đỡ quên\n- Xóa lịch sử tìm kiếm trước khi về"` (viết tắt kín kẽ, không nhắc tên app GeeMail; nhường phần dẫn đường cho Giác quan thứ 6).
@@ -67,27 +65,33 @@ level: 2
 - **`email_l2_03`**: Hóa đơn điện EVN Hà Nội.
 
 ## 7. `banking` (Techcornbank)
-- **Tài khoản chính (`transactions`)**: Giữ đủ các giao dịch lương, bẫy Hồng Emerald (`+3.5tr`), Linh Yoyo (`+2tr`), Vượng Coin (`-10tr`), Phòng CK (`-8tr`), Thu Hương (`+1.000đ` & `-1.000đ`).
-- **Hũ Quỹ Ngoài (`vault_secret_02`, MỞ SẴN - không khóa PIN)**:
-  - Tên: `"Hũ Quỹ Ngoài (Dự án VIP)"`, số dư **`32.000.000 đ`**.
-  - 3 khoản nộp từ `TRAN KIEU OANH`:
-    1. `30/10/2026 15:40`: `+10.000.000 đ` - `"TRAN KIEU OANH: Them tien mua dong ho mac sinh nhat chi"`
-    2. `25/10/2026 19:40`: `+10.000.000 đ` - `"TRAN KIEU OANH: Tien mua vest mac di an cung chi"`
-    3. `20/10/2026 20:15`: `+12.000.000 đ` - `"TRAN KIEU OANH: Thuong cho be cung code gioi"`
+- **Tài khoản chính (`transactions`)**: số dư `6.250.000 đ`; lương, Hồng Emerald (`+3.5tr`), Linh Yoyo (`+2tr`), Vượng Coin (`-10tr`), Phòng CK (`-8tr`), Thu Hương (`+1.000đ` và `-1.000đ`), yến sào, quà Shopoo, nộp lương cho vợ.
+- **Quỹ Sắm Đồ Em Bé (`vault_l2_baby`)**: `5.000.000 đ`, mở sẵn.
+- **Thẻ phụ Techcornbank (`sub_account_02`, khóa PIN `3010`, `lock_banking_sub`)**: STK `1903 8866 5522`, số dư `16.700.000 đ`.
+
+| Thời điểm | Số tiền | Nội dung |
+|---|---|---|
+| 20/10 20:15 | `+12.000.000 đ` | TRAN KIEU OANH: Cam on em 20/10 vui ve |
+| 25/10 19:40 | `+10.000.000 đ` | TRAN KIEU OANH: Mua do mac di tiec cung chi |
+| 25/10 20:15 | `-6.800.000 đ` | Thanh toan the vest nam |
+| 30/10 15:40 | `+20.000.000 đ` | TRAN KIEU OANH: Gui em chuan bi toi sinh nhat chi |
+| 30/10 16:25 | `-18.500.000 đ` | Thanh toan POS dong ho Thuy Si |
 
 ## 8. `phone` (Điện thoại)
 - **Danh bạ (`contacts`)**: **Không có** số `0909 888 999` / Trần Kiều Oanh.
 - **Nhật ký cuộc gọi (`calls`)**: Số trần **`0909 888 999`** gọi đi `30/10 18:55` (48s) trước khi đi Indochina Plaza, và gọi đến `30/10 16:35` (72s) sau khi mua đồng hồ.
 
 ## 9. `messages` (Tin nhắn SMS)
-- SMS sinh hoạt: BQL CT2 An Bình, EVN Hà Nội (không có SMS mua đồng hồ để giữ nguyên giá trị phá khóa Album Ẩn trong Photos).
+- SMS sinh hoạt: BQL CT2 An Bình, EVN Hà Nội. Không có SMS mua đồng hồ.
 
 ## 10. `ecommerce` (Shopoo)
 - **`order_l2_01`** (`20/10/2026`): Set quà 20/10 khăn lụa + nến thơm (`1.850.000đ`), người nhận `Chị Oanh`, SĐT `0909 888 999`, địa chỉ `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội`.
+- **Chat shop `shopchat_l2_01`**: Thịnh nhờ ghi thiệp "Chúc chị 20/10 luôn rạng rỡ", giao sảnh Indochina Plaza, gọi `0909 888 999`.
 - **`order_l2_02`** (`27/10/2026`): Yến sào mẹ bầu gửi `Trần Minh Thư` tại `Chung cư An Bình`.
 
 ## 11. `web-browser` (Safali)
-- `hist_l2_01` (`30/10 16:50`): *"Cách giấu đồng hồ đắt tiền để vợ tưởng hàng fake 300k"*
+- `hist_l2_01` (`30/10 16:50`): *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"*
 - `hist_l2_02` (`30/10 17:15`): *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"*
 - `hist_l2_03` (`28/10 21:00`): *"Yến sào loại nào tốt cho mẹ bầu 8 tuần?"*
+- Tab đang mở: `tab_l2_01` (so đồng hồ thật và fake), `tab_l2_02` (yến sào).
 - `hist_l2_04` (`26/10 11:30`): *"Cách cắt lỗ coin khi đu đỉnh và kẹt sàn chứng khoán"*

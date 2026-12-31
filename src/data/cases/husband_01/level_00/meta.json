@@ -173,32 +173,53 @@
     "edges": [
       {
         "edgeId": "edge_l0_alias_identity",
+        "beatId": "beat_l0_01",
         "sourceNodeId": "node_record_zola_tung",
         "targetNodeId": "node_record_phone_contact",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "À... Vy là người quen gần công ty, anh lưu nhầm tên thôi!"
       },
       {
         "edgeId": "edge_l0_alibi_photo",
+        "beatId": "beat_l0_02",
         "sourceNodeId": "node_record_zola_alibi",
         "targetNodeId": "node_record_photo_cafe",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": true,
         "explanationRoastHint": "Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy."
       },
       {
         "edgeId": "edge_l0_address_cafe",
+        "beatId": "beat_l0_02",
         "sourceNodeId": "node_record_phone_contact",
         "targetNodeId": "node_record_photo_cafe",
         "relationship": "occurred_at",
-        "isSmokingGun": false,
         "explanationRoastHint": "Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng khớp quán Góc Phố Coffee."
       }
     ],
-    "requiredSmokingGunEdgeIds": [
-      "edge_l0_alias_identity",
-      "edge_l0_alibi_photo"
+    "evidence": [
+      {
+        "evidenceId": "evidence_l0_identity",
+        "beatId": "beat_l0_01",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_zola_tung",
+            "node_record_phone_contact"
+          ]
+        ],
+        "unmasksSuspectId": "suspect_01"
+      },
+      {
+        "evidenceId": "evidence_l0_alibi",
+        "beatId": "beat_l0_02",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_zola_alibi",
+            "node_record_photo_cafe"
+          ]
+        ]
+      }
     ]
   }
 }

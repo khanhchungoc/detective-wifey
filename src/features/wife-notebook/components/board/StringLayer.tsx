@@ -1,4 +1,4 @@
-import type { CaseGraphEdge } from '../../../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
 import type { PlacedNode } from '../../types';
 import {
@@ -12,9 +12,9 @@ import {
 
 interface StringLayerProps {
   svgRef: React.Ref<SVGSVGElement>;
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   nodeMap: ReadonlyMap<string, PlacedNode>;
-  isKeyEdge: (edge: CaseGraphEdge) => boolean;
+  isKeyEdge: (edge: BoardString) => boolean;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string | null) => void;
 }
@@ -51,7 +51,7 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId,
       edgeId: edge.edgeId,
       pathD,
       isSelected,
-      width: isSelected ? 3.25 : 2.25,
+      width: (isKeyString ? 3.75 : 2.25) + (isSelected ? 1 : 0),
       color: isKeyString ? YARN_KEY : YARN_NEUTRAL,
       knot: `url(#${isKeyString ? YARN_KNOT_KEY_ID : YARN_KNOT_NEUTRAL_ID})`,
     }];

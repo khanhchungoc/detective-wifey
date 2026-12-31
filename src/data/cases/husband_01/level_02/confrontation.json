@@ -18,16 +18,9 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Số 0909 888 999 là của ai?",
-          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!",
-          "unverifiedWifeLine": "Số lạ 0909 888 999 nhắn tin tự xóa 24 giờ ở mục Khác của anh là ai thế?",
-          "requiredEdgeIds": [
-            "edge_l2_sg1_mask"
-          ],
-          "alternativeEdgeIds": [
-            "edge_l2_sg1_mask_shopoo",
-            "edge_l2_sg1_mask_phone",
-            "edge_l2_sg1_mask_phone_shopoo"
-          ],
+          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, nhưng số 0909 888 999 chính là số của bà Oanh đúng không?!",
+          "unverifiedWifeLine": "Số lạ 0909 888 999 không lưu tên trong máy anh là ai thế?",
+          "isLead": true,
           "onTrue": {
             "husbandLine": "À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!",
             "husbandMood": "nervous"
@@ -79,9 +72,7 @@
           "cardLabel": "An Phát trả anh những khoản nào?",
           "wifeLine": "Cái hợp đồng bảo trì bên An Phát ghi chỉ có 3 triệu một tháng, nhưng cái thẻ phụ đứng tên anh lại nhận tới 42 triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!",
           "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
-          "requiredEdgeIds": [
-            "edge_l2_sg2_subaccount"
-          ],
+          "isLead": true,
           "onTrue": {
             "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
             "husbandMood": "nervous"
@@ -136,11 +127,9 @@
           ],
           "slot": "up",
           "cardLabel": "Đồng hồ của anh ở đâu ra?",
-          "wifeLine": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá kẻo vợ nghi?!",
+          "wifeLine": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi?! Bà ta còn khen 'chiếc hồi chiều' đeo hợp với anh lắm!",
           "unverifiedWifeLine": "Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake 300k à?",
-          "requiredEdgeIds": [
-            "edge_l2_sg3_gift"
-          ],
+          "isLead": true,
           "onTrue": {
             "husbandLine": "Chị ấy... chị ấy cho tiền bảo anh mua đeo đi dự sinh nhật cho xứng, anh sợ em xót tiền rồi nghi ngờ nên mới giấu ảnh và nói là hàng fake...",
             "husbandMood": "nervous"
@@ -148,7 +137,19 @@
           "onFalse": {
             "husbandLine": "Anh đã bảo hàng fake 300k ngoài chợ rồi, em cứ soi mói cái đồng hồ làm gì?",
             "husbandMood": "smug"
-          }
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l2_watch_payment",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            },
+            {
+              "evidenceId": "evidence_l2_watch_search",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            }
+          ]
         },
         {
           "choiceId": "l2_choice_010",
@@ -177,11 +178,9 @@
           ],
           "slot": "up",
           "cardLabel": "Tối đó anh có ở công ty thật không?",
-          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
+          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
           "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
-          "requiredEdgeIds": [
-            "edge_l2_sg4_alibi"
-          ],
+          "isLead": true,
           "onTrue": {
             "husbandLine": "Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi...",
             "husbandMood": "broken"
@@ -189,7 +188,14 @@
           "onFalse": {
             "husbandLine": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?",
             "husbandMood": "smug"
-          }
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l2_video_time",
+              "husbandLine": "Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!",
+              "husbandMood": "smug"
+            }
+          ]
         }
       ]
     }

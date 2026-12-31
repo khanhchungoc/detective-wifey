@@ -5,8 +5,9 @@ import {
   CANVAS_WIDTH,
   clampCardPosition,
 } from './graphEngine';
+import { getStringId } from './evidenceEngine';
 import type { PlacedNode, CorkboardViewport, TaggedEvidenceItem } from './types';
-import type { CaseKnowledgeGraph, CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import { pickEvidenceMedia, type PinnedMessageEntry } from '../../shared/contracts/evidence';
 
 /** 'wall' = whole board hung on the wall (no pan/zoom); 'focus' = zoomed into the board. */
@@ -14,7 +15,7 @@ export type CorkboardMode = 'wall' | 'focus';
 
 export interface SavedCorkboardState {
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   viewport?: CorkboardViewport;
   mode?: CorkboardMode;
 }
@@ -123,7 +124,7 @@ export function loadSavedCorkboard(caseId?: string): SavedCorkboardState | null 
 export function persistCorkboard(
   caseId: string | undefined,
   placedNodes: PlacedNode[],
-  edges: CaseGraphEdge[],
+  edges: BoardString[],
   viewport?: CorkboardViewport,
   mode?: CorkboardMode,
 ): void {
@@ -146,9 +147,9 @@ export function persistCorkboard(
 }
 
 export function pruneEdgesToNodes(
-  edges: readonly CaseGraphEdge[],
+  edges: readonly BoardString[],
   nodes: ReadonlyArray<{ nodeId: string }>,
-): CaseGraphEdge[] {
+): BoardString[] {
   const nodeIds = new Set(nodes.map(node => node.nodeId));
   return edges.filter(edge => nodeIds.has(edge.sourceNodeId) && nodeIds.has(edge.targetNodeId));
 }
@@ -202,9 +203,15 @@ function buildInitialPlacedNodes(
 export function restoreCorkboardState(
   savedState: SavedCorkboardState | null,
   allTaggedNodes: CaseGraphNode[],
-): { placedNodes: PlacedNode[]; edges: CaseGraphEdge[] } {
+): { placedNodes: PlacedNode[]; edges: BoardString[] } {
   const placedNodes = buildInitialPlacedNodes(savedState, allTaggedNodes);
-  const edges = pruneEdgesToNodes(savedState?.edges || [], placedNodes);
+  // Saved strings keep only their two ends: what they prove is regraded from the graph.
+  const strings = new Map(pruneEdgesToNodes(savedState?.edges || [], placedNodes).map(
+    ({ sourceNodeId, targetNodeId, relationship }) => {
+      const edgeId = getStringId(sourceNodeId, targetNodeId);
+      return [edgeId, { edgeId, sourceNodeId, targetNodeId, relationship }];
+    }));
+  const edges = [...strings.values()];
   return { placedNodes, edges };
 }
 

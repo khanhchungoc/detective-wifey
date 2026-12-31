@@ -26,9 +26,6 @@ export { HusbandCharacterImage, HUSBAND_COMIC_ASSETS } from './components/Husban
 export type { HusbandMood, HusbandCharacterImageProps } from './components/HusbandCharacterImage';
 export { useCorkboardGestures } from './useCorkboardGestures';
 export {
-  createEdgeBetweenNodes,
-  evaluateUnmaskedSuspects,
-  evaluateContradictions,
   autoArrangeNodes,
   placeNewNodesBelow,
   CORKBOARD_COLUMNS_X,
@@ -42,10 +39,15 @@ export {
   MAX_ZOOM,
 } from './graphEngine';
 export {
+  createEdgeBetweenNodes,
+  evaluateBoard,
+  evaluateUnmaskedSuspects,
+  getKeyConnectionProgress,
+} from './evidenceEngine';
+export type { BoardEvaluation, EvidenceGroup, BeatWin } from './evidenceEngine';
+export {
   evaluateConfrontation,
   calculateConfrontationPreflight,
-  getKeyConnectionProgress,
-  getVerifiedKeyEdgeIds,
   getSuspectsOnBoard,
   hasConfrontationScript,
   isBeatChoiceSatisfied,
@@ -66,7 +68,6 @@ export type {
   ScriptedConfrontationParams,
   ScriptedConfrontationState,
 } from './confrontationEngine';
-export { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 export type {
   PlacedNode,
   CorkboardViewport,

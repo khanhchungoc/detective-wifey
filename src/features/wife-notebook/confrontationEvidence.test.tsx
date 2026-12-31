@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 import { calculateConfrontationPreflight } from './confrontationEngine';
 import { CONFRONTATION_LABELS, ConfrontationConfirmModal, getDeckTrackOffsetPct, resolveSwipeStep } from './components/ConfrontationConfirmModal';
 import { case01 } from '../../data/cases';
 import { loadCase } from '../case-runtime';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 const nodes: PlacedNode[] = [
   { nodeId: 'suspect', type: 'alias', label: 'Contact', suspectId: 'suspect_01', x: 0, y: 0 },
@@ -17,34 +18,40 @@ const nodes: PlacedNode[] = [
   { nodeId: 'unrelated', type: 'record_clue', label: 'Unrelated', clueRefId: 'real-clue', x: 0, y: 0 },
   { nodeId: 'other', type: 'suspect', label: 'Other', suspectId: 'other', x: 0, y: 0 },
 ];
-const edge = (sourceNodeId: string, targetNodeId: string, isCanonical?: boolean): CaseGraphEdge => ({
-  edgeId: `${sourceNodeId}-${targetNodeId}`, sourceNodeId, targetNodeId, isCanonical,
-  relationship: 'bridges_identity', isSmokingGun: false,
+const edge = (sourceNodeId: string, targetNodeId: string): BoardString => ({
+  edgeId: `${sourceNodeId}-${targetNodeId}`, sourceNodeId, targetNodeId,
+  relationship: 'bridges_identity',
 });
-const activeEdges = [edge('suspect', 'chat', true), edge('receipt', 'chat', true),
-  edge('suspect', 'unverified', false), edge('other', 'unrelated', true), edge('suspect', 'unrelated')];
+// The true links: every other string on these boards is a guess.
+const knowledgeGraph = {
+  nodes, evidence: [],
+  edges: [edge('suspect', 'chat'), edge('receipt', 'chat'), edge('other', 'unrelated'), edge('node_901', 'missing_phone_node'),
+    edge('node_901', 'chat_reply')].map(item => ({ ...item, beatId: 'beat', relationship: 'bridges_identity' as const })),
+};
+const activeEdges = [edge('suspect', 'chat'), edge('receipt', 'chat'),
+  edge('suspect', 'unverified'), edge('other', 'unrelated'), edge('suspect', 'unrelated')];
 
 describe('confrontation evidence review', () => {
   it('includes all verified paths in either direction, excluding unverified and unrelated clues', () => {
-    const result = calculateConfrontationPreflight({ placedNodes: nodes, activeEdges });
+    const result = calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges });
     expect(result.verifiedCluesList.map(clue => clue.title)).toEqual(['Chat', 'Receipt']);
     expect(result.verifiedCluesList.map(clue => clue.snippet)).toEqual(['Pinned message content', 'Pinned receipt content']);
-    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges: [] }).verifiedCluesList).toEqual([]);
-    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges,
+    expect(calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges: [] }).verifiedCluesList).toEqual([]);
+    expect(calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges,
       accusedSuspectId: 'other' }).verifiedCluesList.map(clue => clue.title)).toEqual(['Unrelated']);
   });
 
-  it('recognizes legacy verified edges by canonical graph ID but respects an explicit unverified edge', () => {
-    const legacy = edge('suspect', 'chat');
-    const knowledgeGraph = { nodes, edges: [legacy], requiredSmokingGunEdgeIds: [] };
-    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges: [legacy], knowledgeGraph })
+  it('regrades saved strings from the graph, whatever id or flag was saved', () => {
+    const saved = { ...edge('suspect', 'chat'), edgeId: 'custom_edge_1', isCanonical: false };
+    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges: [saved], knowledgeGraph })
       .verifiedCluesList.map(clue => clue.title)).toEqual(['Chat']);
-    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges: [{ ...legacy, isCanonical: false }], knowledgeGraph })
+    const forged = { ...edge('suspect', 'unverified'), edgeId: 'suspect-chat', isCanonical: true };
+    expect(calculateConfrontationPreflight({ placedNodes: nodes, activeEdges: [forged], knowledgeGraph })
       .verifiedCluesList).toEqual([]);
   });
 
   it.each([null, 'suspect_01', 'removed-suspect'])('never reveals a preflight identity without a pinned suspect (selection: %s)', selectedSuspectId => {
-    const preflight = calculateConfrontationPreflight({ placedNodes: nodes, activeEdges });
+    const preflight = calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges });
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       preflight={{ ...preflight, accusedSuspectName: 'HIDDEN_CULPRIT' }}
       suspectsOnBoard={[]} selectedSuspectId={selectedSuspectId}
@@ -60,7 +67,7 @@ describe('confrontation evidence review', () => {
   it.each([0, 45, 90, 100])('does not render the conviction progress bar for rate %s', successRate => {
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
-      preflight={{ ...calculateConfrontationPreflight({ placedNodes: nodes, activeEdges }), successRate }}
+      preflight={{ ...calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges }), successRate }}
       onCancel={() => {}} onConfirmConfront={() => {}} />);
     expect(html).not.toContain('Tỉ lệ thành công');
     expect(html).not.toContain('role="progressbar"');
@@ -70,7 +77,7 @@ describe('confrontation evidence review', () => {
   it('renders a darkroom dossier popup with Polaroid face-off, swipeable dark-mode evidence cards, and centered CTA', () => {
     const html = renderToStaticMarkup(<ConfrontationConfirmModal husbandName={husbandFixture.shortName} isOpen
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Contact' }]} selectedSuspectId="suspect_01"
-      preflight={calculateConfrontationPreflight({ placedNodes: nodes, activeEdges })}
+      preflight={calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges })}
       getSourceApp={() => ({ displayName: 'Zola', iconAsset: '/zola.svg', icon: () => null, themeGradient: '' })}
       onCancel={() => {}} onConfirmConfront={() => {}} />);
     expect(html).toContain('max-w-[560px]');
@@ -112,7 +119,7 @@ describe('confrontation evidence review', () => {
           { id: 'suspect_02', displayName: 'Hồng Emerald' },
         ]}
         selectedSuspectId={null}
-        preflight={calculateConfrontationPreflight({ placedNodes: nodes, activeEdges })}
+        preflight={calculateConfrontationPreflight({ placedNodes: nodes, knowledgeGraph, activeEdges })}
         onCancel={() => {}}
         onConfirmConfront={() => {}}
       />,
@@ -149,9 +156,10 @@ describe('confrontation evidence review', () => {
         messages: [{ recordId: 'm2', text: 'Nội dung khác' }], x: 100, y: 0 },
       { nodeId: 'other', type: 'suspect', label: 'Lan Anh Kế Toán', suspectId: 'suspect_04', x: 200, y: 0 },
     ];
-    const danglingEdge = edge('node_901', 'missing_phone_node', true);
+    const danglingEdge = edge('node_901', 'missing_phone_node');
     const culpritPf = calculateConfrontationPreflight({
       placedNodes: partialNodes,
+      knowledgeGraph,
       activeEdges: [danglingEdge],
       accusedSuspectId: 'suspect_01',
     });
@@ -159,7 +167,8 @@ describe('confrontation evidence review', () => {
 
     const wrongSuspectPf = calculateConfrontationPreflight({
       placedNodes: partialNodes,
-      activeEdges: [edge('node_901', 'chat_reply', true)],
+      knowledgeGraph,
+      activeEdges: [edge('node_901', 'chat_reply')],
       accusedSuspectId: 'suspect_04',
     });
     expect(wrongSuspectPf.isWrongSuspect).toBe(true);
@@ -167,40 +176,32 @@ describe('confrontation evidence review', () => {
   });
 
   it('never hits 100% in scripted Level 1 until all 3 required smoking guns are connected', () => {
-    const ePhone: CaseGraphEdge = {
+    const ePhone: BoardString = {
       edgeId: 'edge_order_phone',
       sourceNodeId: 'node_record_ecommerce_order',
       targetNodeId: 'node_bridge_phone',
       relationship: 'bridges_identity',
-      isCanonical: true,
-      isSmokingGun: true,
     };
-    const eAlibi: CaseGraphEdge = {
+    const eAlibi: BoardString = {
       edgeId: 'edge_alibi_contradiction',
       sourceNodeId: 'node_record_wife_alibi',
       targetNodeId: 'node_record_bank_receipt',
       relationship: 'contradicts_alibi',
-      isCanonical: true,
-      isSmokingGun: true,
     };
-    const eName: CaseGraphEdge = {
-      edgeId: 'edge_order_name',
-      sourceNodeId: 'node_record_ecommerce_order',
-      targetNodeId: 'node_bridge_name',
-      relationship: 'bridges_identity',
-      isCanonical: true,
-      isSmokingGun: true,
+    const eName: BoardString = {
+      edgeId: 'edge_one_month',
+      sourceNodeId: 'node_record_gift_card',
+      targetNodeId: 'node_record_one_month',
+      relationship: 'occurred_at',
     };
-    const eAlias: CaseGraphEdge = {
+    const eAlias: BoardString = {
       edgeId: 'edge_alias_phone',
       sourceNodeId: 'node_alias_01',
       targetNodeId: 'node_bridge_phone',
       relationship: 'bridges_identity',
-      isCanonical: true,
-      isSmokingGun: false,
     };
 
-    const scenarios: Array<[CaseGraphEdge[], number, boolean]> = [
+    const scenarios: Array<[BoardString[], number, boolean]> = [
       [[eAlias], 0, true],
       [[eAlias, ePhone], 33, true],
       [[eAlias, ePhone, eAlibi], 67, true],
@@ -246,16 +247,17 @@ describe('confrontation evidence review', () => {
       { nodeId: 'node_grap', type: 'record_clue', label: 'GrapCar · 42.000đ', sourceAppId: 'ride-hailing', x: 200, y: 0 },
       { nodeId: 'node_other', type: 'suspect', label: 'Hồng Emerald', suspectId: 'suspect_02', x: 300, y: 0 },
     ];
-    const alibiEdge: CaseGraphEdge = {
+    const alibiEdge: BoardString = {
       edgeId: 'edge_l2_sg4_alibi',
       sourceNodeId: 'node_wife',
       targetNodeId: 'node_grap',
       relationship: 'contradicts_alibi',
-      isCanonical: true,
-      isSmokingGun: true,
     };
 
+    const alibiGraph = { nodes: alibiNodes, evidence: [],
+      edges: [{ ...alibiEdge, beatId: 'beat', relationship: 'contradicts_alibi' as const }] };
     const culpritPf = calculateConfrontationPreflight({
+      knowledgeGraph: alibiGraph,
       placedNodes: alibiNodes,
       activeEdges: [alibiEdge],
       accusedSuspectId: 'suspect_01',
@@ -279,6 +281,7 @@ describe('confrontation evidence review', () => {
     expect(culpritHtml).toContain('GrapCar · 42.000đ');
 
     const wrongPf = calculateConfrontationPreflight({
+      knowledgeGraph: alibiGraph,
       placedNodes: alibiNodes,
       activeEdges: [alibiEdge],
       accusedSuspectId: 'suspect_02',
@@ -298,9 +301,13 @@ describe('dossier lists every link that proves the accused', () => {
     const knowledgeGraph = caseConfig.knowledgeGraph!;
     const activeEdges = knowledgeGraph.edges
       .filter(item => edgeIds.includes(item.edgeId))
-      .map(item => ({ ...item, isCanonical: true }));
+      .map(item => ({ ...item }));
     const nodeIds = new Set([...extraNodeIds, ...activeEdges.flatMap(item => [item.sourceNodeId, item.targetNodeId])]);
-    const placedNodes = knowledgeGraph.nodes.filter(node => nodeIds.has(node.nodeId)).map(node => ({ ...node, x: 0, y: 0 }));
+    // As on real cards, the order and the phone record print the number that ties them.
+    const placedNodes = knowledgeGraph.nodes.filter(node => nodeIds.has(node.nodeId)).map(node => ({
+      ...node, x: 0, y: 0,
+      ...(node.sourceAppId === 'ecommerce' || node.sourceAppId === 'phone' ? { subtitle: '0988886677' } : {}),
+    }));
     const preflight = calculateConfrontationPreflight({
       caseConfig, knowledgeGraph, activeEdges, placedNodes, accusedSuspectId,
     });
@@ -309,7 +316,7 @@ describe('dossier lists every link that proves the accused', () => {
       listed: preflight.verifiedStringsList.filter(item => item.isConnectedToSuspect).map(item => item.id).sort(),
     };
   };
-  const LEVEL_1_KEYS = ['edge_alibi_contradiction', 'edge_order_name', 'edge_order_phone'];
+  const LEVEL_1_KEYS = ['edge_alibi_contradiction', 'edge_one_month', 'edge_order_phone'];
   // The "Khoa BE" call puts the culprit in the picker without being part of any key link.
   const call = ['node_record_phone_call'];
 
@@ -326,7 +333,7 @@ describe('dossier lists every link that proves the accused', () => {
 
   it.each([
     [['edge_order_phone']],
-    [['edge_order_name']],
+    [['edge_one_month']],
     [['edge_order_phone', 'edge_alibi_contradiction']],
   ])('Level 1: a partial board lists exactly %j', edgeIds => {
     expect(run('level1', edgeIds, 'suspect_01', call).listed).toEqual([...edgeIds].sort());

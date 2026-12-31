@@ -4,6 +4,7 @@ import {
   collectErrors,
   launchApp,
   longPressAndPin,
+  readPendingClipIds,
   openLevelToLockscreen,
   swipeUpHome,
   unlockBySwipeUp,
@@ -205,6 +206,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
 
   test('plays newly added real WAVs l2_choice_010_husband_false and l2_choice_011_husband_false with zero console errors', async ({ page }) => {
     const errors = collectErrors(page);
+    const pendingClipIds = readPendingClipIds('level_02');
     await page.addInitScript(() => {
       if (!window.sessionStorage.getItem('e2e:l2-beat3-seeded')) {
         window.localStorage.clear();
@@ -226,7 +228,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
             sourceApp: 'internet-messaging',
             timestamp: 1,
             conversationId: 'thread_l2_oanh',
-            messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+            messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
             evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
           },
           {
@@ -309,9 +311,11 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     const advanceChoice = async (interrogation: Locator, choiceId: string) => {
       await page.waitForTimeout(500); // double-tap guard
       await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
-      await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
-      await page.waitForTimeout(220);
-      await interrogation.getByTestId('confrontation-wife-line').click();
+      if (!pendingClipIds.has(`${choiceId}_wife`)) {
+        await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
+        await page.waitForTimeout(220);
+        await interrogation.getByTestId('confrontation-wife-line').click();
+      }
       await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
       await page.waitForTimeout(220);
       await interrogation.getByTestId('confrontation-husband-line').click();

@@ -3,6 +3,7 @@ import {
   activeEvidence,
   launchApp,
   longPressAndPin,
+  readPendingClipIds,
   startCleanPhone,
   swipeRightBack,
   swipeUpHome,
@@ -12,20 +13,32 @@ import {
  * Level 1 (case_01) main loop: find clues in apps, pin them, connect them on the
  * evidence board, then confront the husband ("ĐỐI CHẤT").
  *
- * Win needs the three canonical strings (see level_01.json confrontationScript):
+ * Win needs the three canonical strings (see level_01/meta.json knowledgeGraph):
  *   edge_order_phone          Shopee order  <-> late call to "Khoa BE" (same number)
- *   edge_order_name           Shopee order  <-> HR pinned welcome for "Nguyễn Thị Thu Hương" (company group)
- *   edge_alibi_contradiction  Zola "Chưa em, sếp Tuấn Anh đang chốt nốt." (20:46) <-> card swipe 20:48
+ *   edge_one_month            Shopee gift card "15/09 - 15/10 ♡" <-> "Khoa BE": "Thứ 5 tròn 1 tháng rồi đó a"
+ *   edge_booking_receipt      "Khoa BE": "vẫn cơm niêu như hôm trước" <-> card swipe COM NIEU PHO CO
  * and accusing the culprit, suspect_01 (alias "Khoa BE").
  */
 
 const WIN_CLUE_COUNT = 5;
+
+const PENDING_CLIP_IDS = readPendingClipIds('level_01');
 
 async function pinShopeeOrder(page: Page): Promise<void> {
   await launchApp(page, 'ecommerce');
   await page.getByRole('button', { name: 'Tôi', exact: true }).click();
   await page.getByRole('button', { name: 'Tất cả đơn' }).click();
   await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Set váy lụa công sở' }).first());
+  await swipeUpHome(page);
+}
+
+async function pinGiftCard(page: Page): Promise<void> {
+  await launchApp(page, 'ecommerce');
+  // The app reopens the orders page; leave it to reach the chat button.
+  await page.getByRole('button', { name: 'Quay lại', exact: true }).click();
+  await page.getByRole('button', { name: 'Trò chuyện', exact: true }).click();
+  await page.getByText('shop để thiệp trong hộp').first().click();
+  await longPressAndPin(page, activeEvidence(page).filter({ hasText: '15/09 - 15/10' }).first());
   await swipeUpHome(page);
 }
 
@@ -144,10 +157,12 @@ async function choose(interrogation: Locator, choiceId: string): Promise<void> {
   // Cards ignore taps for a moment after they appear (double-tap guard).
   await page.waitForTimeout(500);
   await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
-  const wifeLine = interrogation.getByTestId('confrontation-wife-line');
-  await expect(wifeLine).toBeVisible();
-  await page.waitForTimeout(220);
-  await wifeLine.click();
+  if (!PENDING_CLIP_IDS.has(`${choiceId}_wife`)) {
+    const wifeLine = interrogation.getByTestId('confrontation-wife-line');
+    await expect(wifeLine).toBeVisible();
+    await page.waitForTimeout(220);
+    await wifeLine.click();
+  }
   const husbandLine = interrogation.getByTestId('confrontation-husband-line');
   await expect(husbandLine).toBeVisible();
   await page.waitForTimeout(220);
@@ -156,18 +171,19 @@ async function choose(interrogation: Locator, choiceId: string): Promise<void> {
 
 test.describe('Level 1 main game loop', () => {
   test('finds clues, pins and connects them, then accusing the culprit wins the confrontation', async ({ page }) => {
-    // Five pins across five apps plus three board links: longer than the default budget.
+    // Six pins (two on one chat card) across four apps plus three board links: longer than the default budget.
     test.setTimeout(90_000);
     const errors = await startCleanPhone(page);
     const tab = page.locator('[data-notebook-tab]');
 
-    // Find and pin the five clues that carry the win through the real apps.
+    // Find and pin the clues that carry the win through the real apps.
     await pinShopeeOrder(page);
     await expect(tab).toHaveAttribute('aria-label', /1 manh mối/);
+    await pinGiftCard(page);
     await pinBankRows(page, ['COM NIEU PHO CO']);
     await pinKhoaCall(page);
-    await pinMessage(page, 'Anh về tới hầm rồi', 'sếp Tuấn Anh đang chốt nốt');
-    await pinMessage(page, 'Technosoft - Toàn công ty', 'Chào mừng bạn Nguyễn Thị Thu Hương');
+    await pinMessage(page, 'Khoa BE', 'Thứ 5 tròn 1 tháng');
+    await pinMessage(page, 'Khoa BE', 'vẫn cơm niêu');
     await expect(tab).toHaveAttribute('aria-label', new RegExp(`${WIN_CLUE_COUNT} manh mối`));
 
     // Connect them on the evidence board: 3/3 key strings unlocks the strong beats.
@@ -175,17 +191,18 @@ test.describe('Level 1 main game loop', () => {
     await page.getByRole('button', { name: 'Xếp gọn' }).click();
     await expect(keyProgress(page)).toHaveAttribute('aria-label', /0\/3 mắt xích/);
     await connectCards(page, 'node_record_ecommerce_order', 'node_record_phone_call');
-    await connectCards(page, 'node_record_ecommerce_order', 'node_bridge_name');
-    await connectCards(page, 'node_record_wife_alibi', 'node_record_bank_receipt');
+    await connectCards(page, 'node_record_gift_card', 'node_alias_01');
+    // Start from the bank card: a second quick tap on the chat card would be a double tap.
+    await connectCards(page, 'node_record_bank_receipt', 'node_alias_01');
     await expect(keyProgress(page)).toHaveAttribute('aria-label', /3\/3 mắt xích/);
 
     // Confront Thịnh and accuse the right person, backing each beat with its string.
     const interrogation = await startConfrontation(page, 'suspect_01');
     await choose(interrogation, 'choice_001');
     await choose(interrogation, 'choice_003');
-    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Khoa là dev mới bên anh/);
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/là Hương bên Marketing/);
     await choose(interrogation, 'choice_006');
-    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Hương bên Marketing nhờ anh/);
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/tròn một tháng làm chung dự án/);
     await choose(interrogation, 'choice_009');
     await choose(interrogation, 'choice_012');
 

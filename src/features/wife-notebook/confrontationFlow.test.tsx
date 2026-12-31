@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
 import { case02Fixture as case02, case03Fixture as case03 } from '../../tests/helpers/caseFixtures';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import {
   advanceScriptedConfrontation,
   createScriptedConfrontation,
@@ -19,36 +18,32 @@ import {
 } from './confrontationMotion';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
+
 const motionPrefs = vi.hoisted(() => ({ reduced: false }));
 vi.mock('motion/react', async importOriginal => ({
   ...(await importOriginal<typeof import('motion/react')>()),
   useReducedMotion: () => motionPrefs.reduced,
 }));
 
-const VERIFIED_EDGES_ALL: CaseGraphEdge[] = [
+const VERIFIED_EDGES_ALL: BoardString[] = [
   {
     edgeId: 'edge_order_phone',
     sourceNodeId: 'node_record_ecommerce_order',
     targetNodeId: 'node_bridge_phone',
     relationship: 'bridges_identity',
-    isCanonical: true,
-    isSmokingGun: true,
   },
   {
-    edgeId: 'edge_order_name',
-    sourceNodeId: 'node_record_ecommerce_order',
-    targetNodeId: 'node_bridge_name',
-    relationship: 'bridges_identity',
-    isCanonical: true,
-    isSmokingGun: true,
+    edgeId: 'edge_one_month',
+    sourceNodeId: 'node_record_gift_card',
+    targetNodeId: 'node_record_one_month',
+    relationship: 'occurred_at',
   },
   {
     edgeId: 'edge_alibi_contradiction',
     sourceNodeId: 'node_record_wife_alibi',
     targetNodeId: 'node_record_bank_receipt',
     relationship: 'contradicts_alibi',
-    isCanonical: true,
-    isSmokingGun: true,
   },
 ];
 
@@ -303,7 +298,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     const beat2Lead = case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!;
     const displayedBeat2Line = beat2State.choices.find(c => c.choiceId === 'choice_006')?.wifeLine;
     expect(displayedBeat2Line).toBe(beat2Lead.unverifiedWifeLine);
-    expect(displayedBeat2Line).not.toContain('Marketing');
+    expect(displayedBeat2Line).not.toMatch(/15\/10|tròn/);
 
     const failedBeat2 = advanceScriptedConfrontation(beat2State, 'choice_006', {
       caseConfig: case01,
@@ -313,7 +308,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(failedBeat2.phase).toBe('failed');
     expect(failedBeat2.lastWifeLine).toBe(beat2Lead.unverifiedWifeLine);
     expect(failedBeat2.husbandMood).toBe('smug');
-    expect(failedBeat2.husbandLine).toContain('người yêu thằng Khoa tên Hương');
+    expect(failedBeat2.husbandLine).toContain('Anh sợ em ghen nên mới đổi');
 
     // Beat 3 without edge_alibi_contradiction shows weak alibi question instead of Cơm Niêu Phố Cổ
     const phoneAndNameEdges = [VERIFIED_EDGES_ALL[0], VERIFIED_EDGES_ALL[1]];
@@ -414,7 +409,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.hitSeq).toBe(1);
     expect(state.canAccuse).toBe(false);
 
-    // Beat 3: choice_006 (shows full Marketing unmask wifeLine) -> nervous
+    // Beat 3: choice_006 (shows full one-month wifeLine) -> nervous
     expect(state.choices.find(c => c.choiceId === 'choice_006')?.wifeLine).toBe(
       case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!.wifeLine,
     );

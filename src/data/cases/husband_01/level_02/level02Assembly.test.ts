@@ -9,10 +9,10 @@ import {
   createScriptedConfrontation,
   getKeyConnectionProgress,
   getSuspectsOnBoard,
-  getVerifiedKeyEdgeIds,
 } from '../../../../features/wife-notebook/confrontationEngine';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from '../../../../features/wife-notebook/corkboardState';
-import { createEdgeBetweenNodes, evaluateUnmaskedSuspects } from '../../../../features/wife-notebook/graphEngine';
+import { createEdgeBetweenNodes, evaluateBoard, evaluateUnmaskedSuspects, getStringLinks } from '../../../../features/wife-notebook/evidenceEngine';
+import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { CorkboardCanvas } from '../../../../features/wife-notebook/components/CorkboardCanvas';
 import type { TaggedEvidenceItem } from '../../../../features/wife-notebook/types';
 import { readPhotosData } from '../../../../apps/photos/data';
@@ -88,7 +88,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     const msg04 = otherOanh?.messages.find((m) => m.id === 'msg_l2_oanh_04');
     expect(msg01?.text).toContain('tài khoản phụ');
     expect(msg04?.time).toBe('30/10 22:55');
-    expect(msg04?.text).toContain('đừng để lộ giá chiếc đồng hồ');
+    expect(msg04?.text).toBe('Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.');
 
     // No Hai Trieu watch SMS leak in Messages
     const smsData = case02.appsData.messages as { threads: Array<{ threadId: string }> };
@@ -177,13 +177,9 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     const case02 = loadCase('case_02');
     const kg = case02.knowledgeGraph!;
 
-    expect(kg.requiredSmokingGunEdgeIds).toEqual([
-      'edge_l2_sg1_mask',
-      'edge_l2_sg2_subaccount',
-      'edge_l2_sg3_gift',
-      'edge_l2_sg4_alibi',
-    ]);
-    expect(kg.requiredSmokingGunEdgeGroups).toEqual([
+    const proofsOf = (evidenceId: string) => kg.evidence.find(item => item.evidenceId === evidenceId)!.proofs
+      .map(proof => kg.edges.find(edge => [edge.sourceNodeId, edge.targetNodeId].sort().join() === [...proof].sort().join())!.edgeId);
+    expect(kg.evidence.filter(item => item.strength === 'undeniable').map(item => proofsOf(item.evidenceId))).toEqual([
       [
         'edge_l2_sg1_mask',
         'edge_l2_sg1_mask_shopoo',
@@ -202,7 +198,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         sourceApp: 'internet-messaging',
         timestamp: 1,
         conversationId: 'thread_l2_oanh',
-        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
         evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
       },
       {
@@ -288,28 +284,32 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     const { placedNodes } = restoreCorkboardState(null, allNodes);
     const link = (a: string, b: string) =>
       createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
+    const carried = (...strings: BoardString[]) =>
+      strings.flatMap(string => getStringLinks(kg, string, placedNodes).map(edge => edge.edgeId));
 
     // SG2 is strict: Zola/Shopoo -> Thẻ phụ cannot form a canonical bridge
-    expect(link('node_l2_zola_oanh', 'node_l2_sub_account').isCanonical).toBe(false);
-    expect(link('node_l2_shopoo_gift', 'node_l2_sub_account').isCanonical).toBe(false);
+    expect(carried(link('node_l2_zola_oanh', 'node_l2_sub_account'))).toEqual([]);
+    expect(carried(link('node_l2_shopoo_gift', 'node_l2_sub_account'))).toEqual([]);
 
     // Supporting yellow links never count toward the 4 key slots
     const supportingEdges = [
       link('node_l2_photo_watch', 'node_l2_sub_account'),
       link('node_l2_zola_wife_video', 'node_l2_photo_video'),
-      link('node_l2_photo_video', 'node_l2_grap_trip'),
     ];
-    expect(supportingEdges.every((e) => e.isCanonical && !e.isSmokingGun)).toBe(true);
+    expect(supportingEdges.every(string => carried(string).length > 0)).toBe(true);
+    expect(evaluateBoard(kg, supportingEdges, placedNodes).redStringIds).toEqual([]);
     expect(getKeyConnectionProgress(supportingEdges, kg)).toEqual({
       verifiedCount: 0,
       requiredCount: 4,
     });
+    // Video time plus original clip to Grap bridge into the video and Grap proof.
+    expect(getKeyConnectionProgress([supportingEdges[1], link('node_l2_photo_video', 'node_l2_grap_trip')], kg).verifiedCount).toBe(1);
 
     // OR-group SG1: Shopoo <-> Zola OR GeeMail <-> Zola counts as 1/4 without double-counting
     const sg1ViaShopoo = link('node_l2_zola_oanh', 'node_l2_shopoo_gift');
     const sg1ViaEmail = link('node_l2_zola_oanh', 'node_l2_email_contract');
-    expect(sg1ViaShopoo.edgeId).toBe('edge_l2_sg1_mask_shopoo');
-    expect(sg1ViaEmail.edgeId).toBe('edge_l2_sg1_mask');
+    expect(carried(sg1ViaShopoo)).toContain('edge_l2_sg1_mask_shopoo');
+    expect(carried(sg1ViaEmail)).toContain('edge_l2_sg1_mask');
     expect(getKeyConnectionProgress([sg1ViaShopoo], kg)).toEqual({ verifiedCount: 1, requiredCount: 4 });
     expect(getKeyConnectionProgress([sg1ViaShopoo, sg1ViaEmail], kg)).toEqual({ verifiedCount: 1, requiredCount: 4 });
 
@@ -331,7 +331,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       link('node_l2_photo_watch', 'node_l2_zola_oanh'),
       link('node_l2_zola_wife_video', 'node_l2_grap_trip'),
     ];
-    expect(smokingGunEdges.map((e) => e.edgeId)).toEqual([
+    expect(carried(...smokingGunEdges)).toEqual([
       'edge_l2_sg1_mask',
       'edge_l2_sg2_subaccount',
       'edge_l2_sg3_gift',
@@ -344,17 +344,16 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       });
     }
 
-    // Visual yarn check: 4 red smoking-gun strings, 3 yellow supporting strings
+    // Visual yarn check: a supporting string turns red once its group proves the question.
     const allEdges = [...supportingEdges, ...smokingGunEdges];
     const allHtml = renderToStaticMarkup(
       createElement(CorkboardCanvas, {
         placedNodes,
         edges: allEdges,
-        verifiedKeyEdgeIds: getVerifiedKeyEdgeIds(allEdges, kg),
+        verifiedKeyEdgeIds: evaluateBoard(kg, allEdges, placedNodes).redStringIds,
         viewport: { x: 0, y: 0, zoom: 1 },
         activePairing: { sourceNodeId: null },
         unmaskedSuspectIds: [],
-        activeContradictions: [],
         selectedEdgeId: null,
         onSelectNode: () => {},
         onMoveNode: () => {},
@@ -363,8 +362,10 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       }),
     );
     // Each string is drawn twice: in full under the cards and faintly over them.
-    expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(4 * 2);
-    expect(allHtml.match(/stroke="#FBBF24"/g)).toHaveLength(3 * 2);
+    const red = evaluateBoard(kg, allEdges, placedNodes).redStringIds;
+    expect(red).toEqual(expect.arrayContaining(smokingGunEdges.map(string => string.edgeId)));
+    expect(allHtml.match(/stroke="#DC2626"/g)).toHaveLength(red.length * 2);
+    expect(allHtml.match(/stroke="#FBBF24"/g) ?? []).toHaveLength((allEdges.length - red.length) * 2);
 
     // 4-beat confrontation succeeds using the Shopoo alternative edge for Beat 1 as well
     const shopooSolveEdges = [sg1ViaShopoo, ...smokingGunEdges.slice(1)];
@@ -407,7 +408,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         sourceApp: 'internet-messaging',
         timestamp: 1,
         conversationId: 'thread_l2_oanh',
-        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
         evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
       },
       {
@@ -462,7 +463,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
 
     const watchSubaccountEdge = link('node_l2_photo_watch', 'node_l2_sub_account');
-    expect(watchSubaccountEdge.relationship).toBe('contradicts_alibi');
+    expect(getStringLinks(kg, watchSubaccountEdge, placedNodes).map(edge => edge.edgeId)).toEqual(['edge_l2_watch_subaccount']);
 
     const activeEdges = [
       link('node_l2_zola_oanh', 'node_l2_email_contract'),
@@ -482,16 +483,18 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       accusedSuspectId: 'suspect_01',
     });
 
+    const trueLinkId = new Map(activeEdges.map(string =>
+      [string.edgeId, getStringLinks(kg, string, placedNodes)[0].edgeId]));
     const labelById = Object.fromEntries(
-      preflight.verifiedStringsList.map(item => [item.id, item.relationshipLabel]),
+      preflight.verifiedStringsList.map(item => [trueLinkId.get(item.id), item.relationshipLabel]),
     );
     expect(labelById).toEqual({
       edge_l2_sg1_mask: 'Khớp danh tính',
       edge_l2_sg2_subaccount: 'Khớp dòng tiền',
-      edge_l2_sg3_gift: 'Mâu thuẫn lời khai',
+      edge_l2_sg3_gift: 'Khớp danh tính',
       edge_l2_sg4_alibi: 'Mâu thuẫn lời khai',
       edge_l2_zola_phone: 'Trùng số liên hệ',
-      edge_l2_watch_subaccount: 'Mâu thuẫn lời khai',
+      edge_l2_watch_subaccount: 'Khớp dòng tiền',
     });
 
     // All 6 verified bridges (including SG4 alibi contradiction) remain visible for Trần Kiều Oanh

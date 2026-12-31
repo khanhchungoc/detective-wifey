@@ -29,8 +29,9 @@ As a jealous wife investigating suspicious traces across parody phone apps, I wa
 
 ### Definitions & Domain Rules
 
+- **Terms**: The [investigation glossary](../../../project-knowledge-base/glossary/investigation-glossary.md) defines card, string, evidence, group, and bridging. Every level stores its graph in `knowledgeGraph` in the level `meta.json`.
 - **System Scope 1C (End-to-End Declarative Graph)**: The case schema, authoring tools, and runtime engine operate on a unified Knowledge Graph (`CaseKnowledgeGraph`) composed of typed Nodes (`Suspect`, `Alias`, `BridgeIdentifier`, `RecordClue`, `TimelineSlot`) and typed Edges (`USES_ALIAS`, `BRIDGES_IDENTITY`, `OCCURRED_AT`, `CONTRADICTS_ALIBI`).
-- **Strict Zero-Spoiler Alias Resolution Invariant**: Long-pressing narrative content via `StoryEvidenceTarget` (380ms) pins only the raw observable node (e.g., alias handle `"Anh Tuấn Thợ Điện"`, phone number `0988886677`, order record `order_005`). The game engine strictly forbids exposing the culprit suspect identity (`suspect_01`) upon pinning. The suspect profile node is only resolved and unmasked when the player links the mystery alias to verifiable bridge identifiers on the board.
+- **Strict Zero-Spoiler Alias Resolution Invariant**: Long-pressing narrative content via `StoryEvidenceTarget` (380ms) pins only the raw observable node (e.g., alias handle `"Anh Tuấn Thợ Điện"`, phone number `0988886677`, order record `order_005`). The game engine strictly forbids exposing the culprit suspect identity (`suspect_01`) upon pinning. The game reveals the real name only when the player proves an evidence item that has `unmasksSuspectId`.
 - **Mobile 2A Corkboard UX Paradigm**: The 2D node-link canvas operates inside the mobile portrait container (393px × 852px viewport) using:
   1. *Isolated Panning/Zooming*: Panning is handled via single-touch drag on empty canvas. Two-finger pinch gestures zoom the canvas continuously centered around the dynamic touch midpoint between 0.5x (macro overview) and 2.0x (close-up inspection) with boundary dampening. Panning and zooming gestures inside the canvas container apply `touch-action: none` and suppress OS swipe-back navigation (`useSwipeBack`).
   2. *Tap-to-Connect Pairing*: Connecting nodes uses a two-tap state machine (Tap Node A to highlight as source $\rightarrow$ Tap Node B to form a connecting red string) rather than micro cable dragging.
@@ -86,17 +87,26 @@ export interface CaseGraphNode {
 
 export interface CaseGraphEdge {
   edgeId: string;
+  beatId: string; // the one question this true link belongs to
   sourceNodeId: string;
   targetNodeId: string;
   relationship: GraphEdgeType;
-  isSmokingGun: boolean;
   explanationRoastHint?: string;
+}
+
+export interface CaseEvidence {
+  evidenceId: string;
+  beatId: string;
+  strength: 'undeniable' | 'deniable';
+  proofs: string[][]; // OR list; each proof is an AND set of nodeIds in one group
+  unmasksSuspectId?: string; // proven evidence reveals this suspect's real name
 }
 
 export interface CaseKnowledgeGraph {
   nodes: CaseGraphNode[];
-  edges: CaseGraphEdge[];
-  requiredSmokingGunEdgeIds: string[];
+  edges: CaseGraphEdge[]; // true links only
+  evidence: CaseEvidence[];
+  combinedEvidence?: Array<{ beatId: string; evidenceIds: [string, string] }>;
 }
 ```
 
@@ -105,7 +115,7 @@ export interface CaseKnowledgeGraph {
 ### Acceptance Criteria (Plain English)
 
 #### 1. Canvas Viewport & Navigation Gestures
-- 1.1. The Wife's Detective Notebook sheet mounts a dedicated "Bảng Điều Tra Nối Dây" corkboard canvas covering the full-bleed viewport, paired with a compact top-right floating stats overlay pill (`36px` visual / `44×44px` touch target) displaying placed clue count (`IoDocumentsOutline` in white `#F1F5F9`) and verified key smoking-gun connection progress (`IoGitBranchOutline` in `#E11D48`, formatted as `<verified>/<required>`, e.g. `2/2` for Level 1, excluding non-key or non-canonical edges), and a split bottom control bar (icon-only "Xếp gọn" + primary "Đối chất" pill on the left; right-arrow Back icon `IoChevronForward` on the right).
+- 1.1. The Wife's Detective Notebook sheet mounts a dedicated "Bảng Điều Tra Nối Dây" corkboard canvas covering the full-bleed viewport, paired with a compact top-right floating stats overlay pill (`36px` visual / `44×44px` touch target) displaying placed clue count (`IoDocumentsOutline` in white `#F1F5F9`) and proven question progress (`IoGitBranchOutline` in `#E11D48`, formatted as `<proven>/<total questions>`, for example `2/3`), and a split bottom control bar (icon-only "Xếp gọn" + primary "Đối chất" pill on the left; right-arrow Back icon `IoChevronForward` on the right).
 - 1.2. Touching and dragging on the empty corkboard background smoothly pans the canvas viewport across a 1200px × 1200px virtual canvas bounds.
 - 1.3. Canvas dragging within the active board area prevents triggering the parent shell's `useSwipeBack` gesture handler.
 - 1.4. Two-finger pinch gestures continuously scale the corkboard canvas centered around the dynamic touch focal midpoint, supporting a clamped zoom range between 0.5x (broad board overview) and 2.0x (close-up clue inspection) with spring boundary resistance. Double-tapping empty canvas toggles between 1.0x (normal) and 1.5x (zoomed). The bottom dock provides step zoom buttons ([+] +25%, [-] -25%) and a [100%] reset button with current zoom percentage readout.
@@ -122,24 +132,39 @@ export interface CaseKnowledgeGraph {
 #### 3. Tap-to-Connect Pairing Interaction
 - 3.1. Tapping the card body of an unselected node card on the canvas selects it as Node A, rendering a pulsing high-contrast outline and entering "Đang nối dây" pairing mode. Tapping the header's location jump icon (`IoNavigateOutline`) bypasses pairing mode and immediately triggers clue location deep-linking.
 - 3.2. While in pairing mode, the top banner displays an active prompt with a `[Huỷ thao tác]` button (`IoCloseOutline`) to abort pairing.
-- 3.3. Tapping a second node (Node B) completes the pairing, drawing an SVG yarn string line between Node A and Node B (yellow solid `#FBBF24` for supporting/speculative links, or red solid `#DC2626` for alibi contradictions and verified key smoking-gun connections) and triggering a 30ms haptic vibration pulse.
+- 3.3. Tapping a second node (Node B) completes the pairing, draws an SVG yarn string between Node A and Node B (colour and mark per section 5) and triggers a 30ms haptic vibration pulse.
 - 3.4. Tapping an existing yarn string or long-pressing a connected node displays a context action sheet with a `[Cắt dây]` button (`IoCutOutline`) to sever the connection.
 - 3.5. Duplicate edges between the same two nodes are prevented.
+- 3.6. Each link attempt shows one notice:
+
+| Case | Notice |
+|---|---|
+| The link completes undeniable evidence | `Khớp. Chứng cứ này anh ta không chối được.` |
+| The link completes a combined pair | `Hai manh mối này ghép lại thì hết đường chối.` |
+| True link, but not enough | `Có liên quan, nhưng anh ta vẫn chối được.` |
+| Unrelated cards | `Hai manh mối này chưa khớp.` |
+| Cards already connected | `Hai thẻ này đã nối rồi.` |
 
 #### 4. Strict Zero-Spoiler Alias Resolution & Cluster Merging
 - 4.1. When an Alias node (e.g., `"Anh Tuấn Thợ Điện"`) is placed on the canvas, it renders as a mystery contact card with masked avatar (`IoGlassesOutline`) and zero references to the true suspect (`suspect_01`).
-- 4.2. When the player links an Alias node to a Bridge Identifier node (e.g., phone number `0988886677`), and links that Bridge node to a verified recipient order or account name (`"Nguyễn Thị Thu Hương"`), the game engine validates the multi-hop connection against `CaseKnowledgeGraph`.
-- 4.3. Upon validating the complete identity chain, the connected nodes trigger a celebratory merge animation and snap into an unmasked Suspect Cluster card (`NGUYỄN THỊ THU HƯƠNG - Marketing Technosoft`).
-- 4.4. Incorrect or decoy connections remain visible on the board as player notes but do not trigger identity resolution or smoke-gun confirmation.
+- 4.2. The engine grades groups per question (section 5). It reveals the real name only when a proven evidence item has `unmasksSuspectId`.
+- 4.3. When the engine reveals a name, the connected cards play the merge animation and become an unmasked Suspect Cluster card (`NGUYỄN THỊ THU HƯƠNG - Marketing Technosoft`).
+- 4.4. Incorrect or decoy connections remain visible on the board as player notes but do not reveal a name and do not prove evidence.
 
-#### 5. Timeline Contradiction & Alibi Linkage
-- 5.1. When two timestamped cards with contradictory claims (e.g., 20:46 Zola *"Đang họp công ty"* and 20:48 Banking *"Cơm Niêu Phố Cổ"*) are connected (`contradicts_alibi`), or when a verified key smoking-gun connection is established (such as `edge_order_phone`), the edge renders as a red solid line (`#DC2626`) to denote the highest-priority conflict or smoking-gun link, while all other supporting/speculative edges render as neutral yellow solid lines (`#FBBF24`).
-- 5.2. The contradiction card highlights with an exclamation badge indicating *"Mâu thuẫn ngoại phạm đã xác lập"*.
+#### 5. Bridging, Evidence Grading & String Display
+- 5.1. **Group**: A group exists per question (`beatId`). It joins cards that connect through strings with at least one true link of that question. Bridging is transitive. Unrelated strings and true links of another question never bridge.
+- 5.2. A card stands for every node that it proves (its own ID, its conversation, its pinned messages). The link of an order to a phone record with the same number also proves the link between the order and the phone.
+- 5.3. **Proven evidence**: An evidence item is proven when all nodes of one of its `proofs` are in one group. Three cards need two strings and give one evidence item.
+- 5.4. **Question won**: The player has proven an `undeniable` item of the question, or both `deniable` items of one `combinedEvidence` pair. The two items of a pair do not have to connect with each other.
+- 5.5. **String colour**: A string is red (`#DC2626`) and thicker when its group proves undeniable evidence, or when its evidence is part of a completed combined pair. All other strings are yellow (`#FBBF24`). After a cut, the game computes the colours again.
+- 5.6. **No contradiction mark**: The board does not tell the player that two cards contradict each other. A contradiction is a relation type, not a strength.
 
 #### 6. Confrontation & Verdict Integration
-- 6.1. A persistent progress counter at the bottom of the board displays current verified smoking-gun progress (e.g., `Tiến độ: 2/3 Bằng chứng cốt lõi`).
-- 6.2. Tapping the "Phán quyết & Đối chất" tab passes the player's active graph connectivity state directly to the confrontation excuse engine (US-016: Anytime Confrontation Hub & Dynamic Excuse Engine).
-- 6.3. If the player confronts the husband with 0 unmasked links, the husband uses dismissive gaslighting dialogue. If 2 links are verified, he stammers partial excuses. If all required smoking-gun edges are connected, he confesses fully for a 3-star victory.
+- 6.1. The board shows the number of proven questions (for example `2/3`).
+- 6.2. Confrontation passes the board state to the engine of US-016 (Anytime Confrontation Hub & Dynamic Excuse Engine).
+- 6.3. If the evidence of a question is missing, the husband always escapes. US-016 defines his replies, the life cost, and the stars.
+
+---
 
 #### 7. Clue Location Deep-Linking & Quick-Return Navigation
 - 7.1. Each clue node card on the corkboard canvas displays a dedicated location jump icon button (`IoNavigateOutline`, touch target 36px × 36px) on its header, independent of the card body tap gesture.

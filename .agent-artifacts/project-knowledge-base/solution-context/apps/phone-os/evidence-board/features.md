@@ -33,9 +33,9 @@ timestamp: "2026-12-15"
 
 ### 2.3. Detective Corkboard Node Canvas (`BangNoiDay`) & "Giác Quan Thứ 6" Hint Engine
 * **2D Tap-to-Connect Corkboard (`US-015`)**:
-  - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn string edges (yellow solid `#FBBF24` for neutral links; red solid `#DC2626` for alibi contradictions).
+  - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn strings. Red and thicker strings mark undeniable evidence, and all other strings are yellow (rules in US-015, section 5).
   - Each card includes a `[Loc]` (`IoNavigateOutline`) deep-link button to jump back to the source app and highlight the original record while minimizing the notebook into a top `[Quay lại Sổ tay]` pill.
-  - Displays the active smoking-gun objective counter (*Bằng chứng cốt lõi: X/3*).
+  - Displays the proven question counter (`X/3`).
 * **Full-Context Evidence Reader (`EvidenceContextModal`)**:
   - Tapping `... Xem thêm` on clamped long entries or inline media thumbnails opens `EvidenceContextModal` to read complete untruncated timeline details and inspect/play attached photos or videos without leaving the board.
   - Renders details directly on the plain aged-paper background without yellow entry highlights and omits footer action buttons (`Đi tới nguồn` / `Đóng`) with compact mobile padding to maximize readable space; closes via the header `×` button, backdrop tap, or `Escape`.
@@ -45,18 +45,14 @@ timestamp: "2026-12-15"
   - When all required clues are already collected but the graph remains unsolved, displays a general reminder (`Xem lại các mối liên hệ.`) without revealing the answer pair, and starts the 30s cooldown.
 
 ### 2.4. Beat-by-Beat Interrogation & Dynamic Excuse Engine (`[ Đối chất ]` - `US-016`, `US-017`, `US-033`)
-* **Preflight & Automatic Graph Evaluation**: Tapping `[Đối chất]` opens the two-step Darkroom Dossier (`ConfrontationConfirmModal`) to pick a pinned suspect and review verified linkage bridges, then launches `ConfrontationModal` (`z-80`) without manual card slotting.
+* **Preflight & Automatic Graph Evaluation**: Tapping `[Đối chất]` opens the two-step Darkroom Dossier (`ConfrontationConfirmModal`) to pick a pinned suspect and review the proven links, then launches `ConfrontationModal` (`z-80`) without manual card slotting.
 * **Scripted Beat-by-Beat Interrogation (`caseConfig.confrontationScript`)**:
-  1. **Beat 1 (`opening`)**: Presents 2 opening questions (`1`, `2`) in the vertical numbered choice list. Each choice returns a distinct `confident` denial from the husband and advances to Beat 2.
-  2. **Beats 2..N (`beat`)**: Types out the husband's reply (`13px` muted subtitle with tap/key-to-skip) before revealing and enabling up to 4 numbered vertical choices (`1`-`4` keys, touch, or `ArrowUp`/`ArrowDown`). `isBeatChoiceSatisfied` checks whether the selected option is a valid lead whose `requiredEdgeIds` are all connected as canonical edges on the corkboard (and the accused suspect matches `groundTruth.culpritSuspectId`):
+  1. **Beat 1 (`opening`)**: Presents exactly 1 opening question in the vertical numbered choice list. The husband returns a `confident` denial and the game advances to Beat 2.
+  2. **Beats 2..N (`beat`)**: Types out the husband's reply (`13px` muted subtitle with tap/key-to-skip) before revealing and enabling up to 4 numbered vertical choices (`1`-`4` keys, touch, or `ArrowUp`/`ArrowDown`). `isBeatChoiceSatisfied` checks whether the selected option is the lead of a won beat (undeniable evidence or a combined pair, and the accused suspect matches `groundTruth.culpritSuspectId`). Rules are in US-016, criterion 4:
      - **Relevant questions only**: `getVisibleBeatChoices` keeps the questions that match evidence on the board. The rules are in US-016, criterion 4.
-     - **False Branch (`failed` / `smug`)**: Missing/unverified evidence, red herring choices, or wrong-suspect accusations trigger the husband's `smug` rebuttal, lock `canAccuse = false` (hiding all accusation/verdict actions), show only `[Quay lại điều tra]`, and cost **1 life at once**, so a reload cannot refund it. When no life is left, the game over screen opens after the player leaves the result.
+     - **False Branch (`failed` / `smug`)**: Missing evidence, red herring choices, or wrong-suspect accusations trigger the husband's `smug` rebuttal (a `deniedReplies` entry can replace the default), lock `canAccuse = false` (hiding all accusation/verdict actions), show only `[Quay lại điều tra]`, and cost **1 life at once**, so a reload cannot refund it. When no life is left, the game over screen opens after the player leaves the result.
      - **True Branch (`nervous` -> `broken`)**: Advances progress along the `- • -` rail, shifts mood through `nervous` on intermediate beats to `broken` on the final key evidence beat, and unlocks `ending` (`canAccuse = true`).
   3. **Step `End` (`ending` -> `resolved`)**: Unlocks final verdict lines from `script.ending` (e.g., divorce vs forgive) after the breakdown reply finishes typing, stamps the case verdict matching `groundTruth.verdict`, awards 3 stars, Wife Title, comedic roast summary, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
-* **Legacy Tiered Fallback (Cases without `confrontationScript`)**:
-  1. **0 Core Clues (0 Stars - Premature Accusation)**: Husband delivers `confident` gaslighting excuses, increments suspicion by **+1 strike**, and lets the player continue investigating.
-  2. **1-2 Core Clues (1-2 Stars - Partial Conviction)**: Husband stammers defensive excuses (`surprised` / `nervous`), offering `[Tha thứ & Qua màn]` or `[Điều tra tiếp để đạt 3 sao]`.
-  3. **Complete Smoking-Gun Chain (3 Stars - Full Conviction)**: Husband confesses (`broken`), awarding 3 stars, custom Wife Title, roast summary, `[Tạo thẻ Roast khoe MXH]`, and `[Tha thứ & Qua màn]`.
 
 ---
 

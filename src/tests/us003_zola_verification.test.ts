@@ -38,7 +38,7 @@ describe('US-003 Internet Messaging App Module Suite', () => {
     const reservation = thread.messages.find(message => message.id === 'msg_003_0014');
     assert.ok(reservation);
     assert.ok((reservation.timestamp || reservation.time).includes('15/10') && (reservation.timestamp || reservation.time).includes('17:40'));
-    assert.equal(reservation.text, 'Ok a, e đặt chỗ hôm trước lúc 7h30 nha.');
+    assert.equal(reservation.text, 'Ok a, vẫn cơm niêu như hôm trước nha.');
     assert.equal(reservation.clueRefId, 'CLUE-ZOLA-01');
     const wife = data.threads!.find(thread => thread.threadId === 'thread_005');
     assert.ok(wife);

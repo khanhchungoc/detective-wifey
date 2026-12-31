@@ -20,9 +20,7 @@
           "cardLabel": "Tùng Gara là ai?",
           "wifeLine": "Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?",
           "unverifiedWifeLine": "Tùng Gara thật ra là ai? Thợ sửa xe gì mà giữ áo khoác của anh?",
-          "requiredEdgeIds": [
-            "edge_l0_alias_identity"
-          ],
+          "isLead": true,
           "onTrue": {
             "husbandLine": "À... Vy là người quen gần công ty. Anh lưu nhầm tên thôi chứ tối nay anh vẫn ở văn phòng!",
             "husbandMood": "nervous"
@@ -58,9 +56,7 @@
           "cardLabel": "Tối nay anh có ở công ty không?",
           "wifeLine": "20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?",
           "unverifiedWifeLine": "Tối nay anh có thật sự ngồi ở công ty không?",
-          "requiredEdgeIds": [
-            "edge_l0_alibi_photo"
-          ],
+          "isLead": true,
           "onTrue": {
             "husbandLine": "Anh xin lỗi vợ... anh không ngồi công ty mà ra Góc Phố gặp Vy. Anh sai rồi!",
             "husbandMood": "broken"

@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { AppId } from '../../shared/contracts/app-contracts';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import { loadCase } from '../case-runtime';
 import { advanceScriptedConfrontation, createScriptedConfrontation } from './confrontationEngine';
 import { isLeadChoice } from './confrontationRelevance';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
 import type { TaggedEvidenceItem } from './types';
 
 const LEVELS = ['case_00', 'case_01', 'case_02'].map(caseId => {
   const caseConfig = loadCase(caseId);
-  return { caseId, caseConfig, graph: caseConfig.knowledgeGraph ?? LEVEL_01_KNOWLEDGE_GRAPH };
+  return { caseId, caseConfig, graph: caseConfig.knowledgeGraph! };
 });
 const [LEVEL_0, LEVEL_1, LEVEL_2] = LEVELS;
 type Level = (typeof LEVELS)[number];
@@ -28,16 +27,24 @@ const chat = (threadId: string, name: string): TaggedEvidenceItem => ({
   conversationId: threadId, isExplicitConversationPin: true,
 });
 
+/** One link per question: the one that joins the first proof of its undeniable evidence. */
+const provingEdgeIds = ({ graph }: Level) => graph.evidence
+  .filter(item => item.strength === 'undeniable')
+  .map(({ beatId, proofs: [[a, b]] }) => graph.edges.find(edge => edge.beatId === beatId &&
+    [edge.sourceNodeId, edge.targetNodeId].sort().join() === [a, b].sort().join())!.edgeId);
+
 /** Pins both cards of each link through the real pin-to-card code, then ties the strings. */
 function solvedBoard({ graph }: Level, edgeIds: string[]) {
-  const edges = edgeIds.map(id => ({ ...graph.edges.find(edge => edge.edgeId === id)!, isCanonical: true }));
+  const edges = edgeIds.map(id => ({ ...graph.edges.find(edge => edge.edgeId === id)! }));
   const nodeIds = new Set(edges.flatMap(edge => [edge.sourceNodeId, edge.targetNodeId]));
   const pins = graph.nodes.filter(node => nodeIds.has(node.nodeId))
-    .map(node => pin(node.sourceAppId as AppId, node.recordRefId!, node.label));
+    .map(node => pin(node.sourceAppId as AppId, node.recordRefId!,
+      // An order proves a phone link only when its card prints the number.
+      node.sourceAppId === 'ecommerce' || node.sourceAppId === 'phone' ? `${node.label} 0988886677` : node.label));
   return { pins, edges };
 }
 
-function start(level: Level, pins: TaggedEvidenceItem[], edges: CaseGraphEdge[] = [], accusedSuspectId = 'suspect_01') {
+function start(level: Level, pins: TaggedEvidenceItem[], edges: BoardString[] = [], accusedSuspectId = 'suspect_01') {
   const { placedNodes } = restoreCorkboardState(null, deriveNodesFromTaggedEvidence(level.graph, pins));
   const ctx = { caseConfig: level.caseConfig, knowledgeGraph: level.graph, activeEdges: edges, placedNodes };
   const session = createScriptedConfrontation({ ...ctx, accusedSuspectId, currentStrikes: 5 })!;
@@ -49,7 +56,7 @@ const ids = (state: { choices: { choiceId: string }[] }) => state.choices.map(ch
 
 describe('questions follow the evidence on the board', () => {
   it.each(LEVELS)('$caseId: with only the right cards, every beat asks one question and the run wins', (level) => {
-    const { pins, edges } = solvedBoard(level, level.graph.requiredSmokingGunEdgeIds);
+    const { pins, edges } = solvedBoard(level, provingEdgeIds(level));
     const { beat, pick } = start(level, pins, edges);
     let state = beat;
     for (const { choices, topic } of level.caseConfig.confrontationScript!.beats) {

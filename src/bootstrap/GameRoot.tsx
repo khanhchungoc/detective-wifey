@@ -185,7 +185,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const handleControlCenterOpen = useCallback(() => setControlCenterLearned(true), []);
   const [tutorialState, setTutorialState] = useState<TutorialProgressState>(() => createInitialTutorialState());
   const [appViews, setAppViews] = useState<Record<string, { tab?: string; detailId?: string | null }>>({});
-  const [verifiedLevel0Edges, setVerifiedLevel0Edges] = useState<string[]>([]);
+  const [wonLevel0Beats, setWonLevel0Beats] = useState<string[]>([]);
   const [confrontationActive, setConfrontationActive] = useState(false);
   const [levelCompleted, setLevelCompleted] = useState(false);
 
@@ -193,7 +193,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     if (isLevel0) {
       setTutorialState(createInitialTutorialState());
       setAppViews({});
-      setVerifiedLevel0Edges([]);
+      setWonLevel0Beats([]);
       setConfrontationActive(false);
       setLevelCompleted(false);
     }
@@ -208,11 +208,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       setAppViews(prev => (prev.photos?.tab === view.tab && prev.photos?.detailId === view.detailId ? prev : { ...prev, photos: view })),
   }), []);
 
-  const handleVerifiedEdgesChange = useCallback((edgeIds: string[]) => {
-    setVerifiedLevel0Edges(prev => (
-      prev.length === edgeIds.length && prev.every((id, index) => id === edgeIds[index])
+  const handleWonBeatsChange = useCallback((beatIds: string[]) => {
+    setWonLevel0Beats(prev => (
+      prev.length === beatIds.length && prev.every((id, index) => id === beatIds[index])
         ? prev
-        : edgeIds
+        : beatIds
     ));
   }, []);
 
@@ -235,8 +235,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       messagesThreadId: appViews.messages?.detailId ?? null,
       phoneContactId: appViews.phone?.detailId ?? null,
       ...level0Pins,
-      aliasVerified: verifiedLevel0Edges.includes('edge_l0_alias_identity'),
-      alibiVerified: verifiedLevel0Edges.includes('edge_l0_alibi_photo'),
+      aliasVerified: wonLevel0Beats.includes('beat_l0_01'),
+      alibiVerified: wonLevel0Beats.includes('beat_l0_02'),
       confrontationActive,
       levelCompleted,
       goalDismissed,
@@ -249,7 +249,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     notebookOpen,
     appViews,
     level0Pins,
-    verifiedLevel0Edges,
+    wonLevel0Beats,
     confrontationActive,
     levelCompleted,
     controlCenterLearned,
@@ -488,7 +488,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   onNavigateToSource={navigateToSource}
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
                   onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
-                  onVerifiedEdgesChange={isLevel0 ? handleVerifiedEdgesChange : undefined}
+                  onWonBeatsChange={isLevel0 ? handleWonBeatsChange : undefined}
                   onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
                   onCaught={game.catchInConfrontation}
                   hasNextLevel={game.hasNextLevel()}
@@ -544,7 +544,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                     void game.restart();
                     setTutorialState(createInitialTutorialState());
                     setAppViews({});
-                    setVerifiedLevel0Edges([]);
+                    setWonLevel0Beats([]);
                     setConfrontationActive(false);
                     setLevelCompleted(false);
                   }}

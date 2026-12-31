@@ -31,7 +31,7 @@ level: 0
 | `suspect_01` | Tùng Gara (trước lột mặt nạ) / Lê Ngọc Vy (sau lột mặt nạ) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Gara"` | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Chị Hằng In Ấn | Nữ, 32 tuổi, Đối tác in thẻ nhân viên Technosoft | `phone` | `"Chị Hằng In Ấn"` | Bẫy nghi ngờ (Red Herring - Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Gara"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Gara"`) sau khi người chơi nối thành công cạnh `edge_l0_alias_identity`.
+> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Gara"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Gara"`) sau khi người chơi chứng minh được `evidence_l0_identity`.
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 
@@ -61,24 +61,34 @@ level: 0
 - **Đối chất chưa đủ chứng cứ (Chế độ an toàn Màn 0 - Không thua màn)**:
   > *"Chứng cứ chưa đủ để anh ấy nhận tội. Hãy kiểm tra lại Sổ tay Điều tra và nối đủ 2 mối nối rồi thử lại nhé!"*
 
-### 3.3. Thang Ngụy biện Khi Đối chất ("Chối bay chối biến")
+### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-| Số lượng Mối nối Đúng | Thái độ Người Chồng | Lời Thoại Ngụy biện Điển hình | Kết quả (Màn 0 an toàn) |
-|---|---|---|---|
-| **0 Mối nối (Cáo buộc non)** | Tự tin, gạt phăng | *"Em lại đa nghi rồi, tối nay anh ngồi công ty fix lỗi mệt phờ râu đây này!"* | Chưa đủ chứng cứ - quay lại điều tra (không thua màn) |
-| **1 Mối nối (Mới lột vỏ bọc Tùng Gara)** | Giật mình, chống chế | *"À... Ngọc Vy là người quen gần công ty, anh lưu nhầm tên thôi chứ tối nay anh vẫn ngồi văn phòng mà!"* | Chưa đủ chứng cứ - gợi ý tìm ảnh đối lập lời khai (không thua màn) |
-| **2 Mối nối (Đủ lột vỏ bọc + phá ngoại phạm)** | Cúi đầu nhận lỗi | *"Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy. Anh sai rồi, anh hứa không giấu em nữa!"* | **Hoàn thành Màn 0 (3 Sao)** -> hiện popup tổng kết |
+*Mood luôn `smug`, vẫn mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+
+| beatId | evidenceId | husbandLine |
+|---|---|---|
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
-Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evidenceRefIds` hoặc thẻ của `requiredEdgeIds`). Quy tắc đầy đủ: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md), tiêu chí 4.
+*Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md).*
 
-| Nhịp / Giai đoạn | Chủ đề (`topic`) | Lựa chọn chính (`slot` / `requiredEdgeIds`) | Phản ứng Nhánh True (`onTrue`) | Phản ứng Nhánh False / Bẫy nghi ngờ (`onFalse`) |
-|---|---|---|---|---|
-| **Nhịp 1 (`opening`)** | Mở màn | `left` (`choice_l0_01`): *"Thịnh, tối nay anh thật sự đi đâu? Tùng Gara là ai?"* | `confident`: *"Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!"* | - |
-| **Nhịp 2 (`beat_l0_01`)** | Tùng Gara là ai? | `up` (`choice_l0_03`, `['edge_l0_alias_identity']`): *"Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?"* (thiếu cạnh, `unverifiedWifeLine`: *"Tùng Gara thật ra là ai? Thợ sửa xe gì mà giữ áo khoác của anh?"*) | `nervous`: *"À... Vy là người quen gần công ty. Anh lưu nhầm tên thôi chứ tối nay anh vẫn ở văn phòng!"* | Thiếu cạnh: *"Em đọc kỹ lại đi, có bằng chứng gì chứng minh Tùng Gara là ai đâu?"*. `left` (`choice_l0_04`): *"Chị Hằng In Ấn gọi anh chiều nay là sao?"* -> roast Chị Hằng (an toàn, không thua màn) |
-| **Nhịp 3 (`beat_l0_02`)** | Anh có thật sự ở công ty lúc 20:10? | `up` (`choice_l0_05`, `['edge_l0_alibi_photo']`): *"20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?"* (thiếu cạnh, `unverifiedWifeLine`: *"Tối nay anh có thật sự ngồi ở công ty không?"*) | `broken`: *"Anh xin lỗi vợ... anh không ngồi công ty mà ra Góc Phố gặp Vy. Anh sai rồi!"* -> mở khóa `ending` | Thiếu cạnh: *"Anh ngồi công ty thật mà, em có bằng chứng nào bảo anh đi chỗ khác đâu?"* (an toàn, quay lại Sổ tay) |
-| **Bước `End` (`ending`)** | Kết thúc Màn 0 | `left` (`choice_l0_06`): *"Lần đầu cảnh cáo. Chặn số ngay!"* / `right` (`choice_l0_07`): *"Đừng để tôi bắt được lần nữa."* | `broken`: `choice_l0_06`: *"Anh chặn số ngay đây, vợ nhìn này. Anh xin lỗi..."* / `choice_l0_07`: *"Anh hứa, không có lần sau đâu vợ ơi..."* -> **Hoàn thành Màn 0** -> Popup tổng kết & nút **Vào Màn 1** | - |
+#### Câu hỏi chính (`isLead: true`)
+
+| beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
+|---|---|---|---|---|---|---|---|
+| `beat_l0_01` | Tùng Gara là ai? (thẻ: "Tùng Gara là ai?") | `choice_l0_03` / `up` | *"Tùng Gara thật ra là ai? Thợ sửa xe gì mà giữ áo khoác của anh?"* | *"Thợ sửa xe nào dùng số 0933112244 mà ghi chú danh bạ lại là 'Lê Ngọc Vy - 45 Nguyễn Khang'?"* | - | `nervous`: *"À... Vy là người quen gần công ty. Anh lưu nhầm tên thôi chứ tối nay anh vẫn ở văn phòng!"* | `smug`: *"Em đọc kỹ lại đi, có bằng chứng gì chứng minh Tùng Gara là ai đâu?"* |
+| `beat_l0_02` | Anh có thật sự ở công ty lúc 20:10? (thẻ: "Tối nay anh có ở công ty không?") | `choice_l0_05` / `up` | *"Tối nay anh có thật sự ngồi ở công ty không?"* | *"20:10 anh nhắn tôi đang ngồi công ty fix lỗi. Vậy bức ảnh bàn 2 ly nước lúc 20:25 ở 45 Nguyễn Khang là ai chụp?"* | - | `broken`: *"Anh xin lỗi vợ... anh không ngồi công ty mà ra Góc Phố gặp Vy. Anh sai rồi!"* | `smug`: *"Anh ngồi công ty thật mà, em có bằng chứng nào bảo anh đi chỗ khác đâu?"* |
+
+#### Mở màn, bẫy nghi ngờ và kết thúc
+
+| Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
+|---|---|---|---|
+| `opening` | `choice_l0_01` / `left` | *"{{husband.shortName}}, tối nay anh thật sự đi đâu? Tùng Gara là ai?"* | `confident`: *"Tùng Gara là cậu thợ sửa xe chứ ai? Tối nay anh ngồi công ty fix lỗi gấp mà!"* |
+| `beat_l0_01` bẫy | `choice_l0_04` / `left` | *"Chị Hằng In Ấn gọi anh chiều nay là sao?"* | `smug`: *"Chị Hằng lớn hơn anh một tuổi, làm in thẻ nhân viên cho công ty. Em đọc lại tin nhắn xin file PDF đi, oan cho người ta quá!"* |
+| `ending` | `choice_l0_06` / `left` (`forgive`) | *"Lần đầu cảnh cáo. Chặn số ngay!"* | `broken`: *"Anh chặn số ngay đây, vợ nhìn này. Anh xin lỗi..."* |
+| `ending` | `choice_l0_07` / `right` (`forgive`) | *"Đừng để tôi bắt được lần nữa."* | `broken`: *"Anh hứa, không có lần sau đâu vợ ơi..."* |
+
+Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 không tính thua. Sau `ending`, game hiện popup tổng kết và nút **Vào Màn 1**.
 
 ---
 
@@ -119,28 +129,41 @@ Câu hỏi chỉ hiện khi bảng có thẻ liên quan (`aboutSuspectId`, `evid
 ### 5.1. Liên kết Sơ đồ Mermaid (Timeline & Clue-to-Suspect Graph)
 - Xem tại Mục 3 và Mục 4 của [level-00-storyboard.md](level-00-storyboard.md).
 
-### 5.2. Bảng Dữ Liệu Nodes & Edges (Compiler & Tooling SSOT)
+### 5.2. Đồ thị và Chứng cứ (`knowledgeGraph` trong `meta.json`)
+*Đồng bộ với `src/data/cases/husband_01/level_00/meta.json`, trường `knowledgeGraph`.*
 
-#### Danh sách Nodes
-| Node ID | Loại (`type`) | Tên hiển thị (`label`) | App nguồn / Record ID | Clue ID (nếu có) | Vỏ bọc ban đầu (`isInitialDisguise`) |
+#### Nodes
+| nodeId | type | label | App nguồn / Record ID | clueId | isInitialDisguise |
 |---|---|---|---|---|---|
 | `node_suspect_01` | `suspect` | Lê Ngọc Vy (Quản lý ca quán Góc Phố) | - | - | `false` |
 | `node_suspect_02` | `suspect` | Đỗ Thanh Hằng (Đối tác In Ấn) | - | - | `false` |
-| `node_alias_tung` | `alias` | Tùng Gara | `internet-messaging` / `thread_l0_001` | `CLUE-ZOLA-01` | `true` |
+| `node_alias_tung` | `alias` | Tùng Gara | `messages` / `thread_l0_001` | `CLUE-ZOLA-01` | `true` |
 | `node_bridge_phone_vy` | `bridge_id` | SĐT `0933112244` / Ghi chú `Lê Ngọc Vy - 45 Nguyễn Khang` | `phone` / `contact_l0_001` | `CLUE-PHONE-02` | `false` |
-| `node_record_zola_tung` | `record_clue` | Tin nhắn "Tùng Gara" hẹn ngồi tầng 2 & nhắc áo khoác để quên | `internet-messaging` / `msg_l0_001_03`, `msg_l0_001_04` | `CLUE-ZOLA-01` | `false` |
+| `node_record_zola_tung` | `record_clue` | Tin nhắn "Tùng Gara" hẹn ngồi tầng 2 & nhắc áo khoác để quên | `messages` / `msg_l0_001_03`, `msg_l0_001_04` | `CLUE-ZOLA-01` | `false` |
 | `node_record_phone_contact` | `record_clue` | Danh bạ "Tùng Gara" (`0933112244`) ghi chú "Lê Ngọc Vy - 45 Nguyễn Khang" & cuộc gọi 20:12 | `phone` / `contact_l0_001`, `call_l0_001` | `CLUE-PHONE-02` | `false` |
-| `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `internet-messaging` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
+| `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `messages` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
 | `node_record_photo_cafe` | `record_clue` | Ảnh bàn 2 ly nước lúc 20:25 tại Góc Phố Coffee (45 Nguyễn Khang) | `photos` / `photo_l0_001` | `CLUE-PHOT-05` | `false` |
 | `node_timeline_2010_2025` | `timeline_slot` | Khung giờ 20:10 - 20:25 tối 12/09 | - | - | `false` |
 
-#### Danh sách Edges & Smoking Guns
-| Edge ID | Nút Nguồn (`source`) | Nút Đích (`target`) | Loại quan hệ (`relationship`) | Bằng chứng chốt (`isSmokingGun`) | Record ID nguồn / đích | Trường / nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Tập bằng chứng tối thiểu phải ghim (Record ID / Message ID) | Kết luận được phép | Ca đạt / ca không đạt | Lời ngụy biện / bóc trần của Chồng |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `edge_l0_alias_identity` | `node_record_zola_tung` | `node_record_phone_contact` | `bridges_identity` | `true` | `msg_l0_001_03` hoặc `msg_l0_001_04` / `contact_l0_001` | Khớp tên hiển thị `"Tùng Gara"` và SĐT `0933112244`; mục ghi chú danh bạ ghi `"Lê Ngọc Vy - 45 Nguyễn Khang"` | 1 tin nhắn trong `thread_l0_001` (`msg_l0_001_03` hoặc `msg_l0_001_04`) + thẻ danh bạ `contact_l0_001` | Lột mặt nạ `"Tùng Gara"` -> `"Lê Ngọc Vy"` | **Đạt**: ghim `msg_l0_001_04` + `contact_l0_001` rồi nối. **Không đạt**: nối `msg_l0_001_04` với `contact_l0_002` (Chị Hằng) hoặc chỉ ghim 1 thẻ | *"À... Vy là người quen gần công ty, anh lưu nhầm tên thôi!"* |
-| `edge_l0_alibi_photo` | `node_record_zola_alibi` | `node_record_photo_cafe` | `contradicts_alibi` | `true` | `msg_l0_002_05` / `photo_l0_001` | Mốc giờ `20:10` khai *"ngồi công ty"* đối lập trực tiếp ảnh EXIF `20:25` tại `Góc Phố Coffee - 45 Nguyễn Khang` | `msg_l0_002_05` + `photo_l0_001` | Phá vỡ lời khai ngoại phạm tối 12/09 | **Đạt**: ghim `msg_l0_002_05` + `photo_l0_001` rồi nối. **Không đạt**: nối `msg_l0_002_05` với `photo_l0_002` (ảnh bàn làm việc lúc sáng) | *"Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy."* |
+#### Edges (chỉ dây đúng)
+| edgeId | beatId | sourceNodeId | targetNodeId | relationship | Nội dung nhìn thấy khớp nhau; chuẩn hóa cho phép | Ca đạt / ca không đạt | explanationRoastHint |
+|---|---|---|---|---|---|---|---|
+| `edge_l0_alias_identity` | `beat_l0_01` | `node_record_zola_tung` | `node_record_phone_contact` | `bridges_identity` | Tên hiển thị "Tùng Gara" và số `0933112244`; ghi chú danh bạ ghi "Lê Ngọc Vy - 45 Nguyễn Khang" (`msg_l0_001_03` hoặc `msg_l0_001_04` và `contact_l0_001`) | Đạt: ghim `msg_l0_001_04` và `contact_l0_001` rồi nối. Không đạt: nối với `contact_l0_002` hoặc chỉ ghim 1 thẻ | À... Vy là người quen gần công ty, anh lưu nhầm tên thôi! |
+| `edge_l0_alibi_photo` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_cafe` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:25 tại Góc Phố Coffee, 45 Nguyễn Khang (`msg_l0_002_05`, `photo_l0_001`) | Đạt: ghim đủ hai bản ghi rồi nối. Không đạt: nối `msg_l0_002_05` với `photo_l0_002` (ảnh chụp buổi sáng) | Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy. |
+| `edge_l0_address_cafe` | `beat_l0_02` | `node_record_phone_contact` | `node_record_photo_cafe` | `occurred_at` | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng địa điểm chụp ảnh (`contact_l0_001`, `photo_l0_001`) | Đạt: nối hai thẻ. Một mình dây này chưa đủ chứng cứ | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng khớp quán Góc Phố Coffee. |
 
-- **Danh sách Cạnh Bắt buộc để Hoàn thành Màn 0 (`requiredSmokingGunEdgeIds`)**: `['edge_l0_alias_identity', 'edge_l0_alibi_photo']`
+#### Evidence
+*Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
+
+| evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
+|---|---|---|---|---|---|
+| `evidence_l0_identity` | `beat_l0_01` | `undeniable` | `node_record_zola_tung + node_record_phone_contact` | `suspect_01` | "Tùng Gara" là Lê Ngọc Vy |
+| `evidence_l0_alibi` | `beat_l0_02` | `undeniable` | `node_record_zola_alibi + node_record_photo_cafe` | - | Anh không ở công ty lúc 20:25 |
+
+#### Ghép chứng cứ (`combinedEvidence`)
+
+| beatId | evidenceId 1 | evidenceId 2 |
+|---|---|---|
 
 ### 5.3. Thử thách Mã khóa & Câu đố
 Màn 0 không sử dụng khóa bảo mật: `lockChallenges: []`.
@@ -189,4 +212,4 @@ Nút **Xem lại gợi ý** mở lại thẻ của bước hiện tại, kể c�
    ```
 2. Toàn bộ Clue IDs (`CLUE-ZOLA-01`, `CLUE-ZOLA-07`, `CLUE-PHONE-01`, `CLUE-PHONE-02`, `CLUE-PHOT-05`) tồn tại trong `clue-ideas-inventory.md`.
 3. **Đọc duyệt ngữ nghĩa**: Đã đối chiếu trình tự 10/09 -> 12/09 22:15 (không có bản ghi sau 22:15), khử chi tiết lộ liễu trong tin nhắn `"Tùng Gara"` (chỉ nhắc ngồi tầng 2 và áo khoác để quên, không nhắc quán cà phê hay trà đào), kiểm tra chuẩn xưng hô tiếng Việt theo độ tuổi. Khoảng trống duy nhất: ảnh `photo_l0_001` sẽ được tạo ở Bước 7 sau khi người dùng duyệt cốt truyện.
-4. **Ca kiểm tra bàn giao cho Lead Dev**: Kiểm tra 2 ca đạt/không đạt của `edge_l0_alias_identity` và `edge_l0_alibi_photo`; kiểm tra 9 app ngoài phạm vi bị khóa xám; kiểm tra đối chất sai ở Màn 0 không gây thua màn.
+4. **Ca kiểm tra bàn giao cho Lead Dev**: Kiểm tra ca đạt/không đạt của các dây ở mục 5.2; kiểm tra 9 app ngoài phạm vi bị khóa xám; kiểm tra đối chất sai ở Màn 0 không gây thua màn.
