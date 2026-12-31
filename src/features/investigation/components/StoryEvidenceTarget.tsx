@@ -17,12 +17,12 @@ export function isEvidenceTriggerKey(key: string): boolean {
 
 /**
  * Universal Story Evidence Target.
- * Implements resilient pointer/touch long-press (380ms), desktop right-click,
+ * Implements resilient pointer/touch long-press (600ms), desktop right-click,
  * and accessible keyboard triggers (Enter / Space) to open the Universal Evidence Pin Modal.
  *
  * Invariants:
  * - Normal click/tap NEVER triggers evidence pinning.
- * - Long-press (>= 380ms) triggers evidence modal with haptic feedback.
+ * - Long-press (>= 600ms) triggers evidence modal with haptic feedback.
  * - Suppresses browser contextmenu and native text-drag.
  * - Keyboard Enter / Space triggers evidence modal.
  * - A pink ring closes in while holding. The target itself never scales or dims, because a full-screen
@@ -127,7 +127,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
 
     timerRef.current = setTimeout(() => {
       triggerEvidence();
-    }, 380);
+    }, 600);
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {

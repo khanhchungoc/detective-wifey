@@ -49,7 +49,7 @@ test.describe('Grap (Ride-Hailing) Cau Giay Map & Trip History', () => {
     await touchSwipe(page, { x: cx, y: cy }, { x: cx + 70, y: cy + 40 });
     await expect(map).toBeVisible();
 
-    // Expand bottom receipt sheet and pin route evidence via 380ms long-press
+    // Expand bottom receipt sheet and pin route evidence via 600ms long-press
     const expandToggle = page.getByRole('button', { name: 'Mở rộng chi tiết chuyến đi' });
     await expect(expandToggle).toBeVisible();
     await expandToggle.click();

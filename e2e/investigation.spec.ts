@@ -46,7 +46,7 @@ test.describe('Universal Evidence Pinning @smoke', () => {
     const box = await target.boundingBox();
     if (!box) throw new Error('Cannot long-press element without a bounding box');
 
-    // Records the hold ring, which shows for less than 380ms.
+    // Records the hold ring, which shows for less than 600ms.
     await target.evaluate((el) => {
       new MutationObserver(() => {
         const name = getComputedStyle(el, '::before').animationName;
