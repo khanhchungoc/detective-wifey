@@ -36,7 +36,7 @@ Người chơi phải tự tìm ra chat này. Cách này dùng cho cả Màn 2 v
 - Gõ đúng mã 4 số vào ô tìm kiếm của Zola thì chat hiện ra và mở được luôn. Gõ tên hoặc nội dung thì không ra. Gõ sai chỉ thấy "Không tìm thấy" và không mất lượt.
 - Manh mối về cách mở: trang "Cách ẩn trò chuyện trên Zola" trong lịch sử Safali (mục 3.6).
 - Manh mối về mã: thiệp hoa trên Shopoo (và thiệp váy ở Màn 1).
-- Nếu mất 2 lượt mà chưa mở được chat, sổ tay hiện lời vợ: "Lão này dạo này tra cứu gì mà lắm thế nhỉ?"
+- Nếu mất 2 lượt mà chưa mở được chat, sổ tay hiện lời vợ: "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
 - Chat này chỉ giúp thắng câu 2. Không nhắc quán lẩu trong chat.
 
 | Lúc | Ai | Tin |
@@ -240,7 +240,8 @@ Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tộ
 |---|---|---|
 | **Không thể chối** | Chuyến Grap 18:20 + tin Hương khoe lẩu trong nhóm công ty | Lẩu Nấm Ngõ Nhỏ |
 | **Không thể chối** | Khoản trả LAU NAM NGO NHO + tin Hương khoe lẩu trong nhóm công ty | Lẩu Nấm Ngõ Nhỏ |
-| Chối được | Hai thẻ bất kỳ trong ba thẻ: tin "kẹt xe", chuyến Grap, khoản trả quán lẩu | Quán lẩu hoặc giờ |
+| **Không thể chối** | Tin kẹt xe (19:25 hoặc "Vẫn kẹt" 20:34) + chuyến Grap 21:02 rời Lẩu Nấm Ngõ Nhỏ (tới nhà 21:25) | Giờ và quán lẩu |
+| Chối được | Hai thẻ bất kỳ trong ba thẻ: tin "kẹt xe", chuyến Grap 18:20, khoản trả quán lẩu | Quán lẩu hoặc giờ |
 
 - **Vợ, chưa đủ chứng cứ:** "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?"
 - **Vợ, đủ chứng cứ:** "Hương khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi."

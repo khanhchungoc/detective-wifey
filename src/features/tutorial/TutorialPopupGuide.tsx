@@ -139,7 +139,8 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
   const isOpen = visible && step !== null;
   const isOpenRef = useRef(isOpen);
   isOpenRef.current = isOpen;
-  const handleKeyDown = useDialogFocus(isOpen, dialogRef, onDismiss);
+  // The last card stays until one of its buttons is used: a dismissal would only reopen it after a delay.
+  const handleKeyDown = useDialogFocus(isOpen, dialogRef, step === 'complete' ? () => {} : onDismiss);
 
   const attachDialogRef = useCallback((node: HTMLDivElement | null) => {
     dialogRef.current = node;
@@ -241,7 +242,7 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
           <motion.div
             ref={cardRef}
             variants={cardVariants}
-            className={`w-full max-w-[342px] rounded-2xl border border-white/10 bg-game-dossier text-game-text shadow-2xl ${centered ? 'p-5' : 'pointer-events-auto px-4 py-3'}`}
+            className={`will-change-[transform,opacity] w-full max-w-[342px] rounded-2xl border border-white/10 bg-game-dossier text-game-text shadow-2xl ${centered ? 'p-5' : 'pointer-events-auto px-4 py-3'}`}
           >
             {step === 'complete' ? (
               <CompleteCard titleId={titleId} onEnterLevel1={onEnterLevel1} onReplayLevel0={onReplayLevel0} />

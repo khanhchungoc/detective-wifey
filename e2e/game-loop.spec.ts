@@ -262,7 +262,7 @@ test.describe('Level 1 main game loop', () => {
     // Lose outcome: Thịnh deflects, only "return to investigation" is offered, no verdict roast.
     await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Lan Anh thu quỹ sinh nhật sếp/);
     await expect(interrogation.getByText('Mất 1 lượt.')).toBeVisible();
-    await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText('nhầm người');
+    await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText(/nhầm người/i);
     // The life is saved as soon as the run fails, so a reload cannot refund it.
     await expect.poll(() => page.evaluate(() =>
       (JSON.parse(window.localStorage.getItem('detective:v3:jealous_wife:session') ?? '{}') as { suspicionStrikes?: number })
