@@ -21,4 +21,5 @@ export const appDefinition: AppDefinition = {
   isLocked: false,
   component: LazyInternetMessagingApp,
   preload: loadInternetMessagingApp,
+  media: data => import('./media').then(m => m.messagingMedia(data.appsData['internet-messaging'])),
 };

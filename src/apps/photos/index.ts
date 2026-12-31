@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { IoImages } from 'react-icons/io5';
+import { collectStrings } from '../../shared/data/collectStrings';
 import type { AppDefinition } from '../../shared/contracts/app-contracts';
 import photosIcon from './assets/photos-icon.svg';
 
@@ -18,4 +19,6 @@ export const appDefinition: AppDefinition = {
   isLocked: false,
   component: LazyPhotosApp,
   preload: loadPhotosApp,
+  media: data => import('./data').then(m =>
+    collectStrings(m.readPhotosData(data.appsData.photos), ['thumbnailUrl', 'highResUrl', 'src', 'videoUrl'])),
 };

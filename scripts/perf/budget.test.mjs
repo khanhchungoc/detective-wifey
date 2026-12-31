@@ -17,7 +17,6 @@ const LIMITS = {
   image: 400 * KB,
   audioClip: 300 * KB,
   video: 1000 * KB,
-  offlineDownload: 14 * KB * KB,
 };
 
 const list = dir => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
@@ -53,11 +52,6 @@ test('each picture, voice clip and video stays small', () => {
 
 test('raw audio is never shipped', () => {
   assert.deepEqual(built.filter(file => file.endsWith('.wav')), [], 'move WAV files to audio-masters/ and run `npm run audio:encode`');
-});
-
-test('the full offline download stays small', () => {
-  const total = built.filter(file => !/\.(map|woff)$/.test(file)).reduce((sum, file) => sum + size(file), 0);
-  assert.ok(total <= LIMITS.offlineDownload, `offline download is ${kb(total)}, limit ${kb(LIMITS.offlineDownload)}`);
 });
 
 const sources = list('src').filter(file => /\.(tsx|ts|css)$/.test(file) && !/\.test\.tsx?$/.test(file));

@@ -67,7 +67,7 @@ jobs:
       - name: Build Bundle
         run: npm run build
 
-      - name: Verify Offline Cache and Updates
+      - name: Verify Offline Cache Removal and Install Manifest
         run: node --test scripts/pwa.test.mjs
 
       - name: Check Performance Budget

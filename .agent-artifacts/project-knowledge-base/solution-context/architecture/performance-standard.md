@@ -8,7 +8,7 @@ timestamp: "2026-12-26T00:00:00+07:00"
 
 # Performance standard
 
-Read this document before you change UI, motion, gestures, media, app loading or the offline cache.
+Read this document before you change UI, motion, gestures, media or app loading.
 
 **Targets:** Safari and Chrome on desktop, iOS and Android. The reference device is a mid-range phone on slow 4G.
 
@@ -29,7 +29,7 @@ File size limits live only in [budget.test.mjs](../../../../scripts/perf/budget.
 | Command | When |
 |---|---|
 | `npm run build` then `npm run perf:check` | Once for each change to UI, media, dependencies or loading, after the user approves the result. CI runs it too. |
-| `node --test scripts/pwa.test.mjs` | Every change to the offline cache. Needs a build. |
+| `node --test scripts/pwa.test.mjs` | Every change to `public/sw.js` or the web app manifest. Needs a build. |
 | `npm run perf:measure` | Before and after a change that claims to be faster, or that touches motion or gestures. |
 | `npm run audio:encode -- <folder>` | After you add or replace a voice recording. |
 
@@ -74,12 +74,13 @@ To compare two builds, copy the old `dist` folder, then run `npm run perf:measur
 - **Music and sound effects:** originals go in `audio-masters/music` and `audio-masters/sfx`. `npm run audio:encode-game` (needs ffmpeg) creates the MP3 files. They load on demand, after the first tap.
 - **Fonts:** `woff2` only, Latin and Vietnamese subsets. Do not add a new family or weight before you check that an existing one does not fit.
 
-### 3.5 Offline cache
+### 3.5 No offline play, per-level download
 
-- The worker in [pwa-plugin.ts](../../../../scripts/pwa-plugin.ts) starts after the first screen settles and downloads in small batches.
-- An update must download only changed files. Keep the per-file content hash.
-- Hashed files and voice clips come from the cache first. HTML and manifests ask the network first.
-- Cache lookups ignore the `Vary` header. Without this, some hosts break offline start.
+- The game has no offline cache. [sw.js](../../../../public/sw.js) only removes the cache of older installs. Keep it at the same URL, with no `fetch` handler.
+- On entry to a level, [levelMedia.ts](../../../../src/bootstrap/levelMedia.ts) downloads that level's pictures, voice clips and videos in small batches. Failures are silent, and the screen that needs a file requests it again.
+- An app with its own case media declares it through `media` in its `AppDefinition`. Do not keep a hand-written file list.
+- Music and sound effects stay on demand.
+- The game keeps the web app manifest, so players can still install it on the home screen.
 
 ### 3.6 Browser differences
 

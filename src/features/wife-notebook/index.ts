@@ -24,6 +24,7 @@ export { ConfrontationConfirmModal } from './components/ConfrontationConfirmModa
 export type { ConfrontationConfirmModalProps } from './components/ConfrontationConfirmModal';
 export { HusbandCharacterImage, HUSBAND_COMIC_ASSETS } from './components/HusbandCharacterImage';
 export type { HusbandMood, HusbandCharacterImageProps } from './components/HusbandCharacterImage';
+export { NOTEBOOK_MEDIA } from './notebookMedia';
 export { useCorkboardGestures } from './useCorkboardGestures';
 export {
   autoArrangeNodes,

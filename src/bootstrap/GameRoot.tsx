@@ -4,6 +4,7 @@ import { PhoneShell, isNotificationHintSeen } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS, preloadApps } from './appRegistry';
 import { createAppContext } from './appContext';
+import { prefetchLevelMedia } from './levelMedia';
 import { getAvailableLevels, getCaseMasters, loadCaseByLevel, LevelSelectorSheet } from '../features/case-runtime';
 import { LocalStorageAdapter, type GameStateRepository } from '../features/session';
 import { PlaySession } from '../features/play-session';
@@ -109,6 +110,12 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const disabledAppIds = useMemo(() => (
     ALL_LAUNCHER_APP_IDS.filter(id => !enabledAppIds.has(id))
   ), [enabledAppIds]);
+
+  // Download this level's media as soon as the player enters it. Menus download nothing.
+  const inLevel = flowStage !== 'startup' && flowStage !== 'level-selector';
+  useEffect(() => {
+    if (inLevel) void prefetchLevelMedia(caseConfig, enabledAppIds);
+  }, [inLevel, caseConfig, enabledAppIds]);
 
   useEffect(() => {
     if (flowStage !== 'phone-lockscreen' && flowStage !== 'phone-home') return;

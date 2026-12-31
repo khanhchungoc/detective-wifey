@@ -1,12 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { registerServiceWorker } from './bootstrap/registerServiceWorker';
 import './index.css';
 import './shared/motion/motion.css';
 
 // Self-hosted fonts (Latin + Vietnamese subsets only; drops unused Cyrillic/Greek/Latin-ext) -
-// satisfies the "zero network requests during gameplay" NFR and offline PWA use.
+// no third-party font requests.
 import '@fontsource/inter/latin-300.css';
 import '@fontsource/inter/vietnamese-300.css';
 import '@fontsource/inter/latin-400.css';
@@ -43,8 +42,6 @@ import '@fontsource/shantell-sans/latin-600.css';
 import '@fontsource/shantell-sans/vietnamese-600.css';
 import '@fontsource/shantell-sans/latin-700.css';
 import '@fontsource/shantell-sans/vietnamese-700.css';
-
-registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

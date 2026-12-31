@@ -20,4 +20,5 @@ export const appDefinition: AppDefinition = {
   isLocked: false,
   component: LazyEcommerceApp,
   preload: loadEcommerceApp,
+  media: data => import('./media').then(m => m.ecommerceMedia(data.appsData.ecommerce)),
 };
