@@ -150,6 +150,14 @@ export function activeEvidence(page: Page): Locator {
   return page.locator('[data-app-instance]:not([hidden]) [data-evidence-target="true"]');
 }
 
+// The chat list stays mounted under an opened chat, so `.first()` would pick one of its hidden rows.
+/** A message in the opened "Vợ" chat, once the chat has stopped sliding and the message is on top. */
+export async function openedChatBubble(page: Page): Promise<Locator> {
+  const bubble = activeEvidence(page).filter({ hasText: 'Vâng. Em đợi anh.' });
+  await bubble.click({ trial: true });
+  return bubble;
+}
+
 /**
  * Long-presses a story target with a real touch until the evidence dialog opens, optionally
  * inspects it, then pins it with "Ghim".

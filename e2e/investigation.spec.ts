@@ -3,6 +3,7 @@ import {
   activeEvidence,
   launchApp,
   longPressAndPin,
+  openedChatBubble,
   startCleanPhone,
   touchHold,
 } from './helpers/phone';
@@ -23,8 +24,7 @@ test.describe('Universal Evidence Pinning @smoke', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
 
     // Long-press on an evidence target opens the dialog with both actions, then pin it
-    const bubbleTarget = page.locator('[data-app-viewport] [data-evidence-target="true"]').first();
-    await expect(bubbleTarget).toBeVisible();
+    const bubbleTarget = await openedChatBubble(page);
     await longPressAndPin(page, bubbleTarget, async (dialog) => {
       await expect(dialog.getByRole('button', { name: 'Bỏ qua' })).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Ghim', exact: true })).toBeVisible();
@@ -41,8 +41,7 @@ test.describe('Universal Evidence Pinning @smoke', () => {
     await launchApp(page, 'internet-messaging');
     // Open the first chat, then long-press its first message bubble.
     await activeEvidence(page).first().click();
-    const target = activeEvidence(page).first();
-    await expect(target).toBeVisible();
+    const target = await openedChatBubble(page);
     await target.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     const box = await target.boundingBox();
     if (!box) throw new Error('Cannot long-press element without a bounding box');
