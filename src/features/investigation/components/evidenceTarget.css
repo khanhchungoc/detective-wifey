@@ -16,3 +16,22 @@
     center / 12px no-repeat;
   box-shadow: 0 0 0 1.5px #fff;
 }
+
+/* Hold ring. It waits 100ms so a tap or a scroll shows nothing, and is full when the pin popup opens (380ms). */
+:where([data-evidence-target][data-holding='true']) { position: relative; }
+
+[data-evidence-target][data-holding='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid var(--game-amber);
+  border-radius: 12px;
+  pointer-events: none;
+  animation: evidence-hold 280ms ease-in 100ms both;
+}
+
+@keyframes evidence-hold {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
