@@ -135,7 +135,7 @@ flowchart LR
 
   %% 4. Direct Clue <-> Clue Edges
   Clue_Zola_Tung <==>|"evidence_l0_identity (bridges_identity, có hướng dẫn): khớp SĐT 0933112244, lộ tên 'Lê Ngọc Vy'"| Clue_Phone_Contact
-  Clue_Zola_Alibi <==>|"evidence_l0_alibi (contradicts_alibi, tự suy luận): ≠ 20:10 khai ở công ty, 20:25 chụp ảnh ở 45 Nguyễn Khang"| Clue_Photo_Cafe
+  Clue_Zola_Alibi <==>|"evidence_l0_alibi (contradicts_alibi, tự suy luận): 20:10 khai ở công ty, 20:25 chụp ảnh ở 45 Nguyễn Khang"| Clue_Photo_Cafe
   Clue_Phone_Contact -.->|"occurred_at: Khớp địa chỉ 45 Nguyễn Khang"| Clue_Photo_Cafe
 
   Clue_Hang_Call -.->|"🛡️ Giải oan: Đọc tin nhắn thấy việc in thẻ công ty"| Clue_Hang_Chat

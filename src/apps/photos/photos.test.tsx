@@ -93,7 +93,6 @@ describe('case-supplied photo library', () => {
       edges: [],
       activePairing: { sourceNodeId: null },
       unmaskedSuspectIds: [],
-      contradictionStringIds: [],
       selectedEdgeId: null,
       onSelectNode: vi.fn(),
       onMoveNode: vi.fn(),

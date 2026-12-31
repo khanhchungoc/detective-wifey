@@ -35,7 +35,7 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 5. Nếu thiếu chứng cứ, chồng luôn chối được và người chơi mất 1 lượt. Màn 0 vẫn không trừ lượt.
 6. Nếu có chứng cứ chối được, chồng thừa nhận phần đó rồi đổi cớ. Cớ mới gợi ý phần còn thiếu.
 7. Vợ chỉ nói những điều người chơi đã nối.
-8. **Mâu thuẫn không phải là chứng cứ.** Mâu thuẫn (≠) là kiểu quan hệ. Chứng cứ là độ mạnh. Một mâu thuẫn vẫn có thể còn chối được.
+8. **Mâu thuẫn không phải là chứng cứ.** Mâu thuẫn là kiểu quan hệ. Chứng cứ là độ mạnh. Một mâu thuẫn vẫn có thể còn chối được.
 
 ### Số chứng cứ không thể chối cãi mỗi màn
 
@@ -54,11 +54,11 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 | Ghép đủ 2 chứng cứ chối được | "Hai manh mối này ghép lại thì hết đường chối." |
 | Không liên quan | "Hai manh mối này chưa khớp." |
 
-### Màu dây và dấu ≠
+### Màu dây
 
 - **Dây đỏ, dày hơn:** cả nhóm của dây đã đủ chứng cứ không thể chối cãi, hoặc nằm trong cặp ghép đã đủ.
 - **Dây vàng:** mọi dây còn lại. Cắt dây thì game tính lại màu.
-- **Dấu ≠ giữa dây:** dây mâu thuẫn, dù đỏ hay vàng. Dấu này không phụ thuộc màu.
+- **Không có dấu riêng cho dây mâu thuẫn.** Người chơi tự nhận ra lời nói dối.
 - Không làm mờ thẻ khác, không gắn nhãn trên nhóm.
 
 ## 6. Màn 1
@@ -138,7 +138,7 @@ Bài kiểm tra không đánh giá được lời thoại có hợp lý hay lộ
 
 ## 9. Không thay đổi
 
-Dữ liệu trong điện thoại, số lượt, nghi phạm vô tội, kết thúc, và cách chơi của Màn 0. Màn 0 chỉ có thêm thông báo, dây đỏ và dấu ≠ mới.
+Dữ liệu trong điện thoại, số lượt, nghi phạm vô tội, kết thúc, và cách chơi của Màn 0. Màn 0 chỉ có thêm thông báo và dây đỏ mới.
 
 ## 10. Rủi ro
 
@@ -149,7 +149,7 @@ Dữ liệu trong điện thoại, số lượt, nghi phạm vô tội, kết th
 
 ## 11. Thứ tự làm
 
-1. Làm cách tính chứng cứ, bắc cầu, thông báo, màu dây và dấu ≠ trong game. Cập nhật tài liệu và skill `level-designer`.
+1. Làm cách tính chứng cứ, bắc cầu, thông báo và màu dây trong game. Cập nhật tài liệu và skill `level-designer`.
 2. Viết lại Màn 0, 1 và 2 trong file md và **chờ bạn duyệt**.
 3. Đưa lời thoại đã duyệt vào game.
 4. Thêm bài kiểm tra tự động và chạy các bài kiểm tra liên quan.

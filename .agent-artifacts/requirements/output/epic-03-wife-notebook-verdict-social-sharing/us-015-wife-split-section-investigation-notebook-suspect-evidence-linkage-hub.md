@@ -157,7 +157,7 @@ export interface CaseKnowledgeGraph {
 - 5.3. **Proven evidence**: An evidence item is proven when all nodes of one of its `proofs` are in one group. Three cards need two strings and give one evidence item.
 - 5.4. **Question won**: The player has proven an `undeniable` item of the question, or both `deniable` items of one `combinedEvidence` pair. The two items of a pair do not have to connect with each other.
 - 5.5. **String colour**: A string is red (`#DC2626`) and thicker when its group proves undeniable evidence, or when its evidence is part of a completed combined pair. All other strings are yellow (`#FBBF24`). After a cut, the game computes the colours again.
-- 5.6. **Contradiction mark**: A string that carries a true `contradicts_alibi` link shows `≠` at its middle, in any colour. The mark does not depend on colour and has an accessible label. A contradiction is a relation type, not a strength.
+- 5.6. **No contradiction mark**: The board does not tell the player that two cards contradict each other. A contradiction is a relation type, not a strength.
 
 #### 6. Confrontation & Verdict Integration
 - 6.1. The board shows the number of proven questions (for example `2/3`).

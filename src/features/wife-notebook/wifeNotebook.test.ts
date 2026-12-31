@@ -269,25 +269,6 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     expect(unmasked).toEqual([]);
   });
 
-  it('evaluates contradiction edges correctly', () => {
-    const edges: BoardString[] = [
-      {
-        edgeId: 'edge_alibi_contradiction',
-        sourceNodeId: 'node_record_wife_alibi',
-        targetNodeId: 'node_record_bank_receipt',
-        relationship: 'contradicts_alibi',
-      },
-      {
-        edgeId: 'edge_alias_phone',
-        sourceNodeId: 'node_alias_01',
-        targetNodeId: 'node_bridge_phone',
-        relationship: 'bridges_identity',
-      },
-    ];
-
-    expect(evaluateBoard(LEVEL_01_KNOWLEDGE_GRAPH, edges).contradictionStringIds).toEqual(['edge_alibi_contradiction']);
-  });
-
   it('calculates red string connection coordinates anchored directly at the top pushpins', () => {
     const cardA: PlacedNode = { nodeId: 'a', type: 'record_clue', label: 'Card A', x: 200, y: 150 };
     const cardB: PlacedNode = { nodeId: 'b', type: 'record_clue', label: 'Card B', x: 500, y: 350 };

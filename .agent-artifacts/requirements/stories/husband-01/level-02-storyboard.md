@@ -142,11 +142,11 @@ flowchart LR
   P <==>|"evidence_l2_identity: edge_l2_sg1_mask_phone_shopoo"| G
   E <==>|"evidence_l2_sub_account: edge_l2_sg2_subaccount"| A
   W <==>|"evidence_l2_watch_message: edge_l2_sg3_gift"| Z
-  V <==>|"evidence_l2_video_grap: ≠ edge_l2_sg4_alibi"| R
+  V <==>|"evidence_l2_video_grap: edge_l2_sg4_alibi"| R
   Z -.->|"edge_l2_zola_phone"| P
   G -.->|"edge_l2_shopoo_email"| E
   W -.->|"evidence_l2_watch_payment: edge_l2_watch_subaccount"| A
-  W -.->|"evidence_l2_watch_search: ≠ edge_l2_watch_browser"| B
-  V -.->|"evidence_l2_video_time: ≠ edge_l2_video_time"| C
+  W -.->|"evidence_l2_watch_search: edge_l2_watch_browser"| B
+  V -.->|"evidence_l2_video_time: edge_l2_video_time"| C
   C -.->|"edge_l2_grap_photo_video"| R
 ```

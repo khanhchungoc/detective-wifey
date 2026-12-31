@@ -143,7 +143,7 @@ timestamp: "2026-12-15"
 * **Yarn String Visual Types (`CorkboardCanvas`)**:
   * **Undeniable evidence**: Red solid (`#DC2626`) and thicker. The group of the string proves undeniable evidence, or the evidence of the string is part of a completed combined pair (US-015, section 5).
   * **All other strings**: Yellow solid (`#FBBF24`). A cut string makes the game compute the colours again.
-  * **Contradiction mark**: A `≠` mark at the middle of a string that carries a true `contradicts_alibi` link, in any colour. It has an accessible label. There is no group dimming and no group label.
+  * **No extra marks**: A contradiction string has no mark of its own. There is no group dimming and no group label.
   * **Material**: Thin twine (`2.25px`, selected `3.25px`), 75% opacity, soft shadow, and a knot at each pin. Strings run under the cards, with a faint copy on top so the player can follow them.
   * **Path (`calculateYarnStringCurve`)**: The string runs straight from pin to pin with only a slight gravity sag. It never bends around a card. `[Xếp gọn]` prefers layouts where strings do not cross card text. It keeps up to 8 cards in two columns, so a phone shows both columns. Bigger sets use the wide board.
   * **Selected State**: Preserves the edge's type color while increasing stroke weight (`2.75`) and opacity (`0.85`).

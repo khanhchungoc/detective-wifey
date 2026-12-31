@@ -32,7 +32,7 @@ This file is the only place that defines these terms. Other documents link to it
 | Tiếng Việt | English | Nghĩa | Meaning |
 |---|---|---|---|
 | **Khớp** | Match | Hai thẻ cùng chỉ tới một người, một số hoặc một sự việc | Both cards point to the same person, number, or event |
-| **Mâu thuẫn** | Contradiction | Hai thẻ chọi nhau, thường là lời khai và sự thật. Dấu trên dây: **≠** | The two cards conflict, usually a statement and a fact. Mark on the string: **≠** |
+| **Mâu thuẫn** | Contradiction | Hai thẻ chọi nhau, thường là lời khai và sự thật. Bảng không có dấu riêng | The two cards conflict, usually a statement and a fact. The board shows no mark for it |
 
 ## 3. Độ mạnh của chứng cứ / Strength of evidence
 
@@ -51,8 +51,8 @@ A contradiction is a **type of relation**. Evidence describes **strength**. A co
 
 | Ví dụ Màn 1 / Level 1 example | Quan hệ / Relation | Độ mạnh / Strength | Dây / String |
 |---|---|---|---|
-| Tin 20:46 "sếp Tuấn Anh đang chốt nốt" + thanh toán quán cơm 20:48 / 20:46 message + 20:48 restaurant payment | Mâu thuẫn / Contradiction | Không thể chối cãi / Undeniable | Đỏ, có ≠ / Red with ≠ |
-| Họp hủy 17:30 + tin 18:55 "họp sprint với cả team" / Cancelled meeting + 18:55 message | Mâu thuẫn / Contradiction | Chối được / Deniable | Vàng, có ≠ / Yellow with ≠ |
+| Tin 20:46 "sếp Tuấn Anh đang chốt nốt" + thanh toán quán cơm 20:48 / 20:46 message + 20:48 restaurant payment | Mâu thuẫn / Contradiction | Không thể chối cãi / Undeniable | Đỏ / Red |
+| Họp hủy 17:30 + tin 18:55 "họp sprint với cả team" / Cancelled meeting + 18:55 message | Mâu thuẫn / Contradiction | Chối được / Deniable | Vàng / Yellow |
 | Đơn váy + số của Khoa BE / Dress order + Khoa BE's number | Khớp / Match | Không thể chối cãi / Undeniable | Đỏ / Red |
 | Đơn váy + nhóm công ty / Dress order + company group | Khớp / Match | Chối được / Deniable | Vàng / Yellow |
 
@@ -84,5 +84,5 @@ A contradiction is a **type of relation**. Evidence describes **strength**. A co
 | Tránh / Avoid | Dùng / Use | Lý do / Reason |
 |---|---|---|
 | "3 link", "đủ 3 dây" | "3 chứng cứ" / "3 evidence items" | Số dây không quyết định kết quả / The number of strings does not decide the result |
-| "Mâu thuẫn" để chỉ mọi dây đỏ / "Contradiction" for every red string | "Chứng cứ không thể chối cãi" / "Undeniable evidence" | Đỏ là độ mạnh, ≠ là mâu thuẫn / Red shows strength, ≠ shows a contradiction |
+| "Mâu thuẫn" để chỉ mọi dây đỏ / "Contradiction" for every red string | "Chứng cứ không thể chối cãi" / "Undeniable evidence" | Đỏ là độ mạnh, không phải mâu thuẫn / Red shows strength, not a contradiction |
 | "Smoking gun", "bằng chứng cốt lõi" | "Chứng cứ không thể chối cãi" / "Undeniable evidence" | Chỉ dùng một tên cho một khái niệm / Use one name for one concept |

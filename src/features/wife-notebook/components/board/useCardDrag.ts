@@ -38,7 +38,6 @@ interface CardDrag {
     otherX: number;
     otherY: number;
     isKeyString: boolean;
-    mark: Element | null;
     paths: SVGPathElement[];
   }>;
 }
@@ -78,8 +77,7 @@ export function useCardDrag({
       const y1 = (conn.isSource ? drag.pendingY : conn.otherY) + PIN_OFFSET_Y;
       const x2 = (conn.isSource ? conn.otherX : drag.pendingX) + PIN_OFFSET_X;
       const y2 = (conn.isSource ? conn.otherY : drag.pendingY) + PIN_OFFSET_Y;
-      const { pathD, mid } = calculateYarnStringCurve(x1, y1, x2, y2, conn.isKeyString);
-      conn.mark?.setAttribute('transform', `translate(${mid[0]} ${mid[1]})`);
+      const { pathD } = calculateYarnStringCurve(x1, y1, x2, y2, conn.isKeyString);
       for (const pathEl of conn.paths) pathEl.setAttribute('d', pathD);
     }
   };
@@ -168,7 +166,6 @@ export function useCardDrag({
               otherX: otherNode.x,
               otherY: otherNode.y,
               isKeyString: isKeyEdge(edge),
-              mark: layers.querySelector(`[data-edge-id="${id}"] [data-contradiction-mark]`),
               paths,
             });
           }

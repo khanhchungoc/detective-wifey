@@ -483,7 +483,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         <CorkboardCanvas
           placedNodes={[node]} edges={[]} viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }} unmaskedSuspectIds={[]}
-          contradictionStringIds={[]} selectedEdgeId={null}
+          selectedEdgeId={null}
           getSourceApp={() => ({ displayName: 'Source app', icon: IoChatbubbleOutline, iconAsset: '/app.svg', themeGradient: 'from-blue-400 to-blue-600' })}
           onSelectNode={vi.fn()} onMoveNode={vi.fn()} onSelectEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
@@ -506,7 +506,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId={null}
           onSelectNode={vi.fn()}
@@ -531,7 +530,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId="node_903"
           onSelectNode={vi.fn()}
@@ -657,7 +655,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 500, y: 600, zoom: 1.75 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -723,7 +720,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={['edge_alibi_contradiction']}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -733,9 +729,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       );
 
       // Each string is drawn twice: in full under the cards and faintly over them.
-      // The contradiction mark has its own red rim, so count the strings without it.
-      expect(html.match(/data-contradiction-mark/g)).toHaveLength(1);
-      expect(html.replace(/<g data-contradiction-mark.*?<\/g><\/g>/g, '').match(/stroke="#DC2626"/g)).toHaveLength(2 * 2);
+      expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2 * 2);
       expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2 * 2);
     });
 
@@ -766,7 +760,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -784,7 +777,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -818,7 +810,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId="node_photo_video"
           onSelectNode={vi.fn()}
@@ -894,7 +885,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}

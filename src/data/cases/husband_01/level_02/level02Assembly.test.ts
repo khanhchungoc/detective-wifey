@@ -354,7 +354,6 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         viewport: { x: 0, y: 0, zoom: 1 },
         activePairing: { sourceNodeId: null },
         unmaskedSuspectIds: [],
-        contradictionStringIds: [],
         selectedEdgeId: null,
         onSelectNode: () => {},
         onMoveNode: () => {},

@@ -31,7 +31,6 @@ export interface BoardEvaluation {
   combinedPairs: CombinedEvidence[];
   wonBeats: Map<string, BeatWin>;
   redStringIds: string[];
-  contradictionStringIds: string[];
 }
 
 const PHONE_PATTERN = /(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)/g;
@@ -197,9 +196,6 @@ export function evaluateBoard(
     combinedPairs,
     wonBeats,
     redStringIds: strings.map(string => string.edgeId).filter(id => red.has(id)),
-    contradictionStringIds: [...links]
-      .filter(([, carried]) => carried.some(link => link.relationship === 'contradicts_alibi'))
-      .map(([id]) => id),
   };
 }
 

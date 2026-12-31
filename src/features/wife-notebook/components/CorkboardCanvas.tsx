@@ -55,7 +55,6 @@ interface CorkboardCanvasProps {
   activePairing: PairingState;
   unmaskedSuspectIds: string[];
   /** Strings that carry a true contradiction; they get the "not equal" mark. */
-  contradictionStringIds?: readonly string[];
   selectedEdgeId: string | null;
   selectedNodeId?: string | null;
   onSelectNode: (nodeId: string) => void;
@@ -93,7 +92,6 @@ const CorkboardContents = memo(function CorkboardContents({
   rideRouteLookup,
   activePairing,
   unmaskedSuspectIds,
-  contradictionStringIds,
   selectedEdgeId,
   selectedNodeId,
   onSelectNode,
@@ -116,7 +114,6 @@ const CorkboardContents = memo(function CorkboardContents({
   }, [placedNodes]);
 
   const redIds = useMemo(() => new Set(verifiedKeyEdgeIds), [verifiedKeyEdgeIds]);
-  const contradictionIds = useMemo(() => new Set(contradictionStringIds), [contradictionStringIds]);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const isKeyEdge = (edge: BoardString) => redIds.has(edge.edgeId);
@@ -177,7 +174,6 @@ const CorkboardContents = memo(function CorkboardContents({
         edges={edges}
         nodeMap={nodeMap}
         isKeyEdge={isKeyEdge}
-        contradictionIds={contradictionIds}
         selectedEdgeId={selectedEdgeId}
         onSelectEdge={onSelectEdge}
       />

@@ -15,7 +15,6 @@ interface StringLayerProps {
   edges: BoardString[];
   nodeMap: ReadonlyMap<string, PlacedNode>;
   isKeyEdge: (edge: BoardString) => boolean;
-  contradictionIds?: ReadonlySet<string>;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string | null) => void;
 }
@@ -29,26 +28,11 @@ function Knot({ id, color }: { id: string; color: string }) {
   );
 }
 
-/** "Not equal" at the middle of a string: a shape, so the meaning does not rest on colour. */
-function ContradictionMark({ x, y, color }: { x: number; y: number; color: string }) {
-  return (
-    <g data-contradiction-mark role="img" aria-label="Hai manh mối mâu thuẫn nhau" transform={`translate(${x} ${y})`} pointerEvents="none">
-      <circle r="13" fill={YARN_SHADOW} stroke={color} strokeWidth="2.5" />
-      {/* Lines only: card dragging rewrites every <path> of a string. */}
-      <g stroke={YARN_FIBRE} strokeWidth="2.4" strokeLinecap="round">
-        <line x1="-6" y1="-3" x2="6" y2="-3" />
-        <line x1="-6" y1="3" x2="6" y2="3" />
-        <line x1="-3.5" y1="7.5" x2="3.5" y2="-7.5" />
-      </g>
-    </g>
-  );
-}
-
 /**
  * Twine pulled straight from pin to pin, with only the sag that gravity gives it.
  * The full-strength string runs under the cards; a faint copy and the knots stay on top, so text stays readable.
  */
-export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, contradictionIds, selectedEdgeId, onSelectEdge }: StringLayerProps) {
+export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId, onSelectEdge }: StringLayerProps) {
   const strings = edges.flatMap(edge => {
     const source = nodeMap.get(edge.sourceNodeId);
     const target = nodeMap.get(edge.targetNodeId);
@@ -56,7 +40,7 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, contradictionId
 
     const isKeyString = isKeyEdge(edge);
     const isSelected = selectedEdgeId === edge.edgeId;
-    const { pathD, mid } = calculateYarnStringCurve(
+    const { pathD } = calculateYarnStringCurve(
       source.x + PIN_OFFSET_X,
       source.y + PIN_OFFSET_Y,
       target.x + PIN_OFFSET_X,
@@ -66,9 +50,7 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, contradictionId
     return [{
       edgeId: edge.edgeId,
       pathD,
-      mid,
       isSelected,
-      isContradiction: Boolean(contradictionIds?.has(edge.edgeId)),
       width: (isKeyString ? 3.75 : 2.25) + (isSelected ? 1 : 0),
       color: isKeyString ? YARN_KEY : YARN_NEUTRAL,
       knot: `url(#${isKeyString ? YARN_KNOT_KEY_ID : YARN_KNOT_NEUTRAL_ID})`,
@@ -91,7 +73,7 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, contradictionId
           <Knot id={YARN_KNOT_KEY_ID} color={YARN_KEY} />
           <Knot id={YARN_KNOT_NEUTRAL_ID} color={YARN_NEUTRAL} />
         </defs>
-        {strings.map(({ edgeId, pathD, mid, isSelected, isContradiction, width, color, knot }) => (
+        {strings.map(({ edgeId, pathD, isSelected, width, color, knot }) => (
           <g
             key={edgeId}
             data-edge-id={edgeId}
@@ -115,7 +97,6 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, contradictionId
               markerStart={knot}
               markerEnd={knot}
             />
-            {isContradiction && <ContradictionMark x={mid[0]} y={mid[1]} color={color} />}
           </g>
         ))}
       </svg>

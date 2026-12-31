@@ -220,8 +220,8 @@ flowchart LR
   Alias_Khoa -.->|"edge_alias_group (bridges_identity)"| Alias_KhoaGroup
   Record_Order -.->|"evidence_recipient: edge_order_name (bridges_identity)"| Bridge_Name
   Record_Card <==>|"evidence_one_month: edge_one_month (occurred_at)"| Record_Month
-  Record_Wife2046 <==>|"evidence_alibi_receipt: ≠ edge_alibi_contradiction (contradicts_alibi)"| Record_Receipt
-  Record_DevCancel -.->|"≠ edge_meeting_cancelled (contradicts_alibi)"| Record_Wife1855
+  Record_Wife2046 <==>|"evidence_alibi_receipt: edge_alibi_contradiction (contradicts_alibi)"| Record_Receipt
+  Record_DevCancel -.->|"edge_meeting_cancelled (contradicts_alibi)"| Record_Wife1855
   Record_Booking -.->|"edge_booking_receipt (occurred_at)"| Record_Receipt
 
   %% 5. Red Herring Exonerations

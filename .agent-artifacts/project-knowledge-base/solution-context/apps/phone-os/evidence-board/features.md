@@ -33,7 +33,7 @@ timestamp: "2026-12-15"
 
 ### 2.3. Detective Corkboard Node Canvas (`BangNoiDay`) & "Giác Quan Thứ 6" Hint Engine
 * **2D Tap-to-Connect Corkboard (`US-015`)**:
-  - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn strings. Red and thicker strings mark undeniable evidence, all other strings are yellow, and `≠` marks a contradiction (rules in US-015, section 5).
+  - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn strings. Red and thicker strings mark undeniable evidence, and all other strings are yellow (rules in US-015, section 5).
   - Each card includes a `[Loc]` (`IoNavigateOutline`) deep-link button to jump back to the source app and highlight the original record while minimizing the notebook into a top `[Quay lại Sổ tay]` pill.
   - Displays the proven question counter (`X/3`).
 * **Full-Context Evidence Reader (`EvidenceContextModal`)**:
