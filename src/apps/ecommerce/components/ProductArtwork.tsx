@@ -1,6 +1,7 @@
 import catalogProducts from '../assets/shopoo-product-sheet-catalog.webp';
 import orderProducts from '../assets/shopoo-product-sheet-orders.webp';
 import giftSilkCandle from '../assets/shopoo-gift-silk-candle.webp';
+import birdNest from '../assets/shopoo-l3-bird-nest.webp';
 import daisies from '../assets/shopoo-l2-daisies.webp';
 import roses from '../assets/shopoo-l2-roses.webp';
 import { PRODUCT_ARTWORK_TILES } from '../productArtworks';
@@ -9,6 +10,7 @@ import { PRODUCT_ARTWORK_TILES } from '../productArtworks';
 const PRODUCT_ARTWORK_FILES: Record<string, string> = {
   'gift-silk-candle': giftSilkCandle,
   'l2-daisies': daisies,
+  'l3-bird-nest': birdNest,
   'l2-roses': roses,
 };
 

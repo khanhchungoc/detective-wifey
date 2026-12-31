@@ -21,6 +21,13 @@
     "prompt": "A gift set in an open red velvet box: a folded silk scarf in champagne and deep red next to a French-style scented candle in a glass jar, with a blank greeting card. Square e-commerce product photo, realistic studio photography, single subject centered on a seamless off-white to light warm grey backdrop, soft diffused light, gentle contact shadow, matching a Vietnamese online shop catalogue. No text, no logo, no people."
   },
   {
+    "file": "src/apps/ecommerce/assets/shopoo-l3-bird-nest.webp",
+    "name": "Set 10 hũ yến sào chưng sẵn",
+    "shownIn": "Shopoo order order_l3_02 (Level 3)",
+    "size": "512x512",
+    "prompt": "An open premium gift box holding ten small glass jars of ready-made bird nest dessert with gold lids. Square e-commerce product photo, realistic studio photography, single subject centered on a seamless off-white to light warm grey backdrop, soft diffused light, gentle contact shadow, matching a Vietnamese online shop catalogue. No text, no logo, no people."
+  },
+  {
     "file": "src/apps/photos/assets/photos-l2-team-lead-cake.webp",
     "name": "Bánh kem \"Chúc mừng team lead\"",
     "shownIn": "Photos 17/10/2026 20:15 (Level 2 and later)",
