@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve } from '../../graphEngine';
 import type { PlacedNode } from '../../types';
+import { isDoubleTap, type Tap } from '../../useCorkboardGestures';
 import {
   YARN_FIBRE,
   YARN_KEY,
@@ -17,6 +19,7 @@ interface StringLayerProps {
   isKeyEdge: (edge: BoardString) => boolean;
   selectedEdgeId: string | null;
   onSelectEdge: (edgeId: string | null) => void;
+  onCutEdge?: (edgeId: string) => void;
 }
 
 function Knot({ id, color }: { id: string; color: string }) {
@@ -32,7 +35,8 @@ function Knot({ id, color }: { id: string; color: string }) {
  * Twine pulled straight from pin to pin, with only the sag that gravity gives it.
  * The full-strength string runs under the cards; a faint copy and the knots stay on top, so text stays readable.
  */
-export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId, onSelectEdge }: StringLayerProps) {
+export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId, onSelectEdge, onCutEdge }: StringLayerProps) {
+  const lastTap = useRef<(Tap & { edgeId: string }) | null>(null);
   const strings = edges.flatMap(edge => {
     const source = nodeMap.get(edge.sourceNodeId);
     const target = nodeMap.get(edge.targetNodeId);
@@ -80,7 +84,16 @@ export function StringLayer({ svgRef, edges, nodeMap, isKeyEdge, selectedEdgeId,
             className="corkboard-string pointer-events-auto cursor-pointer"
             onClick={event => {
               event.stopPropagation();
-              onSelectEdge(edgeId);
+              // Tap selects; a second quick tap on the same string cuts it.
+              const tap = { edgeId, time: Date.now(), x: event.clientX, y: event.clientY };
+              const prev = lastTap.current?.edgeId === edgeId ? lastTap.current : null;
+              if (isDoubleTap(prev, tap)) {
+                lastTap.current = null;
+                onCutEdge?.(edgeId);
+              } else {
+                lastTap.current = tap;
+                onSelectEdge(edgeId);
+              }
             }}
           >
             {/* Hit area for tapping string */}
