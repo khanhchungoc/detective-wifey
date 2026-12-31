@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import type { UniversalEvidenceItem } from '../../../shared/contracts/evidence';
 import { PinnedEvidenceContext } from '../pinnedEvidence';
 import './evidenceTarget.css';
@@ -25,7 +25,8 @@ export function isEvidenceTriggerKey(key: string): boolean {
  * - Long-press (>= 380ms) triggers evidence modal with haptic feedback.
  * - Suppresses browser contextmenu and native text-drag.
  * - Keyboard Enter / Space triggers evidence modal.
- * - No press effect: a target can fill the screen, so a scale or opacity change flickers.
+ * - A pink ring closes in while holding. The target itself never scales or dims, because a full-screen
+ *   target flickers.
  */
 export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   item,
@@ -39,6 +40,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   const activePointerIdRef = useRef<number | null>(null);
   const isLongPressTriggeredRef = useRef(false);
   const windowCleanupRef = useRef<(() => void) | null>(null);
+  const [isHolding, setIsHolding] = useState(false);
   const { recordIds } = useContext(PinnedEvidenceContext);
   const isPinned = Boolean(item.source && recordIds.has(item.source.recordId));
 
@@ -56,6 +58,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
       detachWindowListeners();
       activePointerIdRef.current = null;
       startCoordsRef.current = null;
+      setIsHolding(false);
     }
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -71,11 +74,13 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
     detachWindowListeners();
     activePointerIdRef.current = null;
     startCoordsRef.current = null;
+    setIsHolding(false);
   };
 
   const triggerEvidence = () => {
     detachWindowListeners();
     isLongPressTriggeredRef.current = true;
+    setIsHolding(false);
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try {
         navigator.vibrate(50);
@@ -95,6 +100,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
     isLongPressTriggeredRef.current = false;
     activePointerIdRef.current = e.pointerId;
     startCoordsRef.current = { x: e.clientX, y: e.clientY };
+    setIsHolding(true);
 
     // Track pointerup/cancel/move on window while pressing so an ancestor calling
     // setPointerCapture() (e.g., lightbox stage) cannot swallow release and trigger a tap.
@@ -187,6 +193,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
     <div
       role="button"
       data-evidence-target="true"
+      data-holding={isHolding ? 'true' : undefined}
       data-pinned={isPinned ? 'true' : undefined}
       aria-description={isPinned ? 'Đã ghim' : undefined}
       tabIndex={disabled ? -1 : 0}

@@ -52,7 +52,7 @@ Universal interaction patterns guarantee intuitive, consistent mobile physics ac
 * **Interactive Tap-to-Navigate**: Tapping the banner instantly opens the originating app and routes directly to the relevant clue thread or notification.
 * **Flick-to-Dismiss**: Swiping up on the banner dismisses it immediately.
 * **Not for game messages**: Banners are only for messages on the husband's phone. The game itself uses the [Game Toast](game-design-system.md).
-* **Long press to pin**: The target presses in slightly and the phone vibrates. There is no colored fill.
+* **Long press to pin**: A pink ring fades in and closes in around the target while the finger holds, and the phone vibrates. The target does not scale or dim, and there is no colored fill.
 
 ### 1.4. Interactive Button States & Tactile Feedback
 

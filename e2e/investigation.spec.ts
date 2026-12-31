@@ -46,6 +46,14 @@ test.describe('Universal Evidence Pinning @smoke', () => {
     const box = await target.boundingBox();
     if (!box) throw new Error('Cannot long-press element without a bounding box');
 
+    // Records the hold ring, which shows for less than 380ms.
+    await target.evaluate((el) => {
+      new MutationObserver(() => {
+        const name = getComputedStyle(el, '::before').animationName;
+        if (el.getAttribute('data-holding') === 'true') el.setAttribute('data-ring-seen', name);
+      }).observe(el, { attributeFilter: ['data-holding'] });
+    });
+
     const dialog = page.getByRole('dialog');
     await touchHold(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, async () => {
       await expect(dialog).toBeVisible({ timeout: 2500 });
@@ -53,6 +61,8 @@ test.describe('Universal Evidence Pinning @smoke', () => {
     // A player lifting their finger must not dismiss the modal they just opened. The fixed wait
     // gives the browser time to fire the tap that follows the lift, which is what closes it today.
     await page.waitForTimeout(500);
+    await expect(target).toHaveAttribute('data-ring-seen', /^evidence-hold/);
+    await expect(target).not.toHaveAttribute('data-holding');
     await expect(dialog.getByRole('button', { name: 'Ghim', exact: true })).toBeVisible();
 
     expect(errors).toEqual([]);
