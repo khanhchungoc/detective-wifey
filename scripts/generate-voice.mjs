@@ -1,7 +1,7 @@
 /**
  * Makes ElevenLabs voice clips for story lines that have no clip yet.
  * Default is a dry run with no network: `npm run audio:generate -- level_01`.
- * Add `--run` to generate, then run `npm run audio:encode`. See .claude/skills/generate-voice/SKILL.md.
+ * Add `--run` to generate, then run `npm run audio:encode`. See .agents/skills/generate-voice/SKILL.md.
  * Voice sheets: audio-masters/voice-profiles.json. The CLI reads a local .env file if one exists.
  */
 import { spawnSync } from 'node:child_process';
