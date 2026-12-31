@@ -102,9 +102,9 @@ Người chơi phải tự tìm ra chat này. Cách này dùng cho cả Màn 2 v
 
 | Chat | Lúc | Ai | Tin |
 |---|---|---|---|
-| Mẹ Ở Quê | 16/10 09:10 | Mẹ | Sáng nay có người đến lắp bình nóng lạnh. Con bày vẽ quá, nhưng mẹ thích lắm. |
-| Mẹ Ở Quê | 18/10 20:40 | Mẹ | Hai đứa về tới nhà chưa? Thư dạo này nhiều việc, con đỡ đần vợ nhé. |
-| Mẹ Ở Quê | 18/10 20:52 | Chồng | Chúng con về tới nơi rồi mẹ ạ. |
+| Mẹ | 16/10 09:10 | Mẹ | Sáng nay có người đến lắp bình nóng lạnh. Con bày vẽ quá, nhưng mẹ thích lắm. |
+| Mẹ | 18/10 20:40 | Mẹ | Hai đứa về tới nhà chưa? Thư dạo này nhiều việc, con đỡ đần vợ nhé. |
+| Mẹ | 18/10 20:52 | Chồng | Chúng con về tới nơi rồi mẹ ạ. |
 | Anh Tuấn Thợ Điện | 16/10 09:20 | Anh Tuấn | Anh lắp xong rồi nhé. Bà ấy cười suốt. |
 | Hội Poker Tối Thứ 6 | 16/10 19:05 | Chồng | Tôi xin nghỉ, vợ cấm cung rồi. |
 | Hội Poker Tối Thứ 6 | 16/10 19:07 | A9 | Biết ngay mà 😂 Nợ anh 2 phỉnh tính lãi nhé. |
