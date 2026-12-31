@@ -66,5 +66,7 @@ export interface AppDefinition {
   lockChallengeId?: string;
   component: React.ComponentType<VirtualAppProps>;
   preload?: () => Promise<{ default: React.ComponentType<VirtualAppProps> }>;
+  /** URLs of the pictures and videos this app shows for one case, so the level can download them on entry. */
+  media?: (caseData: AppCaseContext) => Promise<Array<string | undefined>>;
 }
 

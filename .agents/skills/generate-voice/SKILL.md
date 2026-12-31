@@ -66,7 +66,7 @@ The script creates the folders and the manifest. The game does not play the clip
 
 - Add `"voicePack": "level_00"` (the folder name) to the level `meta.json`.
 - Tests: update `introAudio.test.ts` and `confrontationAudio.test.ts`.
-- Offline cache: no change. `scripts/pwa-plugin.ts` caches all built files.
+- Level download: no change. `src/bootstrap/levelMedia.ts` reads the voice manifests.
 
 To set pauses and tags for one line, add `delivery.<level>.<id>` to the voice sheet file. It replaces the mood tag. Keep the words of the story line.
 

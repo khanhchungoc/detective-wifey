@@ -11,7 +11,7 @@
 ## Project Context Reference
 
 - **Runtime Code Ownership**: [runtime-code-ownership.md](.agent-artifacts/project-knowledge-base/solution-context/architecture/runtime-code-ownership.md) (Implemented module boundaries and public entry points)
-- **Performance Standard**: [performance-standard.md](.agent-artifacts/project-knowledge-base/solution-context/architecture/performance-standard.md) (Mandatory for changes to UI, motion, gestures, media, app loading or the offline cache. After the user approves a visible change, run the build and `npm run perf:check` once.)
+- **Performance Standard**: [performance-standard.md](.agent-artifacts/project-knowledge-base/solution-context/architecture/performance-standard.md) (Mandatory for changes to UI, motion, gestures, media, app loading or `public/sw.js`. After the user approves a visible change, run the build and `npm run perf:check` once.)
 - **Product**: *Bắt được Tiểu tam* (Jealous Wife Detective Game)
 - **Project Summary**: [project-summary.md](.agent-artifacts/project-knowledge-base/project-summary.md) (Domain, Architecture, Personas, SOW Baseline)
 - **Requirements SSOT**: [.agent-artifacts/requirements/output/vision-scope.md](.agent-artifacts/requirements/output/vision-scope.md)

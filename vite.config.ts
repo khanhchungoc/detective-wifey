@@ -3,7 +3,6 @@ import { searchForWorkspaceRoot } from 'vite';
 import react from '@vitejs/plugin-react';
 import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { pwaPlugin } from './scripts/pwa-plugin';
 
 const nodeModulesPath = fileURLToPath(new URL('./node_modules', import.meta.url));
 const fsAllow = [
@@ -13,7 +12,7 @@ const fsAllow = [
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), pwaPlugin()],
+  plugins: [react()],
   base: './',
   server: {
     fs: {

@@ -16,7 +16,7 @@ const browser = await chromium.launch(
 );
 
 async function openPage() {
-  const context = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
+  const context = await browser.newContext({ ...devices['Pixel 7'] });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable');

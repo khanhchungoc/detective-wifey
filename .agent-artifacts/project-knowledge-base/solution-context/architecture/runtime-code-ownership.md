@@ -11,7 +11,7 @@ This is the implementation map for the current code. Product scope and app desig
 
 | Owner | Responsibility | Entry point |
 |---|---|---|
-| Bootstrap | Concrete storage, app registration, public app-context projection, React wiring | [GameRoot](../../../../src/bootstrap/GameRoot.tsx), [registry](../../../../src/bootstrap/appRegistry.ts), [app context](../../../../src/bootstrap/appContext.ts) |
+| Bootstrap | Concrete storage, app registration, public app-context projection, per-level media download, React wiring | [GameRoot](../../../../src/bootstrap/GameRoot.tsx), [registry](../../../../src/bootstrap/appRegistry.ts), [app context](../../../../src/bootstrap/appContext.ts) |
 | Shell | Phone OS frame, launcher, transient OS overlays, fullscreen, notifications | [shell](../../../../src/shell/index.ts) |
 | Apps | Each app's views/components, local types, data normalization, evidence adaptation, styling, accepted payload aliases | `src/apps/<app-id>/index.ts` |
 | Play session | Coordinates gameplay actions and case lifecycle; guards delayed initialization and cancelled failure timers | [play-session](../../../../src/features/play-session/index.ts) |

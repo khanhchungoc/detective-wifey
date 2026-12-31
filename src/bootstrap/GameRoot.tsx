@@ -4,6 +4,7 @@ import { PhoneShell, isNotificationHintSeen } from '../shell';
 import husbandWallpaperUrl from '../shell/assets/husband-01-technosoft-selfie-wallpaper-v3.webp';
 import { getAppDefinition, APP_REGISTRY, DOCK_APP_IDS, UPPER_GRID_APP_IDS, ALL_LAUNCHER_APP_IDS, preloadApps } from './appRegistry';
 import { createAppContext } from './appContext';
+import { prefetchLevelMedia } from './levelMedia';
 import { getAvailableLevels, getCaseMasters, loadCaseByLevel, LevelSelectorSheet } from '../features/case-runtime';
 import { LocalStorageAdapter, type GameStateRepository } from '../features/session';
 import { PlaySession } from '../features/play-session';
@@ -49,7 +50,7 @@ import {
   type TutorialProgressState,
 } from '../features/tutorial';
 import { RetainedApp } from './RetainedAppView';
-import { installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
+import { fadeOutMusic, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
 const getSourceApp = (id: string) => APP_REGISTRY[id];
 
@@ -88,6 +89,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
   const onMenu = flowStage === 'startup' || flowStage === 'level-selector';
   useEffect(() => (onMenu ? requestMusic('menu') : undefined), [onMenu]);
+  const onLockscreen = flowStage === 'phone-lockscreen';
+  useEffect(() => (onLockscreen ? requestMusic('lock') : undefined), [onLockscreen]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -109,6 +112,12 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const disabledAppIds = useMemo(() => (
     ALL_LAUNCHER_APP_IDS.filter(id => !enabledAppIds.has(id))
   ), [enabledAppIds]);
+
+  // Download this level's media as soon as the player enters it. Menus download nothing.
+  const inLevel = flowStage !== 'startup' && flowStage !== 'level-selector';
+  useEffect(() => {
+    if (inLevel) void prefetchLevelMedia(caseConfig, enabledAppIds);
+  }, [inLevel, caseConfig, enabledAppIds]);
 
   useEffect(() => {
     if (flowStage !== 'phone-lockscreen' && flowStage !== 'phone-home') return;
@@ -451,6 +460,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId) => {
                 playSfx('unlock');
+                fadeOutMusic('lock', 4);
                 setFlowStage('phone-home');
                 if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);

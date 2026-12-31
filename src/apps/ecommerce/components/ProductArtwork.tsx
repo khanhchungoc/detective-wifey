@@ -14,6 +14,12 @@ const PRODUCT_ARTWORK_FILES: Record<string, string> = {
   'l2-roses': roses,
 };
 
+/** The picture file behind an artwork key. Drawn artworks have none. */
+export function productArtworkUrl(kind: string): string | undefined {
+  const tile = PRODUCT_ARTWORK_TILES[kind];
+  return PRODUCT_ARTWORK_FILES[kind] ?? (tile && (tile.sheet === 'catalog' ? catalogProducts : orderProducts));
+}
+
 /** Bundled product photos; no remote requests or missing-image tiles. */
 export function ProductArtwork({ kind }: { kind: string }) {
   const file = PRODUCT_ARTWORK_FILES[kind];
