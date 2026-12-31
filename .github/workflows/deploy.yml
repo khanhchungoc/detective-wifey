@@ -51,6 +51,10 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Refuse to Publish Placeholder Images
+        if: inputs.publish
+        run: node scripts/check-placeholders.mjs
+
       - name: Install Dependencies
         run: npm ci
 

@@ -1,0 +1,61 @@
+{
+  "albums": [
+    {
+      "id": "album_001",
+      "title": "Ảnh gần đây",
+      "photos": [
+        {
+          "id": "photo_l2_daisies",
+          "title": "Bó cúc họa mi trong lọ",
+          "date": "20/10",
+          "timestamp": "20/10/2026 21:40",
+          "description": "20/10 - Bó cúc đã cắm vào lọ, vài bông hơi héo.",
+          "locationTag": "Chung cư An Bình, Trung Kính",
+          "exif": {
+            "locationName": "Chung cư An Bình, Trung Kính",
+            "streetLabels": [
+              "Trung Kính",
+              "Ngõ 68",
+              "Yên Hòa"
+            ],
+            "filename": "IMG_9631.HEIC"
+          }
+        },
+        {
+          "id": "photo_l2_mom_birthday",
+          "title": "Sinh nhật mẹ",
+          "date": "18/10",
+          "timestamp": "18/10/2026 11:30",
+          "description": "18/10 - Mâm cơm sinh nhật mẹ ở quê.",
+          "locationTag": "Nhà mẹ, Nam Định",
+          "exif": {
+            "locationName": "Nhà mẹ, Nam Định",
+            "streetLabels": [
+              "Đường làng",
+              "Xóm Trại",
+              "Nam Định"
+            ],
+            "filename": "IMG_9604.HEIC"
+          }
+        },
+        {
+          "id": "photo_l2_cake",
+          "title": "Mừng vợ lên chức",
+          "date": "17/10",
+          "timestamp": "17/10/2026 20:15",
+          "description": "17/10 - Bánh kem mừng vợ lên team lead.",
+          "locationTag": "Chung cư An Bình, Trung Kính",
+          "exif": {
+            "locationName": "Chung cư An Bình, Trung Kính",
+            "streetLabels": [
+              "Trung Kính",
+              "Ngõ 68",
+              "Yên Hòa"
+            ],
+            "filename": "IMG_9588.HEIC"
+          }
+        }
+      ]
+    }
+  ]
+}
