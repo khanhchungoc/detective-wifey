@@ -30,7 +30,14 @@ Tài liệu này chỉ ghi **phần thêm** và **phần đổi** so với Màn 
 
 ### 3.1. Zola: chat ẩn "Lừa Đảo - Đừng Nghe" (khóa, mã `1509`)
 
-Màn hình khóa chỉ ghi "Nhập mã PIN 4 số mở Trò chuyện ẩn", không có gợi ý. Manh mối duy nhất của mã nằm ở thiệp hoa trên Shopoo (và thiệp váy ở Màn 1).
+Người chơi phải tự tìm ra chat này. Cách này dùng cho cả Màn 2 và Màn 3 (Màn 3 giữ mã và chỗ giấu mã cũ).
+
+- Danh sách, thông báo và số tin chưa đọc của Zola không để lộ chat ẩn.
+- Gõ đúng mã 4 số vào ô tìm kiếm của Zola thì chat hiện ra và mở được luôn. Gõ tên hoặc nội dung thì không ra. Gõ sai chỉ thấy "Không tìm thấy" và không mất lượt.
+- Manh mối về cách mở: trang "Cách ẩn trò chuyện trên Zola" trong lịch sử Safali (mục 3.6).
+- Manh mối về mã: thiệp hoa trên Shopoo (và thiệp váy ở Màn 1).
+- Nếu mất 2 lượt mà chưa mở được chat, sổ tay hiện lời vợ: "Lão này dạo này tra cứu gì mà lắm thế nhỉ?"
+- Chat này chỉ giúp thắng câu 2. Không nhắc quán lẩu trong chat.
 
 | Lúc | Ai | Tin |
 |---|---|---|
@@ -40,9 +47,9 @@ Màn hình khóa chỉ ghi "Nhập mã PIN 4 số mở Trò chuyện ẩn", khô
 | 17/10 08:12 | Chồng | **Lát a ck trả 1k kèm câu hơi gắt, cho vợ a xem thôi. E đừng giận nhé.** |
 | 17/10 08:20 | Hương | Đọc xong vẫn hờn á 😤 |
 | 19/10 21:40 | Hương | CN này e vào SG rồi. Mai 20/10 a có nhớ gì ko? |
-| 19/10 21:46 | Chồng | Nhớ chứ. Mai a mời e lẩu nấm nhé. |
+| 19/10 21:46 | Chồng | Nhớ chứ. Mai a mời e đi ăn nhé. |
 | 20/10 16:12 | Hương | **20 bông hồng đỏ luôn 🥹 Cả phòng e ngó sang.** |
-| 20/10 18:35 | Hương | **E tới Lẩu Nấm Ngõ Nhỏ rồi, ngồi bàn góc nha.** |
+| 20/10 18:35 | Hương | E tới rồi, ngồi bàn góc nha. |
 | 20/10 18:37 | Chồng | 5 phút nữa a tới. |
 | 20/10 21:10 | Hương | Về nhà nhớ xóa tin nha a. |
 
@@ -72,6 +79,7 @@ Màn hình khóa chỉ ghi "Nhập mã PIN 4 số mở Trò chuyện ẩn", khô
 | 19/10 09:30 | HR | **Bạn Hương MKT đổi số liên hệ: 0377 482 916. Từ 25/10 bạn chuyển chi nhánh TP.HCM, mọi người lưu lại giúp nhé.** |
 | 19/10 09:42 | Bách Chut | Chúc Hương vào đó thuận lợi 🎉 |
 | 20/10 08:30 | HR | Chúc chị em Technosoft 20/10 rạng rỡ 🌸 Bánh ở pantry tầng 9 ạ. |
+| 20/10 19:40 | Hương | **Bữa lẩu cuối ở Hà Nội, 2 người 1 nồi ở Lẩu Nấm Ngõ Nhỏ 🍲** |
 
 **Mai Lễ Tân**
 
@@ -163,6 +171,7 @@ Số dư Màn 1: `18.500.000 đ`. Số dư Màn 2: `9.209.000 đ`.
 | Ảnh | 17/10 20:15 | Bánh kem ghi "Chúc mừng team lead" |
 | Ảnh | 18/10 11:30 | Mâm cơm sinh nhật mẹ |
 | Ảnh | 20/10 21:40 | Bó cúc họa mi hơi héo trong lọ |
+| Safali | 16/10 22:40 | Cách ẩn trò chuyện trên Zola. Nội dung trang: "Gõ mã PIN của bạn vào ô tìm kiếm để mở lại trò chuyện đã ẩn." |
 | Safali | 18/10 21:15 | Vợ giận thì nên làm gì? |
 | Safali | 19/10 22:25 | 20/10 tặng hoa gì cho khỏi bị dỗi? |
 
@@ -229,12 +238,12 @@ Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tộ
 
 | Loại | Thẻ cần nối | Điểm chung |
 |---|---|---|
-| **Không thể chối** | Chuyến Grap 18:20 + tin "E tới Lẩu Nấm Ngõ Nhỏ rồi" | Lẩu Nấm Ngõ Nhỏ |
-| **Không thể chối** | Khoản trả LAU NAM NGO NHO + tin "E tới Lẩu Nấm Ngõ Nhỏ rồi" | Lẩu Nấm Ngõ Nhỏ |
+| **Không thể chối** | Chuyến Grap 18:20 + tin Hương khoe lẩu trong nhóm công ty | Lẩu Nấm Ngõ Nhỏ |
+| **Không thể chối** | Khoản trả LAU NAM NGO NHO + tin Hương khoe lẩu trong nhóm công ty | Lẩu Nấm Ngõ Nhỏ |
 | Chối được | Hai thẻ bất kỳ trong ba thẻ: tin "kẹt xe", chuyến Grap, khoản trả quán lẩu | Quán lẩu hoặc giờ |
 
 - **Vợ, chưa đủ chứng cứ:** "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?"
-- **Vợ, đủ chứng cứ:** "Hương giữ bàn góc ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi."
+- **Vợ, đủ chứng cứ:** "Hương khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi."
 - **Chồng thoát:** "Kẹt xe thật mà! Em mở bản tin giao thông mà xem, Mai Dịch đỏ lòm."
 - **Chồng đổi cớ khi có chứng cứ chối được:** "Thì... anh ghé quán lẩu mua mang về cho em. Đông quá, chờ mãi không được nên anh về tay không!"
 - **Chồng hết đường:** "Anh sai rồi... Cô ấy sắp đi, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối..."
