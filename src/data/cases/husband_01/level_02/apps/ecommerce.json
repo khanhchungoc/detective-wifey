@@ -17,7 +17,8 @@
           "productTitle": "Set quà 20/10 Khăn lụa tơ tằm & Nến thơm Pháp",
           "variantName": "Hộp nhung đỏ + Thiệp chúc mừng 20/10",
           "price": "1.850.000đ",
-          "quantity": 1
+          "quantity": 1,
+          "artwork": "gift-silk-candle"
         }
       ],
       "timestamp": "20/10/2026 11:20"
@@ -38,7 +39,8 @@
           "productTitle": "Bó 20 bông hồng đỏ",
           "variantName": "Kèm thiệp",
           "price": "890.000đ",
-          "quantity": 1
+          "quantity": 1,
+          "artwork": "l2-roses"
         }
       ],
       "timestamp": "20/10/2026 08:38"
@@ -58,7 +60,8 @@
           "productTitle": "Bó cúc họa mi nhỏ",
           "variantName": "Kèm thiệp",
           "price": "250.000đ",
-          "quantity": 1
+          "quantity": 1,
+          "artwork": "l2-daisies"
         }
       ],
       "timestamp": "20/10/2026 08:35"

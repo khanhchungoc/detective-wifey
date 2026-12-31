@@ -17,6 +17,9 @@ import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';
 import photosEveryday04 from './assets/photos-everyday-04.webp';
 import photosForensic from './assets/photos-forensic.webp';
+import photosDaisiesVase from './assets/photos-l2-daisies-vase.webp';
+import photosMomBirthday from './assets/photos-l2-mom-birthday-meal.webp';
+import photosTeamLeadCake from './assets/photos-l2-team-lead-cake.webp';
 import demoOfficeClip from './assets/demo-office-video/office-server-clip.mp4';
 import demoOfficeThumb from './assets/demo-office-video/office-thumb.webp';
 import demoOfficeFrame08 from './assets/demo-office-video/office-frame-08.webp';
@@ -86,6 +89,9 @@ const standalonePhotoUrlById: Readonly<Record<string, string>> = {
   photo_dinner_claypot: photosDinnerClaypot,
   photo_l0_001: photosLevel0Cafe,
   photo_l3_watch_purchase: photosLuxuryWatch,
+  photo_l2_cake: photosTeamLeadCake,
+  photo_l2_mom_birthday: photosMomBirthday,
+  photo_l2_daisies: photosDaisiesVase,
 };
 
 const standalonePhotoUrlByClue: Readonly<Record<string, string>> = {

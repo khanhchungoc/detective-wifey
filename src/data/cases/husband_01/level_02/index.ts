@@ -14,6 +14,7 @@ import phone from './apps/phone.json';
 import messages from './apps/messages.json';
 import rideHailing from './apps/ride-hailing.json';
 import webBrowser from './apps/web-browser.json';
+import photos from './apps/photos.json';
 
 export const parts: LevelParts = {
   previous: level01Parts,
@@ -29,6 +30,7 @@ export const parts: LevelParts = {
     messages,
     'ride-hailing': rideHailing,
     'web-browser': webBrowser,
+    photos,
   },
 };
 

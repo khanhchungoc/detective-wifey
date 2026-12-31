@@ -1,9 +1,23 @@
 import catalogProducts from '../assets/shopoo-product-sheet-catalog.webp';
 import orderProducts from '../assets/shopoo-product-sheet-orders.webp';
+import giftSilkCandle from '../assets/shopoo-gift-silk-candle.webp';
+import daisies from '../assets/shopoo-l2-daisies.webp';
+import roses from '../assets/shopoo-l2-roses.webp';
 import { PRODUCT_ARTWORK_TILES } from '../productArtworks';
+
+/** One file per product, outside the sprite sheets. */
+const PRODUCT_ARTWORK_FILES: Record<string, string> = {
+  'gift-silk-candle': giftSilkCandle,
+  'l2-daisies': daisies,
+  'l2-roses': roses,
+};
 
 /** Bundled product photos; no remote requests or missing-image tiles. */
 export function ProductArtwork({ kind }: { kind: string }) {
+  const file = PRODUCT_ARTWORK_FILES[kind];
+  if (file) {
+    return <span aria-hidden="true" className="ecommerce-artwork ecommerce-artwork-photo" style={{ backgroundImage: `url(${file})`, backgroundSize: 'cover' }} />;
+  }
   const tile = PRODUCT_ARTWORK_TILES[kind];
   if (tile) {
     const image = tile.sheet === 'catalog' ? catalogProducts : orderProducts;
