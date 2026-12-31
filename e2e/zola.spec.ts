@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   launchApp,
   longPressAndPin,
+  openedChatBubble,
   startCleanPhone,
   swipeRightBack,
   touchSwipe,
@@ -19,9 +20,7 @@ test.describe('Zola (Internet Messaging) App', () => {
     await firstThread.click();
 
     // Pin a message bubble inside the thread
-    const firstBubble = page.locator('[data-app-viewport] [data-evidence-target="true"]').first();
-    await expect(firstBubble).toBeVisible();
-    await longPressAndPin(page, firstBubble);
+    await longPressAndPin(page, await openedChatBubble(page));
 
     // Swipe right pops back to thread list (still inside app)
     await swipeRightBack(page);
