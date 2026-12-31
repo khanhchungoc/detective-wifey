@@ -10,10 +10,14 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'game-audio-'));
-// LOOP_SEC and PAD_SEC must match MUSIC_LOOP in src/shared/audio/gameAudio.ts.
-const LOOP_SEC = 28;
+// Loop lengths and PAD_SEC must match MUSIC_LOOP_LENGTH and MUSIC_LOOP_PAD in src/shared/audio/gameAudio.ts.
+// A master must be at least loop + fade seconds long. Audio after that is dropped.
+const MUSIC = {
+  menu: { loop: 6.5, fade: 1.2 },
+  lock: { loop: 28, fade: 1.5 },
+  showdown: { loop: 28, fade: 1.5 },
+};
 const PAD_SEC = 0.25;
-const FADE_SEC = 1.5;
 
 const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 
@@ -43,6 +47,7 @@ for (const { input, output } of masters('sfx')) ffmpeg(['-i', input, '-af', leve
 for (const { input, output } of masters('music')) {
   // Cross-fade the tail into the head, so the last sample leads into the first.
   const loop = path.join(tmp, 'loop.wav');
+  const { loop: LOOP_SEC, fade: FADE_SEC } = MUSIC[path.parse(input).name];
   ffmpeg(['-i', input, '-filter_complex', `[0]${levelTo(input, -18)},asplit=3[a][b][c];`
     + `[a]atrim=${LOOP_SEC}:${LOOP_SEC + FADE_SEC},asetpts=PTS-STARTPTS[tail];`
     + `[b]atrim=0:${FADE_SEC}[head];[c]atrim=${FADE_SEC}:${LOOP_SEC},asetpts=PTS-STARTPTS[body];`

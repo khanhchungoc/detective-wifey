@@ -50,7 +50,7 @@ import {
   type TutorialProgressState,
 } from '../features/tutorial';
 import { RetainedApp } from './RetainedAppView';
-import { installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
+import { fadeOutMusic, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
 const getSourceApp = (id: string) => APP_REGISTRY[id];
 
@@ -89,6 +89,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
   const onMenu = flowStage === 'startup' || flowStage === 'level-selector';
   useEffect(() => (onMenu ? requestMusic('menu') : undefined), [onMenu]);
+  const onLockscreen = flowStage === 'phone-lockscreen';
+  useEffect(() => (onLockscreen ? requestMusic('lock') : undefined), [onLockscreen]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -458,6 +460,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId) => {
                 playSfx('unlock');
+                fadeOutMusic('lock', 4);
                 setFlowStage('phone-home');
                 if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);

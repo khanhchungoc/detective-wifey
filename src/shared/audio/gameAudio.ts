@@ -17,11 +17,12 @@ const SFX = {
 } as const;
 
 export type GameSfx = keyof typeof SFX;
-export type MusicTrack = 'menu' | 'showdown';
+export type MusicTrack = 'menu' | 'lock' | 'showdown';
 
 /** Seconds. Must match scripts/encode-game-audio.mjs. */
-const MUSIC_LOOP = { pad: 0.25, length: 28 };
-const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, showdown: 0.3 };
+const MUSIC_LOOP_PAD = 0.25;
+const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, showdown: 28 };
+const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3 };
 /** Share of the music volume that stays while a voice or a stinger plays. */
 const DUCK_RATIO = 0.3;
 const FADE_SEC = 0.4;
@@ -71,15 +72,22 @@ function duck() {
   musicGain.gain.setTargetAtTime(volume, context.currentTime, 0.12);
 }
 
+function stopMusic(seconds: number) {
+  if (!context || !music) return;
+  const { gain, source } = music;
+  const now = context.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + seconds);
+  source.stop(now + seconds);
+  music = null;
+}
+
 function syncMusic() {
   const ctx = context;
   if (!ctx || !musicGain) return;
   const track = wantedTrack();
-  if (music && music.track !== track) {
-    music.gain.gain.setTargetAtTime(0, ctx.currentTime, FADE_SEC / 4);
-    music.source.stop(ctx.currentTime + FADE_SEC);
-    music = null;
-  }
+  if (music && music.track !== track) stopMusic(FADE_SEC);
   if (!track || music || loadingTrack === track) return;
   loadingTrack = track;
   void load(`music/${track}`).then(buffer => {
@@ -89,12 +97,12 @@ function syncMusic() {
     const gain = ctx.createGain();
     source.buffer = buffer;
     source.loop = true;
-    source.loopStart = MUSIC_LOOP.pad;
-    source.loopEnd = MUSIC_LOOP.pad + MUSIC_LOOP.length;
+    source.loopStart = MUSIC_LOOP_PAD;
+    source.loopEnd = MUSIC_LOOP_PAD + MUSIC_LOOP_LENGTH[track];
     gain.gain.setValueAtTime(0, ctx.currentTime);
     gain.gain.linearRampToValueAtTime(MUSIC_VOLUME[track], ctx.currentTime + FADE_SEC);
     source.connect(gain).connect(musicGain);
-    source.start(0, MUSIC_LOOP.pad);
+    source.start(0, MUSIC_LOOP_PAD);
     music = { track, source, gain };
   });
 }
@@ -169,6 +177,15 @@ export function requestMusic(track: MusicTrack): () => void {
     musicRequests.delete(request);
     syncMusic();
   };
+}
+
+/** Ends a theme with a slow fade. The pending release of its requests then does nothing. */
+export function fadeOutMusic(track: MusicTrack, seconds: number) {
+  musicRequests.forEach(request => {
+    if (request.track === track) musicRequests.delete(request);
+  });
+  if (music?.track === track) stopMusic(seconds);
+  syncMusic();
 }
 
 export function setGameAudioMuted(next: boolean) {
