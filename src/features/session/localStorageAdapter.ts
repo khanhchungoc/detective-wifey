@@ -1,13 +1,26 @@
+import { SAVE_VERSION } from '../../shared/data/saveVersion';
 import type { ActiveSessionState, PlayerProgress, GameStateRepository } from './types';
-
-const SCHEMA_VERSION = 2;
 const DEFAULT_GAME_ID = 'jealous_wife';
 
 const STORAGE_KEYS = {
-  session: (gameId: string) => `detective:v${SCHEMA_VERSION}:${gameId}:session`,
-  progress: `detective:v${SCHEMA_VERSION}:${DEFAULT_GAME_ID}:progress`,
-  corkboard: (caseId: string) => `detective:v${SCHEMA_VERSION}:${caseId || 'case_01'}:corkboard_state`,
+  session: (gameId: string) => `detective:v${SAVE_VERSION}:${gameId}:session`,
+  progress: `detective:v${SAVE_VERSION}:${DEFAULT_GAME_ID}:progress`,
+  corkboard: (caseId: string) => `detective:v${SAVE_VERSION}:${caseId || 'case_01'}:corkboard_state`,
 };
+
+/** Progress saved before the levels were renumbered. Sessions and corkboards of that time are not read. */
+const LEGACY_PROGRESS_KEY = `detective:v2:${DEFAULT_GAME_ID}:progress`;
+
+/** Keeps what the player earned: the old Level 2 (`case_02`) is now `case_03`. */
+function upgradeProgress(progress: PlayerProgress): PlayerProgress {
+  if (progress.schemaVersion !== 2) return progress;
+  const { case_02: stars, ...rest } = progress.bestStarRatings ?? {};
+  return {
+    ...progress,
+    schemaVersion: SAVE_VERSION,
+    bestStarRatings: stars ? { ...rest, case_03: stars } : rest,
+  };
+}
 
 /**
  * Client-Side LocalStorage Adapter for GameStateRepository (Phase 1 MVP).
@@ -19,7 +32,7 @@ export class LocalStorageAdapter implements GameStateRepository {
       const raw = localStorage.getItem(STORAGE_KEYS.session(gameId));
       if (!raw) return null;
       const parsed = JSON.parse(raw) as ActiveSessionState;
-      if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION || !parsed.caseId) {
+      if (!parsed || parsed.schemaVersion !== SAVE_VERSION || !parsed.caseId) {
         return null;
       }
       return parsed;
@@ -32,7 +45,7 @@ export class LocalStorageAdapter implements GameStateRepository {
     try {
       const payload: ActiveSessionState = {
         ...session,
-        schemaVersion: SCHEMA_VERSION,
+        schemaVersion: SAVE_VERSION,
         lastSavedAt: Date.now(),
       };
       localStorage.setItem(STORAGE_KEYS.session(session.gameId || DEFAULT_GAME_ID), JSON.stringify(payload));
@@ -56,7 +69,7 @@ export class LocalStorageAdapter implements GameStateRepository {
 
   async getPlayerProgress(): Promise<PlayerProgress> {
     const defaultProgress: PlayerProgress = {
-      schemaVersion: SCHEMA_VERSION,
+      schemaVersion: SAVE_VERSION,
       unlockedHusbandId: 'husband_01',
       unlockedLevel: 1,
       bestStarRatings: {},
@@ -66,9 +79,13 @@ export class LocalStorageAdapter implements GameStateRepository {
 
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.progress);
-      if (!raw) return defaultProgress;
-      const parsed = JSON.parse(raw) as PlayerProgress;
-      return { ...defaultProgress, ...parsed };
+      if (raw) return { ...defaultProgress, ...(JSON.parse(raw) as PlayerProgress) };
+      // One time only: once the current key exists, the old one is never read again.
+      const legacy = localStorage.getItem(LEGACY_PROGRESS_KEY);
+      if (!legacy) return defaultProgress;
+      const upgraded = { ...defaultProgress, ...upgradeProgress(JSON.parse(legacy) as PlayerProgress) };
+      localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(upgraded));
+      return upgraded;
     } catch {
       return defaultProgress;
     }
@@ -80,7 +97,7 @@ export class LocalStorageAdapter implements GameStateRepository {
       const updated: PlayerProgress = {
         ...current,
         ...progress,
-        schemaVersion: SCHEMA_VERSION,
+        schemaVersion: SAVE_VERSION,
       };
       localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(updated));
     } catch (e) {
@@ -99,11 +116,11 @@ export class LocalStorageAdapter implements GameStateRepository {
     try {
       const decoded = decodeURIComponent(escape(atob(saveCode)));
       const parsed = JSON.parse(decoded);
-      if (parsed.session) {
+      if (parsed.session?.schemaVersion === SAVE_VERSION) {
         await this.saveActiveSession(parsed.session);
       }
       if (parsed.progress) {
-        await this.savePlayerProgress(parsed.progress);
+        await this.savePlayerProgress(upgradeProgress(parsed.progress));
       }
       return true;
     } catch {

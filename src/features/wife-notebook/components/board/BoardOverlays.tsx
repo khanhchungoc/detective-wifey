@@ -16,3 +16,12 @@ export function EmptyBoardNote() {
     </div>
   );
 }
+
+/** The wife's own nudge, on a sticky note under the board tools. */
+export function WifeHintNote({ text }: { text: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-4 top-20 z-20 flex justify-center">
+      <p role="status" className="board-note max-w-[300px] px-5 py-3 font-sans text-ios-subheadline text-game-ink">{text}</p>
+    </div>
+  );
+}

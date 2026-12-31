@@ -27,7 +27,7 @@ function createMemoryStorage() {
 }
 
 const sampleSession: ActiveSessionState = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   gameId: 'jealous_wife',
   caseId: 'case_01',
   levelNumber: 1,
@@ -62,33 +62,53 @@ describe('LocalStorageAdapter', () => {
 
   it('saves, reads, and clears active session including associated corkboard state', async () => {
     await adapter.saveActiveSession(sampleSession);
-    storage.setItem('detective:v2:case_01:corkboard_state', '{"nodes":[]}');
+    storage.setItem('detective:v3:case_01:corkboard_state', '{"nodes":[]}');
 
     const loaded = await adapter.getActiveSession();
     expect(loaded?.caseId).toBe('case_01');
     expect(loaded?.taggedSuspects).toHaveLength(1);
-    expect(loaded?.schemaVersion).toBe(2);
+    expect(loaded?.schemaVersion).toBe(3);
 
     await adapter.clearActiveSession();
     expect(await adapter.getActiveSession()).toBeNull();
-    expect(storage.getItem('detective:v2:case_01:corkboard_state')).toBeNull();
+    expect(storage.getItem('detective:v3:case_01:corkboard_state')).toBeNull();
   });
 
   it('returns null when stored session JSON is corrupt or schemaVersion mismatches', async () => {
-    storage.setItem('detective:v2:jealous_wife:session', '{not-valid-json');
+    storage.setItem('detective:v3:jealous_wife:session', '{not-valid-json');
     expect(await adapter.getActiveSession()).toBeNull();
 
     storage.setItem(
-      'detective:v2:jealous_wife:session',
+      'detective:v3:jealous_wife:session',
       JSON.stringify({ ...sampleSession, schemaVersion: 99 }),
     );
     expect(await adapter.getActiveSession()).toBeNull();
 
     storage.setItem(
-      'detective:v2:jealous_wife:session',
-      JSON.stringify({ schemaVersion: 2, caseId: '' }),
+      'detective:v3:jealous_wife:session',
+      JSON.stringify({ schemaVersion: 3, caseId: '' }),
     );
     expect(await adapter.getActiveSession()).toBeNull();
+  });
+
+  it('upgrades old progress once: keeps the unlocked level and moves case_02 stars to case_03', async () => {
+    const legacy = { schemaVersion: 2, unlockedHusbandId: 'husband_01', unlockedLevel: 3, bestStarRatings: { case_01: 3, case_02: 2 } };
+    storage.setItem('detective:v2:jealous_wife:progress', JSON.stringify(legacy));
+    storage.setItem('detective:v2:jealous_wife:session', JSON.stringify({ ...sampleSession, schemaVersion: 2 }));
+
+    const progress = await adapter.getPlayerProgress();
+    expect(progress).toMatchObject({ unlockedLevel: 3, bestStarRatings: { case_01: 3, case_03: 2 } });
+    expect(progress.bestStarRatings.case_02).toBeUndefined();
+    expect(await adapter.getActiveSession()).toBeNull();
+
+    // A new case_02 rating is not moved again.
+    await adapter.savePlayerProgress({ bestStarRatings: { ...progress.bestStarRatings, case_02: 1 } });
+    expect((await adapter.getPlayerProgress()).bestStarRatings).toMatchObject({ case_02: 1, case_03: 2 });
+  });
+
+  it('starts fresh when the old progress is corrupt', async () => {
+    storage.setItem('detective:v2:jealous_wife:progress', '{broken');
+    expect((await adapter.getPlayerProgress()).bestStarRatings).toEqual({});
   });
 
   it('returns default player progress when empty or corrupt and merges partial updates', async () => {
@@ -101,7 +121,7 @@ describe('LocalStorageAdapter', () => {
     expect(updated.unlockedLevel).toBe(2);
     expect(updated.bestStarRatings.case_01).toBe(3);
 
-    storage.setItem('detective:v2:jealous_wife:progress', '{broken');
+    storage.setItem('detective:v3:jealous_wife:progress', '{broken');
     const recovered = await adapter.getPlayerProgress();
     expect(recovered.unlockedLevel).toBe(1);
   });
@@ -139,7 +159,7 @@ describe('SessionWriter', () => {
         calls.push(`clear:${caseId ?? ''}`);
       },
       getPlayerProgress: async () => ({
-        schemaVersion: 2,
+        schemaVersion: 3,
         unlockedHusbandId: 'husband_01',
         unlockedLevel: 1,
         bestStarRatings: {},

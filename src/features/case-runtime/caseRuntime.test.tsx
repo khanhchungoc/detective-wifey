@@ -77,7 +77,7 @@ describe('LevelSelectorSheet', () => {
   it('renders active badge for current level and comingSoon state for unreleased levels', () => {
     const html = renderToStaticMarkup(
       <LevelSelectorSheet
-        levels={LEVEL_CATALOG}
+        levels={[...LEVEL_CATALOG, { ...LEVEL_CATALOG[3], caseId: 'case_next', comingSoon: true }]}
         activeLevelNumber={1}
         unlockedMaxLevel={1}
         starRatings={{ case_01: 3 }}

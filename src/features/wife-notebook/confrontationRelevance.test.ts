@@ -7,7 +7,7 @@ import { isLeadChoice } from './confrontationRelevance';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
 import type { TaggedEvidenceItem } from './types';
 
-const LEVELS = ['case_00', 'case_01', 'case_02'].map(caseId => {
+const LEVELS = ['case_00', 'case_01', 'case_03'].map(caseId => {
   const caseConfig = loadCase(caseId);
   return { caseId, caseConfig, graph: caseConfig.knowledgeGraph! };
 });
@@ -101,17 +101,17 @@ describe('questions follow the evidence on the board', () => {
   });
 
   it('keeps asking the main question late in a good run, even when only red herrings are pinned for other beats', () => {
-    const { pins, edges } = solvedBoard(LEVEL_2, ['edge_l2_sg1_mask', 'edge_l2_sg2_subaccount', 'edge_l2_sg3_gift']);
-    const { beat, pick } = start(LEVEL_2, [...pins, chat('thread_l2_laptop', 'Trang Bịp')], edges);
-    const last = ['l2_choice_003', 'l2_choice_006', 'l2_choice_009'].reduce(pick, beat);
-    expect(last.choices).toMatchObject([{ choiceId: 'l2_choice_011', wifeAudioId: 'l2_choice_011_wife_unverified' }]);
+    const { pins, edges } = solvedBoard(LEVEL_2, ['edge_l3_sg1_mask', 'edge_l3_sg2_subaccount', 'edge_l3_sg3_gift']);
+    const { beat, pick } = start(LEVEL_2, [...pins, chat('thread_l3_laptop', 'Trang Bịp')], edges);
+    const last = ['l3_choice_003', 'l3_choice_006', 'l3_choice_009'].reduce(pick, beat);
+    expect(last.choices).toMatchObject([{ choiceId: 'l3_choice_011', wifeAudioId: 'l3_choice_011_wife_unverified' }]);
   });
 
   it('matches a red herring by any record listed for it', () => {
-    const number = chat('thread_l2_oanh', '0909 888 999');
-    const beat1 = start(LEVEL_2, [number, pin('banking', 'tx_l2_hong', 'NGOC BICH HONG')]).beat;
-    expect(ids(beat1)).toEqual(['l2_choice_003', 'l2_choice_004']);
-    expect(ids(start(LEVEL_2, [number, pin('email', 'email_l2_02', 'Voucher')]).beat)).toEqual(['l2_choice_003', 'l2_choice_004']);
+    const number = chat('thread_l3_oanh', '0909 888 999');
+    const beat1 = start(LEVEL_2, [number, pin('banking', 'tx_l3_hong', 'NGOC BICH HONG')]).beat;
+    expect(ids(beat1)).toEqual(['l3_choice_003', 'l3_choice_004']);
+    expect(ids(start(LEVEL_2, [number, pin('email', 'email_l3_02', 'Voucher')]).beat)).toEqual(['l3_choice_003', 'l3_choice_004']);
     expect(ids(start(LEVEL_0, [chat('thread_l0_003', 'Chị Hằng In Ấn')], [], 'suspect_02').beat)).toEqual(['choice_l0_04']);
   });
 });

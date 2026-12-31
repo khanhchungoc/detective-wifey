@@ -1,9 +1,9 @@
 import { afterEach, beforeEach } from 'vitest';
-import { ALL_CASES, case01, case02 } from '../../data/cases';
+import { ALL_CASES, case01, case02, case03 } from '../../data/cases';
 import type { CaseConfig } from '../../shared/contracts/case-schema';
 
 /**
- * Test-only stand-ins for Level 2 (legacy synthetic fixture) and Level 3 ("coming soon").
+ * Test-only synthetic stand-ins for Level 2 and Level 3.
  * Derived from case01 so apps, suspects and ground truth stay valid in unit tests that
  * expect synthetic banking app-lock or non-scripted confrontation behavior.
  */
@@ -44,7 +44,7 @@ export function registerCaseFixtures(): void {
 
 export function unregisterCaseFixtures(): void {
   ALL_CASES.case_02 = case02;
-  delete ALL_CASES.case_03;
+  ALL_CASES.case_03 = case03;
 }
 
 /** Registers the fixtures for every test in the calling suite and restores the registry after each. */

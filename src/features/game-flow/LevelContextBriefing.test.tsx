@@ -8,6 +8,7 @@ import {
   LevelContextBriefingSurface,
   reduceBriefingFlowState,
 } from './LevelContextBriefing';
+import '../../data/cases';
 
 const RAW_EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u;
 const EM_DASH_REGEX = /[\u2014\u2013]/;

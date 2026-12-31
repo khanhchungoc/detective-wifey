@@ -55,6 +55,8 @@ src/data/cases/husband_01/
 | `people.json` | person | `personId` (`person_001`), `legalName`, `gender`, `birthYear`, `role` (wife, family, friend, colleague, suspect, service), `orgId`, `phones[]`, `avatar` (sprite index or asset), `personaNotes` |
 | `orgs.json` | company, shop, venue | `orgId` (`org_001`), `name`, `kind`, `address` |
 
+Since 2026-12, a level can continue the previous level's phone (`previous` + added records + `changes.json`). Rules: [PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md](PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md) section 3. Code: `shared/composeLevel.ts`, `shared/checkLevelChain.ts`, registry `src/data/cases/index.ts`. Catalog title, snippet and `voicePack` live in each level `meta.json`.
+
 Age is derived from `birthYear` and the story year, not stored.
 
 ### Level-scoped master: `contacts.json`

@@ -8,7 +8,7 @@ import {
 
 test.describe('Grap (Ride-Hailing) Cau Giay Map & Trip History', () => {
   test('opens activity history, inspects simulated Cau Giay route map, pins evidence, and navigates back', async ({ page }) => {
-    const errors = await startCleanPhone(page, 'case_02');
+    const errors = await startCleanPhone(page, 'case_03');
 
     await launchApp(page, 'ride-hailing');
 

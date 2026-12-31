@@ -37,7 +37,7 @@
       ]
     },
     {
-      "threadId": "thread_l0_002",
+      "threadId": "thread_016",
       "lastMessageTimestamp": "12/09 20:12",
       "contactId": "contact_010",
       "isPinned": false,
@@ -110,9 +110,9 @@
       ]
     },
     {
-      "threadId": "thread_l0_006",
+      "threadId": "thread_021",
       "lastMessageTimestamp": "12/09 16:43",
-      "contactId": "contact_005",
+      "contactId": "contact_004",
       "isPinned": false,
       "unreadCount": 0,
       "messages": [
@@ -131,9 +131,9 @@
       ]
     },
     {
-      "threadId": "thread_l0_007",
+      "threadId": "thread_018",
       "lastMessageTimestamp": "11/09 20:00",
-      "contactId": "contact_006",
+      "contactId": "contact_012",
       "isPinned": false,
       "unreadCount": 0,
       "messages": [
@@ -146,9 +146,9 @@
       ]
     },
     {
-      "threadId": "thread_l0_005",
+      "threadId": "thread_017",
       "lastMessageTimestamp": "11/09 18:37",
-      "contactId": "contact_004",
+      "contactId": "contact_006",
       "isPinned": false,
       "unreadCount": 0,
       "messages": [
@@ -173,9 +173,9 @@
       ]
     },
     {
-      "threadId": "thread_l0_004",
+      "threadId": "thread_024",
       "lastMessageTimestamp": "10/09 19:24",
-      "contactId": "contact_003",
+      "contactId": "contact_001",
       "isPinned": false,
       "unreadCount": 0,
       "messages": [

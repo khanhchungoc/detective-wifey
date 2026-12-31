@@ -73,26 +73,9 @@ export function buildLevelCards(
   unlockedMaxLevel: number,
   starRatings: Record<string, number>,
 ): LevelCardItem[] {
-  const hasLevelZero = availableLevels.some((lvl) => lvl.levelNumber === 0);
-
-  const fallbackGuideCard: LevelCardItem = {
-    caseId: 'case_00',
-    husbandId: 'husband_01',
-    levelNumber: 0,
-    levelTitle: 'Bữa cà phê tăng ca',
-    summary: GUIDE_CARD_TEASER,
-    activeAppCount: 3,
-    allowedStrikes: 5,
-    isGuide: true,
-    comingSoon: false,
-    unlocked: true,
-    bestStars: starRatings.case_00 ?? 0,
-  };
-
-  const cards: LevelCardItem[] = availableLevels.map((lvl) => {
+  return availableLevels.map((lvl) => {
     const isGuide = lvl.levelNumber === 0;
     const unlocked = isGuide || lvl.levelNumber <= Math.max(1, unlockedMaxLevel);
-    const activeAppCount = isGuide ? 3 : lvl.levelNumber === 1 ? 7 : lvl.levelNumber === 2 ? 10 : 12;
     const cleanTitle = lvl.levelTitle.replace(/^MÀN\s+\d+(?:\s*\([^)]*\))?:\s*/i, '').trim();
     return {
       caseId: lvl.caseId,
@@ -101,7 +84,7 @@ export function buildLevelCards(
       levelTitle: cleanTitle || lvl.levelTitle,
       // The selector file shows story only; difficulty and rule text stay out of it.
       summary: lvl.storySnippet.replace(/^Độ khó:[^)]*\)\.\s*/, ''),
-      activeAppCount,
+      activeAppCount: lvl.activeAppCount ?? 0,
       allowedStrikes: lvl.allowedStrikes,
       isGuide,
       unlocked,
@@ -110,16 +93,14 @@ export function buildLevelCards(
       lockHint: unlocked || lvl.comingSoon ? undefined : `Hoàn thành Màn ${lvl.levelNumber - 1}`,
     };
   });
-
-  return hasLevelZero ? cards : [fallbackGuideCard, ...cards];
 }
 
 /** The wife's margin note on each level file, by level number. No spoilers: never the culprit, solution or clue app. */
 const WIFE_NOTES: Record<number, string> = {
   0: 'Tăng ca mà về vẫn tươi tỉnh thế? Cho em xin bí quyết.',
   1: 'Lần đầu tiên trong đời quên điện thoại. Lạ chưa?',
-  2: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
-  3: 'Chưa đến lượt đâu. Anh cứ ngủ ngon đi đã.',
+  2: 'Hai bó hoa cơ à? Anh hào phóng ghê.',
+  3: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
 };
 
 export function wifeNoteFor(levelNumber: number): string | undefined {
@@ -186,7 +167,8 @@ export function buildCaseBriefing(
       storyBriefing?.suspicionHook ||
       `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
     allowedStrikes: caseConfig.allowedStrikes,
-    hasPinLocks: caseConfig.lockChallenges.length > 0,
+    // Hidden chats open from the search box, where a wrong code is free.
+    hasPinLocks: caseConfig.lockChallenges.some((lock) => lock.targetType !== 'chat'),
     introBeats,
   };
 }

@@ -1,0 +1,56 @@
+{
+  "unreadBadge": 0,
+  "calls": [
+    {
+      "callId": "call_l3_01",
+      "contactName": "0909 888 999",
+      "phoneNumber": "0909 888 999",
+      "timestamp": "30/10/2026 18:55",
+      "direction": "outgoing",
+      "durationSeconds": 48,
+      "clueRefId": "CLUE-PHONE-02"
+    },
+    {
+      "callId": "call_l3_02",
+      "contactName": "0909 888 999",
+      "phoneNumber": "0909 888 999",
+      "timestamp": "30/10/2026 16:35",
+      "direction": "incoming",
+      "durationSeconds": 72,
+      "clueRefId": "CLUE-PHONE-02"
+    },
+    {
+      "callId": "call_l3_03",
+      "contactId": "contact_010",
+      "timestamp": "30/10/2026 12:15",
+      "direction": "incoming",
+      "durationSeconds": 115
+    },
+    {
+      "callId": "call_l3_04",
+      "contactId": "contact_030",
+      "timestamp": "28/10/2026 14:40",
+      "direction": "incoming",
+      "durationSeconds": 64
+    },
+    {
+      "callId": "call_l3_05",
+      "contactId": "contact_031",
+      "timestamp": "26/10/2026 11:10",
+      "direction": "outgoing",
+      "durationSeconds": 182
+    }
+  ],
+  "contacts": [
+    { "contactId": "contact_030", "note": "Chị Hồng chủ chuỗi cafe & spa" },
+    { "contactId": "contact_011", "note": "Đã chuyển chi nhánh TP.HCM" },
+    { "contactId": "contact_026", "note": "Bạn cùng nhóm" },
+    { "contactId": "contact_033", "note": "Bạn nhóm 95" },
+    { "contactId": "contact_031", "note": "Anh Vượng coin" },
+    { "contactId": "contact_010", "note": "Vợ yêu" },
+    { "contactId": "contact_004", "note": "Team Dev Technosoft" },
+    { "contactId": "contact_029", "note": "Chứng khoán" },
+    { "contactId": "contact_014", "note": "Team Dev Technosoft" },
+    { "contactId": "contact_006", "note": "Bạn thân" }
+  ]
+}

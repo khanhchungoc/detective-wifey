@@ -12,7 +12,7 @@
     }
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
-  "totalClips": 20,
+  "totalClips": 16,
   "expectedClips": 29,
   "pendingClips": [
     {
@@ -59,6 +59,26 @@
       "id": "choice_009_husband_denied_evidence_meeting_cancelled",
       "speaker": "husband",
       "sourceText": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
+    },
+    {
+      "id": "choice_011_wife",
+      "speaker": "wife",
+      "sourceText": "Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi."
+    },
+    {
+      "id": "choice_011_husband",
+      "speaker": "husband",
+      "sourceText": "Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!"
+    },
+    {
+      "id": "choice_012_wife",
+      "speaker": "wife",
+      "sourceText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."
+    },
+    {
+      "id": "choice_012_husband",
+      "speaker": "husband",
+      "sourceText": "Anh chặn ngay. Anh thề với em, không có lần sau."
     }
   ],
   "items": [
@@ -285,62 +305,6 @@
       "bytes": 39936,
       "sourceText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi.",
       "spokenText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."
-    },
-    {
-      "id": "choice_011_wife",
-      "file": "choice_011_wife.mp3",
-      "phase": "ending",
-      "choiceId": "choice_011",
-      "speaker": "wife",
-      "variant": "divorce",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 13.02,
-      "bytes": 104640,
-      "sourceText": "Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi.",
-      "spokenText": "Chiều nay tôi đi khám... <short pause> tôi có thai sáu tuần rồi. <sigh> Con tôi không cần một người bố nói dối. <short pause> Ký đơn đi."
-    },
-    {
-      "id": "choice_011_husband",
-      "file": "choice_011_husband.mp3",
-      "phase": "ending",
-      "choiceId": "choice_011",
-      "speaker": "husband",
-      "variant": "divorce",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 8.38,
-      "bytes": 67584,
-      "sourceText": "Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!",
-      "spokenText": "Vợ ơi... <short pause> con mình? <breath> Anh van em, cho anh một cơ hội thôi!"
-    },
-    {
-      "id": "choice_012_wife",
-      "file": "choice_012_wife.mp3",
-      "phase": "ending",
-      "choiceId": "choice_012",
-      "speaker": "wife",
-      "variant": "forgive",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 16.88,
-      "bytes": 135552,
-      "sourceText": "Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
-      "spokenText": "Chiều nay tôi đi khám... <short pause> tôi có thai sáu tuần rồi. <sigh> Vì con, tôi cho anh một lần này nữa. <short pause> Chặn số Khoa Bê E ngay trước mặt tôi."
-    },
-    {
-      "id": "choice_012_husband",
-      "file": "choice_012_husband.mp3",
-      "phase": "ending",
-      "choiceId": "choice_012",
-      "speaker": "husband",
-      "variant": "forgive",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 4.51,
-      "bytes": 36480,
-      "sourceText": "Anh chặn ngay. Anh thề với em và con, không có lần sau.",
-      "spokenText": "Anh chặn ngay. <breath> Anh thề với em và con, không có lần sau."
     }
   ]
 }

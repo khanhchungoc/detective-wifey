@@ -21,7 +21,7 @@ it('keeps delivery names, phone numbers and addresses consistent across all leve
     if (order.orderId === 'order_004') {
       expect(order.suspectId).toBeUndefined();
       expect(order.recipientName).toBe('Nguyễn Thị Hòa');
-      expect(order.recipientPhone).toBe(phoneFor('Mẹ Ở Quê'));
+      expect(order.recipientPhone).toBe(phoneFor('Mẹ'));
       expect(order.shippingAddress).toBe(countryside);
     } else if (order.suspectId === caseConfig.husbandId) {
       expect(order.recipientName).toBe('Nguyễn Huy Thịnh');

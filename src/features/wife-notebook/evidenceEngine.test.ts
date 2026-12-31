@@ -81,13 +81,13 @@ describe('evidence engine', () => {
     });
   });
 
-  it('wins the Level 2 last question by chaining video time to the Grap trip', () => {
-    const level = ALL_CASES.case_02.knowledgeGraph!;
-    const first = tie('node_l2_zola_wife_video', 'node_l2_photo_video');
-    const second = tie('node_l2_photo_video', 'node_l2_grap_trip');
+  it('wins the Level 3 last question by chaining video time to the Grap trip', () => {
+    const level = ALL_CASES.case_03.knowledgeGraph!;
+    const first = tie('node_l3_zola_wife_video', 'node_l3_photo_video');
+    const second = tie('node_l3_photo_video', 'node_l3_grap_trip');
     expect(evaluateBoard(level, [first]).wonBeats.size).toBe(0);
     const board = evaluateBoard(level, [first, second]);
-    expect(board.wonBeats.get('l2_beat_004')).toBe('undeniable');
+    expect(board.wonBeats.get('l3_beat_004')).toBe('undeniable');
     expect(board.redStringIds).toEqual([first.edgeId, second.edgeId]);
   });
 });

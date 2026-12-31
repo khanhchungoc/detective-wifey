@@ -470,9 +470,9 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       { type: 'record_clue' as const, conversationId: 'thread_902', sourceAppId: 'internet-messaging', hasAvatar: true },
       { type: 'alias' as const, sourceAppId: 'internet-messaging', hasAvatar: true },
       { type: 'suspect' as const, sourceAppId: undefined, hasAvatar: true },
-      { type: 'record_clue' as const, visibleAlias: 'Mẹ Ở Quê', sourceAppId: 'phone', hasAvatar: true },
-      { type: 'record_clue' as const, visibleAlias: 'Mẹ Ở Quê', sourceAppId: 'messages', hasAvatar: true },
-      { type: 'record_clue' as const, visibleAlias: 'Mẹ Ở Quê', sourceAppId: 'banking', hasAvatar: false },
+      { type: 'record_clue' as const, visibleAlias: 'Mẹ', sourceAppId: 'phone', hasAvatar: true },
+      { type: 'record_clue' as const, visibleAlias: 'Mẹ', sourceAppId: 'messages', hasAvatar: true },
+      { type: 'record_clue' as const, visibleAlias: 'Mẹ', sourceAppId: 'banking', hasAvatar: false },
       { type: 'record_clue' as const, sourceAppId: 'personal-notes', hasAvatar: false },
     ])('uses profile avatar only for profile cards: $type / $sourceAppId / $conversationId', ({ hasAvatar, ...profile }) => {
       const node: PlacedNode = {
@@ -863,7 +863,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
             title: 'Vợ',
             visibleAlias: 'Vợ',
             subtitle: '30/10 21:25',
-            snippet: 'Vợ bầu đa nghi quá, anh đang ngồi OT đêm một mình tại công ty.',
+            snippet: 'Vợ đa nghi quá, anh đang ngồi OT đêm một mình tại công ty.',
             eventTime: '30/10 21:25',
             direction: 'outgoing' as const,
             imageSrc: '/office-thumb.webp',

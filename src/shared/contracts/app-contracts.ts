@@ -40,6 +40,8 @@ export interface VirtualAppProps {
   onTagSuspect: (suspectName: string, sourceApp: AppId, evidence?: EvidenceSource) => void;
   onReturnHome: () => void;
   onRequestUnlock?: (challengeId: string) => void;
+  /** Tries a typed code against a lock. True when it opened. */
+  onTryUnlock?: (challengeId: string, code: string) => boolean;
   unlockedChallenges: ReadonlySet<string>;
   initialThreadId?: string;
   onOpenMessages?: (threadId: string) => boolean;

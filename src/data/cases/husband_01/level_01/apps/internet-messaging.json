@@ -337,14 +337,14 @@
         {
           "id": "msg_005_0070",
           "sender": "them",
-          "text": "Thứ 5 em đi khám, anh xin về sớm đi cùng em được không?",
+          "text": "Thứ 5 anh về sớm đi ăn với em được không?",
           "time": "13/10/2026 21:00",
           "timestamp": "13/10/2026 21:00"
         },
         {
           "id": "msg_005_0071",
           "sender": "me",
-          "text": "Thứ 5 anh có họp sprint rồi vợ ơi. Em đi trước, có gì nhắn anh nhé.",
+          "text": "Thứ 5 anh có họp sprint rồi vợ ơi. Để hôm khác nhé.",
           "time": "13/10/2026 21:05",
           "timestamp": "13/10/2026 21:05"
         },
@@ -372,21 +372,21 @@
         {
           "id": "msg_005_0075",
           "sender": "them",
-          "text": "Em khám xong rồi. Tối về em có chuyện muốn nói 🙂",
+          "text": "Tối về em có chuyện vui muốn kể 🙂",
           "time": "15/10/2026 16:05",
           "timestamp": "15/10/2026 16:05"
         },
         {
           "id": "msg_005_0076",
           "sender": "me",
-          "text": "Chuyện gì thế vợ? Khám ổn không em?",
+          "text": "Chuyện gì thế vợ? Kể luôn đi.",
           "time": "15/10/2026 16:20",
           "timestamp": "15/10/2026 16:20"
         },
         {
           "id": "msg_005_0077",
           "sender": "them",
-          "text": "Ổn mà. Tối nói 😊",
+          "text": "Tối kể cơ 😊",
           "time": "15/10/2026 16:21",
           "timestamp": "15/10/2026 16:21"
         },

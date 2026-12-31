@@ -1,5 +1,5 @@
 import type { LevelContact } from '../../../../shared/contracts/case-schema';
-import { resolveLevel } from '../../shared/resolveLevel';
+import { resolveLevel, type LevelParts } from '../../shared/resolveLevel';
 import { husband01Master } from '../master';
 import meta from './meta.json';
 import contacts from './contacts.json';
@@ -8,7 +8,7 @@ import messages from './apps/messages.json';
 import phone from './apps/phone.json';
 import photos from './apps/photos.json';
 
-const level00 = resolveLevel(husband01Master, {
+export const parts: LevelParts = {
   meta,
   contacts: contacts as LevelContact[],
   confrontationScript,
@@ -17,6 +17,8 @@ const level00 = resolveLevel(husband01Master, {
     phone,
     photos,
   },
-});
+};
+
+const level00 = resolveLevel(husband01Master, parts);
 
 export default level00;

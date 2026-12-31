@@ -16,7 +16,7 @@ function setup(config?: CaseConfig, overrides: Partial<PlaySessionDependencies> 
     getActiveSession: vi.fn(async () => saved),
     saveActiveSession: vi.fn(async value => { saved = structuredClone(value); }),
     clearActiveSession: vi.fn(async () => { saved = null; }),
-    getPlayerProgress: vi.fn(async () => ({ schemaVersion: 2, unlockedHusbandId: 'husband_01',
+    getPlayerProgress: vi.fn(async () => ({ schemaVersion: 3, unlockedHusbandId: 'husband_01',
       unlockedLevel: 1 as const, bestStarRatings: {}, earnedWifeTitles: [], audioMutePreference: false })),
     savePlayerProgress: vi.fn(async () => {}),
   };
@@ -91,6 +91,18 @@ describe('play lifecycle', () => {
     game.solveChallenge('private-vault');
     expect(game.getSnapshot().activeAppId).toBe('banking');
     expect(game.getSnapshot().unlockedChallenges.has('private-vault')).toBe(true);
+    game.stop();
+  });
+
+  it('opens a lock by typed code and charges nothing for a wrong one', () => {
+    const { game } = setup();
+    game.selectLevel(2);
+    const lock = game.getSnapshot().caseConfig.lockChallenges[0];
+    expect(game.tryUnlock(lock.challengeId, '0000')).toBe(false);
+    expect(game.getSnapshot().strikes).toBe(4);
+    expect(game.getSnapshot().unlockedChallenges.size).toBe(0);
+    expect(game.tryUnlock(lock.challengeId, lock.expectedAnswer)).toBe(true);
+    expect(game.getSnapshot().unlockedChallenges.has(lock.challengeId)).toBe(true);
     game.stop();
   });
 
@@ -174,7 +186,7 @@ describe('play lifecycle', () => {
     vi.useFakeTimers();
     const { repository } = setup();
     const session: ActiveSessionState = {
-      schemaVersion: 2, gameId: 'jealous_wife', caseId: 'case_01', levelNumber: 1, activeApp: 'home',
+      schemaVersion: 3, gameId: 'jealous_wife', caseId: 'case_01', levelNumber: 1, activeApp: 'home',
       suspicionStrikes: 3, taggedSuspects: [{ suspectId: 'tag_1', displayName: 'Khoa BE',
         sourceApp: 'internet-messaging', timestamp: 1 }], unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 1,
     };
@@ -212,7 +224,7 @@ describe('save compatibility and ordering', () => {
       await originalSave(value);
     });
     const writer = new SessionWriter(repository, 'jealous_wife');
-    const snapshot = (caseId: string): ActiveSessionState => ({ schemaVersion: 2, gameId: 'jealous_wife',
+    const snapshot = (caseId: string): ActiveSessionState => ({ schemaVersion: 3, gameId: 'jealous_wife',
       caseId, levelNumber: 1, activeApp: 'home', suspicionStrikes: 5, taggedSuspects: [],
       unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 0 });
     const first = writer.save(snapshot('old-case'));
@@ -230,15 +242,15 @@ describe('save compatibility and ordering', () => {
     const storage = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
-    const legacy: ActiveSessionState = { schemaVersion: 2, gameId: 'jealous_wife', caseId: 'case_01',
+    const legacy: ActiveSessionState = { schemaVersion: 3, gameId: 'jealous_wife', caseId: 'case_01',
       levelNumber: 1, activeApp: 'internet-messaging', suspicionStrikes: 4,
       taggedSuspects: [{ suspectId: 'tag_10', displayName: 'Tên cũ', sourceApp: 'internet-messaging', timestamp: 10 }],
       unlockedChallenges: ['legacy-lock'], elapsedSeconds: 45, lastSavedAt: 10 };
-    storage.set('detective:v2:jealous_wife:session', JSON.stringify(legacy));
+    storage.set('detective:v3:jealous_wife:session', JSON.stringify(legacy));
     const repository = new LocalStorageAdapter();
     expect(await repository.getActiveSession('jealous_wife')).toEqual(legacy);
     await repository.saveActiveSession(legacy);
-    expect(JSON.parse(storage.get('detective:v2:jealous_wife:session')!)).toMatchObject({ ...legacy, lastSavedAt: expect.any(Number) });
+    expect(JSON.parse(storage.get('detective:v3:jealous_wife:session')!)).toMatchObject({ ...legacy, lastSavedAt: expect.any(Number) });
     expect((await repository.getActiveSession('jealous_wife'))?.taggedSuspects[0]).not.toHaveProperty('evidence');
   });
 
@@ -253,24 +265,24 @@ describe('save compatibility and ordering', () => {
     const { game } = setup(undefined, { repository });
     game.tag('Khoa BE', 'internet-messaging');
     await new Promise(resolve => setTimeout(resolve, 0));
-    storage.set('detective:v2:case_01:corkboard_state', JSON.stringify({
+    storage.set('detective:v3:case_01:corkboard_state', JSON.stringify({
       placedNodes: [{ nodeId: 'node_alias_01', label: 'Khoa BE', x: 0, y: 0 }],
       edges: [{ edgeId: 'edge_order_name', sourceNodeId: 'a', targetNodeId: 'b' }],
     }));
 
     await game.restart();
-    expect(storage.has('detective:v2:case_01:corkboard_state')).toBe(false);
+    expect(storage.has('detective:v3:case_01:corkboard_state')).toBe(false);
 
-    storage.set('detective:v2:case_02:corkboard_state', JSON.stringify({ placedNodes: [], edges: [{ edgeId: 'stale' }] }));
+    storage.set('detective:v3:case_02:corkboard_state', JSON.stringify({ placedNodes: [], edges: [{ edgeId: 'stale' }] }));
     game.selectLevel(2);
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(storage.has('detective:v2:case_02:corkboard_state')).toBe(false);
+    expect(storage.has('detective:v3:case_02:corkboard_state')).toBe(false);
     game.stop();
   });
 
   it('exposes ongoingSession for a saved level-2 game and restores it directly via resumeOngoing', async () => {
     const savedLevel2: ActiveSessionState = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       gameId: 'jealous_wife',
       caseId: 'case_02',
       levelNumber: 2,

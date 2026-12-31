@@ -1,0 +1,222 @@
+{
+  "opening": [
+    {
+      "choiceId": "l3_choice_001",
+      "slot": "left",
+      "wifeLine": "{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
+      "husbandLine": "Ơ vợ đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
+      "husbandMood": "confident"
+    }
+  ],
+  "beats": [
+    {
+      "beatId": "l3_beat_001",
+      "topic": "Số lạ 0909 888 999 là ai?",
+      "choices": [
+        {
+          "choiceId": "l3_choice_003",
+          "aboutSuspectId": "suspect_01",
+          "slot": "up",
+          "cardLabel": "Số 0909 888 999 là của ai?",
+          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, nhưng số 0909 888 999 chính là số của bà Oanh đúng không?!",
+          "unverifiedWifeLine": "Số lạ 0909 888 999 không lưu tên trong máy anh là ai thế?",
+          "isLead": true,
+          "onTrue": {
+            "husbandLine": "À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!",
+            "husbandMood": "nervous"
+          },
+          "onFalse": {
+            "husbandLine": "Khách hàng VIP người ta không thích lưu số mà hay bật tự xóa cho bảo mật hệ thống thôi. Em không có bằng chứng lại đa nghi rồi!",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l3_choice_004",
+          "aboutSuspectId": "suspect_02",
+          "evidenceRefIds": [
+            "email_l3_02",
+            "tx_l3_hong"
+          ],
+          "slot": "left",
+          "cardLabel": "Chị Hồng chuyển 3 triệu rưỡi làm gì?",
+          "wifeLine": "Chị Hồng Emerald tối nay chuyển cho anh 3 triệu rưỡi là tiền gì?",
+          "onFalse": {
+            "husbandLine": "Chị Hồng trả công anh cài phần mềm POS cho 2 quán cafe, còn gửi email tặng em voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l3_choice_005",
+          "aboutSuspectId": "suspect_03",
+          "evidenceRefIds": [
+            "tx_l3_huong_sg"
+          ],
+          "slot": "right",
+          "cardLabel": "Thu Hương vẫn nhắn cho anh à?",
+          "wifeLine": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản 1.000đ nhắn tin cho anh à?",
+          "onFalse": {
+            "husbandLine": "Cô ấy chuyển 1.000đ để chào tạm biệt thôi. Em xem, chỉ có chiều đến, anh có trả lời đâu!",
+            "husbandMood": "smug"
+          }
+        }
+      ]
+    },
+    {
+      "beatId": "l3_beat_002",
+      "topic": "Anh còn khoản tiền nào khác?",
+      "choices": [
+        {
+          "choiceId": "l3_choice_006",
+          "slot": "up",
+          "cardLabel": "An Phát trả anh những khoản nào?",
+          "wifeLine": "Cái hợp đồng bảo trì bên An Phát ghi chỉ có 3 triệu một tháng, nhưng cái thẻ phụ đứng tên anh lại nhận tới 42 triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!",
+          "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
+          "isLead": true,
+          "onTrue": {
+            "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
+            "husbandMood": "nervous"
+          },
+          "onFalse": {
+            "husbandLine": "Hợp đồng làm ăn có thưởng nóng dự án là chuyện bình thường. Em không có bằng chứng lại quy chụp anh à?",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l3_choice_007",
+          "aboutSuspectId": "suspect_06",
+          "evidenceRefIds": [
+            "tx_l3_vuong",
+            "tx_l3_phong",
+            "thread_l3_phong",
+            "note_l3_03"
+          ],
+          "slot": "left",
+          "cardLabel": "18 triệu anh chuyển đi đâu?",
+          "wifeLine": "18 triệu anh chuyển cho Vượng Coin với Phòng Chứng Khoán là giấu quỹ đen nuôi ai?",
+          "onFalse": {
+            "husbandLine": "Tiền anh ngu đi đu đỉnh coin với chứng khoán lỗ chổng vó ra đấy! Em đọc tin nhắn anh Vượng với anh Phòng xem anh còn đồng nào không.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l3_choice_008",
+          "aboutSuspectId": "suspect_05",
+          "evidenceRefIds": [
+            "thread_l3_nhom95",
+            "tx_l3_linh"
+          ],
+          "slot": "right",
+          "cardLabel": "Linh Yoyo cho anh 2 triệu làm gì?",
+          "wifeLine": "Linh Yoyo chuyển 2 triệu ghi 'Chị cho cưng nè' là sao?",
+          "onFalse": {
+            "husbandLine": "Linh Yoyo trả tiền bàn nhậu nhóm 95 hôm qua anh ứng trước, bà ấy hay đùa nhây thế trong nhóm chat đấy thôi!",
+            "husbandMood": "smug"
+          }
+        }
+      ]
+    },
+    {
+      "beatId": "l3_beat_003",
+      "topic": "Đồng hồ mới của anh",
+      "choices": [
+        {
+          "choiceId": "l3_choice_009",
+          "evidenceRefIds": [
+            "hist_l3_01"
+          ],
+          "slot": "up",
+          "cardLabel": "Đồng hồ của anh ở đâu ra?",
+          "wifeLine": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi?! Bà ta còn khen 'chiếc hồi chiều' đeo hợp với anh lắm!",
+          "unverifiedWifeLine": "Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake 300k à?",
+          "isLead": true,
+          "onTrue": {
+            "husbandLine": "Chị ấy... chị ấy cho tiền bảo anh mua đeo đi dự sinh nhật cho xứng, anh sợ em xót tiền rồi nghi ngờ nên mới giấu ảnh và nói là hàng fake...",
+            "husbandMood": "nervous"
+          },
+          "onFalse": {
+            "husbandLine": "Anh đã bảo hàng fake 300k ngoài chợ rồi, em cứ soi mói cái đồng hồ làm gì?",
+            "husbandMood": "smug"
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l3_watch_payment",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            },
+            {
+              "evidenceId": "evidence_l3_watch_search",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            }
+          ]
+        },
+        {
+          "choiceId": "l3_choice_010",
+          "aboutSuspectId": "suspect_04",
+          "evidenceRefIds": [
+            "thread_l3_laptop"
+          ],
+          "slot": "left",
+          "cardLabel": "Trang Bịp bảo anh 'ngoan' là sao?",
+          "wifeLine": "Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?",
+          "onFalse": {
+            "husbandLine": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
+            "husbandMood": "smug"
+          }
+        }
+      ]
+    },
+    {
+      "beatId": "l3_beat_004",
+      "topic": "Tối đó anh thật sự ở đâu?",
+      "choices": [
+        {
+          "choiceId": "l3_choice_011",
+          "evidenceRefIds": [
+            "video_office_ot"
+          ],
+          "slot": "up",
+          "cardLabel": "Tối đó anh có ở công ty thật không?",
+          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
+          "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
+          "isLead": true,
+          "onTrue": {
+            "husbandLine": "Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua quà cho em thôi...",
+            "husbandMood": "broken"
+          },
+          "onFalse": {
+            "husbandLine": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?",
+            "husbandMood": "smug"
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l3_video_time",
+              "husbandLine": "Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!",
+              "husbandMood": "smug"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ending": [
+    {
+      "choiceId": "l3_choice_012",
+      "outcome": "divorce",
+      "slot": "left",
+      "wifeLine": "Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi.",
+      "cardLabel": "Mời anh dọn ra ngoài",
+      "husbandLine": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!",
+      "husbandMood": "broken"
+    },
+    {
+      "choiceId": "l3_choice_013",
+      "outcome": "forgive",
+      "slot": "right",
+      "wifeLine": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh.",
+      "cardLabel": "Cho anh một cơ hội cuối",
+      "husbandLine": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
+      "husbandMood": "broken"
+    }
+  ]
+}

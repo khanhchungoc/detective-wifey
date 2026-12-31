@@ -147,7 +147,7 @@
   },
   {
     "orgId": "org_029",
-    "name": "Yến Sào Mẹ Bầu",
+    "name": "Yến Sào An Nhiên",
     "kind": "shop"
   },
   {
@@ -168,5 +168,16 @@
     "legalName": "Adam Store Cau Giay",
     "kind": "shop",
     "address": "Cầu Giấy, Hà Nội"
+  },
+  {
+    "orgId": "org_033",
+    "name": "Tiệm Hoa Ban Mai",
+    "kind": "shop"
+  },
+  {
+    "orgId": "org_034",
+    "name": "Lẩu Nấm Ngõ Nhỏ",
+    "kind": "venue",
+    "address": "Ngõ đầu Hồ Tùng Mậu, Mai Dịch, Cầu Giấy, Hà Nội"
   }
 ]

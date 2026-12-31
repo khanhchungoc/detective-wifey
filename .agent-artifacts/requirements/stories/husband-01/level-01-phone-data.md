@@ -68,14 +68,14 @@ Người gửi hiện theo tên danh bạ (`senderContactId`: Nam Dev `contact_0
 
 Lịch sử cũ (trước 12/10) giữ dạng sinh hoạt từ shared fixtures.
 
-- 13/10 21:00 - Vợ: "Thứ 5 em đi khám, anh xin về sớm đi cùng em được không?"
-- 13/10 21:05 - Thịnh: "Thứ 5 anh có họp sprint rồi vợ ơi. Em đi trước, có gì nhắn anh nhé."
+- 13/10 21:00 - Vợ: "Thứ 5 anh về sớm đi ăn với em được không?"
+- 13/10 21:05 - Thịnh: "Thứ 5 anh có họp sprint rồi vợ ơi. Để hôm khác nhé."
 - 13/10 21:06 - Vợ: "Vâng."
 - 14/10 17:40 - Vợ: "Về mua giúp em túi rác loại vừa nhé."
 - 14/10 17:43 - Thịnh: "Anh đặt rồi, mai giao."
-- D 16:05 - Vợ: "Em khám xong rồi. Tối về em có chuyện muốn nói 🙂"
-- D 16:20 - Thịnh: "Chuyện gì thế vợ? Khám ổn không em?"
-- D 16:21 - Vợ: "Ổn mà. Tối nói 😊"
+- D 16:05 - Vợ: "Tối về em có chuyện vui muốn kể 🙂"
+- D 16:20 - Thịnh: "Chuyện gì thế vợ? Kể luôn đi."
+- D 16:21 - Vợ: "Tối kể cơ 😊"
 - D 18:52 - Vợ: "Em nấu canh cua mồng tơi anh thích rồi. Mấy giờ anh về?"
 - D 18:55 - Thịnh: "Tối nay họp sprint với cả team, chắc 9h. Vợ ăn trước nhé ❤️" (`msg_005_0079`, `CLUE-ZOLA-09`)
 - D 18:56 - Vợ: "Vâng. Em đợi anh."
@@ -93,7 +93,7 @@ Liên hệ `contact_013`, SĐT `0912345801`. Danh tính tác giả: `suspect_02`
 - D 15:35 - Tuấn: "Anh nhận cọc rồi nhé."
 - D 22:58 - Tuấn: "Sáng mai anh vào lắp sớm. Em yên tâm, không để bà ấy biết đâu." (`toast_001`, `CLUE-ZOLA-11`)
 
-### `thread_010` - Mẹ Ở Quê
+### `thread_010` - Mẹ
 
 Liên hệ `contact_001`, SĐT `0915220011`. Mẹ viết đủ chữ, không viết tắt.
 
@@ -244,7 +244,7 @@ Mỏ neo đối chiếu: vợ mặc size M ([husband-profile.md](husband-profile
 
 | ID | Ngày giờ | Liên hệ | Hướng | Giây kết nối |
 |---|---|---|---|---:|
-| `call_014` | 12/10 18:05 | Mẹ Ở Quê | Đến | 320 |
+| `call_014` | 12/10 18:05 | Mẹ | Đến | 320 |
 | `call_012` | 13/10 09:15 | Bé Ngọc KTX | Đến | 186 |
 | `call_013` | 13/10 08:40 | Anh Tuấn Thợ Điện | Đi | 132 |
 | `call_011` | 13/10 11:40 | Nam Dev | Đi | 95 |
@@ -253,13 +253,13 @@ Mỏ neo đối chiếu: vợ mặc size M ([husband-profile.md](husband-profile
 | `call_008` | 14/10 15:00 | Lan Anh Kế Toán | Nhỡ | 0 |
 | `call_007` | D 11:40 | Mai Lễ Tân | Nhỡ | 0 |
 | `call_006` | D 12:30 | Vợ | Đến | 88 |
-| `call_005` | D 18:00 | Mẹ Ở Quê | Đến | 144 |
+| `call_005` | D 18:00 | Mẹ | Đến | 144 |
 | `call_004` | D 18:30 | Thảo PT California | Nhỡ | 0 |
 | `call_003` | D 19:18 | Khoa BE | Đi | 26 |
-| `call_002` | D 21:05 | Ban Quản Lý | Đến | 51 |
+| `call_002` | D 21:05 | BQL CT2 An Bình | Đến | 51 |
 | `call_001` | D 23:20 | Khoa BE | Đi | 96 (`CLUE-PHONE-01`) |
 
-Danh bạ 32 mục: 17 mục gốc dưới đây cộng 15 bạn bè từ [friend-aliases.md](../friend-aliases.md) (`contact_019` - `contact_033`, chỉ sinh hoạt). 17 mục gốc (số đầy đủ hiện trong thẻ liên hệ; thêm California Fitness `19006868` và Thông tin gói cước `191` để mỗi luồng SMS có liên hệ): Vợ `0900112233`; Mẹ Ở Quê `0915220011`; Bé Ngọc KTX `0922334455`; Nam Dev `0933445566`; Bách Chut `0933778899`; Thảo PT California `0944556677`; Tuấn Chó `0977112233`; Lan Anh Kế Toán `0966778899`; Mai Lễ Tân `0988990011`; Khoa BE `0988886677`; Ban Quản Lý `0243556677`; Anh Tuấn Thợ Điện `0912345801`; Giao Nước `0904556677`; Giao Hàng `0905667788`; Tổng đài nhà mạng `18008098`. Không ghi chú, ảnh thật hay nhãn quan hệ trên "Khoa BE".
+Danh bạ 32 mục: 17 mục gốc dưới đây cộng 15 bạn bè từ [friend-aliases.md](../friend-aliases.md) (`contact_019` - `contact_033`, chỉ sinh hoạt). 17 mục gốc (số đầy đủ hiện trong thẻ liên hệ; thêm California Fitness `19006868` và Thông tin gói cước `191` để mỗi luồng SMS có liên hệ): Vợ `0900112233`; Mẹ `0915220011`; Bé Ngọc KTX `0922334455`; Nam Dev `0933445566`; Bách Chut `0933778899`; Thảo PT California `0944556677`; Tuấn Chó `0977112233`; Lan Anh Kế Toán `0966778899`; Mai Lễ Tân `0988990011`; Khoa BE `0988886677`; Ban Quản Lý `0243556677`; Anh Tuấn Thợ Điện `0912345801`; Giao Nước `0904556677`; Giao Hàng `0905667788`; Tổng đài nhà mạng `18008098`. Không ghi chú, ảnh thật hay nhãn quan hệ trên "Khoa BE".
 
 ## 6. `messages` - SMS (một luồng cho mỗi liên hệ Phone)
 
@@ -289,6 +289,8 @@ Giữ nguyên bản trước: `trip_006` 10/10 08:00, `trip_005` 10/10 18:10, `t
 11/10 "React cập nhật trạng thái"; 11/10 "TypeScript kiểu dữ liệu tổng hợp"; 12/10 "Dự báo mưa cuối tuần"; 13/10 "Bình nóng lạnh 20 lít loại nào tốt"; 13/10 "Cách vệ sinh bàn phím cơ"; 14/10 "Bảo dưỡng xe máy định kỳ"; D 10:00 "CSS grid căn cột"; D 17:10 "Cách bảo quản bưởi". Tab mở: bài CSS grid, so sánh bình nóng lạnh.
 
 ### `photos` - 10 ảnh sinh hoạt
+App mở ở Màn 1 và hiện thêm 6 ảnh của Màn 0.
+
 10/10 bàn phím mới; 10/10 hộp bàn phím; 11/10 mâm cơm nhà; 11/10 chậu húng quế ban công; 12/10 hai túi đồ siêu thị; 12/10 ảnh gia đình ở quê; 13/10 bảng ghi chú họp; 13/10 ảnh chụp bình nóng lạnh hỏng mẹ gửi; 14/10 bưởi mẹ gửi; 14/10 giày đá bóng đang phơi. Không có ảnh bữa tối ngày D.
 
 ### `personal-notes` - 6 ghi chú

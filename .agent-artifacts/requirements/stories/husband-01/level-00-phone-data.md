@@ -11,7 +11,7 @@ level: 0
 
 ## 1. Ứng dụng `internet-messaging` (Zola)
 
-Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_l0_002`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
+Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_016`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
 
 ### 1.1. `thread_l0_001` - Tùng Gara (`contact_l0_001`, SĐT `0933112244`) [MANH MỐI CHÍNH]
 *Chồng (31t) nhắn với Lê Ngọc Vy (24t) - xưng hô `anh - em`. Lời thoại cố tình giữ trung tính như trao đổi lấy đồ sửa xe, không nhắc quán cà phê hay đồ uống.*
@@ -23,7 +23,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_001_03` | 12/09 20:15 | Tùng Gara | Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
 | `msg_l0_001_04` | 12/09 22:10 | Tùng Gara | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
 
-### 1.2. `thread_l0_002` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
+### 1.2. `thread_016` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
 *Chồng (31t) nhắn với vợ Trần Minh Thư (28t) - xưng hô `anh - em`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -44,16 +44,16 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_003_02` | 12/09 17:48 | Thịnh (outgoing) | Dạ em vừa xuất lại file PDF gửi mail chị rồi ạ. Thứ Hai chị giao giúp em ở sảnh Technosoft nhé chị. | Giải oan (xưng `em - chị` chuẩn) |
 | `msg_l0_003_03` | 12/09 17:50 | Chị Hằng In Ấn | Ok em, chị nhận được rồi. Cảm ơn em nhé. | Giải oan |
 
-### 1.4. `thread_l0_004` - Mẹ Ở Quê (`contact_003`, SĐT `0915220011`) [SINH HOẠT]
+### 1.4. `thread_024` - Mẹ (`contact_001`, SĐT `0915220011`) [SINH HOẠT]
 *Chồng (31t) nhắn với Mẹ (56t) - xưng hô `con - mẹ`, mẹ viết đúng chính tả không viết tắt.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
 |---|---|---|---|---|
-| `msg_l0_004_01` | 10/09 19:15 | Mẹ Ở Quê | Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn. | Sinh hoạt |
+| `msg_l0_004_01` | 10/09 19:15 | Mẹ | Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn. | Sinh hoạt |
 | `msg_l0_004_02` | 10/09 19:20 | Thịnh (outgoing) | Tuần này con bận chút việc công ty mẹ ạ, để cuối tuần sau con đưa Thư về ăn cơm với mẹ nhé. | Sinh hoạt |
-| `msg_l0_004_03` | 10/09 19:24 | Mẹ Ở Quê | Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé. | Sinh hoạt |
+| `msg_l0_004_03` | 10/09 19:24 | Mẹ | Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé. | Sinh hoạt |
 
-### 1.5. `thread_l0_005` - Tuấn Chó (`contact_004`, SĐT `0977889900`) [SINH HOẠT]
+### 1.5. `thread_017` - Tuấn Chó (`contact_006`, SĐT `0977889900`) [SINH HOẠT]
 *Chồng (31t) nhắn với bạn thân Tuấn Chó (29t) - xưng hô `tôi - ông`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -62,7 +62,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_005_02` | 11/09 18:35 | Thịnh (outgoing) | Đá chứ, tôi mới mua đôi giày mới chưa kịp thử đây. | Sinh hoạt |
 | `msg_l0_005_03` | 11/09 18:37 | Tuấn Chó | Ngon luôn, nhớ mang nước nhé ông. | Sinh hoạt |
 
-### 1.6. `thread_l0_006` - Nam Dev (`contact_005`, SĐT `0966112233`) [SINH HOẠT]
+### 1.6. `thread_021` - Nam Dev (`contact_004`, SĐT `0966112233`) [SINH HOẠT]
 *Chồng (31t) nhắn với đồng nghiệp Nam Dev (30t) - xưng hô `ông - tôi`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -70,7 +70,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_006_01` | 12/09 16:40 | Nam Dev | Bản vá giỏ hàng chạy ổn rồi ông ơi. Cuối tuần cứ nghỉ ngơi đi, thứ Hai review tiếp. | Sinh hoạt (xác nhận gián tiếp không có lỗi gấp) |
 | `msg_l0_006_02` | 12/09 16:43 | Thịnh (outgoing) | Ok ông, cảm ơn ông nhé 👍 | Sinh hoạt |
 
-### 1.7. `thread_l0_007` - BQL CT2 An Bình (`contact_006`, SĐT `0243999888`) [SINH HOẠT]
+### 1.7. `thread_018` - BQL CT2 An Bình (`contact_012`, SĐT `0243556677`) [SINH HOẠT]
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
 |---|---|---|---|---|
@@ -88,10 +88,10 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `contact_l0_001` | Tùng Gara | `0933112244` | `Lê Ngọc Vy - 45 Nguyễn Khang` | **`CLUE-PHONE-02`** (Ghi chú cũ quên xóa, lộ tên thật & địa chỉ) |
 | `contact_l0_002` | Chị Hằng In Ấn | `0944556611` | `In thẻ nhân viên Technosoft` | Giải oan Chị Hằng |
 | `contact_010` | Vợ | `0900112233` | `Nóc nhà` | Mỏ neo |
-| `contact_003` | Mẹ Ở Quê | `0915220011` | `` | Sinh hoạt |
-| `contact_004` | Tuấn Chó | `0977889900` | `Đá bóng sân Trung Kính` | Sinh hoạt |
-| `contact_005` | Nam Dev | `0966112233` | `Team Dev Technosoft` | Sinh hoạt |
-| `contact_006` | BQL CT2 An Bình | `0243999888` | `Hotline kỹ thuật tòa nhà` | Sinh hoạt |
+| `contact_001` | Mẹ | `0915220011` | `` | Sinh hoạt |
+| `contact_006` | Tuấn Chó | `0977889900` | `Đá bóng sân Trung Kính` | Sinh hoạt |
+| `contact_004` | Nam Dev | `0966112233` | `Team Dev Technosoft` | Sinh hoạt |
+| `contact_012` | BQL CT2 An Bình | `0243556677` | `Hotline kỹ thuật tòa nhà` | Sinh hoạt |
 
 ### 2.2. Nhật ký cuộc gọi (`calls[]`)
 *5 cuộc gọi (1 cuộc gọi manh mối, 4 cuộc gọi sinh hoạt / giải oan -> 80% sinh hoạt).*
@@ -101,14 +101,14 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `call_l0_001` | `contact_l0_001` (Tùng Gara) | `12/09 20:12` | `outgoing` | `42` | **`CLUE-PHONE-01`** (Gọi ngay sau khi nhắn nói dối vợ lúc 20:10) |
 | `call_l0_002` | `contact_l0_002` (Chị Hằng In Ấn) | `12/09 17:40` | `incoming` | `20` | Giải oan (gọi nhắc file PDF in thẻ) |
 | `call_l0_003` | `contact_010` (Vợ) | `12/09 11:55` | `incoming` | `35` | Sinh hoạt (hỏi về ăn cơm trưa) |
-| `call_l0_004` | `contact_004` (Tuấn Chó) | `11/09 18:25` | `incoming` | `64` | Sinh hoạt (rủ đá bóng) |
-| `call_l0_005` | `contact_003` (Mẹ Ở Quê) | `10/09 19:30` | `outgoing` | `185` | Sinh hoạt (gọi hỏi thăm mẹ) |
+| `call_l0_004` | `contact_006` (Tuấn Chó) | `11/09 18:25` | `incoming` | `64` | Sinh hoạt (rủ đá bóng) |
+| `call_l0_005` | `contact_001` (Mẹ) | `10/09 19:30` | `outgoing` | `185` | Sinh hoạt (gọi hỏi thăm mẹ) |
 
 ---
 
 ## 3. Ứng dụng `photos` (Thư viện ảnh)
 
-Album duy nhất: `album_l0_001` (**"Ảnh gần đây"**, không có album ẩn hay khóa PIN). Tổng cộng **6 ảnh** (1 ảnh manh mối chính, 5 ảnh sinh hoạt -> 83% sinh hoạt).
+Album duy nhất: `album_001` (**"Ảnh gần đây"**, không có album ẩn hay khóa PIN). Tổng cộng **6 ảnh** (1 ảnh manh mối chính, 5 ảnh sinh hoạt -> 83% sinh hoạt).
 
 | Photo ID | Tiêu đề (`title`) | Ngày / Giờ (`date` / `timestamp`) | Vị trí EXIF (`exif.locationName`) | Mô tả hiển thị (`description`) | Ghi chú pháp y |
 |---|---|---|---|---|---|

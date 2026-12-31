@@ -56,6 +56,8 @@ export interface LevelMetadata {
   thumbnailAsset?: string;
   allowedStrikes: number;
   unlockRequirementLevel: number;
+  /** Apps the player can open, shown on the level file. */
+  activeAppCount?: number;
   /** Listed in the selector but has no bundled data yet; cannot be started. */
   comingSoon?: boolean;
 }
@@ -246,6 +248,8 @@ export interface CaseConfig {
   notifications?: NotificationToast[];
   /** Notification shown once after the confrontation ending (hook into the next level). */
   epilogueNotification?: EpilogueNotification;
+  /** A note from the wife on the board once mistakes pile up and this lock is still closed. */
+  wifeHint?: { lockChallengeId: string; afterStrikesLost: number; text: string };
   knowledgeGraph?: import('./knowledge-graph').CaseKnowledgeGraph;
   confrontationScript?: ConfrontationScript;
 }

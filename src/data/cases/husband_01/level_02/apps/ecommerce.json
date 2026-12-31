@@ -1,45 +1,14 @@
 {
-  "unreadBadge": 0,
-  "cartCount": 0,
-  "chatUnreadCount": 0,
-  "browsingPatterns": [],
-  "recentSearches": [
-    { "id": "l2_search_01", "text": "yến sào chưng sẵn mẹ bầu" },
-    { "id": "l2_search_02", "text": "khăn lụa tơ tằm quà 20/10" },
-    { "id": "l2_search_03", "text": "nến thơm cao cấp" }
-  ],
   "orders": [
-    {
-      "orderId": "order_l2_02",
-      "displayCode": "261027YSMBAU",
-      "suspectId": "husband_01",
-      "shopOrgId": "org_029",
-      "orderDate": "27/10/2026 16:08",
-      "recipientPersonId": "person_001",
-      "shippingAddress": "Căn hộ 1206, tòa CT2, chung cư An Bình, 18 ngõ 68 Trung Kính, Cầu Giấy, Hà Nội",
-      "status": "delivered",
-      "totalAmount": "1.450.000đ",
-      "paymentMethod": "Thanh toán trực tuyến",
-      "items": [
-        {
-          "productTitle": "Set 10 hũ Yến sào chưng sẵn ít đường cho mẹ bầu",
-          "variantName": "Hộp quà cao cấp",
-          "price": "1.450.000đ",
-          "quantity": 1
-        }
-      ],
-      "timestamp": "27/10/2026 16:08"
-    },
     {
       "orderId": "order_l2_01",
       "displayCode": "261020IPH241",
-      "suspectId": "suspect_01",
       "shopOrgId": "org_028",
       "orderDate": "20/10/2026 11:20",
       "recipientPersonId": "person_030",
       "recipientName": "Chị Oanh",
       "shippingAddress": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội",
-      "status": "delivered",
+      "status": "completed",
       "totalAmount": "1.850.000đ",
       "paymentMethod": "Thanh toán trực tuyến",
       "clueRefId": "CLUE-POSH-07",
@@ -52,9 +21,97 @@
         }
       ],
       "timestamp": "20/10/2026 11:20"
+    },
+    {
+      "orderId": "order_l2_flower_roses",
+      "displayCode": "261020HONG20",
+      "shopOrgId": "org_033",
+      "orderDate": "20/10/2026 08:38",
+      "recipientPersonId": "person_008",
+      "shippingAddress": "Sảnh Technosoft, tòa Minh An, 28 Duy Tân, Cầu Giấy, Hà Nội",
+      "status": "completed",
+      "totalAmount": "890.000đ",
+      "paymentMethod": "Thanh toán trực tuyến",
+      "clueRefId": "CLUE-L2-POSH-ROSES",
+      "items": [
+        {
+          "productTitle": "Bó 20 bông hồng đỏ",
+          "variantName": "Kèm thiệp",
+          "price": "890.000đ",
+          "quantity": 1
+        }
+      ],
+      "timestamp": "20/10/2026 08:38"
+    },
+    {
+      "orderId": "order_l2_flower_wife",
+      "displayCode": "261020CUCHM",
+      "shopOrgId": "org_033",
+      "orderDate": "20/10/2026 08:35",
+      "recipientPersonId": "husband_01",
+      "shippingAddress": "Sảnh Technosoft, tòa Minh An, 28 Duy Tân, Cầu Giấy, Hà Nội",
+      "status": "completed",
+      "totalAmount": "250.000đ",
+      "paymentMethod": "Thanh toán trực tuyến",
+      "items": [
+        {
+          "productTitle": "Bó cúc họa mi nhỏ",
+          "variantName": "Kèm thiệp",
+          "price": "250.000đ",
+          "quantity": 1
+        }
+      ],
+      "timestamp": "20/10/2026 08:35"
     }
   ],
   "chats": [
+    {
+      "shopId": "shopchat_l2_flower",
+      "shopOrgId": "org_033",
+      "date": "20/10",
+      "timestamp": "20/10/2026 08:47",
+      "lastMessage": "Dạ vâng ạ, shop giao trước 16h.",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "shopmsg_l2_001",
+          "sender": "user",
+          "text": "Bó cúc ghi thiệp: Chúc vợ yêu 20/10 ❤️",
+          "time": "08:40",
+          "date": "20/10"
+        },
+        {
+          "id": "shopmsg_l2_002",
+          "sender": "user",
+          "text": "Bó hồng ghi thiệp: Vẫn là 15/09 của mình.",
+          "time": "08:41",
+          "date": "20/10",
+          "clueRefId": "CLUE-L2-POSH-PIN"
+        },
+        {
+          "id": "shopmsg_l2_003",
+          "sender": "shop",
+          "text": "Dạ, bó hồng shop gọi số nào khi tới sảnh ạ?",
+          "time": "08:44",
+          "date": "20/10"
+        },
+        {
+          "id": "shopmsg_l2_004",
+          "sender": "user",
+          "text": "Gọi 0377 482 916 nhé, lễ tân nhận giúp.",
+          "time": "08:46",
+          "date": "20/10",
+          "clueRefId": "CLUE-L2-POSH-CALL"
+        },
+        {
+          "id": "shopmsg_l2_005",
+          "sender": "shop",
+          "text": "Dạ vâng ạ, shop giao trước 16h.",
+          "time": "08:47",
+          "date": "20/10"
+        }
+      ]
+    },
     {
       "shopId": "shopchat_l2_01",
       "shopOrgId": "org_028",

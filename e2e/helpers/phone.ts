@@ -75,15 +75,15 @@ export async function unlockBySwipeUp(page: Page): Promise<void> {
 export async function startCleanPhone(page: Page, caseId = 'case_01'): Promise<string[]> {
   const errors = collectErrors(page);
   await clearStorageOnFirstLoad(page);
-  if (caseId === 'case_02') {
+  if (caseId === 'case_03') {
     await page.addInitScript(() => {
       if (!window.sessionStorage.getItem('e2e:l2-unlocked')) {
         window.localStorage.setItem(
-          'detective:v2:jealous_wife:progress',
+          'detective:v3:jealous_wife:progress',
           JSON.stringify({
-            schemaVersion: 2,
+            schemaVersion: 3,
             unlockedHusbandId: 'husband_01',
-            unlockedLevel: 2,
+            unlockedLevel: 3,
             bestStarRatings: { case_01: 3 },
             earnedWifeTitles: ['Nữ thám tử ghen tuông'],
             audioMutePreference: false,
@@ -219,7 +219,7 @@ export async function swipeDownControlCenter(page: Page): Promise<void> {
 }
 
 /** Clip ids without a recording yet. The game shows such a wife line together with the reply. */
-export function readPendingClipIds(level: 'level_01' | 'level_02'): Set<string> {
+export function readPendingClipIds(level: 'level_01' | 'level_03'): Set<string> {
   const manifest = JSON.parse(readFileSync(`public/audio/confrontation/${level}/manifest.json`, 'utf8')) as {
     pendingClips: Array<{ id: string }>;
   };

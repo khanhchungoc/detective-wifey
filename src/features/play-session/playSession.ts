@@ -1,3 +1,4 @@
+import { SAVE_VERSION } from '../../shared/data/saveVersion';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
 import type { CaseConfig, LevelMetadata, LockChallenge } from '../../shared/contracts/case-schema';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
@@ -60,7 +61,7 @@ export class PlaySession {
       strikes: caseConfig.allowedStrikes, taggedSuspects: [], pendingChallenge: null,
       resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
       playerProgress: {
-        schemaVersion: 2, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
+        schemaVersion: SAVE_VERSION, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
         bestStarRatings: {}, earnedWifeTitles: [], audioMutePreference: false,
       },
     };
@@ -327,6 +328,17 @@ export class PlaySession {
     this.notify('Đã mở khóa');
   };
 
+  /** Solves a lock with a typed code, for locks without a PIN pad. A wrong code costs nothing. */
+  tryUnlock = (challengeId: string, code: string): boolean => {
+    const challenge = this.state.caseConfig.lockChallenges.find(item => item.challengeId === challengeId);
+    if (!challenge || challenge.expectedAnswer !== code) return false;
+    this.revision++;
+    this.update({ unlockedChallenges: new Set(this.state.unlockedChallenges).add(challengeId) });
+    this.save();
+    this.notify('Đã mở khóa');
+    return true;
+  };
+
   failChallenge = () => {
     this.revision++;
     const strikes = applyStrike(this.state.strikes);
@@ -370,7 +382,7 @@ export class PlaySession {
   private buildSessionSnapshot(): ActiveSessionState {
     const state = this.state;
     return {
-      schemaVersion: 2, gameId: 'jealous_wife', caseId: state.caseConfig.caseId,
+      schemaVersion: SAVE_VERSION, gameId: 'jealous_wife', caseId: state.caseConfig.caseId,
       levelNumber: state.caseConfig.levelNumber, activeApp: state.activeAppId,
       suspicionStrikes: state.strikes, taggedSuspects: state.taggedSuspects,
       unlockedChallenges: [...state.unlockedChallenges], elapsedSeconds: 0,

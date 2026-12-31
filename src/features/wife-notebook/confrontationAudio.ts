@@ -21,27 +21,24 @@ export type {
   SpeechAudioDependencies as ConfrontationAudioDependencies,
 } from '../../shared/audio/speechAudioPlayer';
 
+import { confrontationAudioDirs } from '../../shared/audio/voicePacks';
+
 export interface ConfrontationAudioClipMeta extends SpeechAudioClipMeta {
   choiceId: string;
   variant: string;
 }
 
-const LEVEL_AUDIO_DIRS: Readonly<Record<string, string>> = {
-  case_01: './audio/confrontation/level_01',
-  case_02: './audio/confrontation/level_02',
-};
-
 export function hasConfrontationAudioManifest(caseId: string): boolean {
-  return Boolean(LEVEL_AUDIO_DIRS[caseId]);
+  return Boolean(confrontationAudioDirs[caseId]);
 }
 
 export function getConfrontationAudioDir(caseId: string): string | null {
-  return LEVEL_AUDIO_DIRS[caseId] ?? null;
+  return confrontationAudioDirs[caseId] ?? null;
 }
 
 export class ConfrontationAudioPlayer extends SpeechAudioPlayer {
   constructor(deps: SpeechAudioDependencies = {}) {
-    super(LEVEL_AUDIO_DIRS, deps);
+    super(confrontationAudioDirs, deps);
   }
 }
 

@@ -1,45 +1,34 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MessagingInboxView } from './components/MessagingInboxView';
-import { readMessagingData } from './data';
+import { getAppBadgeCount } from '../../shared/data/appBadge';
+import { isHiddenThread } from '../../shared/data/hiddenThread';
+import { createAppContext } from '../../bootstrap/appContext';
 import { loadCase } from '../../features/case-runtime';
+import { InternetMessagingApp } from './InternetMessagingApp';
+import { readMessagingData } from './data';
 
-describe('Zola hidden chat PIN lock (Level 2)', () => {
-  it('masks locked thread preview and reveals it only when unlocked', () => {
-    const case02 = loadCase('case_02');
-    const data = readMessagingData(case02.appsData['internet-messaging']);
-    const otherThreads = data.otherThreads ?? [];
+describe.each(['case_02', 'case_03'])('Zola hidden chat (%s)', (caseId) => {
+  const config = loadCase(caseId);
+  const data = readMessagingData(config.appsData['internet-messaging']);
+  const all = [...(data.threads ?? []), ...(data.otherThreads ?? [])];
+  const hidden = all.filter((thread) => isHiddenThread(thread, config.lockChallenges));
+  const unlocked = new Set(config.lockChallenges.map((lock) => lock.challengeId));
 
-    const lockedHtml = renderToStaticMarkup(
-      <MessagingInboxView
-        caseId="case_02"
-        contacts={data.contacts ?? []}
-        threads={otherThreads}
-        onSelectThread={vi.fn()}
-        isThreadLocked={(thread) => Boolean(thread.lockChallengeId)}
-        onTagSuspect={vi.fn()}
-        onReturnHome={vi.fn()}
+  it('leaves the locked chat out of the list and the badges', () => {
+    expect(hidden).toHaveLength(1);
+    const html = renderToStaticMarkup(
+      <InternetMessagingApp
+        caseData={createAppContext(config, 'internet-messaging')}
+        unlockedChallenges={new Set()}
+        onTagSuspect={() => {}}
+        onReturnHome={() => {}}
       />,
     );
+    expect(html).not.toContain(hidden[0].lastMessage);
+    expect(html).not.toContain('Nhập PIN');
 
-    expect(lockedHtml).toContain('0909 888 999');
-    expect(lockedHtml).toContain('Nội dung đã ẩn • Nhập PIN để xem');
-    expect(lockedHtml).toContain('Trò chuyện đã khóa PIN');
-    expect(lockedHtml).not.toContain('Chiếc hồi chiều đeo hợp với em lắm');
-
-    const unlockedHtml = renderToStaticMarkup(
-      <MessagingInboxView
-        caseId="case_02"
-        contacts={data.contacts ?? []}
-        threads={otherThreads}
-        onSelectThread={vi.fn()}
-        isThreadLocked={() => false}
-        onTagSuspect={vi.fn()}
-        onReturnHome={vi.fn()}
-      />,
-    );
-
-    expect(unlockedHtml).toContain('Chiếc hồi chiều đeo hợp với em lắm');
-    expect(unlockedHtml).not.toContain('Nội dung đã ẩn • Nhập PIN để xem');
+    const locked = getAppBadgeCount('internet-messaging', config.appsData, config.lockChallenges);
+    const open = getAppBadgeCount('internet-messaging', config.appsData, config.lockChallenges, unlocked);
+    expect(open - locked).toBe(hidden[0].unreadCount ?? 0);
   });
 });

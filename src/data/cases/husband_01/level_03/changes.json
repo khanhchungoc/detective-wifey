@@ -1,0 +1,45 @@
+[
+  {
+    "action": "remove",
+    "path": "internet-messaging/otherThreads/thread_l2_huong",
+    "reason": "Vợ bắt xóa chat ẩn ở cuối Màn 2."
+  },
+  {
+    "action": "update",
+    "path": "contacts/contact_l2_001",
+    "set": {
+      "savedName": "Thu Hương (số mới, đã chặn)"
+    },
+    "reason": "Vợ bắt chặn số mới ở cuối Màn 2."
+  },
+  {
+    "action": "update",
+    "path": "ecommerce/orders/order_l2_01",
+    "set": {
+      "suspectId": "suspect_01"
+    },
+    "reason": "Ở Màn 3 đơn quà này trỏ tới chị Oanh."
+  },
+  {
+    "action": "update",
+    "path": "banking/vaults/vault_001",
+    "set": {
+      "currentAmount": "15.000.000 đ",
+      "depositHistory": [
+        {
+          "id": "dep_001",
+          "date": "01/08/2026",
+          "amount": "30.000.000 đ",
+          "note": "Mở tiền gửi tiết kiệm online"
+        },
+        {
+          "id": "dep_l3_withdraw",
+          "date": "22/10/2026",
+          "amount": "-15.000.000 đ",
+          "note": "Rút trước hạn một phần để bù lỗ coin"
+        }
+      ]
+    },
+    "reason": "Chồng rút 15 triệu ngày 22/10 để đổ vào coin và chứng khoán."
+  }
+]
