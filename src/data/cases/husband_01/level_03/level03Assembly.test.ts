@@ -21,7 +21,7 @@ import { readAppData as readEmailData } from '../../../../apps/email/data';
 import { readMessagingData } from '../../../../apps/internet-messaging/data';
 import { readBankingData, bankingSubAccountChallenge, bankingVaultChallenge } from '../../../../apps/banking/bankingData';
 
-describe('Level 3 (case_03 - Sugar Baby của Phú bà)', () => {
+describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
   it('loads and validates cleanly with 3 strikes, shared PIN (3010) on Photos, Zola & Banking sub-account, and 10/12 active apps', () => {
     const case03 = loadCase('case_03');
     expect(validateCaseConfig(case03).isValid).toBe(true);

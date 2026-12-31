@@ -3,7 +3,7 @@ husband: husband_01
 level: 3
 ---
 
-# Dữ liệu Điện thoại Chi tiết - Màn 3: Sugar Baby của Phú bà
+# Dữ liệu Điện thoại Chi tiết - Màn 3: Chiếc đồng hồ 300k
 
 > **Mục đích**: Đặc tả nội dung cho 10 ứng dụng mở khóa của Màn 3 (`case_03`, thời điểm `23:10` Thứ Sáu `30/10/2026`), đảm bảo đồng bộ 100% với `src/data/cases/husband_01/level_03/apps/*.json`.
 

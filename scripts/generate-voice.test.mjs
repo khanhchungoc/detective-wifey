@@ -92,7 +92,7 @@ test('--run writes a WAV master and a manifest item', async (t) => {
   assert.equal(wav.length, 48044);
   const manifest = readJson(path.join(root, 'public/audio/intro/level_00/manifest.json'));
   assert.equal(manifest.totalClips, 1);
-  assert.equal(manifest.expectedClips, 2);
+  assert.equal(manifest.expectedClips, 4);
   assert.deepEqual(
     [manifest.items[0].file, manifest.items[0].provider, manifest.items[0].durationSec, manifest.items[0].mood],
     ['intro_l0_1.wav', 'elevenlabs', 1, 'confident'],
@@ -142,4 +142,10 @@ test('voice sheets fit the design text limits', () => {
   for (const profile of Object.values(readJson(path.join(repo, 'audio-masters/voice-profiles.json')).husband_01)) {
     assert.ok(profile.sampleText.length >= 100 && profile.sampleText.length <= 1000, profile.name);
   }
+});
+
+test('level 0 board-dependent lines get their own clip ids', () => {
+  const ids = new Set(deriveLines().filter(({ level }) => level === 'level_00').map(({ id }) => id));
+  for (const id of ['choice_l0_03_husband_unlinked', 'choice_l0_05_wife_bonus', 'choice_l0_05_husband_bonus',
+    'choice_l0_08_wife', 'choice_l0_08_husband']) assert.ok(ids.has(id), id);
 });

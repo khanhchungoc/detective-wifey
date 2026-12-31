@@ -3,7 +3,7 @@ husband: husband_01
 level: 0
 ---
 
-# Kịch bản Dữ liệu Điện thoại - Màn 0 (Hướng dẫn): Bữa cà phê tăng ca
+# Kịch bản Dữ liệu Điện thoại - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
 > **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Dữ liệu chi tiết cho 3 ứng dụng hoạt động ở Màn 0 (`internet-messaging`, `phone`, `photos`) trong phạm vi D-Day +/- 2 ngày (10/09/2026 - 12/09/2026 22:15). Đảm bảo >= 75% bản ghi là sinh hoạt đời thường / giải oan và tuân thủ tuyệt đối chuẩn xưng hô tiếng Việt theo độ tuổi nhân khẩu học trong [husband-profile.md](husband-profile.md) và [level-00-storyboard.md](level-00-storyboard.md).
 

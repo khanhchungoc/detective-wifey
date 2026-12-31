@@ -112,7 +112,9 @@ describe('questions follow the evidence on the board', () => {
     const beat1 = start(LEVEL_2, [number, pin('banking', 'tx_l3_hong', 'NGOC BICH HONG')]).beat;
     expect(ids(beat1)).toEqual(['l3_choice_003', 'l3_choice_004']);
     expect(ids(start(LEVEL_2, [number, pin('email', 'email_l3_02', 'Voucher')]).beat)).toEqual(['l3_choice_003', 'l3_choice_004']);
-    expect(ids(start(LEVEL_0, [chat('thread_l0_003', 'Chị Hằng In Ấn')], [], 'suspect_02').beat)).toEqual(['choice_l0_04']);
+    // Level 0 fails a wrong accusation at the opening, on the herring about that person.
+    expect(start(LEVEL_0, [chat('thread_l0_003', 'Chị Hằng In Ấn')], [], 'suspect_02').beat)
+      .toMatchObject({ phase: 'failed', lastHusbandAudioId: 'choice_l0_04_husband_false' });
   });
 });
 

@@ -3,7 +3,7 @@ husband: husband_01
 level: 0
 ---
 
-# Storyboard & Sơ đồ Pháp y - Màn 0 (Hướng dẫn): Bữa cà phê tăng ca
+# Storyboard & Sơ đồ Pháp y - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
 > **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Tái sử dụng hồ sơ gốc tại [husband-profile.md](husband-profile.md). Đây là màn hướng dẫn (Tutorial) ngắn, dễ, dùng đúng 3 ứng dụng đã hoàn thiện (`internet-messaging`, `phone`, `photos`), không có khóa bảo mật, kết hợp popup hướng dẫn từng bước và tách biệt hoàn toàn với cốt truyện Màn 1 (Hương / "Khoa BE").
 
@@ -12,7 +12,7 @@ level: 0
 ## 0. Ý tưởng Màn chơi (Design Pitch)
 
 - **Mục tiêu hướng dẫn**: Giúp người chơi mới làm quen trọn vẹn 4 thao tác cốt lõi trong 2-3 phút: **Mở ứng dụng -> Nhấn giữ để ghim bằng chứng -> Nối dây trong Sổ tay -> Đối chất**.
-- **Bối cảnh tiền truyện (không spoil Màn 1)**: 22:15 thứ Bảy 12/09/2026 (trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp". Anh ra bếp uống nước, để điện thoại trên bàn phòng khách. Màn hình hiện một thông báo ngắn gọn từ **"Tùng Gara"** nhắc chuyện để quên áo khoác.
+- **Bối cảnh tiền truyện (không spoil Màn 1)**: 22:09 thứ Bảy 12/09/2026 (trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp". Anh ra bếp uống nước, để điện thoại trên bàn phòng khách. Màn hình hiện một thông báo ngắn gọn từ **"Tùng Gara"** nhắc chuyện để quên áo khoác.
 - **Cấu trúc 2 mối nối gọn gàng, gián tiếp**:
   1. **Mối nối 1 (Có popup hướng dẫn)**: Ghim tin nhắn từ **"Tùng Gara"** trong `internet-messaging` + ghim thẻ danh bạ **"Tùng Gara"** (còn sót ghi chú *"Lê Ngọc Vy - 45 Nguyễn Khang"*) trong `phone` -> nối dây để lột mặt nạ vỏ bọc.
   2. **Mối nối 2 (Người chơi tự suy luận)**: Ghim lời khai ngoại phạm *"Anh đang ngồi công ty fix lỗi gấp"* (20:10) trong `internet-messaging` + ghim bức ảnh chụp bàn 2 ly nước tại **Góc Phố Coffee - 45 Nguyễn Khang** lúc `20:25` trong `photos` -> nối dây để bóc trần lời nói dối -> bấm **Đối chất**.
@@ -53,7 +53,7 @@ level: 0
 | `EVT-04` | 12/09 20:15 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn."* | Tầng 2, quán 45 Nguyễn Khang | `internet-messaging` | `thread_l0_001` / `msg_l0_001_03` (`CLUE-ZOLA-01`) | Không nêu tên quán, chỉ gợi điểm lệch với lời khai "ngồi công ty" |
 | `EVT-05` | 12/09 20:25 | Lê Ngọc Vy | Thịnh chụp ảnh bàn 2 ly nước sát cửa sổ, góc ghế có áo khoác nam; EXIF ghi `12/09 20:25 - Góc Phố Coffee, 45 Nguyễn Khang` | Quán Góc Phố, 45 Nguyễn Khang (áo khoác Thịnh để quên) | `photos` | `photo_l0_001` (`CLUE-PHOT-05`) | Phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang` |
 | `EVT-06` | 12/09 22:10 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé."* | Áo khoác Thịnh -> Vy đang giữ | `internet-messaging` | `thread_l0_001` / `msg_l0_001_04`, `toast_001` (`CLUE-ZOLA-01`) | Mồi nhử khởi phát tự nhiên, không lộ giới tính hay mối quan hệ |
-| `ACT-07` | 12/09 22:15 | Thư (Vợ) | Thịnh ra bếp uống nước, để máy trên bàn; Thư thấy thông báo và bắt đầu điều tra | Căn hộ 1206 CT2 | - | `deviceMetadata` | Thời điểm kiểm tra máy |
+| `ACT-07` | 12/09 22:10 | Thư (Vợ) | Thịnh ra bếp uống nước, để máy trên bàn; Thư thấy thông báo và bắt đầu điều tra | Căn hộ 1206 CT2 | - | `deviceMetadata` | Thời điểm kiểm tra máy |
 
 ---
 

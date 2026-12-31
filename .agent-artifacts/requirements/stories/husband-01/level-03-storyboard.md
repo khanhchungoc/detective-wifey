@@ -3,7 +3,7 @@ husband: husband_01
 level: 3
 ---
 
-# Storyboard & Sơ đồ Pháp y - Màn 3: Sugar Baby của Phú bà
+# Storyboard & Sơ đồ Pháp y - Màn 3: Chiếc đồng hồ 300k
 
 > **Thẩm quyền Tác giả**: Kế thừa hồ sơ gốc tại [husband-profile.md](husband-profile.md) và [friend-aliases.md](../friend-aliases.md). Tài liệu này định nghĩa nhân khẩu học của các nghi phạm, kịch bản tương tác theo dòng thời gian (Storyboard), sơ đồ Timeline và sơ đồ mạng lưới Manh mối - Nghi phạm cho **Màn 3 (`case_03`)**, đồng bộ cùng [level-03.md](level-03.md) và [level-03-phone-data.md](level-03-phone-data.md).
 
