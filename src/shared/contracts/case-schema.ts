@@ -56,6 +56,8 @@ export interface LevelMetadata {
   thumbnailAsset?: string;
   allowedStrikes: number;
   unlockRequirementLevel: number;
+  /** Apps the player can open, shown on the level file. */
+  activeAppCount?: number;
   /** Listed in the selector but has no bundled data yet; cannot be started. */
   comingSoon?: boolean;
 }

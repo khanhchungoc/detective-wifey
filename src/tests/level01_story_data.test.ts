@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import level01 from '../data/cases/husband_01/level_01';
+import { parts } from '../data/cases/husband_01/level_01';
+import { husband01Master } from '../data/cases/husband_01/master';
+import { resolveLevel } from '../data/cases/shared/resolveLevel';
 import { mergeWithDefaultAppsData } from '../features/case-runtime';
 import { readMessagingData } from '../apps/internet-messaging/data';
 import { readBankingData } from '../apps/banking/bankingData';
@@ -12,7 +15,8 @@ import { InternetMessagingApp } from '../apps/internet-messaging/InternetMessagi
 
 // Generic IDs are numbered in file order, story records first, filler history after.
 const num = (id: string) => Number(id.split('_')[1]);
-const data = level01.appsData;
+// Level 1's own records. What it carries from Level 0 is covered by the chain check and the snapshot.
+const data = resolveLevel(husband01Master, { ...parts, previous: undefined, changes: undefined }).appsData;
 const messaging = readMessagingData(data['internet-messaging']);
 const banking = readBankingData(data.banking)!;
 const shop = normalizeEcommerceData(data.ecommerce)!;

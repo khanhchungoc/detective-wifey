@@ -1,5 +1,5 @@
 import type { LevelContact } from '../../../../shared/contracts/case-schema';
-import { resolveLevel } from '../../shared/resolveLevel';
+import { resolveLevel, type LevelParts } from '../../shared/resolveLevel';
 import { husband01Master } from '../master';
 import meta from './meta.json';
 import contacts from './contacts.json';
@@ -17,7 +17,7 @@ import email from './apps/email.json';
 import professionalNetwork from './apps/professional-network.json';
 import teamCollaboration from './apps/team-collaboration.json';
 
-const level02 = resolveLevel(husband01Master, {
+export const parts: LevelParts = {
   meta,
   contacts: contacts as LevelContact[],
   confrontationScript,
@@ -35,6 +35,8 @@ const level02 = resolveLevel(husband01Master, {
     'professional-network': professionalNetwork,
     'team-collaboration': teamCollaboration,
   },
-});
+};
+
+const level02 = resolveLevel(husband01Master, parts);
 
 export default level02;

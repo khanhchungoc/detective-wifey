@@ -1,16 +1,12 @@
 import { SpeechAudioPlayer } from '../../shared/audio/speechAudioPlayer';
-
-const INTRO_AUDIO_DIRS: Readonly<Record<string, string>> = {
-  case_01: './audio/intro/level_01',
-  case_02: './audio/intro/level_02',
-};
+import { introAudioDirs } from '../../shared/audio/voicePacks';
 
 export function hasIntroAudioManifest(caseId: string): boolean {
-  return Boolean(INTRO_AUDIO_DIRS[caseId]);
+  return Boolean(introAudioDirs[caseId]);
 }
 
 export function getIntroAudioDir(caseId: string): string | null {
-  return INTRO_AUDIO_DIRS[caseId] ?? null;
+  return introAudioDirs[caseId] ?? null;
 }
 
-export const introAudioPlayer = new SpeechAudioPlayer(INTRO_AUDIO_DIRS);
+export const introAudioPlayer = new SpeechAudioPlayer(introAudioDirs);

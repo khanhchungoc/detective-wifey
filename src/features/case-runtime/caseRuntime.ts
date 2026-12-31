@@ -1,54 +1,15 @@
 import { CaseConfig, CaseMaster, LevelMetadata } from '../../shared/contracts/case-schema';
-import { ALL_CASES } from '../../data/cases';
+import { ALL_CASES, HUSBANDS, LEVEL_CATALOG } from '../../data/cases';
 import { DEFAULT_APPS_DATA } from '../../data/defaults';
-import { husband01Master } from '../../data/cases/husband_01/master';
 
-/**
- * Static Level Catalog Manifest for Level Selector (US-001 Business Rule).
- */
-export const LEVEL_CATALOG: LevelMetadata[] = [
-  {
-    caseId: 'case_00',
-    husbandId: 'husband_01',
-    levelNumber: 0,
-    levelTitle: 'MÀN 0 (HƯỚNG DẪN): Bữa cà phê tăng ca',
-    storySnippet: 'Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:15, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ "Tùng Gara"...',
-    allowedStrikes: 5,
-    unlockRequirementLevel: 0,
-  },
-  {
-    caseId: 'case_01',
-    husbandId: 'husband_01',
-    levelNumber: 1,
-    levelTitle: 'MÀN 1: Điện thoại ngoài phòng tắm',
-    storySnippet: 'Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). 23:45, chồng đang tắm, điện thoại 8% pin cắm sạc ngoài phòng. Màn hình sáng lên hai lần...',
-    allowedStrikes: 5,
-    unlockRequirementLevel: 1,
-  },
-  {
-    caseId: 'case_02',
-    husbandId: 'husband_01',
-    levelNumber: 2,
-    levelTitle: 'MÀN 2: Sugar Baby của Phú bà',
-    storySnippet: 'Độ khó: Trung bình (4 lượt nghi ngờ • khóa PIN bảo mật). 23:10 tối 30/10, chồng về muộn với chiếc đồng hồ "fake 300k" và clip OT đêm đầy sơ hở...',
-    allowedStrikes: 4,
-    unlockRequirementLevel: 2,
-  },
-  {
-    caseId: 'case_03',
-    husbandId: 'husband_01',
-    levelNumber: 3,
-    levelTitle: 'MÀN 3: Hồ sơ đang thu thập',
-    storySnippet: 'Màn chơi đang được thiết kế.',
-    allowedStrikes: 3,
-    unlockRequirementLevel: 3,
-    comingSoon: true,
-  },
-];
+export { LEVEL_CATALOG };
+
+const MAX_LEVEL_NUMBER = Math.max(...LEVEL_CATALOG.map((level) => level.levelNumber));
+const DEFAULT_HUSBAND_ID = HUSBANDS[0].master.husband.husbandId;
 
 /** Master data (husband identity, people) of every bundled husband universe. */
 export function getCaseMasters(): CaseMaster[] {
-  return [husband01Master];
+  return HUSBANDS.map((husband) => husband.master);
 }
 
 /**
@@ -72,7 +33,7 @@ export function validateCaseConfig(config: CaseConfig): { isValid: boolean; erro
     return { isValid: false, error: 'Dữ liệu màn chơi không hợp lệ. Vui lòng tải lại trang!' };
   }
 
-  if (config.levelNumber < 0 || config.levelNumber > 3) {
+  if (config.levelNumber < 0 || config.levelNumber > MAX_LEVEL_NUMBER) {
     return { isValid: false, error: 'Dữ liệu màn chơi không hợp lệ. Vui lòng tải lại trang!' };
   }
 
@@ -127,7 +88,7 @@ export function validateCaseConfig(config: CaseConfig): { isValid: boolean; erro
 /**
  * Returns available levels for active husband (AC 5).
  */
-export function getAvailableLevels(husbandId: string = 'husband_01'): LevelMetadata[] {
+export function getAvailableLevels(husbandId: string = DEFAULT_HUSBAND_ID): LevelMetadata[] {
   return LEVEL_CATALOG.filter((lvl) => lvl.husbandId === husbandId).sort(
     (a, b) => a.levelNumber - b.levelNumber
   );
@@ -187,13 +148,9 @@ export function loadCase(caseId: string): CaseConfig {
 }
 
 /**
- * Loads a case configuration by level number (0..3).
+ * Loads a case configuration by level number.
  */
-export function loadCaseByLevel(levelNumber: number, husbandId: string = 'husband_01'): CaseConfig {
-  if (levelNumber < 0 || levelNumber > 3) {
-    throw new Error('Không tìm thấy màn chơi yêu cầu.');
-  }
-
+export function loadCaseByLevel(levelNumber: number, husbandId: string = DEFAULT_HUSBAND_ID): CaseConfig {
   const levelMeta = LEVEL_CATALOG.find(
     (lvl) => lvl.husbandId === husbandId && lvl.levelNumber === levelNumber
   );

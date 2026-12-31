@@ -22,30 +22,30 @@
     "notesField": "Nóc nhà"
   },
   {
-    "contactId": "contact_003",
+    "contactId": "contact_001",
     "personId": "person_002",
     "savedName": "Mẹ Ở Quê",
     "phone": "0915220011"
   },
   {
-    "contactId": "contact_004",
+    "contactId": "contact_006",
     "personId": "person_009",
     "savedName": "Tuấn Chó",
     "phone": "0977112233",
     "notesField": "Đá bóng sân Trung Kính"
   },
   {
-    "contactId": "contact_005",
+    "contactId": "contact_004",
     "personId": "person_010",
     "savedName": "Nam Dev",
     "phone": "0933445566",
     "notesField": "Team Dev Technosoft"
   },
   {
-    "contactId": "contact_006",
-    "personId": "person_029",
+    "contactId": "contact_012",
+    "orgId": "org_006",
     "savedName": "BQL CT2 An Bình",
-    "phone": "0243999888",
+    "phone": "0243556677",
     "notesField": "Hotline kỹ thuật tòa nhà"
   }
 ]

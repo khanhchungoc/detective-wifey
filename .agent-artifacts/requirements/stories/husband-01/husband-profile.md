@@ -62,3 +62,5 @@ husband: husband_01
 | **Màn 1** | Cuộc gọi từ phòng tắm | Ngụy trang danh bạ cơ bản: lưu bồ thành đồng nghiệp nam "Khoa BE" (xưng `em` tự nhiên); lộ sơ hở qua số người nhận đơn váy size S, tên hiện trong nhóm chat công ty và biên lai ăn tối Cơm Niêu Phố Cổ trái lời khai họp; 0 khóa. Kết màn: Hương đổi kênh sang chuyển khoản 1.000đ kèm lời nhắn | `cheating` |
 | **Màn 2** | Quỹ đen & Tráo danh bạ | Rút kinh nghiệm màn 1: xóa/đổi cách liên lạc, đặt 1 mã khóa PIN ứng dụng ngân hàng/ghi chú, giấu qua kênh công việc/giao hàng | `cheating` |
 | **Màn 3** | Ngoại tình công sở đa tầng | Cảnh giác cao độ: 2 lớp khóa bảo mật, ảnh phản chiếu, hóa đơn ẩn, điều hướng qua nhiều ứng dụng | `cheating` |
+
+Màn 1 nối tiếp điện thoại Màn 0: "Tùng Gara" đổi thành "Vy Góc Phố - Đừng Nghe". Một mã liên hệ chỉ một người ở mọi màn.

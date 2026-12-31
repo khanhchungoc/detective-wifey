@@ -22,7 +22,7 @@ This is the implementation map for the current code. Product scope and app desig
 | Suspicion | Remaining-strike transitions | [suspicion](../../../../src/features/suspicion/index.ts) |
 | Session | Repository contract, localStorage adapter, ordered snapshot writes/reset invalidation, resume UI | [session](../../../../src/features/session/index.ts) |
 | Shared | Small UI primitives, gestures, JSON readers, cross-owner contracts | `src/shared/` |
-| Data | Existing declarative case and default JSON | `src/data/` |
+| Data | Declarative case and default JSON, the husband/level registry, level chaining and its author checks | `src/data/`, [case registry](../../../../src/data/cases/index.ts) |
 
 ## Component placement
 

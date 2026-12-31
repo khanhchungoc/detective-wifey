@@ -365,7 +365,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               ongoingCaseId={state.ongoingSession?.caseId}
               level0Played={
                 readLevel0Status() !== 'not_started' ||
-                (state.playerProgress.bestStarRatings.case_00 ?? 0) > 0
+                levelCards.some(card => card.isGuide && (card.bestStars ?? 0) > 0)
               }
               isMuted={isMuted}
               onToggleMute={handleToggleMute}

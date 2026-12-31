@@ -19,6 +19,7 @@ import {
   type AudioContextPort,
   type HtmlAudioPort,
 } from './confrontationAudio';
+import '../../data/cases';
 import { ConfrontationModal } from './components/ConfrontationModal';
 import { solvedStrings } from '../../tests/helpers/solvedStrings';
 

@@ -2,6 +2,11 @@
   "caseId": "case_01",
   "husbandId": "husband_01",
   "levelNumber": 1,
+  "catalog": {
+    "title": "MÀN 1: Điện thoại ngoài phòng tắm",
+    "snippet": "Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). 23:45, chồng đang tắm, điện thoại 8% pin cắm sạc ngoài phòng. Màn hình sáng lên hai lần..."
+  },
+  "voicePack": "level_01",
   "narrativeDate": "2026-10-15",
   "briefing": {
     "hookQuestion": "Bạn có đủ tỉnh táo để tìm ra bằng chứng?",
@@ -117,8 +122,7 @@
     "email",
     "professional-network",
     "team-collaboration",
-    "ride-hailing",
-    "photos"
+    "ride-hailing"
   ],
   "notifications": [
     {

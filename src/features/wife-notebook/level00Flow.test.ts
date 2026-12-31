@@ -71,11 +71,11 @@ describe('Level 0 suggested clues & confrontation flow', () => {
           displayName: 'Vợ',
           sourceApp: 'messages',
           timestamp: 3000,
-          conversationId: 'thread_l0_002',
+          conversationId: 'thread_016',
           evidence: {
             caseId: 'case_00',
             recordId: 'msg_l0_002_05',
-            conversationId: 'thread_l0_002',
+            conversationId: 'thread_016',
             clueRefId: 'CLUE-ZOLA-07',
             title: 'Vợ',
             snippet: 'Anh đang ngồi công ty fix lỗi gấp',

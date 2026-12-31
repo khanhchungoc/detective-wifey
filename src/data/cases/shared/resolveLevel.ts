@@ -1,5 +1,7 @@
 import type { CaseConfig, CaseMaster, HusbandMaster, LevelContact, Org, Person } from '../../../shared/contracts/case-schema';
+import { registerVoicePack } from '../../../shared/audio/voicePacks';
 import { registerAvatarNames } from '../../../shared/ui/avatarDirectory';
+import { composeLevel, type LevelParts } from './composeLevel';
 
 /**
  * Joins master data (people, orgs, husband), level contacts and the transactional app JSON
@@ -8,12 +10,7 @@ import { registerAvatarNames } from '../../../shared/ui/avatarDirectory';
  */
 type Row = Record<string, unknown>;
 
-export interface LevelParts {
-  meta: Row;
-  contacts: LevelContact[];
-  apps: Record<string, unknown>;
-  confrontationScript?: unknown;
-}
+export type { LevelParts };
 
 interface ResolvedContact {
   id: string;
@@ -261,16 +258,26 @@ function avatarNames(ctx: Context, contacts: LevelContact[], pool: Row[]): Array
   return entries;
 }
 
-export function resolveLevel(master: CaseMaster, parts: LevelParts): CaseConfig {
+/** Author notes never reach the game. */
+function stripAuthorFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(stripAuthorFields);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'backdatedReason').map(([key, item]) => [key, stripAuthorFields(item)]));
+}
+
+export function resolveLevel(master: CaseMaster, authored: LevelParts): CaseConfig {
+  const parts = composeLevel(authored);
+  if (typeof parts.meta.voicePack === 'string') registerVoicePack(String(parts.meta.caseId), parts.meta.voicePack);
   const ctx = buildContext(master, parts.contacts);
   const appsData = Object.fromEntries(
     Object.entries(parts.apps).map(([appId, data]) => {
       const resolver = APP_RESOLVERS[appId];
-      return [appId, resolver ? resolver(data as Row, ctx) : data];
+      const clean = stripAuthorFields(data);
+      return [appId, resolver ? resolver(clean as Row, ctx) : clean];
     }),
   );
   const level = {
-    ...without(parts.meta, 'suspectPool'),
+    ...without(parts.meta, 'suspectPool', 'catalog', 'voicePack'),
     husband: master.husband,
     suspectPool: suspectPool(parts.meta, ctx),
     confrontationScript: parts.confrontationScript,

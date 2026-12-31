@@ -2,6 +2,11 @@
   "caseId": "case_02",
   "husbandId": "husband_01",
   "levelNumber": 2,
+  "catalog": {
+    "title": "MÀN 2: Sugar Baby của Phú bà",
+    "snippet": "Độ khó: Trung bình (4 lượt nghi ngờ • khóa PIN bảo mật). 23:10 tối 30/10, chồng về muộn với chiếc đồng hồ \"fake 300k\" và clip OT đêm đầy sơ hở..."
+  },
+  "voicePack": "level_02",
   "narrativeDate": "2026-10-30",
   "briefing": {
     "hookQuestion": "Đằng sau chiếc đồng hồ 'fake 300k' và hợp đồng bảo trì 3 triệu là bí mật gì?",

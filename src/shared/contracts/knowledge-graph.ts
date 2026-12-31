@@ -26,6 +26,8 @@ export interface CaseGraphNode extends EvidenceMediaFields {
   sourceAppId?: string;
   recordRefId?: string;
   alternateRecordRefIds?: string[];
+  /** This node deliberately uses a record carried over from an earlier level. */
+  reusesEarlierRecord?: boolean;
   clueRefId?: string;
   isInitialDisguise?: boolean;
   metadata?: Record<string, string>;

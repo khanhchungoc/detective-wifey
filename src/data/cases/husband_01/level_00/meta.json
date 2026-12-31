@@ -2,6 +2,10 @@
   "caseId": "case_00",
   "husbandId": "husband_01",
   "levelNumber": 0,
+  "catalog": {
+    "title": "MÀN 0 (HƯỚNG DẪN): Bữa cà phê tăng ca",
+    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:15, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\"..."
+  },
   "narrativeDate": "2026-09-12",
   "briefing": {
     "hookQuestion": "Đằng sau tin nhắn \"Tùng Gara\" tối muộn là sự thật gì?",

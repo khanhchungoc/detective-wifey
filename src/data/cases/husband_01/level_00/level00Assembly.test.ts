@@ -159,7 +159,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(messages.unreadBadge).toBe(1);
     expect(messages.threads).toHaveLength(7);
     const tungThread = messages.threads.find((thread) => thread.threadId === 'thread_l0_001');
-    const wifeThread = messages.threads.find((thread) => thread.threadId === 'thread_l0_002');
+    const wifeThread = messages.threads.find((thread) => thread.threadId === 'thread_016');
     expect(tungThread?.senderTitle).toBe('Tùng Gara');
     expect(tungThread?.messages.find((msg) => msg.messageId === 'msg_l0_001_04')?.clueRefId).toBe('CLUE-ZOLA-01');
     expect(wifeThread?.senderTitle).toBe('Vợ');

@@ -174,7 +174,7 @@ describe('Level 0 Tutorial state helpers', () => {
   it("counts the wife's other messages as a wrong pin, but not when the alibi message is with them", () => {
     const wife = (...recordIds: string[]) => [{
       sourceApp: 'messages',
-      conversationId: 'thread_l0_002',
+      conversationId: 'thread_016',
       messages: recordIds.map(recordId => ({ recordId })),
     }];
     expect(deriveLevel0Pins(wife('msg_l0_002_03')).hasUnrelatedPin).toBe(true);

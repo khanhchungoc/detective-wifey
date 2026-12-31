@@ -55,7 +55,7 @@ level: 1
 | `thread_010` / `contact_001` | người | `internet-messaging`, `phone`, `ecommerce` | Mẹ Ở Quê / người nhận "Nguyễn Thị Hòa" | Bề trên, loại trừ | `contact_001` | `char_mom` |
 | `thread_006` / `contact_006` | người | `internet-messaging`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
 | `thread_002` / `contact_004` | nhóm / người | `internet-messaging`, `phone` | Team Dev Technosoft / Nam Dev / Bách Chut | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
-| `thread_001` / `contact_012` | nhóm / dịch vụ | `internet-messaging`, `phone` | Cư dân tầng 12 / Ban Quản Lý | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
+| `thread_001` / `contact_012` | nhóm / dịch vụ | `internet-messaging`, `phone` | Cư dân tầng 12 / BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
 | `thread_015` | dịch vụ | `messages` | California Fitness | Dịch vụ, loại trừ | `thread_015` | Phòng gym |
 | `shopchat_004`, `shopchat_002`, `shopchat_003` | người bán | `ecommerce` | Lụa Satin / Hoa Sáp Xinh / Điện Máy Nhà Mình | Người bán, loại trừ | theo shop | Người bán |
 
@@ -148,6 +148,8 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `web-browser` | Manh mối phụ (lệch size) + Sinh hoạt | `ACT-04b` | `hist_026` bảng size váy lụa | Không |
 | `ride-hailing` | Khóa xám (app chưa hoàn thiện) | - | - | - |
 | `photos`, `personal-notes`, `email`, `professional-network`, `team-collaboration` | Chỉ sinh hoạt | - | Sinh hoạt theo [level-01-phone-data.md](level-01-phone-data.md) | Bỏ manh mối ảnh cơm niêu của bản cũ; không còn phụ thuộc ghim ảnh |
+
+**Điện thoại nối tiếp Màn 0:** Màn 1 giữ toàn bộ nội dung Màn 0 (xem [level-00-phone-data.md](level-00-phone-data.md)): SMS nối vào chat cùng liên hệ, cuộc gọi, danh bạ và ảnh 10/09 - 12/09. App `photos` mở. Vì vợ đã bắt được ở Màn 0, liên hệ "Tùng Gara" (`contact_l0_001`) đổi thành "Vy Góc Phố - Đừng Nghe" (chồng đổi tên để khỏi nghe máy), khai báo trong `changes.json`. Nội dung cũ tính là đã đọc và không tính cho câu hỏi Màn 1.
 
 ### 4.3. Thông số Thiết bị & Thông báo Mồi nhử (Zero-Spoiler Hook)
 - **Đồng hồ Cốt truyện (`narrativeTime`)**: `23:45` (ngày hư cấu 15/10/2026)
@@ -262,7 +264,7 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 ## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
 
 ### 7.1. File Cấu hình Đích
-`src/data/cases/husband_01/level_01/` gồm `meta.json` (chứa `knowledgeGraph` ở mục 5.2), `contacts.json`, `confrontation.json` (mục 3.3 và 3.4) và `apps/*.json`; `levelTitle` / `storySnippet` của Màn 1 trong `src/features/case-runtime/caseRuntime.ts`.
+`src/data/cases/husband_01/level_01/` gồm `meta.json` (chứa `knowledgeGraph` ở mục 5.2), `contacts.json`, `confrontation.json` (mục 3.3 và 3.4) và `apps/*.json`; tên và lời giới thiệu màn nằm ở `meta.json` (`catalog.title`, `catalog.snippet`).
 
 ### 7.2. Yêu cầu Cấu trúc Mock Data & Chuẩn Gói 3 File Theo Màn (+ 1 File Hồ sơ Chồng)
 - Hồ sơ gốc [husband-profile.md](husband-profile.md) đã cập nhật: vỏ bọc Màn 1 là "Khoa BE"; tên, SĐT, sinh nhật Mẹ.

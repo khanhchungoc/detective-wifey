@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import level01Meta from '../../data/cases/husband_01/level_01/meta.json';
 import level02Meta from '../../data/cases/husband_01/level_02/meta.json';
 import { getIntroAudioDir, hasIntroAudioManifest } from './introAudio';
+import '../../data/cases';
 
 interface IntroManifest {
   caseId: string;
