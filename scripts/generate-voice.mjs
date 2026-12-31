@@ -71,15 +71,18 @@ export function deriveLines(root = repo) {
   return lines;
 }
 
-/** Text sent to the voice model: pronunciation fixes, plus the persona's audio tag for the mood. */
-export function spokenText(line, profile, pronunciation = {}) {
-  let text = line.sourceText.replace(/^"|"$/g, '');
+/**
+ * Text sent to the voice model: pronunciation fixes, plus the persona's audio tag for the mood.
+ * `delivery` is the voice sheet's own reading of one line (pauses and tags); it replaces the mood tag.
+ */
+export function spokenText(line, profile, pronunciation = {}, delivery) {
+  let text = (delivery ?? line.sourceText).replace(/^"|"$/g, '');
   const words = Object.keys(pronunciation).sort((a, b) => b.length - a.length);
   if (words.length) {
     const escaped = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
     text = text.replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped})(?![\\p{L}\\p{N}])`, 'gu'), (word) => pronunciation[word]);
   }
-  const tag = profile?.moodTags?.[line.mood];
+  const tag = !delivery && profile?.moodTags?.[line.mood];
   return tag ? `${tag} ${text}` : text;
 }
 
@@ -105,7 +108,7 @@ export function plan({ root = repo, level, ids, replaceLegacy = false } = {}) {
     .map((line) => {
       const profile = profiles[line.husbandId]?.[line.speaker];
       const item = loadManifest(root, line)?.items.find(({ id }) => id === line.id);
-      const result = { ...line, profile, item, spokenText: spokenText(line, profile, profiles.pronunciation) };
+      const result = { ...line, profile, item, spokenText: spokenText(line, profile, profiles.pronunciation, profiles.delivery?.[line.level]?.[line.id]) };
       const is = (status, reason) => ({ ...result, status, reason });
       const named = Boolean(ids);
       if (item) {

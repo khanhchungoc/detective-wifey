@@ -118,7 +118,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
 
     expect(hasConfrontationAudioManifest('case_03')).toBe(true);
     expect(hasConfrontationAudioManifest('case_01')).toBe(true);
-    expect(hasConfrontationAudioManifest('case_00')).toBe(false);
+    expect(hasConfrontationAudioManifest('case_00')).toBe(true);
 
     // 1) Opening
     let state = createScriptedConfrontation({

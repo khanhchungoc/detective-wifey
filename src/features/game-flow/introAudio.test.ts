@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import level00Meta from '../../data/cases/husband_01/level_00/meta.json';
 import level01Meta from '../../data/cases/husband_01/level_01/meta.json';
 import level03Meta from '../../data/cases/husband_01/level_03/meta.json';
 import { getIntroAudioDir, hasIntroAudioManifest } from './introAudio';
@@ -58,7 +59,8 @@ function assertIntroManifestMatches(
 }
 
 describe('introAudio', () => {
-  it('registers level 1 and level 3 intro audio manifest directories', () => {
+  it('registers level 0, 1 and 3 intro audio manifest directories', () => {
+    expect(getIntroAudioDir('case_00')).toBe('./audio/intro/level_00');
     expect(hasIntroAudioManifest('case_01')).toBe(true);
     expect(getIntroAudioDir('case_01')).toBe('./audio/intro/level_01');
     expect(hasIntroAudioManifest('case_03')).toBe(true);
@@ -66,6 +68,10 @@ describe('introAudio', () => {
     expect(hasIntroAudioManifest('case_02')).toBe(false);
     expect(hasIntroAudioManifest('case_99')).toBe(false);
     expect(getIntroAudioDir('case_99')).toBeNull();
+  });
+
+  it('has valid clips and manifest matching level_00 introBeats', () => {
+    assertIntroManifestMatches('case_00', 0, 'public/audio/intro/level_00', level00Meta.briefing.introBeats);
   });
 
   it('has valid wav files and manifest matching level_01 introBeats', () => {
