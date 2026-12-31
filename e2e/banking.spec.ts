@@ -15,7 +15,7 @@ test.describe('Techcornbank (Banking) App', () => {
     const nav = page.locator('[data-app-viewport] nav');
     await expect(nav).toBeVisible();
 
-    // Find an evidence target (transaction row) and pin it via 380ms long-press
+    // Find an evidence target (transaction row) and pin it via 600ms long-press
     const txTarget = page.locator('[data-app-viewport] [data-evidence-target="true"]').first();
     if (!(await txTarget.isVisible({ timeout: 1500 }).catch(() => false))) {
       // Switch to history/transactions tab if not on home

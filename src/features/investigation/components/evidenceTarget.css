@@ -17,7 +17,7 @@
   box-shadow: 0 0 0 1.5px #fff;
 }
 
-/* Hold ring. It waits 100ms so a tap or a scroll shows nothing, then closes in on the target and is full when the pin popup opens (380ms). */
+/* Hold ring. It waits 250ms so a tap or a scroll shows nothing, then closes in on the target and is full when the pin popup opens (600ms). */
 :where([data-evidence-target][data-holding='true']) { position: relative; }
 
 [data-evidence-target][data-holding='true']::before {
@@ -28,7 +28,7 @@
   border: 3px solid var(--game-pink);
   border-radius: 12px;
   pointer-events: none;
-  animation: evidence-hold 280ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+  animation: evidence-hold 350ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
 }
 
 @keyframes evidence-hold {
