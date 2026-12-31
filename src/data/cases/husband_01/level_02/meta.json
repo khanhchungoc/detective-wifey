@@ -2,7 +2,7 @@
   "wifeHint": {
     "lockChallengeId": "lock_zola_chat",
     "afterStrikesLost": 2,
-    "text": "Lão này dạo này tra cứu gì mà lắm thế nhỉ?"
+    "text": "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
   },
   "caseId": "case_02",
   "husbandId": "husband_01",
@@ -288,7 +288,22 @@
         "sourceAppId": "internet-messaging",
         "recordRefId": "msg_l2_wife_08",
         "clueRefId": "CLUE-L2-ZOLA-JAM",
-        "isInitialDisguise": false
+        "isInitialDisguise": false,
+        "alternateRecordRefIds": [
+          "msg_l2_wife_10"
+        ]
+      },
+      {
+        "nodeId": "node_l2_trip_home",
+        "type": "record_clue",
+        "label": "Grap 21:02 rời Lẩu Nấm Ngõ Nhỏ",
+        "subtitle": "Về nhà lúc 21:25",
+        "sourceAppId": "ride-hailing",
+        "recordRefId": "trip_l2_04",
+        "isInitialDisguise": false,
+        "alternateRecordRefIds": [
+          "notif-trip_l2_04"
+        ]
       }
     ],
     "edges": [
@@ -371,6 +386,14 @@
         "targetNodeId": "node_l2_msg_hotpot",
         "relationship": "contradicts_alibi",
         "explanationRoastHint": "Anh trả tiền ở đúng quán lẩu Hương khoe trong nhóm công ty."
+      },
+      {
+        "edgeId": "edge_l2_still_jam_1",
+        "beatId": "l2_beat_003",
+        "sourceNodeId": "node_l2_msg_jam",
+        "targetNodeId": "node_l2_trip_home",
+        "relationship": "contradicts_alibi",
+        "explanationRoastHint": "Vẫn kẹt mà 21:02 mới rời quán lẩu."
       },
       {
         "edgeId": "edge_l2_jam_1",
@@ -492,6 +515,17 @@
           [
             "node_l2_tx_hotpot",
             "node_l2_msg_hotpot"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_still_jam",
+        "beatId": "l2_beat_003",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_l2_msg_jam",
+            "node_l2_trip_home"
           ]
         ]
       },

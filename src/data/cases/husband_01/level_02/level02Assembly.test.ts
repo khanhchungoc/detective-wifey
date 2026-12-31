@@ -43,7 +43,9 @@ const HR = 'internet-messaging|thread_012|msg_l2_company_02';
 const GROUP = 'internet-messaging|thread_012|msg_l2_company_05';
 const SHOP = 'ecommerce|chat:shopchat_l2_flower:message:shopmsg_l2_004';
 const JAM = 'internet-messaging|thread_005|msg_l2_wife_08';
+const STILL_JAM = 'internet-messaging|thread_005|msg_l2_wife_10';
 const TRIP = 'ride-hailing|trip_l2_03';
+const TRIP_HOME = 'ride-hailing|trip_l2_04';
 const BILL = 'banking|tx_l2_hotpot';
 
 const UNDENIABLE: Array<[string, string[]]> = [
@@ -54,6 +56,9 @@ const UNDENIABLE: Array<[string, string[]]> = [
   ['l2_beat_002', ['ecommerce|order_l2_flower_roses', chat('msg_l2_huong_08')]],
   ['l2_beat_003', [TRIP, GROUP]],
   ['l2_beat_003', [BILL, GROUP]],
+  ['l2_beat_003', [STILL_JAM, TRIP_HOME]],
+  ['l2_beat_003', [JAM, TRIP_HOME]],
+  ['l2_beat_003', [STILL_JAM, 'ride-hailing|notif-trip_l2_04']],
 ];
 
 const DENIABLE: Array<[string, string, string[]]> = [
@@ -63,6 +68,7 @@ const DENIABLE: Array<[string, string, string[]]> = [
   ['l2_beat_002', 'evidence_l2_huong_number', [HR, SHOP]],
   ['l2_beat_003', 'evidence_l2_jam', [JAM, TRIP]],
   ['l2_beat_003', 'evidence_l2_jam', [JAM, BILL]],
+  ['l2_beat_003', 'evidence_l2_jam', [STILL_JAM, BILL]],
   ['l2_beat_003', 'evidence_l2_jam', [TRIP, BILL]],
 ];
 
@@ -116,6 +122,6 @@ describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
     expect(shop.chats.flatMap((item) => item.messages).some((message) => message.text.includes('15/09'))).toBe(true);
     expect(level.lockChallenges[0]).toMatchObject({ expectedAnswer: '1509', clueSourceApp: 'ecommerce' });
     expect(JSON.stringify(level.appsData['web-browser'])).toContain('vào ô tìm kiếm để mở lại trò chuyện đã ẩn');
-    expect(level.wifeHint).toMatchObject({ afterStrikesLost: 2, lockChallengeId: level.lockChallenges[0].challengeId });
+    expect(level.wifeHint).toMatchObject({ text: "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?", afterStrikesLost: 2, lockChallengeId: level.lockChallenges[0].challengeId });
   });
 });

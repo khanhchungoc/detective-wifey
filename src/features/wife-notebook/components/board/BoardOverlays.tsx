@@ -20,7 +20,11 @@ export function EmptyBoardNote() {
 /** The wife's own nudge, on a sticky note under the board tools. */
 export function WifeHintNote({ text }: { text: string }) {
   return (
-    <div className="pointer-events-none absolute inset-x-4 top-20 z-20 flex justify-center">
+    <div
+      className="pointer-events-none absolute inset-x-4 z-20 flex justify-center"
+      // 52px clears the top-right tool bar (same top offset, 40px high) with an 8px gap.
+      style={{ top: 'calc(max(6px, var(--phone-system-top, 59px)) + 52px)' }}
+    >
       <p role="status" className="board-note max-w-[300px] px-5 py-3 font-sans text-ios-subheadline text-game-ink">{text}</p>
     </div>
   );
