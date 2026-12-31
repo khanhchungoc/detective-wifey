@@ -263,7 +263,7 @@ Danh bạ 32 mục: 17 mục gốc dưới đây cộng 15 bạn bè từ [frien
 
 ## 6. `messages` - SMS (một luồng cho mỗi liên hệ Phone)
 
-Quy tắc danh bạ chung: mỗi liên hệ trong Phone mở được một luồng SMS có ít nhất 6 tin lịch sử (32 luồng; 15 luồng bạn bè `thread_031` - `thread_045` là lịch sử 09/2026 - 03/10, không có tin ngày D). Bảng dưới là các tin mới quanh D; lịch sử cũ trước 10/10 nằm trong `level_01.json`. Luồng SMS của "Khoa BE" chỉ có việc văn phòng trung tính (cáp phòng họp, tài liệu, brief), không có tin tình cảm. California Fitness có thêm 5 tin xác nhận buổi PT, gồm buổi 18:00 ngày 15/10.
+Quy tắc danh bạ chung: mỗi liên hệ trong Phone mở được một luồng SMS có ít nhất 6 tin lịch sử (32 luồng; 15 luồng bạn bè `thread_031` - `thread_045` là lịch sử 09/2026 - 03/10, không có tin ngày D). Bảng dưới là các tin mới quanh D; lịch sử cũ trước 10/10 nằm trong gói `level_01/`. Luồng SMS của "Khoa BE" chỉ có việc văn phòng trung tính (cáp phòng họp, tài liệu, brief), không có tin tình cảm. California Fitness có thêm 5 tin xác nhận buổi PT, gồm buổi 18:00 ngày 15/10.
 
 | Luồng | Ngày giờ | Nội dung hiển thị |
 |---|---|---|

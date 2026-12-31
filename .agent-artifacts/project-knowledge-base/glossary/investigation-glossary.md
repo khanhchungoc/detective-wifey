@@ -12,7 +12,7 @@ File này là nơi duy nhất định nghĩa các từ dưới đây. Tài liệ
 
 This file is the only place that defines these terms. Other documents link to it.
 
-**Trạng thái / Status:** các mục có dấu **(mới / new)** là thiết kế đang chờ duyệt và chưa có trong game. Items marked **(mới / new)** are proposed and not in the game yet. Xem / See: [kế hoạch / plan](../../plans/EVIDENCE_AND_CONFRONTATION_PLAN.md).
+**Trạng thái / Status:** luật chơi nằm ở US-015 và US-016. The game rules are in US-015 and US-016. Kế hoạch / Plan: [EVIDENCE_AND_CONFRONTATION_PLAN.md](../../plans/EVIDENCE_AND_CONFRONTATION_PLAN.md).
 
 ## 1. Bảng điều tra / The board
 
@@ -24,24 +24,24 @@ This file is the only place that defines these terms. Other documents link to it
 | **Dây** | String | Đường người chơi nối hai thẻ. Dây chưa phải là chứng cứ | The line that the player draws between two cards. A string is not evidence by itself |
 | **Dây đúng** | True link | Hai thẻ thật sự liên quan trong cốt truyện | The two cards really relate in the story |
 | **Dây không liên quan** | Unrelated link | Hai thẻ không liên quan. Dây này không có tác dụng | The two cards do not relate. This string has no effect |
-| **Bắc cầu** (mới) | Bridging (new) | A nối B, B nối C, nên A và C chung nhóm. Chỉ tính dây đúng trong cùng một câu hỏi | A links to B and B links to C, so A and C are in one group. Only true links in the same question count |
-| **Nhóm** (mới) | Group (new) | Các thẻ được nối với nhau, trực tiếp hoặc qua bắc cầu | Cards that connect directly or through bridging |
+| **Bắc cầu** | Bridging | A nối B, B nối C, nên A và C chung nhóm. Chỉ tính dây đúng trong cùng một câu hỏi | A links to B and B links to C, so A and C are in one group. Only true links in the same question count |
+| **Nhóm** | Group | Các thẻ được nối với nhau, trực tiếp hoặc qua bắc cầu | Cards that connect directly or through bridging |
 
 ## 2. Quan hệ giữa hai thẻ / How two cards relate
 
 | Tiếng Việt | English | Nghĩa | Meaning |
 |---|---|---|---|
 | **Khớp** | Match | Hai thẻ cùng chỉ tới một người, một số hoặc một sự việc | Both cards point to the same person, number, or event |
-| **Mâu thuẫn** | Contradiction | Hai thẻ chọi nhau, thường là lời khai và sự thật. Dấu trên dây: **≠** (mới) | The two cards conflict, usually a statement and a fact. Mark on the string: **≠** (new) |
+| **Mâu thuẫn** | Contradiction | Hai thẻ chọi nhau, thường là lời khai và sự thật. Dấu trên dây: **≠** | The two cards conflict, usually a statement and a fact. Mark on the string: **≠** |
 
 ## 3. Độ mạnh của chứng cứ / Strength of evidence
 
 | Tiếng Việt | English | Nghĩa | Meaning |
 |---|---|---|---|
-| **Chứng cứ** | Evidence | Một sự thật được chứng minh khi các thẻ cần thiết chung một nhóm. Game tính theo chứng cứ, không tính theo số dây (mới) | A fact that is proven when the necessary cards are in one group. The game counts evidence, not strings (new) |
-| **Chứng cứ không thể chối cãi** (mới) | Undeniable evidence (new) | Đủ để thắng một câu hỏi. Dây màu **đỏ** | Enough to win one question. The strings are **red** |
-| **Chứng cứ chối được** (mới) | Deniable evidence (new) | Đúng nhưng chưa đủ. Chồng đổi cớ rồi thoát. Dây màu **vàng** | True, but not enough. The husband changes his excuse and escapes. The strings are **yellow** |
-| **Ghép chứng cứ** (mới) | Combined evidence (new) | Hai chứng cứ chối được, cùng câu hỏi và do người viết màn chọn trước, thành một chứng cứ không thể chối cãi | Two deniable items for the same question, chosen by the level writer, become one undeniable item |
+| **Chứng cứ** | Evidence | Một sự thật được chứng minh khi các thẻ cần thiết chung một nhóm. Game tính theo chứng cứ, không tính theo số dây | A fact that is proven when the necessary cards are in one group. The game counts evidence, not strings |
+| **Chứng cứ không thể chối cãi** | Undeniable evidence | Đủ để thắng một câu hỏi. Dây màu **đỏ** | Enough to win one question. The strings are **red** |
+| **Chứng cứ chối được** | Deniable evidence | Đúng nhưng chưa đủ. Chồng đổi cớ rồi thoát. Dây màu **vàng** | True, but not enough. The husband changes his excuse and escapes. The strings are **yellow** |
+| **Ghép chứng cứ** | Combined evidence | Hai chứng cứ chối được, cùng câu hỏi và do người viết màn chọn trước, thành một chứng cứ không thể chối cãi | Two deniable items for the same question, chosen by the level writer, become one undeniable item |
 
 ### Mâu thuẫn không phải là chứng cứ / A contradiction is not evidence
 
@@ -75,7 +75,7 @@ A contradiction is a **type of relation**. Evidence describes **strength**. A co
 | **Câu hỏi chính** | Main question (lead) | Câu hỏi giúp đi tiếp. Mỗi câu cần một chứng cứ không thể chối cãi | The question that moves the case forward. Each one needs one undeniable item |
 | **Câu hỏi bẫy** | Trap question | Câu hỏi về một người vô tội. Chọn câu này thì mất lượt | A question about an innocent person. The player loses a life if they choose it |
 | **Lời chối** | Excuse (denial) | Câu chồng nói để thoát khi thiếu chứng cứ | What the husband says to escape when evidence is missing |
-| **Đổi cớ** (mới) | Changed excuse (new) | Chồng thừa nhận phần đã bị chứng minh, rồi đưa ra cớ khác | The husband admits the proven part, then gives a different excuse |
+| **Đổi cớ** | Changed excuse | Chồng thừa nhận phần đã bị chứng minh, rồi đưa ra cớ khác | The husband admits the proven part, then gives a different excuse |
 | **Nhận tội** | Confession | Chồng hết đường chối ở câu hỏi cuối | The husband has no excuse left at the last question |
 | **Lượt** | Life (strike) | Số lần được sai. Đối chất hụt hoặc nhập sai mã PIN đều mất 1 lượt. Màn 0 không trừ lượt khi đối chất hụt | The number of allowed mistakes. A failed confrontation or a wrong PIN costs 1 life. Level 0 does not charge for a failed confrontation |
 

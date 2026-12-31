@@ -51,7 +51,7 @@ level: 0
 | `EVT-02` | 12/09 20:10 | Vợ | Thịnh nhắn vợ: *"Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️"* | - | `internet-messaging` | `thread_l0_002` / `msg_l0_002_05` (`CLUE-ZOLA-07`) | Lời khai ngoại phạm giả |
 | `EVT-03` | 12/09 20:12 | Lê Ngọc Vy ("Tùng Gara") | Thịnh gọi cho `"Tùng Gara"` (`0933112244`) 42 giây; thẻ danh bạ lưu sót ghi chú cũ *"Lê Ngọc Vy - 45 Nguyễn Khang"* | 45 Nguyễn Khang, Cầu Giấy | `phone` | `contact_l0_001`, `call_l0_001` (`CLUE-PHONE-02`, `CLUE-PHONE-01`) | SĐT khớp vỏ bọc, lộ tên thật và địa chỉ trong mục ghi chú danh bạ |
 | `EVT-04` | 12/09 20:15 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn."* | Tầng 2, quán 45 Nguyễn Khang | `internet-messaging` | `thread_l0_001` / `msg_l0_001_03` (`CLUE-ZOLA-01`) | Không nêu tên quán, chỉ gợi điểm lệch với lời khai "ngồi công ty" |
-| `EVT-05` | 12/09 20:25 | Lê Ngọc Vy | Thịnh chụp ảnh bàn 2 ly nước sát cửa sổ, góc ghế có áo khoác nam; EXIF ghi `12/09 20:25 - Góc Phố Coffee, 45 Nguyễn Khang` | Quán Góc Phố, 45 Nguyễn Khang (áo khoác Thịnh để quên) | `photos` | `photo_l0_001` (`CLUE-PHOT-05`) | Smoking Gun phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang` |
+| `EVT-05` | 12/09 20:25 | Lê Ngọc Vy | Thịnh chụp ảnh bàn 2 ly nước sát cửa sổ, góc ghế có áo khoác nam; EXIF ghi `12/09 20:25 - Góc Phố Coffee, 45 Nguyễn Khang` | Quán Góc Phố, 45 Nguyễn Khang (áo khoác Thịnh để quên) | `photos` | `photo_l0_001` (`CLUE-PHOT-05`) | Phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang` |
 | `EVT-06` | 12/09 22:10 | Lê Ngọc Vy ("Tùng Gara") | Vy nhắn: *"Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé."* | Áo khoác Thịnh -> Vy đang giữ | `internet-messaging` | `thread_l0_001` / `msg_l0_001_04`, `toast_001` (`CLUE-ZOLA-01`) | Mồi nhử khởi phát tự nhiên, không lộ giới tính hay mối quan hệ |
 | `ACT-07` | 12/09 22:15 | Thư (Vợ) | Thịnh ra bếp uống nước, để máy trên bàn; Thư thấy thông báo và bắt đầu điều tra | Căn hộ 1206 CT2 | - | `deviceMetadata` | Thời điểm kiểm tra máy |
 
@@ -134,8 +134,8 @@ flowchart LR
   App_Zola --> Clue_Hang_Chat
 
   %% 4. Direct Clue <-> Clue Edges
-  Clue_Zola_Tung <==>|"🔥 SG1 (bridges_identity - Có hướng dẫn): Khớp SĐT 0933112244 -> lộ tên 'Lê Ngọc Vy'"| Clue_Phone_Contact
-  Clue_Zola_Alibi <==>|"🔥 SG2 (contradicts_alibi - Tự suy luận): 20:10 khai ở công ty <-> 20:25 chụp ảnh ở 45 Nguyễn Khang"| Clue_Photo_Cafe
+  Clue_Zola_Tung <==>|"evidence_l0_identity (bridges_identity, có hướng dẫn): khớp SĐT 0933112244, lộ tên 'Lê Ngọc Vy'"| Clue_Phone_Contact
+  Clue_Zola_Alibi <==>|"evidence_l0_alibi (contradicts_alibi, tự suy luận): ≠ 20:10 khai ở công ty, 20:25 chụp ảnh ở 45 Nguyễn Khang"| Clue_Photo_Cafe
   Clue_Phone_Contact -.->|"occurred_at: Khớp địa chỉ 45 Nguyễn Khang"| Clue_Photo_Cafe
 
   Clue_Hang_Call -.->|"🛡️ Giải oan: Đọc tin nhắn thấy việc in thẻ công ty"| Clue_Hang_Chat
