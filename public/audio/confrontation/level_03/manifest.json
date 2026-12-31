@@ -1,6 +1,6 @@
 {
-  "caseId": "case_02",
-  "levelNumber": 2,
+  "caseId": "case_03",
+  "levelNumber": 3,
   "voices": {
     "wife": {
       "id": "voice_cnqeyenrfoah",
@@ -12,51 +12,86 @@
     }
   },
   "generatedAt": "2026-12-20T16:00:55.684Z",
-  "totalClips": 28,
+  "totalClips": 21,
   "expectedClips": 35,
   "pendingClips": [
     {
-      "id": "l2_choice_003_wife",
+      "id": "l3_choice_003_wife",
       "speaker": "wife",
       "sourceText": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, nhưng số 0909 888 999 chính là số của bà Oanh đúng không?!"
     },
     {
-      "id": "l2_choice_003_wife_unverified",
+      "id": "l3_choice_003_wife_unverified",
       "speaker": "wife",
       "sourceText": "Số lạ 0909 888 999 không lưu tên trong máy anh là ai thế?"
     },
     {
-      "id": "l2_choice_009_husband_denied_evidence_l2_watch_payment",
+      "id": "l3_choice_009_husband_denied_evidence_l3_watch_payment",
       "speaker": "husband",
       "sourceText": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!"
     },
     {
-      "id": "l2_choice_009_husband_denied_evidence_l2_watch_search",
+      "id": "l3_choice_009_husband_denied_evidence_l3_watch_search",
       "speaker": "husband",
       "sourceText": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!"
     },
     {
-      "id": "l2_choice_011_husband_denied_evidence_l2_video_time",
+      "id": "l3_choice_011_husband_denied_evidence_l3_video_time",
       "speaker": "husband",
       "sourceText": "Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!"
     },
     {
-      "id": "l2_choice_009_wife",
+      "id": "l3_choice_009_wife",
       "speaker": "wife",
       "sourceText": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi?! Bà ta còn khen 'chiếc hồi chiều' đeo hợp với anh lắm!"
     },
     {
-      "id": "l2_choice_011_wife",
+      "id": "l3_choice_011_wife",
       "speaker": "wife",
       "sourceText": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả Thịnh?! Anh định giải thích với tôi thế nào đây?!"
+    },
+    {
+      "id": "l3_choice_001_husband",
+      "speaker": "husband",
+      "sourceText": "Ơ vợ đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi."
+    },
+    {
+      "id": "l3_choice_004_husband_false",
+      "speaker": "husband",
+      "sourceText": "Chị Hồng trả công anh cài phần mềm POS cho 2 quán cafe, còn gửi email tặng em voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi."
+    },
+    {
+      "id": "l3_choice_005_husband_false",
+      "speaker": "husband",
+      "sourceText": "Cô ấy chuyển 1.000đ để chào tạm biệt thôi. Em xem, chỉ có chiều đến, anh có trả lời đâu!"
+    },
+    {
+      "id": "l3_choice_011_husband_true",
+      "speaker": "husband",
+      "sourceText": "Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua quà cho em thôi..."
+    },
+    {
+      "id": "l3_choice_012_wife",
+      "speaker": "wife",
+      "sourceText": "Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi."
+    },
+    {
+      "id": "l3_choice_012_husband",
+      "speaker": "husband",
+      "sourceText": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!"
+    },
+    {
+      "id": "l3_choice_013_wife",
+      "speaker": "wife",
+      "sourceText": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh."
     }
   ],
   "items": [
     {
-      "id": "l2_choice_001_wife",
-      "file": "l2_choice_001_wife.mp3",
+      "id": "l3_choice_001_wife",
+      "file": "l3_choice_001_wife.mp3",
       "phase": "opening",
-      "choiceId": "l2_choice_001",
+      "choiceId": "l3_choice_001",
       "speaker": "wife",
       "variant": "default",
       "voiceId": "voice_cnqeyenrfoah",
@@ -67,24 +102,10 @@
       "spokenText": "Thịnh... nếu tôi nói anh đang lừa dối tôi thêm một lần nữa, anh có định cãi tới cùng không?"
     },
     {
-      "id": "l2_choice_001_husband",
-      "file": "l2_choice_001_husband.mp3",
-      "phase": "opening",
-      "choiceId": "l2_choice_001",
-      "speaker": "husband",
-      "variant": "default",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 12.04,
-      "bytes": 96768,
-      "sourceText": "Ơ vợ bầu đừng nghĩ linh tinh! Anh ngồi OT server một mình tại công ty tới muộn, em bắt quay video anh gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake 300k đeo cho vui thôi.",
-      "spokenText": "Ơ vợ bầu đừng nghĩ linh tinh! Nay anh ngồi ô tê server một mình ở công ty tới muộn, em bắt quay video anh cũng gửi ngay tại văn phòng cho em xem rồi đấy. Đồng hồ này anh mua fake ba trăm nghìn đeo cho vui thôi mà."
-    },
-    {
-      "id": "l2_choice_003_husband_true",
-      "file": "l2_choice_003_husband_true.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_003",
+      "id": "l3_choice_003_husband_true",
+      "file": "l3_choice_003_husband_true.mp3",
+      "phase": "l3_beat_001",
+      "choiceId": "l3_choice_003",
       "speaker": "husband",
       "variant": "onTrue",
       "voiceId": "voice_hcbdongew3sc",
@@ -95,10 +116,10 @@
       "spokenText": "À... <short pause> chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước, nên mới không lưu số cho đỡ phiền thôi!"
     },
     {
-      "id": "l2_choice_003_husband_false",
-      "file": "l2_choice_003_husband_false.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_003",
+      "id": "l3_choice_003_husband_false",
+      "file": "l3_choice_003_husband_false.mp3",
+      "phase": "l3_beat_001",
+      "choiceId": "l3_choice_003",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -109,10 +130,10 @@
       "spokenText": "Khách hàng VIP người ta không thích lưu số mà hay bật tự xóa cho bảo mật hệ thống thôi. Em không có bằng chứng lại đa nghi rồi!"
     },
     {
-      "id": "l2_choice_004_wife",
-      "file": "l2_choice_004_wife.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_004",
+      "id": "l3_choice_004_wife",
+      "file": "l3_choice_004_wife.mp3",
+      "phase": "l3_beat_001",
+      "choiceId": "l3_choice_004",
       "speaker": "wife",
       "variant": "red_herring",
       "voiceId": "voice_cnqeyenrfoah",
@@ -123,24 +144,10 @@
       "spokenText": "Chị Hồng Emerald tối nay chuyển cho anh ba triệu rưỡi là tiền gì?"
     },
     {
-      "id": "l2_choice_004_husband_false",
-      "file": "l2_choice_004_husband_false.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_004",
-      "speaker": "husband",
-      "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 8.93,
-      "bytes": 72000,
-      "sourceText": "Chị Hồng trả công anh cài phần mềm POS cho 2 quán cafe, còn gửi email tặng vợ bầu voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi.",
-      "spokenText": "Chị Hồng trả công anh cài phần mềm pốt cho hai quán cà phê, còn gửi email tặng vợ bầu voucher gội đầu dưỡng sinh nữa! Em ghen nhầm phú bà thật rồi."
-    },
-    {
-      "id": "l2_choice_005_wife",
-      "file": "l2_choice_005_wife.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_005",
+      "id": "l3_choice_005_wife",
+      "file": "l3_choice_005_wife.mp3",
+      "phase": "l3_beat_001",
+      "choiceId": "l3_choice_005",
       "speaker": "wife",
       "variant": "red_herring",
       "voiceId": "voice_cnqeyenrfoah",
@@ -151,24 +158,10 @@
       "spokenText": "Nguyễn Thị Thu Hương vẫn còn chuyển khoản một nghìn đồng nhắn tin cho anh đấy à?"
     },
     {
-      "id": "l2_choice_005_husband_false",
-      "file": "l2_choice_005_husband_false.mp3",
-      "phase": "l2_beat_001",
-      "choiceId": "l2_choice_005",
-      "speaker": "husband",
-      "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 7.67,
-      "bytes": 61824,
-      "sourceText": "Tin đó từ đêm 15/10 rồi! Sáng 17/10 anh chuyển trả 1.000đ dứt khoát ghi rõ đừng làm phiền gia đình tôi nữa rồi em ơi.",
-      "spokenText": "Tin đó từ đêm mười lăm tháng mười rồi! Sáng mười bảy tháng mười anh chuyển trả một nghìn đồng dứt khoát, ghi rõ đừng làm phiền gia đình tôi nữa rồi em ơi."
-    },
-    {
-      "id": "l2_choice_006_wife",
-      "file": "l2_choice_006_wife.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_006",
+      "id": "l3_choice_006_wife",
+      "file": "l3_choice_006_wife.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_006",
       "speaker": "wife",
       "variant": "onTrue_lead",
       "voiceId": "voice_cnqeyenrfoah",
@@ -179,10 +172,10 @@
       "spokenText": "Cái hợp đồng bảo trì bên An Phát ghi chỉ có ba triệu một tháng... <breath> nhưng cái thẻ phụ đứng tên anh lại nhận tới bốn mươi hai triệu từ Trần Kiều Oanh để anh đi mua vest với đồng hồ! Hợp đồng kia chỉ là cái bình phong thôi đúng không?!"
     },
     {
-      "id": "l2_choice_006_wife_unverified",
-      "file": "l2_choice_006_wife_unverified.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_006",
+      "id": "l3_choice_006_wife_unverified",
+      "file": "l3_choice_006_wife_unverified.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_006",
       "speaker": "wife",
       "variant": "unverified",
       "voiceId": "voice_cnqeyenrfoah",
@@ -193,10 +186,10 @@
       "spokenText": "Hợp đồng làm ngoài với An Phát, ngoài ba triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?"
     },
     {
-      "id": "l2_choice_006_husband_true",
-      "file": "l2_choice_006_husband_true.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_006",
+      "id": "l3_choice_006_husband_true",
+      "file": "l3_choice_006_husband_true.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_006",
       "speaker": "husband",
       "variant": "onTrue",
       "voiceId": "voice_hcbdongew3sc",
@@ -207,10 +200,10 @@
       "spokenText": "Thì... <short pause> dạo này anh thua lỗ coin với chứng khoán mất mười tám triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà..."
     },
     {
-      "id": "l2_choice_006_husband_false",
-      "file": "l2_choice_006_husband_false.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_006",
+      "id": "l3_choice_006_husband_false",
+      "file": "l3_choice_006_husband_false.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_006",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -221,10 +214,10 @@
       "spokenText": "Hợp đồng làm ăn có thưởng nóng dự án là chuyện bình thường. Em không có bằng chứng lại quy chụp anh à?"
     },
     {
-      "id": "l2_choice_007_wife",
-      "file": "l2_choice_007_wife.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_007",
+      "id": "l3_choice_007_wife",
+      "file": "l3_choice_007_wife.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_007",
       "speaker": "wife",
       "variant": "red_herring",
       "voiceId": "voice_cnqeyenrfoah",
@@ -235,10 +228,10 @@
       "spokenText": "Mười tám triệu anh chuyển cho Vượng Coin với Phòng Chứng Khoán là giấu quỹ đen nuôi ai?"
     },
     {
-      "id": "l2_choice_007_husband_false",
-      "file": "l2_choice_007_husband_false.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_007",
+      "id": "l3_choice_007_husband_false",
+      "file": "l3_choice_007_husband_false.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_007",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -249,10 +242,10 @@
       "spokenText": "Tiền anh ngu đi đu đỉnh coin với chứng khoán lỗ chổng vó ra đấy! Em đọc tin nhắn anh Vượng với anh Phòng xem anh còn đồng nào không."
     },
     {
-      "id": "l2_choice_008_wife",
-      "file": "l2_choice_008_wife.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_008",
+      "id": "l3_choice_008_wife",
+      "file": "l3_choice_008_wife.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_008",
       "speaker": "wife",
       "variant": "red_herring",
       "voiceId": "voice_cnqeyenrfoah",
@@ -263,10 +256,10 @@
       "spokenText": "Linh Yoyo chuyển hai triệu ghi, Chị cho cưng nè, là sao?"
     },
     {
-      "id": "l2_choice_008_husband_false",
-      "file": "l2_choice_008_husband_false.mp3",
-      "phase": "l2_beat_002",
-      "choiceId": "l2_choice_008",
+      "id": "l3_choice_008_husband_false",
+      "file": "l3_choice_008_husband_false.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_008",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -277,10 +270,10 @@
       "spokenText": "Linh Yoyo trả tiền bàn nhậu nhóm chín lăm hôm qua anh ứng trước, bà ấy hay đùa nhây thế trong nhóm chat đấy thôi!"
     },
     {
-      "id": "l2_choice_009_wife_unverified",
-      "file": "l2_choice_009_wife_unverified.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_009",
+      "id": "l3_choice_009_wife_unverified",
+      "file": "l3_choice_009_wife_unverified.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_009",
       "speaker": "wife",
       "variant": "unverified",
       "voiceId": "voice_cnqeyenrfoah",
@@ -291,10 +284,10 @@
       "spokenText": "Chiếc đồng hồ trên bàn thật sự là anh tự mua hàng fake ba trăm nghìn à?"
     },
     {
-      "id": "l2_choice_009_husband_true",
-      "file": "l2_choice_009_husband_true.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_009",
+      "id": "l3_choice_009_husband_true",
+      "file": "l3_choice_009_husband_true.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_009",
       "speaker": "husband",
       "variant": "onTrue",
       "voiceId": "voice_hcbdongew3sc",
@@ -305,10 +298,10 @@
       "spokenText": "Chị ấy... chị ấy cho tiền bảo anh mua đeo đi dự sinh nhật cho xứng, anh sợ em xót tiền rồi nghi ngờ nên mới giấu ảnh và nói là hàng fake..."
     },
     {
-      "id": "l2_choice_009_husband_false",
-      "file": "l2_choice_009_husband_false.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_009",
+      "id": "l3_choice_009_husband_false",
+      "file": "l3_choice_009_husband_false.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_009",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -319,10 +312,10 @@
       "spokenText": "Anh đã bảo hàng fake ba trăm nghìn ngoài chợ rồi, em cứ soi mói cái đồng hồ làm gì?"
     },
     {
-      "id": "l2_choice_010_wife",
-      "file": "l2_choice_010_wife.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_010",
+      "id": "l3_choice_010_wife",
+      "file": "l3_choice_010_wife.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_010",
       "speaker": "wife",
       "variant": "red_herring",
       "voiceId": "voice_cnqeyenrfoah",
@@ -333,10 +326,10 @@
       "spokenText": "Còn Trang Bịp bảo, anh Thịnh chỉ cần ngoan, là có ý gì?"
     },
     {
-      "id": "l2_choice_010_husband_false",
-      "file": "l2_choice_010_husband_false.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_010",
+      "id": "l3_choice_010_husband_false",
+      "file": "l3_choice_010_husband_false.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_010",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -347,10 +340,10 @@
       "spokenText": "Nó đùa câu cửa miệng, cần người yêu năm trăm tỷ, để nhờ anh với Bách Chut tư vấn mua laptop dưới hai lăm củ đấy. Em đọc cả đoạn chat nhóm đi!"
     },
     {
-      "id": "l2_choice_011_wife_unverified",
-      "file": "l2_choice_011_wife_unverified.mp3",
-      "phase": "l2_beat_004",
-      "choiceId": "l2_choice_011",
+      "id": "l3_choice_011_wife_unverified",
+      "file": "l3_choice_011_wife_unverified.mp3",
+      "phase": "l3_beat_004",
+      "choiceId": "l3_choice_011",
       "speaker": "wife",
       "variant": "unverified",
       "voiceId": "voice_cnqeyenrfoah",
@@ -361,24 +354,10 @@
       "spokenText": "Anh chắc chắn lúc chín giờ hai lăm tối nay anh đang ngồi ở công ty tăng ca tới khuya chứ?"
     },
     {
-      "id": "l2_choice_011_husband_true",
-      "file": "l2_choice_011_husband_true.mp3",
-      "phase": "l2_beat_004",
-      "choiceId": "l2_choice_011",
-      "speaker": "husband",
-      "variant": "onTrue",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 19.42,
-      "bytes": 155904,
-      "sourceText": "Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị Oanh chiều chuộng cho tiền dễ quá nên anh mờ mắt... anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi...",
-      "spokenText": "<heavy breath> Vợ ơi anh sai rồi... anh thua lỗ coin không dám nói em, thấy chị OANH chiều chuộng cho tiền dễ quá nên anh mờ mắt... <sigh> anh chỉ muốn có tiền bù lỗ rồi mua yến sào cho em bầu thôi..."
-    },
-    {
-      "id": "l2_choice_011_husband_false",
-      "file": "l2_choice_011_husband_false.mp3",
-      "phase": "l2_beat_004",
-      "choiceId": "l2_choice_011",
+      "id": "l3_choice_011_husband_false",
+      "file": "l3_choice_011_husband_false.mp3",
+      "phase": "l3_beat_004",
+      "choiceId": "l3_choice_011",
       "speaker": "husband",
       "variant": "onFalse",
       "voiceId": "voice_hcbdongew3sc",
@@ -389,52 +368,10 @@
       "spokenText": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc chín rưỡi rồi còn gì! Em không tin mắt mình nữa à?"
     },
     {
-      "id": "l2_choice_012_wife",
-      "file": "l2_choice_012_wife.mp3",
+      "id": "l3_choice_013_husband",
+      "file": "l3_choice_013_husband.mp3",
       "phase": "ending",
-      "choiceId": "l2_choice_012",
-      "speaker": "wife",
-      "variant": "divorce",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 11.7,
-      "bytes": 94080,
-      "sourceText": "Tôi đang bầu 8 tuần mà anh đi làm Sugar Baby cho người ta. Cầm chiếc đồng hồ 18 triệu rưỡi của anh mà sang Indochina Plaza ở luôn với phú bà đi.",
-      "spokenText": "Tôi đang bầu tám tuần mà anh đi làm Sugar Baby cho người ta... <sigh> Cầm chiếc đồng hồ mười tám triệu rưỡi của anh mà sang Indochina Plaza ở luôn với phú bà đi."
-    },
-    {
-      "id": "l2_choice_012_husband",
-      "file": "l2_choice_012_husband.mp3",
-      "phase": "ending",
-      "choiceId": "l2_choice_012",
-      "speaker": "husband",
-      "variant": "divorce",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 7.51,
-      "bytes": 60480,
-      "sourceText": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh lúc con mình mới 8 tuần!",
-      "spokenText": "<heavy breath> Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh lúc con mình mới tám tuần!"
-    },
-    {
-      "id": "l2_choice_013_wife",
-      "file": "l2_choice_013_wife.mp3",
-      "phase": "ending",
-      "choiceId": "l2_choice_013",
-      "speaker": "wife",
-      "variant": "forgive",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 12.61,
-      "bytes": 101376,
-      "sourceText": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng vì con.",
-      "spokenText": "Đóng ngay cái thẻ phụ, trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. <sigh> Đây là cơ hội cuối cùng vì con."
-    },
-    {
-      "id": "l2_choice_013_husband",
-      "file": "l2_choice_013_husband.mp3",
-      "phase": "ending",
-      "choiceId": "l2_choice_013",
+      "choiceId": "l3_choice_013",
       "speaker": "husband",
       "variant": "forgive",
       "voiceId": "voice_hcbdongew3sc",

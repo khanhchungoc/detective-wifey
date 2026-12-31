@@ -1,7 +1,7 @@
 {
   "emails": [
     {
-      "id": "email_l2_01",
+      "id": "email_l3_01",
       "subject": "Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings",
       "sender": "oanh.tran@anphatholdings.vn",
       "time": "19/10/2026 10:00",
@@ -44,15 +44,15 @@
       }
     },
     {
-      "id": "email_l2_02",
-      "subject": "Tặng Minh Thư voucher gội đầu dưỡng sinh mẹ bầu",
+      "id": "email_l3_02",
+      "subject": "Tặng Minh Thư voucher gội đầu dưỡng sinh",
       "sender": "hong.emerald@emeraldspa.vn",
       "time": "30/10/2026 21:44",
-      "snippet": "Chào {{husband.shortName}},\n\nCảm ơn em đã cài giúp chị hệ thống POS cho 2 quán cafe Emerald rất nhanh gọn (chị đã chuyển khoản 3.500.000đ phí dịch vụ).\nNghe tin Thư đang mang bầu 8 tuần, chị gửi tặng vợ em 01 Voucher Gội đầu dưỡng sinh & massage cổ vai gáy mẹ bầu tại Emerald Spa. Cuối tuần nhớ đưa vợ qua thư giãn nhé!\n\nThân mến,\nChị Hồng Emerald",
+      "snippet": "Chào {{husband.shortName}},\n\nCảm ơn em đã cài giúp chị hệ thống POS cho 2 quán cafe Emerald rất nhanh gọn (chị đã chuyển khoản 3.500.000đ phí dịch vụ).\nNghe tin Thư mới lên team lead, chị gửi tặng vợ em 01 Voucher Gội đầu dưỡng sinh & massage cổ vai gáy tại Emerald Spa. Cuối tuần nhớ đưa vợ qua thư giãn nhé!\n\nThân mến,\nChị Hồng Emerald",
       "suspectName": "Hồng Emerald"
     },
     {
-      "id": "email_l2_03",
+      "id": "email_l3_03",
       "subject": "Thông báo cước điện tháng 10/2026 - CT2 An Bình",
       "sender": "cskh@evnhanoi.vn",
       "time": "25/10/2026 08:30",

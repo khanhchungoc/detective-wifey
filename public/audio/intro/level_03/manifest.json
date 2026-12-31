@@ -1,6 +1,6 @@
 {
-  "caseId": "case_02",
-  "levelNumber": 2,
+  "caseId": "case_03",
+  "levelNumber": 3,
   "voices": {
     "wife": {
       "id": "voice_cnqeyenrfoah",
@@ -16,10 +16,10 @@
   "expectedClips": 5,
   "items": [
     {
-      "id": "intro_l2_1",
-      "file": "intro_l2_1.mp3",
+      "id": "intro_l3_1",
+      "file": "intro_l3_1.mp3",
       "phase": "intro",
-      "beatId": "intro_l2_1",
+      "beatId": "intro_l3_1",
       "speaker": "husband",
       "mood": "confident",
       "voiceId": "voice_hcbdongew3sc",
@@ -31,10 +31,10 @@
       "preSfxUrl": "./audio/sfx/lock_open_01.ogg"
     },
     {
-      "id": "intro_l2_2",
-      "file": "intro_l2_2.mp3",
+      "id": "intro_l3_2",
+      "file": "intro_l3_2.mp3",
       "phase": "intro",
-      "beatId": "intro_l2_2",
+      "beatId": "intro_l3_2",
       "speaker": "wife",
       "mood": "nervous",
       "voiceId": "voice_cnqeyenrfoah",
@@ -45,10 +45,10 @@
       "spokenText": "Em có nói gì đâu. Đồng hồ mới à? Đưa em xem thử, trông sang đấy."
     },
     {
-      "id": "intro_l2_3",
-      "file": "intro_l2_3.mp3",
+      "id": "intro_l3_3",
+      "file": "intro_l3_3.mp3",
       "phase": "intro",
-      "beatId": "intro_l2_3",
+      "beatId": "intro_l3_3",
       "speaker": "husband",
       "mood": "confident",
       "voiceId": "voice_hcbdongew3sc",
@@ -59,10 +59,10 @@
       "spokenText": "Ôi hàng fake ba trăm thôi, có gì đâu mà xem. Để bàn đấy anh vào rửa mặt cho tỉnh."
     },
     {
-      "id": "intro_l2_4",
-      "file": "intro_l2_4.mp3",
+      "id": "intro_l3_4",
+      "file": "intro_l3_4.mp3",
       "phase": "intro",
-      "beatId": "intro_l2_4",
+      "beatId": "intro_l3_4",
       "speaker": "wife",
       "mood": "nervous",
       "voiceId": "voice_cnqeyenrfoah",
@@ -73,10 +73,10 @@
       "spokenText": "Ừ, anh đi đi."
     },
     {
-      "id": "intro_l2_5",
-      "file": "intro_l2_5.mp3",
+      "id": "intro_l3_5",
+      "file": "intro_l3_5.mp3",
       "phase": "intro",
-      "beatId": "intro_l2_5",
+      "beatId": "intro_l3_5",
       "speaker": "wife",
       "mood": "nervous",
       "voiceId": "voice_cnqeyenrfoah",

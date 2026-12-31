@@ -1,18 +1,18 @@
 ---
 husband: husband_01
-level: 2
+level: 3
 ---
 
-# Storyboard & Sơ đồ Pháp y - Màn 2: Sugar Baby của Phú bà
+# Storyboard & Sơ đồ Pháp y - Màn 3: Sugar Baby của Phú bà
 
-> **Thẩm quyền Tác giả**: Kế thừa hồ sơ gốc tại [husband-profile.md](husband-profile.md) và [friend-aliases.md](../friend-aliases.md). Tài liệu này định nghĩa nhân khẩu học của các nghi phạm, kịch bản tương tác theo dòng thời gian (Storyboard), sơ đồ Timeline và sơ đồ mạng lưới Manh mối - Nghi phạm cho **Màn 2 (`case_02`)**, đồng bộ cùng [level-02.md](level-02.md) và [level-02-phone-data.md](level-02-phone-data.md).
+> **Thẩm quyền Tác giả**: Kế thừa hồ sơ gốc tại [husband-profile.md](husband-profile.md) và [friend-aliases.md](../friend-aliases.md). Tài liệu này định nghĩa nhân khẩu học của các nghi phạm, kịch bản tương tác theo dòng thời gian (Storyboard), sơ đồ Timeline và sơ đồ mạng lưới Manh mối - Nghi phạm cho **Màn 3 (`case_03`)**, đồng bộ cùng [level-03.md](level-03.md) và [level-03-phone-data.md](level-03-phone-data.md).
 
 ---
 
 ## 0. Ý tưởng Màn chơi (Design Pitch)
 
-- **Tiếp nối hậu kết Màn 1**: Hai tuần sau đêm 15/10/2026 (vợ Trần Minh Thư nay đã mang thai **8 tuần**). Tin chuyển khoản `+1.000 đ` của Nguyễn Thị Thu Hương ở hậu kết Màn 1 trở thành bẫy người cũ: thực tế Thịnh đã chuyển trả `1.000 đ` dứt khoát từ 17/10 và Hương đã chuyển chi nhánh từ 25/10.
-- **Cú lật chủ đề ("Sugar Baby của Phú bà")**: Thịnh nộp 90% lương cho vợ bầu, lại thua lỗ `18.000.000đ` tiền riêng khi theo bạn bè (`Vượng Coin`, `Phòng Chứng Khoán`) lướt sóng. Khi nhận hợp đồng freelance bảo trì server `3.000.000đ/tháng` cho **Bà Trần Kiều Oanh (43 tuổi, sinh `30/10/1983`, Phó TGĐ An Phát Holdings)**, thấy bà Oanh vung tiền thưởng và cho tiền mua đồ hiệu quá dễ, Thịnh giấu vợ làm "Sugar Baby" nhận chu cấp vào Thẻ phụ Techcornbank.
+- **Tiếp nối hậu kết Màn 1**: Sau Màn 2 (đêm 20/10/2026). Tin chuyển khoản `+1.000 đ` của Nguyễn Thị Thu Hương ở hậu kết Màn 1 trở thành bẫy người cũ: thực tế Thịnh đã chuyển trả `1.000 đ` dứt khoát từ 17/10 và Hương đã chuyển chi nhánh từ 25/10.
+- **Cú lật chủ đề ("Sugar Baby của Phú bà")**: Thịnh nộp 90% lương cho vợ, lại thua lỗ `18.000.000đ` tiền riêng khi theo bạn bè (`Vượng Coin`, `Phòng Chứng Khoán`) lướt sóng. Khi nhận hợp đồng freelance bảo trì server `3.000.000đ/tháng` cho **Bà Trần Kiều Oanh (43 tuổi, sinh `30/10/1983`, Phó TGĐ An Phát Holdings)**, thấy bà Oanh vung tiền thưởng và cho tiền mua đồ hiệu quá dễ, Thịnh giấu vợ làm "Sugar Baby" nhận chu cấp vào Thẻ phụ Techcornbank.
 - **Chiêu trò nâng cấp (10/12 app, 3 chỗ khóa chung PIN `3010`)**:
   1. **Không lưu danh bạ (`Zola` tab `Khác` + `Điện thoại`)**: Rút kinh nghiệm Màn 1, Thịnh không lưu tên giả trong danh bạ nữa. Cuộc chat tự xóa 24h nằm trong tab **`Khác`** (`otherThreads`) của `Zola` dưới dạng số lạ **`0909 888 999`**, còn `Điện thoại` chỉ có lịch sử gọi đi/đến số trần `0909 888 999` (không có trong danh bạ).
   2. **Hợp đồng Văn bản & một PIN cho ba chỗ khóa**: `Ghi chú` viết "đổi hết sang BD chị (4 số)". Hợp đồng `HĐ-AP-2026-8386` trên `GeeMail` ghi Bên A bà **Trần Kiều Oanh**, sinh **`30/10/1983`** (PIN **`3010`** và lý do tối `30/10` đi mừng sinh nhật), SĐT `0909 888 999`, `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, STK Bên B `1903 8866 5522`. PIN mở Album Ẩn, chat ẩn Zola và Thẻ phụ.
@@ -42,22 +42,22 @@ level: 2
 
 | ID | Thời điểm | Chồng tương tác với ai | Diễn biến chính | App (`appId`) | Bản ghi / Manh mối |
 |---|---|---|---|---|---|
-| `ACT-01` | 15/10 23:55 | Thu Hương | Nhận `+1.000đ` từ `NGUYEN THI THU HUONG`: `"Anh chan so em that a?"` (hậu kết Màn 1) | `banking` | `tx_l2_huong_in` |
-| `ACT-02` | 17/10 08:15 | Thu Hương | Thịnh chuyển trả `-1.000đ` ghi `"Dung lam phien gia dinh toi nua"` | `banking` | `tx_l2_huong_out` |
-| `ACT-03` | 18/10 14:20 | Vượng Coin & Phòng CK | Thịnh chuyển `10tr` vào coin và `8tr` nạp chứng khoán; cả hai đều thua lỗ nặng | `banking`, `internet-messaging` | `tx_l2_vuong`, `tx_l2_phong` |
-| `EVT-01` | 19/10 10:00 | Trần Kiều Oanh | Nhận email kèm hợp đồng `HĐ-AP-2026-8386`: Bên A **Trần Kiều Oanh**, sinh **`30/10/1983`**, SĐT **`0909 888 999`**, địa chỉ **`Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`**, `3.000.000đ/tháng` qua STK `1903 8866 5522` | `email` | `email_l2_01` (`CLUE-MAIL-01`) |
-| `EVT-02` | Trước D-Day | Tự ghi chú | Ghi chú nhanh: đổi mã các chỗ giấu sang "BD chị (4 số)" | `personal-notes` | `note_l2_01` (`CLUE-NOTE-01`) |
-| `EVT-03` | 20/10 11:20 | Shopoo | Đặt set quà 20/10 gửi tới `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, SĐT `0909 888 999` | `ecommerce` | `order_l2_01` (`CLUE-POSH-07`) |
+| `ACT-01` | 15/10 23:55 | Thu Hương | Nhận `+1.000đ` từ `NGUYEN THI THU HUONG`: `"Anh chan so em that a?"` (hậu kết Màn 1) | `banking` | `tx_l3_huong_in` |
+| `ACT-02` | 17/10 08:15 | Thu Hương | Thịnh chuyển trả `-1.000đ` ghi `"Dung lam phien gia dinh toi nua"` | `banking` | `tx_l3_huong_out` |
+| `ACT-03` | 18/10 14:20 | Vượng Coin & Phòng CK | Thịnh chuyển `10tr` vào coin và `8tr` nạp chứng khoán; cả hai đều thua lỗ nặng | `banking`, `internet-messaging` | `tx_l3_vuong`, `tx_l3_phong` |
+| `EVT-01` | 19/10 10:00 | Trần Kiều Oanh | Nhận email kèm hợp đồng `HĐ-AP-2026-8386`: Bên A **Trần Kiều Oanh**, sinh **`30/10/1983`**, SĐT **`0909 888 999`**, địa chỉ **`Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`**, `3.000.000đ/tháng` qua STK `1903 8866 5522` | `email` | `email_l3_01` (`CLUE-MAIL-01`) |
+| `EVT-02` | Trước D-Day | Tự ghi chú | Ghi chú nhanh: đổi mã các chỗ giấu sang "BD chị (4 số)" | `personal-notes` | `note_l3_01` (`CLUE-NOTE-01`) |
+| `EVT-03` | 20/10 11:20 | Shopoo | Đặt set quà 20/10 gửi tới `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, SĐT `0909 888 999` | `ecommerce` | `order_l3_01` (`CLUE-POSH-07`) |
 | `EVT-04` | 20/10 - 25/10 | Trần Kiều Oanh | Thẻ phụ nhận `+12.000.000đ` (`"Cam on em 20/10 vui ve"`) và `+10.000.000đ` (`"Mua do mac di tiec cung chi"`); chi `6.800.000đ` mua vest | `banking` | `sub_account_02` (`CLUE-BANK-08`) |
-| `ACT-04` | 25/10 | Thu Hương | Danh bạ ghi Hương đã chuyển chi nhánh TP.HCM | `phone` | `contact_l2_003` |
-| `ACT-05` | 29/10 - 30/10 | Hồng Emerald, Linh Yoyo, Trang Bịp | Các bẫy vô tội giải oan hoàn toàn (cài POS + voucher gội đầu bầu; trả tiền nhậu nhóm 95; tư vấn laptop cùng Bách Chut) | `banking`, `internet-messaging`, `email` | `tx_l2_hong`, `tx_l2_linh`, `thread_l2_laptop` |
-| `EVT-05` | D 15:40 - 15:45 | Trần Kiều Oanh | Chuyển `+20.000.000đ` (`"Gui em chuan bi toi sinh nhat chi"`, tổng `42.000.000đ`); nhắn Zola tab `Khác` bảo lấy món để tối đeo | `banking`, `internet-messaging` | `sub_account_02`, `thread_l2_oanh` |
-| `EVT-06` | D 16:25 - 16:32 | Tiệm đồng hồ | Quẹt Thẻ phụ `18.500.000đ` tại Hải Triều, chụp ảnh đồng hồ kèm tem giá vào **Album Ẩn**; nhắn bà Oanh đã lấy xong | `banking`, `photos`, `internet-messaging` | `tx_l2_sub_watch`, `photo_l2_watch_purchase` (`CLUE-PHOT-WATCH-L2`), `msg_l2_oanh_02` |
-| `EVT-07` | D 16:50 - 17:15 | Safali | Tìm *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"* và *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"* | `web-browser` | `hist_l2_01`, `hist_l2_02` (`CLUE-BROW-06`) |
+| `ACT-04` | 25/10 | Thu Hương | Danh bạ ghi Hương đã chuyển chi nhánh TP.HCM | `phone` | `contact_l3_003` |
+| `ACT-05` | 29/10 - 30/10 | Hồng Emerald, Linh Yoyo, Trang Bịp | Các bẫy vô tội giải oan hoàn toàn (cài POS + voucher gội đầu; trả tiền nhậu nhóm 95; tư vấn laptop cùng Bách Chut) | `banking`, `internet-messaging`, `email` | `tx_l3_hong`, `tx_l3_linh`, `thread_l3_laptop` |
+| `EVT-05` | D 15:40 - 15:45 | Trần Kiều Oanh | Chuyển `+20.000.000đ` (`"Gui em chuan bi toi sinh nhat chi"`, tổng `42.000.000đ`); nhắn Zola tab `Khác` bảo lấy món để tối đeo | `banking`, `internet-messaging` | `sub_account_02`, `thread_l3_oanh` |
+| `EVT-06` | D 16:25 - 16:32 | Tiệm đồng hồ | Quẹt Thẻ phụ `18.500.000đ` tại Hải Triều, chụp ảnh đồng hồ kèm tem giá vào **Album Ẩn**; nhắn bà Oanh đã lấy xong | `banking`, `photos`, `internet-messaging` | `tx_l3_sub_watch`, `photo_l3_watch_purchase` (`CLUE-PHOT-WATCH-L2`), `msg_l3_oanh_02` |
+| `EVT-07` | D 16:50 - 17:15 | Safali | Tìm *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"* và *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"* | `web-browser` | `hist_l3_01`, `hist_l3_02` (`CLUE-BROW-06`) |
 | `EVT-08` | D 18:12 | Tự quay video | Quay sẵn clip văn phòng tối trời (monitor phụ hiện `18:12`) | `photos` | `video_office_ot` |
-| `EVT-09` | D 16:35 - 19:00 | Số lạ và GrapCar | Nhận gọi (72s) lúc 16:35, gọi đi (48s) lúc 18:55, đi `GrapCar` từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy` | `phone`, `ride-hailing` | `call_l2_02`, `call_l2_01`, `trip_l2_01` (`CLUE-GRAP-04`) |
-| `EVT-10` | D 21:18 - 21:25 | Vợ | Vợ đợi lâu và nhớ tiền sử nói dối Màn 1 nên ép Thịnh quay video tại văn phòng; lúc `21:25` Thịnh gửi lại clip quay từ `18:12` | `internet-messaging` | `msg_l2_wife_video` (`CLUE-ZOLA-13`) |
-| `EVT-11` | D 22:55 - 23:10 | GrapCar và số lạ | Đi `GrapCar` về `Chung cư An Bình`; số lạ khen "chiếc hồi chiều" | `ride-hailing`, `internet-messaging` | `trip_l2_02`, `msg_l2_oanh_04` |
+| `EVT-09` | D 16:35 - 19:00 | Số lạ và GrapCar | Nhận gọi (72s) lúc 16:35, gọi đi (48s) lúc 18:55, đi `GrapCar` từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy` | `phone`, `ride-hailing` | `call_l3_02`, `call_l3_01`, `trip_l3_01` (`CLUE-GRAP-04`) |
+| `EVT-10` | D 21:18 - 21:25 | Vợ | Vợ đợi lâu và nhớ tiền sử nói dối Màn 1 nên ép Thịnh quay video tại văn phòng; lúc `21:25` Thịnh gửi lại clip quay từ `18:12` | `internet-messaging` | `msg_l3_wife_video` (`CLUE-ZOLA-13`) |
+| `EVT-11` | D 22:55 - 23:10 | GrapCar và số lạ | Đi `GrapCar` về `Chung cư An Bình`; số lạ khen "chiếc hồi chiều" | `ride-hailing`, `internet-messaging` | `trip_l3_02`, `msg_l3_oanh_04` |
 
 ---
 
@@ -105,16 +105,16 @@ flowchart LR
   end
 
   subgraph CLUE_NODES ["4. NÚT MANH MỐI"]
-    Z["node_l2_zola_oanh"]
-    P["node_l2_phone_unknown"]
-    E["node_l2_email_contract"]
-    G["node_l2_shopoo_gift"]
-    A["node_l2_sub_account"]
-    W["node_l2_photo_watch"]
-    B["node_l2_browser_watch"]
-    V["node_l2_zola_wife_video"]
-    R["node_l2_grap_trip"]
-    C["node_l2_photo_video"]
+    Z["node_l3_zola_oanh"]
+    P["node_l3_phone_unknown"]
+    E["node_l3_email_contract"]
+    G["node_l3_shopoo_gift"]
+    A["node_l3_sub_account"]
+    W["node_l3_photo_watch"]
+    B["node_l3_browser_watch"]
+    V["node_l3_zola_wife_video"]
+    R["node_l3_grap_trip"]
+    C["node_l3_photo_video"]
   end
 
   S1 --> N
@@ -136,17 +136,21 @@ flowchart LR
   Grap --> R
   Web --> B
 
-  Z <==>|"evidence_l2_identity: edge_l2_sg1_mask"| E
-  Z <==>|"evidence_l2_identity: edge_l2_sg1_mask_shopoo"| G
-  P <==>|"evidence_l2_identity: edge_l2_sg1_mask_phone"| E
-  P <==>|"evidence_l2_identity: edge_l2_sg1_mask_phone_shopoo"| G
-  E <==>|"evidence_l2_sub_account: edge_l2_sg2_subaccount"| A
-  W <==>|"evidence_l2_watch_message: edge_l2_sg3_gift"| Z
-  V <==>|"evidence_l2_video_grap: edge_l2_sg4_alibi"| R
-  Z -.->|"edge_l2_zola_phone"| P
-  G -.->|"edge_l2_shopoo_email"| E
-  W -.->|"evidence_l2_watch_payment: edge_l2_watch_subaccount"| A
-  W -.->|"evidence_l2_watch_search: edge_l2_watch_browser"| B
-  V -.->|"evidence_l2_video_time: edge_l2_video_time"| C
-  C -.->|"edge_l2_grap_photo_video"| R
+  Z <==>|"evidence_l3_identity: edge_l3_sg1_mask"| E
+  Z <==>|"evidence_l3_identity: edge_l3_sg1_mask_shopoo"| G
+  P <==>|"evidence_l3_identity: edge_l3_sg1_mask_phone"| E
+  P <==>|"evidence_l3_identity: edge_l3_sg1_mask_phone_shopoo"| G
+  E <==>|"evidence_l3_sub_account: edge_l3_sg2_subaccount"| A
+  W <==>|"evidence_l3_watch_message: edge_l3_sg3_gift"| Z
+  V <==>|"evidence_l3_video_grap: edge_l3_sg4_alibi"| R
+  Z -.->|"edge_l3_zola_phone"| P
+  G -.->|"edge_l3_shopoo_email"| E
+  W -.->|"evidence_l3_watch_payment: edge_l3_watch_subaccount"| A
+  W -.->|"evidence_l3_watch_search: edge_l3_watch_browser"| B
+  V -.->|"evidence_l3_video_time: edge_l3_video_time"| C
+  C -.->|"edge_l3_grap_photo_video"| R
 ```
+
+## Thay đổi khi chuyển thành Màn 3
+
+Câu chuyện này là Màn 3 (`case_03`, 3 lượt nghi ngờ), tiếp nối Màn 2. SSOT cho phần thay đổi: mục 7 và mục 9 (Màn 3) của [LEVEL_2_SCRIPT](../../../plans/LEVEL_2_SCRIPT.md). Dữ liệu thật: `src/data/cases/husband_01/level_03/`. Nếu bảng ở trên khác dữ liệu, dữ liệu đúng.

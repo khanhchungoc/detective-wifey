@@ -11,7 +11,7 @@ import type {
 import photosAnniversary from './assets/photos-anniversary.webp';
 import photosDinnerClaypot from './assets/photos-dinner-claypot.webp';
 import photosLevel0Cafe from './assets/photos-level0-cafe.webp';
-import photosLevel2Watch from './assets/photos-level2-luxury-watch.webp';
+import photosLuxuryWatch from './assets/photos-level2-luxury-watch.webp';
 import photosEveryday01 from './assets/photos-everyday-01.webp';
 import photosEveryday02 from './assets/photos-everyday-02.webp';
 import photosEveryday03 from './assets/photos-everyday-03.webp';
@@ -51,20 +51,15 @@ const forensic = spriteArtwork(photosForensic, '3:4');
 const photoArtworkById: Readonly<Record<string, PhotoArtwork>> = {
   photo_010: everyday01.topLeft,
   photo_009: everyday01.topRight,
-  photo_008: everyday01.bottomLeft,
-  photo_007: everyday01.bottomRight,
   photo_006: everyday02.topLeft,
-  photo_005: everyday02.topRight,
   photo_004: everyday03.topRight,
   photo_003: everyday03.topLeft,
   photo_002: everyday02.bottomRight,
-  photo_001: everyday04.topLeft,
   photo_016: everyday04.bottomRight,
   photo_015: everyday02.bottomLeft,
   photo_014: everyday03.bottomRight,
   photo_013: everyday03.bottomLeft,
   photo_012: everyday04.topRight,
-  photo_011: everyday04.bottomLeft,
   photo_l0_002: everyday04.bottomLeft,
   photo_l0_003: everyday01.bottomLeft,
   photo_l0_004: everyday04.topLeft,
@@ -90,12 +85,12 @@ const photoArtworkByClue: Readonly<Record<string, PhotoArtwork>> = {
 const standalonePhotoUrlById: Readonly<Record<string, string>> = {
   photo_dinner_claypot: photosDinnerClaypot,
   photo_l0_001: photosLevel0Cafe,
-  photo_l2_watch_purchase: photosLevel2Watch,
+  photo_l3_watch_purchase: photosLuxuryWatch,
 };
 
 const standalonePhotoUrlByClue: Readonly<Record<string, string>> = {
   'CLUE-PHOT-05': photosDinnerClaypot,
-  'CLUE-PHOT-WATCH-L2': photosLevel2Watch,
+  'CLUE-PHOT-WATCH-L3': photosLuxuryWatch,
 };
 
 const videoFrameUrlByKey: Readonly<Record<string, string>> = {

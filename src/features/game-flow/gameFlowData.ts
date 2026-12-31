@@ -99,8 +99,8 @@ export function buildLevelCards(
 const WIFE_NOTES: Record<number, string> = {
   0: 'Tăng ca mà về vẫn tươi tỉnh thế? Cho em xin bí quyết.',
   1: 'Lần đầu tiên trong đời quên điện thoại. Lạ chưa?',
-  2: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
-  3: 'Chưa đến lượt đâu. Anh cứ ngủ ngon đi đã.',
+  2: 'Hai bó hoa cơ à? Anh hào phóng ghê.',
+  3: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
 };
 
 export function wifeNoteFor(levelNumber: number): string | undefined {
@@ -167,7 +167,8 @@ export function buildCaseBriefing(
       storyBriefing?.suspicionHook ||
       `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
     allowedStrikes: caseConfig.allowedStrikes,
-    hasPinLocks: caseConfig.lockChallenges.length > 0,
+    // Hidden chats open from the search box, where a wrong code is free.
+    hasPinLocks: caseConfig.lockChallenges.some((lock) => lock.targetType !== 'chat'),
     introBeats,
   };
 }

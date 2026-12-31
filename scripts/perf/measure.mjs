@@ -110,16 +110,16 @@ try {
 
   // 2. Interactions, without network limits.
   const { context, page, cdp } = await openPage();
-  // Level 2 is unlocked, because its confrontation has voice clips.
-  await page.addInitScript(() => localStorage.setItem('detective:v2:jealous_wife:progress', JSON.stringify({
-    schemaVersion: 2, unlockedHusbandId: 'husband_01', unlockedLevel: 2,
+  // Level 3 is unlocked, because its confrontation has voice clips.
+  await page.addInitScript(() => localStorage.setItem('detective:v3:jealous_wife:progress', JSON.stringify({
+    schemaVersion: 3, unlockedHusbandId: 'husband_01', unlockedLevel: 3,
     bestStarRatings: { case_01: 3 }, earnedWifeTitles: [], audioMutePreference: false,
   })));
   await page.goto(url);
   await page.getByRole('button', { name: 'Bắt đầu' }).click();
   await record(page, 'open case folder', () => page.locator('[data-husband-id="husband_01"]').click());
-  await record(page, 'flip to level', () => page.locator('[data-level-tab="case_02"]').click());
-  await page.locator('[data-case-id="case_02"]').click();
+  await record(page, 'flip to level', () => page.locator('[data-level-tab="case_03"]').click());
+  await page.locator('[data-case-id="case_03"]').click();
   const skip = page.getByRole('button', { name: 'Bỏ qua' });
   const openPhone = page.getByRole('button', { name: /Bắt đầu điều tra/ });
   for (let i = 0; i < 20 && !(await openPhone.isVisible()); i += 1) {

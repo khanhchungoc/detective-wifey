@@ -44,14 +44,14 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_003_02` | 12/09 17:48 | Thịnh (outgoing) | Dạ em vừa xuất lại file PDF gửi mail chị rồi ạ. Thứ Hai chị giao giúp em ở sảnh Technosoft nhé chị. | Giải oan (xưng `em - chị` chuẩn) |
 | `msg_l0_003_03` | 12/09 17:50 | Chị Hằng In Ấn | Ok em, chị nhận được rồi. Cảm ơn em nhé. | Giải oan |
 
-### 1.4. `thread_024` - Mẹ Ở Quê (`contact_001`, SĐT `0915220011`) [SINH HOẠT]
+### 1.4. `thread_024` - Mẹ (`contact_001`, SĐT `0915220011`) [SINH HOẠT]
 *Chồng (31t) nhắn với Mẹ (56t) - xưng hô `con - mẹ`, mẹ viết đúng chính tả không viết tắt.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
 |---|---|---|---|---|
-| `msg_l0_004_01` | 10/09 19:15 | Mẹ Ở Quê | Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn. | Sinh hoạt |
+| `msg_l0_004_01` | 10/09 19:15 | Mẹ | Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn. | Sinh hoạt |
 | `msg_l0_004_02` | 10/09 19:20 | Thịnh (outgoing) | Tuần này con bận chút việc công ty mẹ ạ, để cuối tuần sau con đưa Thư về ăn cơm với mẹ nhé. | Sinh hoạt |
-| `msg_l0_004_03` | 10/09 19:24 | Mẹ Ở Quê | Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé. | Sinh hoạt |
+| `msg_l0_004_03` | 10/09 19:24 | Mẹ | Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé. | Sinh hoạt |
 
 ### 1.5. `thread_017` - Tuấn Chó (`contact_006`, SĐT `0977889900`) [SINH HOẠT]
 *Chồng (31t) nhắn với bạn thân Tuấn Chó (29t) - xưng hô `tôi - ông`.*
@@ -88,7 +88,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `contact_l0_001` | Tùng Gara | `0933112244` | `Lê Ngọc Vy - 45 Nguyễn Khang` | **`CLUE-PHONE-02`** (Ghi chú cũ quên xóa, lộ tên thật & địa chỉ) |
 | `contact_l0_002` | Chị Hằng In Ấn | `0944556611` | `In thẻ nhân viên Technosoft` | Giải oan Chị Hằng |
 | `contact_010` | Vợ | `0900112233` | `Nóc nhà` | Mỏ neo |
-| `contact_001` | Mẹ Ở Quê | `0915220011` | `` | Sinh hoạt |
+| `contact_001` | Mẹ | `0915220011` | `` | Sinh hoạt |
 | `contact_006` | Tuấn Chó | `0977889900` | `Đá bóng sân Trung Kính` | Sinh hoạt |
 | `contact_004` | Nam Dev | `0966112233` | `Team Dev Technosoft` | Sinh hoạt |
 | `contact_012` | BQL CT2 An Bình | `0243556677` | `Hotline kỹ thuật tòa nhà` | Sinh hoạt |
@@ -102,7 +102,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `call_l0_002` | `contact_l0_002` (Chị Hằng In Ấn) | `12/09 17:40` | `incoming` | `20` | Giải oan (gọi nhắc file PDF in thẻ) |
 | `call_l0_003` | `contact_010` (Vợ) | `12/09 11:55` | `incoming` | `35` | Sinh hoạt (hỏi về ăn cơm trưa) |
 | `call_l0_004` | `contact_006` (Tuấn Chó) | `11/09 18:25` | `incoming` | `64` | Sinh hoạt (rủ đá bóng) |
-| `call_l0_005` | `contact_001` (Mẹ Ở Quê) | `10/09 19:30` | `outgoing` | `185` | Sinh hoạt (gọi hỏi thăm mẹ) |
+| `call_l0_005` | `contact_001` (Mẹ) | `10/09 19:30` | `outgoing` | `185` | Sinh hoạt (gọi hỏi thăm mẹ) |
 
 ---
 

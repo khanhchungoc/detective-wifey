@@ -28,7 +28,7 @@ level: 0
 | `suspect_01` | Lê Ngọc Vy | 24 tuổi, Nữ | Quản lý ca tại quán cà phê Góc Phố (45 Nguyễn Khang, Cầu Giấy) | Nhỏ hơn Thịnh 7 tuổi; Thịnh xưng `anh`, gọi `em`; Vy xưng `em`, gọi `anh` (vẫn khớp tự nhiên với vỏ bọc thợ phụ trẻ) | `"Tùng Gara"` (`contact_l0_001`, SĐT `0933112244`) | Ngắn gọn, chừng mực, không thả thính lộ liễu (`a/e`, `nhé`, `rồi`) | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Đỗ Thanh Hằng | 32 tuổi, Nữ | Đối tác in ấn thẻ nhân viên cho Technosoft | Lớn hơn Thịnh 1 tuổi; Thịnh bắt buộc xưng `em`, gọi `chị`; Hằng xưng `chị`, gọi `em` | `"Chị Hằng In Ấn"` (`contact_l0_002`, SĐT `0944556611`) | Lịch sự công việc, ngắn gọn, có chữ `ạ` từ Thịnh | Bẫy nghi ngờ (Red Herring - Vô tội) |
 | `contact_wife` | Trần Minh Thư | 28 tuổi, Nữ | Vợ hợp pháp, kế toán | Nhỏ hơn Thịnh 3 tuổi; `anh` - `em` | `"Vợ"` (`contact_010`, SĐT `0900112233`) | Quan tâm, nhắc chồng ăn uống | Nhân vật mỏ neo (người chơi) |
-| `contact_mom` | Nguyễn Thị Hòa | 56 tuổi, Nữ | Mẹ ruột Thịnh ở quê | Bề trên; Thịnh xưng `con`, gọi `mẹ` | `"Mẹ Ở Quê"` (`contact_001`, SĐT `0915220011`) | Chính tả chuẩn mực, không viết tắt | Sinh hoạt gia đình |
+| `contact_mom` | Nguyễn Thị Hòa | 56 tuổi, Nữ | Mẹ ruột Thịnh ở quê | Bề trên; Thịnh xưng `con`, gọi `mẹ` | `"Mẹ"` (`contact_001`, SĐT `0915220011`) | Chính tả chuẩn mực, không viết tắt | Sinh hoạt gia đình |
 | `contact_friend` | Nguyễn Tuấn (Tuấn Chó) | 29 tuổi, Nam | Bạn thân chí cốt | Kém 2 tuổi nhưng thân; xưng `tôi` - `ông` | `"Tuấn Chó"` (`contact_006`, SĐT `0977889900`) | Suồng sã, hẹn đá bóng | Sinh hoạt bạn bè |
 | `contact_dev` | Nam Dev | 30 tuổi, Nam | Đồng nghiệp cùng nhóm Technosoft | Ngang hàng công việc; xưng `ông` - `tôi` | `"Nam Dev"` (`contact_004`, SĐT `0966112233`) | Tiếng lóng dev, ngắn gọn | Sinh hoạt công việc |
 | `contact_bql` | BQL Chung cư An Bình | - | Ban quản lý tòa CT2 An Bình | Hành chính | `"BQL CT2 An Bình"` (`contact_012`, SĐT `0243556677`) | Thông báo chuẩn mực | Dịch vụ tòa nhà |
@@ -41,7 +41,7 @@ level: 0
 
 | Thứ tự / ID | Thời điểm | Chồng tương tác với ai | Họ làm gì cùng nhau / cho nhau | Địa điểm & Vật phẩm trao tay (Ai giữ trước -> sau) | Qua Ứng dụng nào (`appId`) | Mã Bản ghi / Manh mối sinh ra (`Record ID` / `Clue ID`) | Sự thật ngầm vs Vỏ bọc hiển thị |
 |---|---|---|---|---|---|---|---|
-| `ACT-01` | 10/09 19:15 | Mẹ Ở Quê | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh cả nhà chụp ở quê | Nhà mẹ ở quê | `internet-messaging` + `photos` | `thread_024`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
+| `ACT-01` | 10/09 19:15 | Mẹ | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh cả nhà chụp ở quê | Nhà mẹ ở quê | `internet-messaging` + `photos` | `thread_024`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
 | `ACT-02` | 11/09 18:30 | Tuấn Chó | Rủ Chủ Nhật ra sân đá bóng và chụp ảnh đôi giày mới | Sân bóng Trung Kính | `internet-messaging` + `photos` | `thread_017`, `photo_l0_004` (Sinh hoạt) | Sinh hoạt bạn bè |
 | `ACT-03` | 11/09 20:00 | BQL CT2 An Bình | Thông báo bảo trì nước sáng Chủ Nhật từ 8h đến 10h | Chung cư An Bình | `internet-messaging` | `thread_018` (Sinh hoạt) | Dịch vụ tòa nhà |
 | `ACT-04` | 12/09 10:20 | Vợ | Nhắn cơm trưa ở nhà và chụp mâm cơm | Căn hộ 1206 CT2 | `internet-messaging` + `photos` | `thread_016`, `photo_l0_003` (Sinh hoạt) | Mỏ neo gia đình |

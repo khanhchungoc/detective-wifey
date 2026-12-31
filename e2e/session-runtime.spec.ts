@@ -9,7 +9,7 @@ import {
   unlockBySwipeUp,
 } from './helpers/phone';
 
-const SESSION_KEY = 'detective:v2:jealous_wife:session';
+const SESSION_KEY = 'detective:v3:jealous_wife:session';
 
 interface SavedSession {
   caseId: string;
@@ -70,7 +70,7 @@ test.describe('Session & Case Runtime @smoke', () => {
     await page.goto('/');
     await page.evaluate((key) => {
       const session = {
-        schemaVersion: 2,
+        schemaVersion: 3,
         gameId: 'jealous_wife',
         caseId: 'case_01',
         levelNumber: 1,
@@ -106,27 +106,6 @@ test.describe('Session & Case Runtime @smoke', () => {
     await unlockBySwipeUp(page);
     await expect(page.getByText('Tiếp Tục Điều Tra?')).toHaveCount(0);
     await expect(page.locator('[data-notebook-tab]')).toHaveAttribute('aria-label', /1 manh mối/);
-
-    expect(errors).toEqual([]);
-  });
-
-  test('shows later levels as coming soon in the case file browser', async ({ page }) => {
-    const errors = collectErrors(page);
-    await clearStorageOnFirstLoad(page);
-
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Bắt đầu' }).click();
-    await page.locator('[data-husband-id="husband_01"]').click();
-    await page.locator('[data-level-tab="case_03"]').click();
-
-    const comingSoon = page.locator('[data-level-file="case_03"]');
-    await expect(comingSoon).toHaveAttribute('data-level-coming-soon', 'true');
-    await expect(comingSoon).toContainText('Sắp ra mắt');
-    // A coming-soon file has no start button and tapping it opens nothing.
-    await expect(comingSoon.locator('[data-case-id]')).toHaveCount(0);
-    await comingSoon.click();
-    await expect(page.getByRole('button', { name: /Bắt đầu điều tra/ })).toHaveCount(0);
-    await expect(page.locator('[data-phone-lockscreen]')).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });

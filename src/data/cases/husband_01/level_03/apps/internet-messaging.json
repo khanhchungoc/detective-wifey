@@ -1,0 +1,261 @@
+{
+  "threads": [
+    {
+      "threadId": "thread_005",
+      "contactId": "contact_010",
+      "isPinned": true,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_wife_01",
+          "sender": "them",
+          "text": "Anh ơi hơn 9 giờ rồi vẫn chưa xong à? Lần trước anh cũng bảo kẹt xe rồi nói dối em đấy. Anh quay cho em cái video tại văn phòng xem có thật đang OT không đi!",
+          "time": "30/10 21:18",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_wife_video",
+          "sender": "me",
+          "type": "video",
+          "videoAsset": "office-server-clip",
+          "videoThumb": "office-thumb",
+          "videoDuration": "0:12",
+          "text": "Vợ đa nghi quá, anh đang ngồi OT đêm một mình tại công ty tới 11h đây này. Em cứ ăn cháo rồi nghỉ sớm đi nhé, mai anh mua yến sào bù ❤️",
+          "time": "30/10 21:25",
+          "isRead": true,
+          "clueRefId": "CLUE-ZOLA-13"
+        },
+        {
+          "id": "msg_l3_wife_03",
+          "sender": "them",
+          "text": "Thôi được rồi, anh làm xong thì về sớm nhé.",
+          "time": "30/10 21:27",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_wife_04",
+          "sender": "me",
+          "text": "Anh về tới sảnh rồi vợ ơi.",
+          "time": "30/10 23:06",
+          "isRead": true
+        }
+      ],
+      "timestamp": "30/10/2026 23:06"
+    },
+    {
+      "threadId": "thread_l3_hong",
+      "contactId": "contact_030",
+      "unreadCount": 0,
+      "suspectId": "suspect_02",
+      "messages": [
+        {
+          "id": "msg_l3_hong_01",
+          "sender": "them",
+          "text": "Chị vừa chuyển 3tr5 tiền công em cài phần mềm POS cho 2 quán cafe bên chị nhé. Cảm ơn {{husband.shortName}} nhiều!",
+          "time": "30/10 21:41",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_hong_02",
+          "sender": "me",
+          "text": "Dạ em nhận được rồi ạ, có lỗi gì chị cứ ới em nhé.",
+          "time": "30/10 21:43",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_hong_03",
+          "sender": "them",
+          "text": "À nghe bảo Thư mới lên team lead à? Chị có gửi email tặng vợ em gói voucher gội đầu dưỡng sinh bên spa chị đấy, nhớ đưa vợ đi nhé!",
+          "time": "30/10 21:45",
+          "isRead": true
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l3_nhom95",
+      "contactName": "Nhóm Bạn 95",
+      "isGroup": true,
+      "memberCount": 6,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_95_01",
+          "sender": "them",
+          "senderContactId": "contact_033",
+          "text": "Hôm qua ông ứng tiền bàn nhậu hết 2 củ, tôi vừa bank lại rồi nhé, ghi 'Chị cho cưng nè' trêu tý đừng để vợ hiểu nhầm kaka 😂",
+          "time": "29/10 20:36",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_95_02",
+          "sender": "me",
+          "text": "Lạy bà Linh Yoyo, ghi thế vợ tôi đọc được lại ăn đòn oan đấy!",
+          "time": "29/10 20:38",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_95_03",
+          "sender": "them",
+          "senderContactId": "contact_006",
+          "text": "Bà Linh lúc nào cũng bao sòng mà còn thích troll anh em 😂",
+          "time": "29/10 20:40",
+          "isRead": true
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l3_laptop",
+      "contactName": "Hội Tư Vấn Laptop",
+      "isGroup": true,
+      "memberCount": 3,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_lap_01",
+          "sender": "them",
+          "senderContactId": "contact_026",
+          "text": "Cần ny 500 tỷ, anh {{husband.shortName}} chỉ cần ngoan tư vấn cho em con laptop mỏng nhẹ dưới 25 củ là được 😌",
+          "time": "29/10 15:10",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_lap_02",
+          "sender": "them",
+          "senderContactId": "contact_014",
+          "text": "Nó hỏi từ tuần trước rồi đấy ông, chốt cho nó con Zenbook đi cho yên cửa.",
+          "time": "29/10 15:12",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_lap_03",
+          "sender": "me",
+          "text": "Ok chốt Zenbook 14 OLED nhé Trang Bịp, đừng đùa 500 tỷ nữa anh chịu.",
+          "time": "29/10 15:15",
+          "isRead": true
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l3_vuong",
+      "contactId": "contact_031",
+      "unreadCount": 0,
+      "suspectId": "suspect_06",
+      "messages": [
+        {
+          "id": "msg_l3_vuong_01",
+          "sender": "me",
+          "text": "Anh Vượng ơi 10 triệu hôm 22/10 em gửi vào kèo coin giờ còn bao nhiêu rồi anh?",
+          "time": "26/10 11:15",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_vuong_02",
+          "sender": "them",
+          "text": "Sập nặng quá em ơi, nay chia 3 còn hơn 3 củ thôi. Anh cũng đang kẹt hàng đây, em đừng để vợ biết lại đau đầu.",
+          "time": "26/10 11:20",
+          "isRead": true
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l3_phong",
+      "contactId": "contact_029",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_phong_01",
+          "sender": "them",
+          "text": "Mã hôm 22/10 em nạp 8 triệu bị kẹt sàn 2 phiên rồi {{husband.shortName}} ạ. Cần tiền gấp thì cắt lỗ sớm đi em.",
+          "time": "26/10 14:10",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_phong_02",
+          "sender": "me",
+          "text": "Dạ thôi toang thật rồi anh Phòng ơi, tổng lỗ gần 18 củ tháng này mà em không dám nói vợ.",
+          "time": "26/10 14:15",
+          "isRead": true
+        }
+      ]
+    }
+  ],
+  "otherThreads": [
+    {
+      "threadId": "thread_l3_oanh",
+      "contactName": "0909 888 999",
+      "avatarGradient": "from-slate-500 to-slate-700",
+      "unreadCount": 0,
+      "isDisguised": true,
+      "lockChallengeId": "lock_zola_chat",
+      "suspectId": "suspect_01",
+      "systemBanner": "Người lạ chưa kết bạn - Tin nhắn tự xóa sau 24 giờ đang bật",
+      "messages": [
+        {
+          "id": "msg_l3_oanh_01",
+          "sender": "them",
+          "text": "Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ.",
+          "time": "30/10 15:45",
+          "isRead": true,
+          "clueRefId": "CLUE-ZOLA-12"
+        },
+        {
+          "id": "msg_l3_oanh_02",
+          "sender": "me",
+          "text": "Em lấy xong rồi ạ, đẹp quá chị ơi em chụp lại cất kỹ rồi. Tối nay em báo ở nhà bận việc.",
+          "time": "30/10 16:32",
+          "isRead": true,
+          "clueRefId": "CLUE-ZOLA-12"
+        },
+        {
+          "id": "msg_l3_oanh_03",
+          "sender": "them",
+          "text": "Ừ, 19h qua chỗ cũ ăn tối mừng sinh nhật chị nhé. Nhớ đừng lưu số chị vào máy.",
+          "time": "30/10 17:50",
+          "isRead": true,
+          "clueRefId": "CLUE-ZOLA-12"
+        },
+        {
+          "id": "msg_l3_oanh_04",
+          "sender": "them",
+          "text": "Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.",
+          "time": "30/10 22:55",
+          "isRead": false,
+          "clueRefId": "CLUE-ZOLA-12"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "contactId": "contact_030"
+    },
+    {
+      "contactId": "contact_011"
+    },
+    {
+      "contactId": "contact_026"
+    },
+    {
+      "contactId": "contact_033"
+    },
+    {
+      "contactId": "contact_031"
+    },
+    {
+      "contactId": "contact_010"
+    },
+    {
+      "contactId": "contact_004"
+    },
+    {
+      "contactId": "contact_029"
+    },
+    {
+      "contactId": "contact_014"
+    },
+    {
+      "contactId": "contact_006"
+    }
+  ],
+  "timelinePosts": []
+}

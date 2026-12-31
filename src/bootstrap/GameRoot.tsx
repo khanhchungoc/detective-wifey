@@ -93,7 +93,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const contexts = useMemo(() => Object.fromEntries(Object.values(APP_REGISTRY)
     .map(app => [app.appId, createAppContext(caseConfig, app.appId)])), [caseConfig]);
   const appBadgeCounts = useMemo(() => Object.fromEntries(ALL_LAUNCHER_APP_IDS
-    .map(id => [id, getAppBadgeCount(id, caseConfig.appsData)])), [caseConfig.appsData]);
+    .map(id => [id, getAppBadgeCount(id, caseConfig.appsData, caseConfig.lockChallenges, state.unlockedChallenges)])), [caseConfig, state.unlockedChallenges]);
   // Level-scoped app enablement: up to 12 apps displayed on SpringBoard, with out-of-scope apps disabled.
   const enabledAppIds = useMemo(() => new Set(
     (caseConfig.activeAppIds || [])
@@ -475,6 +475,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   knowledgeGraph={caseConfig.knowledgeGraph}
                   currentStrikes={state.strikes}
                   maxStrikes={caseConfig.allowedStrikes}
+                  wifeHint={caseConfig.wifeHint
+                    && caseConfig.allowedStrikes - state.strikes >= caseConfig.wifeHint.afterStrikesLost
+                    && !state.unlockedChallenges.has(caseConfig.wifeHint.lockChallengeId)
+                    ? caseConfig.wifeHint.text : undefined}
                   isMuted={isMuted}
                   onToggleMute={handleToggleMute}
                   getSourceApp={getSourceApp}
@@ -608,6 +612,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 onTagSuspect={game.tag}
                 onReturnHome={returnHome}
                 onRequestUnlock={requestUnlock}
+                onTryUnlock={game.tryUnlock}
                 unlockedChallenges={state.unlockedChallenges}
                 initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
                 onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}

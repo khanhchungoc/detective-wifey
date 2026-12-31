@@ -1,6 +1,6 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React, { useState } from 'react';
-import { IoAdd, IoCloudOutline, IoLockClosed, IoNotificationsOffOutline, IoPin, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAdd, IoCloudOutline, IoNotificationsOffOutline, IoPin, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
 import { MessagingThread, MessagingCloudDocument, MessagingContact } from '../types';
 import { contactEvidence } from '../contactEvidence';
 import { threadPreview } from '../groupChat';
@@ -17,7 +17,8 @@ interface MessagingInboxViewProps {
   otherThreads?: MessagingThread[];
   cloudDocuments?: MessagingCloudDocument[];
   onSelectThread: (threadId: string) => void;
-  isThreadLocked?: (thread: MessagingThread) => boolean;
+  /** Offers a typed 4-digit code to the hidden chats. True when one opened. */
+  onSearchCode?: (code: string) => boolean;
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
   onOpenMyDocuments?: () => void;
@@ -31,7 +32,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   otherThreads = [],
   cloudDocuments = [],
   onSelectThread,
-  isThreadLocked,
+  onSearchCode,
   onTagSuspect,
   onReturnHome: _onReturnHome,
   onOpenMyDocuments,
@@ -58,15 +59,13 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   };
   const selectedSource = evidenceSheetThread ? threadSource(evidenceSheetThread) : undefined;
 
-  // Filter threads by search query (never leak locked thread message previews)
   const filteredThreads = currentList.filter((t) => {
     const q = searchQuery.toLowerCase().trim();
     if (!q) return true;
-    const locked = Boolean(isThreadLocked?.(t));
     return (
       t.contactName.toLowerCase().includes(q) ||
-      (!locked && t.lastMessage.toLowerCase().includes(q)) ||
-      (!locked && Boolean(t.realIdentity && t.realIdentity.toLowerCase().includes(q)))
+      t.lastMessage.toLowerCase().includes(q) ||
+      Boolean(t.realIdentity && t.realIdentity.toLowerCase().includes(q))
     );
   });
 
@@ -79,7 +78,11 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              const code = value.trim();
+              setSearchQuery(/^\d{4}$/.test(code) && onSearchCode?.(code) ? '' : value);
+            }}
             placeholder="Tìm kiếm"
             className="w-full h-full bg-transparent text-ios-subheadline text-white placeholder-white/85 outline-hidden"
           />
@@ -168,11 +171,10 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
 
         {filteredThreads.length === 0 ? (
           <div className="p-8 text-center text-ios-subheadline text-[#52525B]">
-            Không có cuộc trò chuyện nào trong mục này.
+            {searchQuery.trim() ? 'Không tìm thấy' : 'Không có cuộc trò chuyện nào trong mục này.'}
           </div>
         ) : (
           filteredThreads.map((thread) => {
-            const locked = Boolean(isThreadLocked?.(thread));
             const rowContent = (
               <div
                 onClick={() => onSelectThread(thread.threadId)}
@@ -185,7 +187,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   isGroup={thread.isGroup}
                   size={52}
                   className="shadow-sm"
-                  onPreview={locked ? undefined : onPreviewAvatar}
+                  onPreview={onPreviewAvatar}
                 />
 
                 {/* Chat Content */}
@@ -193,12 +195,6 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   <div className="flex justify-between items-baseline mb-0.5">
                     <span className="font-semibold text-ios-headline text-[#0F172A] truncate flex items-center gap-1.5">
                       <span className="truncate">{thread.contactName}</span>
-                      {locked && (
-                        <IoLockClosed
-                          aria-label="Trò chuyện đã khóa PIN"
-                          className="w-3.5 h-3.5 text-[#64748B] shrink-0"
-                        />
-                      )}
                     </span>
                     <div className="flex items-center gap-1 shrink-0 ml-2">
                       <span className="text-ios-footnote text-[#52525B]">
@@ -210,14 +206,10 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                   <div className="flex justify-between items-center">
                     <p
                       className={`text-ios-subheadline truncate pr-2 ${
-                        locked
-                          ? 'italic text-[#64748B]'
-                          : thread.unreadCount
-                            ? 'font-semibold text-[#0F172A]'
-                            : 'text-[#6B7280]'
+                        thread.unreadCount ? 'font-semibold text-[#0F172A]' : 'text-[#6B7280]'
                       }`}
                     >
-                      {locked ? 'Nội dung đã ẩn • Nhập PIN để xem' : threadPreview(thread, contacts)}
+                      {threadPreview(thread, contacts)}
                     </p>
 
                     <div className="shrink-0 flex items-center gap-1">
@@ -241,10 +233,6 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                 </div>
               </div>
             );
-
-            if (locked) {
-              return <React.Fragment key={thread.threadId}>{rowContent}</React.Fragment>;
-            }
 
             return (
               <StoryEvidenceTarget

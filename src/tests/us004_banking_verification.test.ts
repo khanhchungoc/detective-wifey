@@ -127,7 +127,7 @@ describe('US-004 banking inspection', () => {
   });
 
   it('does not reveal protected vault names, balances, or evidence before unlock', () => {
-    const caseData: CaseConfig = { ...loadCase('case_02'), lockChallenges: [{ challengeId: 'vault-lock', targetType: 'vault', targetId: 'vault-1', lockType: 'numeric_pin', expectedAnswer: '0123', clueSourceApp: 'personal-notes' }] };
+    const caseData: CaseConfig = { ...loadCase('case_03'), lockChallenges: [{ challengeId: 'vault-lock', targetType: 'vault', targetId: 'vault-1', lockType: 'numeric_pin', expectedAnswer: '0123', clueSourceApp: 'personal-notes' }] };
     const vaults = readBankingData({ vaults: [{ vaultId: 'vault-1', vaultName: 'TÊN ĐƯỢC BẢO VỆ', currentAmount: '123.456 đ', targetAmount: '999.999 đ' }] })!.vaults;
     expect(bankingVaultChallenge(caseData, vaults[0])?.challengeId).toBe('vault-lock');
     const locked = renderToStaticMarkup(createElement(BankingVaults, { caseData, vaults, unlockedChallenges: new Set<string>(), onSelect: vi.fn(), onEvidence: vi.fn() }));
@@ -204,9 +204,9 @@ describe('US-004 banking inspection', () => {
   });
 });
 
-describe('Level 2 banking sub-account gate', () => {
-  it('hides Level 2 Thẻ phụ STK, balance & luxury watch transactions until lock_banking_sub is unlocked', () => {
-    const caseData = loadCase('case_02');
+describe('Level 3 banking sub-account gate', () => {
+  it('hides Level 3 Thẻ phụ STK, balance & luxury watch transactions until lock_banking_sub is unlocked', () => {
+    const caseData = loadCase('case_03');
     const banking = readBankingData(caseData.appsData.banking)!;
     const subAccount = banking.subAccounts.find((sub) => sub.id === 'sub_account_02')!;
     expect(subAccount).toBeDefined();
@@ -258,16 +258,16 @@ describe('Level 2 banking sub-account gate', () => {
     expect(evidence.snippet).toContain('16.700.000 đ');
     expect(evidence.snippet).toContain('TRAN KIEU OANH');
     expect(evidence.source).toMatchObject({
-      caseId: 'case_02',
+      caseId: 'case_03',
       recordId: 'sub_account_02',
       clueRefId: 'CLUE-BANK-08',
     });
 
-    const watchTx = subAccount.transactions.find((tx) => tx.id === 'tx_l2_sub_watch')!;
+    const watchTx = subAccount.transactions.find((tx) => tx.id === 'tx_l3_sub_watch')!;
     expect(watchTx).toBeDefined();
     expect(transactionEvidence(caseData, watchTx).source).toMatchObject({
-      caseId: 'case_02',
-      recordId: 'tx_l2_sub_watch',
+      caseId: 'case_03',
+      recordId: 'tx_l3_sub_watch',
       clueRefId: 'CLUE-BANK-08',
     });
 

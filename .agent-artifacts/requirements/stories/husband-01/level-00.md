@@ -40,7 +40,7 @@ level: 0
 | `thread_l0_001` / `contact_l0_001` | bí danh | `internet-messaging`, `phone` | Tùng Gara | Vào bộ chọn (vỏ bọc tiểu tam) | `contact_l0_001` | `suspect_01` |
 | `thread_l0_003` / `contact_l0_002` | người | `internet-messaging`, `phone` | Chị Hằng In Ấn | Vào bộ chọn (bẫy nghi ngờ vô tội) | `contact_l0_002` | `suspect_02` |
 | `thread_016` / `contact_010` | người | `internet-messaging`, `phone` | Vợ | Mỏ neo người chơi, loại trừ | `contact_010` | `char_wife` |
-| `thread_024` / `contact_001` | người | `internet-messaging`, `phone` | Mẹ Ở Quê | Bề trên, loại trừ | `contact_001` | `char_mom` |
+| `thread_024` / `contact_001` | người | `internet-messaging`, `phone` | Mẹ | Bề trên, loại trừ | `contact_001` | `char_mom` |
 | `thread_017` / `contact_006` | người | `internet-messaging`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
 | `thread_021` / `contact_004` | người | `internet-messaging`, `phone` | Nam Dev | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
 | `thread_018` / `contact_012` | dịch vụ | `internet-messaging`, `phone` | BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |

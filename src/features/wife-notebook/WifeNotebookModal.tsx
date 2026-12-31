@@ -13,6 +13,7 @@ import { useCorkboardViewport } from './useCorkboardViewport';
 import { useNotebookUndo } from './useNotebookUndo';
 import { useConfrontationFlow } from './useConfrontationFlow';
 import { CorkboardCanvas } from './components/CorkboardCanvas';
+import { WifeHintNote } from './components/board/BoardOverlays';
 import { NotebookOverlayControls } from './components/NotebookOverlayControls';
 import { ConfrontationConfirmModal } from './components/ConfrontationConfirmModal';
 import { ConfrontationModal } from './components/ConfrontationModal';
@@ -40,6 +41,7 @@ export interface WifeNotebookModalProps {
   taggedSuspects?: TaggedEvidenceItem[];
   currentStrikes?: number;
   maxStrikes?: number;
+  wifeHint?: string;
   isMuted?: boolean;
   onToggleMute?: () => void;
   onClose: () => void;
@@ -68,6 +70,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   taggedSuspects,
   currentStrikes,
   maxStrikes,
+  wifeHint,
   isMuted = false,
   onToggleMute,
   onClose,
@@ -418,6 +421,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
       {/* Full-bleed Corkboard Viewport */}
       <div ref={boardRef} className="relative flex-1 w-full h-full overflow-hidden min-h-0" {...boardContainerProps} onFocus={handleBoardFocus}>
+        {wifeHint && <WifeHintNote text={wifeHint} />}
         <CorkboardCanvas
           getSourceApp={getSourceApp}
           viewport={viewport}

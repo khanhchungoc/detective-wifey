@@ -37,24 +37,20 @@ describe('buildLevelCards', () => {
     expect(cards.filter((c) => c.levelNumber === 1)).toHaveLength(1);
   });
 
-  it('marks only Màn 3 as coming soon, and keeps Màn 1 & Màn 2 playable', () => {
-    const cards = buildLevelCards(getAvailableLevels('husband_01'), 2, {});
-    const card03 = cards.find((c) => c.caseId === 'case_03');
-    expect(card03?.comingSoon).toBe(true);
-    expect(card03?.lockHint).toBeUndefined();
-    expect(cards.find((c) => c.caseId === 'case_01')?.comingSoon).toBeFalsy();
-    expect(cards.find((c) => c.caseId === 'case_02')?.comingSoon).toBeFalsy();
-    expect(cards.find((c) => c.caseId === 'case_02')?.activeAppCount).toBe(10);
+  it('keeps all three levels playable with their own open apps', () => {
+    const cards = buildLevelCards(getAvailableLevels('husband_01'), 3, {});
+    expect(cards.map((c) => c.caseId)).toEqual(['case_00', 'case_01', 'case_02', 'case_03']);
+    expect(cards.some((c) => c.comingSoon)).toBe(false);
+    expect(cards.find((c) => c.caseId === 'case_02')?.activeAppCount).toBe(8);
+    expect(cards.find((c) => c.caseId === 'case_03')?.activeAppCount).toBe(10);
   });
 
-  it('lists only case_03 as coming soon and ships bundled data for case_02', () => {
-    const levels = getAvailableLevels('husband_01');
-    expect(levels.filter((l) => l.comingSoon).map((l) => l.caseId)).toEqual(['case_03']);
+  it('ships bundled data for case_02 and case_03', () => {
     const case02 = loadCase('case_02');
     expect(case02.levelNumber).toBe(2);
     expect(case02.allowedStrikes).toBe(4);
     expect(buildLockscreenConfig(case02).passcode).toBeUndefined();
-    expect(() => loadCase('case_03')).toThrow();
+    expect(loadCase('case_03').allowedStrikes).toBe(3);
   });
 });
 
@@ -111,12 +107,13 @@ describe('briefing mission block', () => {
     expect(html).not.toContain('Được sai');
   });
 
-  it('states the case strike limit, and mentions PINs only when the case has locks', () => {
+  it('states the case strike limit, and mentions PINs only when a wrong PIN costs a strike', () => {
     const level1 = render('case_01');
     expect(level1).toContain(`Sai ${loadCase('case_01').allowedStrikes} lần là bị lộ.`);
     expect(level1).not.toContain('mã PIN');
-    expect(render('case_02')).toContain(
-      `Sai ${loadCase('case_02').allowedStrikes} lần là bị lộ, tính cả nhập sai mã PIN.`,
+    expect(render('case_02')).not.toContain('mã PIN');
+    expect(render('case_03')).toContain(
+      `Sai ${loadCase('case_03').allowedStrikes} lần là bị lộ, tính cả nhập sai mã PIN.`,
     );
   });
 });

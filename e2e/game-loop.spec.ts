@@ -217,7 +217,7 @@ test.describe('Level 1 main game loop', () => {
 
     // Winning unlocks Level 2 in saved progress.
     await expect.poll(async () => page.evaluate(() => {
-      const raw = window.localStorage.getItem('detective:v2:jealous_wife:progress');
+      const raw = window.localStorage.getItem('detective:v3:jealous_wife:progress');
       return raw ? (JSON.parse(raw) as { unlockedLevel?: number }).unlockedLevel : undefined;
     })).toBe(2);
 
@@ -258,7 +258,7 @@ test.describe('Level 1 main game loop', () => {
     await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText('nhầm người');
     // The life is saved as soon as the run fails, so a reload cannot refund it.
     await expect.poll(() => page.evaluate(() =>
-      (JSON.parse(window.localStorage.getItem('detective:v2:jealous_wife:session') ?? '{}') as { suspicionStrikes?: number })
+      (JSON.parse(window.localStorage.getItem('detective:v3:jealous_wife:session') ?? '{}') as { suspicionStrikes?: number })
         .suspicionStrikes)).toBe(4);
     await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toHaveCount(0);
@@ -270,7 +270,7 @@ test.describe('Level 1 main game loop', () => {
 
     // Losing must not unlock Level 2.
     const unlocked = await page.evaluate(() => {
-      const raw = window.localStorage.getItem('detective:v2:jealous_wife:progress');
+      const raw = window.localStorage.getItem('detective:v3:jealous_wife:progress');
       return raw ? (JSON.parse(raw) as { unlockedLevel?: number }).unlockedLevel : undefined;
     });
     expect(unlocked ?? 1).toBe(1);

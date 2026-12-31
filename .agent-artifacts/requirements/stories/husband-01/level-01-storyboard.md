@@ -13,7 +13,7 @@ level: 1
 
 - **Cú lừa meme**: Người chơi Việt Nam quen meme "lưu số bồ là Anh Tuấn Thợ Điện". Ở màn này, "Anh Tuấn Thợ Điện" là **thợ điện thật** ở quê. Tiểu tam trốn sau một danh bạ đồng nghiệp nam rất nhạt: **"Khoa BE"**. Màn chơi dạy vòng lặp cốt lõi: không bắt ghen theo cảm tính TikTok, phải nối bằng chứng.
 - **Mở màn**: 23:45 thứ Năm 15/10/2026. Thịnh đang tắm. Lần đầu sau 3 năm cưới, anh để điện thoại ngoài phòng vì máy còn 8% pin phải cắm sạc. Màn hình khóa có hai thông báo.
-- **Bí mật của vợ**: Chiều nay Thư đi khám và biết mình có thai 6 tuần. Cô định tối nay nói với chồng. Lời khai "họp sprint" của Thịnh vì vậy càng cay đắng. Bí mật chỉ được nói ra ở bước kết thúc đối chất.
+- **Tin vui của vợ**: Chiều nay Thư được lên team lead và định khoe chồng đầu tiên. Lời khai "họp sprint" của Thịnh vì vậy càng cay đắng. Tin vui chỉ được nói ra ở bước kết thúc đối chất.
 - **Móc nối Màn 2**: Sau phán quyết, ngân hàng báo nhận `+1.000 đ` từ `NGUYEN THI THU HUONG` kèm lời nhắn. Hương đổi kênh liên lạc sang lời nhắn chuyển khoản, khớp lộ trình tiến hóa ở [husband-profile.md](husband-profile.md#4-lộ-trình-tiến-hóa-chiêu-trò-qua-các-màn-cross-level-escalation-arc).
 
 ---
@@ -31,7 +31,7 @@ level: 1
 | `suspect_05` | Phạm Thu Thảo | 24 tuổi, Nữ | Huấn luyện viên cá nhân California Fitness (tầng 5 tòa Minh An) | Nhỏ hơn 5 tuổi; `a` - `e` | "Thảo PT California" (`contact_005`, SĐT `0944556677`) | Năng động, chuyên môn, nhắc đau cột sống, hơi gắt khi khách bỏ buổi | Bẫy nghi ngờ (Vô tội) |
 | `suspect_06` | Đỗ Thị Mai | 24 tuổi, Nữ | Lễ tân sảnh tòa nhà Minh An | Nhỏ hơn 5 tuổi; `a` - `e` | "Mai Lễ Tân" (`contact_009`, SĐT `0988990011`) | Lịch sự dịch vụ, `ạ` cuối câu, 🙏 | Bẫy nghi ngờ (Vô tội) |
 | `contact_wife` | Trần Minh Thư | 28 tuổi, Nữ | Vợ hợp pháp, kế toán | Nhỏ hơn 1 tuổi; `anh` - `em` | "Vợ" (`contact_010`, SĐT `0900112233`) | Quan tâm, nhẹ nhàng; ngày D có chuyện vui muốn nói | Nhân vật mỏ neo (người chơi) |
-| `contact_mom` | Nguyễn Thị Hòa | 56 tuổi, Nữ | Mẹ ruột Thịnh ở quê, sinh nhật 18/10 | Bề trên; Thịnh xưng `con` gọi `mẹ` | "Mẹ Ở Quê" (`contact_001`, SĐT `0915220011`) | Chính tả chuẩn, không viết tắt, hay dặn "đừng mua gì tốn kém" | Sinh hoạt / Giải oan thợ điện |
+| `contact_mom` | Nguyễn Thị Hòa | 56 tuổi, Nữ | Mẹ ruột Thịnh ở quê, sinh nhật 18/10 | Bề trên; Thịnh xưng `con` gọi `mẹ` | "Mẹ" (`contact_001`, SĐT `0915220011`) | Chính tả chuẩn, không viết tắt, hay dặn "đừng mua gì tốn kém" | Sinh hoạt / Giải oan thợ điện |
 | `contact_dev` | Nam Dev và Bách Chut | 30 và 27 tuổi, Nam | Đồng nghiệp Team Dev Technosoft | Nam ngang hàng (`ông - tôi`); Bách nhỏ hơn (`a - e`) | "Team Dev Technosoft" (nhóm), "Nam Dev" (`contact_004`) | Tiếng lóng dev, viết tắt, `ae` | Sinh hoạt công việc / Phá ngoại phạm |
 | `contact_hr` | Phòng Nhân sự Technosoft | - | Tài khoản HR trong nhóm toàn công ty | Lịch sự hành chính | "HR Technosoft" trong nhóm "Technosoft - Toàn công ty" | Văn phong thông báo | Nguồn tên pháp lý của Hương |
 | `contact_friend` | Tuấn Chó (Nguyễn Tuấn) | 29 tuổi (1997), Nam | Bạn thân | Kém Thịnh 2 tuổi nhưng thân, vẫn xưng `tôi - ông` | "Tuấn Chó" (`contact_006`) | Suồng sã, bóng đá | Sinh hoạt bạn bè |
@@ -54,16 +54,16 @@ level: 1
 | `EVT-02` | 12/10 20:10 - 20:15 | Shop Lụa Satin | Đặt set váy lụa be **size S**, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`, giao sảnh Technosoft; dặn thiệp "15/09 - 15/10 ♡" | Shop -> sảnh Minh An | `ecommerce` | `order_005`, `shopchat_004` (`CLUE-POSH-05`) | Quà kỷ niệm 1 tháng (bắt đầu 15/09). Để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ" |
 | `ACT-02` | 13/10 07:15 - 07:30 | Mẹ | Mẹ kể bình nóng lạnh hỏng, đun nước tắm; Thịnh "để con tính" | Nhà mẹ ở quê | `internet-messaging` | `thread_010` (Giải oan thợ điện) | Động cơ thật của chuyện thợ điện |
 | `ACT-03` | 13/10 08:10 - 08:30 | Anh Tuấn Thợ Điện | Thịnh nhờ lắp bình nóng lạnh nhà mẹ trước chủ nhật, làm bất ngờ dịp sinh nhật mẹ | Nhà mẹ | `internet-messaging` | `thread_004` (Giải oan thợ điện) | Thợ điện thật |
-| `ACT-04` | 13/10 09:30 | Shop điện máy | Đặt bình nóng lạnh 20L, người nhận `Nguyễn Thị Hòa`, SĐT `0915220011`, giao nhà mẹ | Shop -> nhà mẹ | `ecommerce` | `order_004` (`CLUE-POSH-06`) | Người nhận nữ lạ nhưng SĐT trùng danh bạ "Mẹ Ở Quê" |
+| `ACT-04` | 13/10 09:30 | Shop điện máy | Đặt bình nóng lạnh 20L, người nhận `Nguyễn Thị Hòa`, SĐT `0915220011`, giao nhà mẹ | Shop -> nhà mẹ | `ecommerce` | `order_004` (`CLUE-POSH-06`) | Người nhận nữ lạ nhưng SĐT trùng danh bạ "Mẹ" |
 | `ACT-05` | 13/10 17:15 - 17:22 | Thảo PT | Chốt buổi đánh giá cột sống thứ Năm 18:00, trước giờ họp sprint 19:00 | Phòng gym tầng 5 Minh An | `internet-messaging` | `thread_009` (Giải oan Thảo) | Lịch tập trị liệu có trước cuộc hẹn |
-| `ACT-06` | 13/10 21:00 - 21:05 | Vợ | Vợ xin chồng về sớm đi khám thứ Năm; Thịnh: "Thứ 5 anh có họp sprint rồi vợ ơi" | - | `internet-messaging` | `thread_005` (Sinh hoạt / cài cảm xúc) | Lúc này họp sprint là thật |
+| `ACT-06` | 13/10 21:00 - 21:05 | Vợ | Vợ rủ chồng về sớm đi ăn thứ Năm; Thịnh: "Thứ 5 anh có họp sprint rồi vợ ơi" | - | `internet-messaging` | `thread_005` (Sinh hoạt / cài cảm xúc) | Lúc này họp sprint là thật |
 | `ACT-07` | 14/10 15:02 - 15:10 | Lan Anh | Lan Anh nhờ Thịnh đặt hoa sáp sinh nhật anh Tuấn Anh, để tên Mai lễ tân nhận cho kín vì anh Tuấn Anh hay xuống sảnh | - | `internet-messaging` | `thread_007` (Giải oan Mai) | Quà chung của Team Dev |
 | `ACT-08` | 14/10 15:20 | Shop Hoa Sáp | Đặt lẵng hoa sáp, người nhận `Đỗ Thị Mai`, SĐT `0988990011`, thiệp "Chúc mừng sinh nhật! - Team Dev" | Shop -> sảnh Minh An | `ecommerce` | `order_003`, `shopchat_002` (`CLUE-POSH-06`) | Người nhận nữ là lễ tân nhận hộ |
 | `EVT-03` | 14/10 21:12 - 21:16 | Hương ("Khoa BE") | "Thứ 5 tròn 1 tháng rồi đó a. A nhớ vụ khao nhé"; Thịnh: "Tối đó a vướng họp sprint rồi e." | - | `internet-messaging` | `thread_003` | Kỷ niệm 1 tháng quen nhau (15/09), không phải 1 tháng vào công ty (08/09) |
 | `EVT-04` | D 11:35 - 11:42 | Mai Lễ Tân | Mai báo 2 kiện: 1 túi dài người nhận Mai (hoa), 1 hộp nhỏ người nhận khác nhưng shipper dặn đưa Thịnh. Thịnh: "Của a cả, chiều a xuống lấy" | Sảnh Minh An: hộp váy (shipper -> Mai -> Thịnh) | `internet-messaging` | `thread_011` (Giải oan Mai + gợi ý phụ) | Thịnh chặn gói quà mang tên người khác |
 | `ACT-09` | D 15:05 | Mai Lễ Tân | Thịnh lấy hộp nhỏ; túi hoa Mai cất kho tới thứ Hai như chị Lan Anh dặn | Sảnh | `internet-messaging` | `thread_011` (Giải oan Mai) | Hoa ở lại sảnh, váy đi theo Thịnh |
 | `ACT-10` | D 15:30 - 15:35 | Anh Tuấn Thợ Điện | Thịnh chuyển cọc 1.500.000đ; Tuấn: "Anh nhận cọc rồi nhé" | Ngân hàng | `banking` + `internet-messaging` | `tx_006`, `thread_004` (Giải oan thợ điện) | Nội dung chuyển khoản chỉ ghi "Coc" |
-| `ACT-11` | D 16:05 - 16:21 | Vợ | "Em khám xong rồi. Tối về em có chuyện muốn nói 🙂" | Bệnh viện | `internet-messaging` | `thread_005` (Cài cảm xúc) | Thư biết mình có thai 6 tuần |
+| `ACT-11` | D 16:05 - 16:21 | Vợ | "Tối về em có chuyện vui muốn kể 🙂" | Công ty | `internet-messaging` | `thread_005` (Cài cảm xúc) | Thư được lên team lead |
 | `EVT-05` | D 17:30 - 17:33 | Team Dev | Nam: "Sếp Tuấn Anh 6h bay Đà Nẵng, họp sprint tối nay dời sang T2 nhé ae"; Thịnh: "Ok ông 👍" | - | `internet-messaging` | `thread_002` / `msg_002_0012` (`CLUE-ZOLA-09`) | Thịnh biết không còn cuộc họp nào |
 | `EVT-06` | D 17:35 - 17:40 | Hương ("Khoa BE") | Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"; Khoa: "Ok a, vẫn cơm niêu như hôm trước nha." | Quán Cơm Niêu Phố Cổ (chat chỉ nhắc món "cơm niêu") | `internet-messaging` | `thread_003` / `msg_003_0014` (`CLUE-ZOLA-01`) | Cuộc họp bị hủy biến thành buổi hẹn |
 | `ACT-12` | D 18:00 | Thịnh rời văn phòng | Lan Anh sau đó nhắn thấy Thịnh về từ 6h | Sảnh Minh An | - | (Không có bản ghi trực tiếp) | Không có app nào ghi vị trí 18:00 - 19:20 (khoảng trống có chủ đích) |
@@ -92,7 +92,7 @@ flowchart TD
     T0["08/09 - ACT-00<br/>HR ghim: chào mừng Nguyễn Thị Thu Hương - Marketing<br/>📱 internet-messaging (thread_012)"]
     T1["12/10 20:15 - EVT-02<br/>Đặt váy lụa be size S, người nhận Hương 0988886677, thiệp 15/09 - 15/10<br/>📱 ecommerce (order_005, shopchat_004)"]
     T2["13/10 - ACT-02..04<br/>Mẹ hỏng bình nóng lạnh; nhờ Anh Tuấn Thợ Điện; đặt bình 20L cho Nguyễn Thị Hòa<br/>📱 internet-messaging + ecommerce (order_004)"]
-    T3["13/10 - ACT-05, ACT-06<br/>Thảo chốt PT 18:00 thứ Năm; vợ xin đi khám, Thịnh bảo vướng họp<br/>📱 internet-messaging"]
+    T3["13/10 - ACT-05, ACT-06<br/>Thảo chốt PT 18:00 thứ Năm; vợ rủ đi ăn, Thịnh bảo vướng họp<br/>📱 internet-messaging"]
     T4["14/10 - ACT-07, ACT-08, EVT-03<br/>Hoa sáp sinh nhật sếp gửi tên Mai; Khoa BE: Thứ 5 tròn 1 tháng<br/>📱 internet-messaging + ecommerce (order_003)"]
   end
 

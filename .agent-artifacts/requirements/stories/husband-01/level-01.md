@@ -19,7 +19,7 @@ level: 1
 
 ### 1.2. Chất liệu Trào phúng & Bản chất Vụ việc
 - **Nguồn cảm hứng**: Meme "lưu số bồ là Anh Tuấn Thợ Điện" trên TikTok / *Tâm sự Eva*, chiêu "đặt hộ đồng nghiệp lấy mã Freeship Extra", hành vi thật của app nhắn tin: tên danh bạ đã lưu hiện thay tên thật trong nhóm chat.
-- **Bản chất Câu chuyện**: Thịnh quen Thu Hương (25 tuổi, Marketing Executive, vào Technosoft 08/09) từ 15/09. Anh lưu số Hương thành đồng nghiệp nam "Khoa BE"; cách xưng `anh - em` của một đồng nghiệp trẻ giữ cho vỏ bọc tự nhiên. Ngày 12/10 Thịnh đặt váy lụa size S kèm thiệp "15/09 - 15/10 ♡", để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ". Chiều D, Team Dev hủy họp sprint vì sếp Tuấn Anh bay Đà Nẵng. Thịnh không báo vợ, hẹn Hương ăn tối kỷ niệm 1 tháng tại Cơm Niêu Phố Cổ, rồi hai lần nói dối vợ là đang họp. Cùng chiều đó, vợ anh vừa biết mình có thai 6 tuần và đang đợi anh về để nói.
+- **Bản chất Câu chuyện**: Thịnh quen Thu Hương (25 tuổi, Marketing Executive, vào Technosoft 08/09) từ 15/09. Anh lưu số Hương thành đồng nghiệp nam "Khoa BE"; cách xưng `anh - em` của một đồng nghiệp trẻ giữ cho vỏ bọc tự nhiên. Ngày 12/10 Thịnh đặt váy lụa size S kèm thiệp "15/09 - 15/10 ♡", để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ". Chiều D, Team Dev hủy họp sprint vì sếp Tuấn Anh bay Đà Nẵng. Thịnh không báo vợ, hẹn Hương ăn tối kỷ niệm 1 tháng tại Cơm Niêu Phố Cổ, rồi hai lần nói dối vợ là đang họp. Cùng chiều đó, vợ anh được lên team lead và đang đợi anh về để khoe.
 - **Cú lừa thiết kế**: "Anh Tuấn Thợ Điện" là thợ điện thật ở quê, đang bí mật lắp bình nóng lạnh làm quà sinh nhật mẹ Thịnh (18/10). Người chơi bắt ghen theo meme sẽ bị trừ lượt và nhận roast.
 - **Storyboard & Sơ đồ Dòng thời gian**: Xem [level-01-storyboard.md](level-01-storyboard.md).
 
@@ -52,7 +52,7 @@ level: 1
 | `thread_009` / `contact_005` | người | `internet-messaging`, `phone`, `messages` | Thảo PT California | Vào bộ chọn (bẫy nghi ngờ) | `contact_005` | `suspect_05` |
 | `thread_011` / `contact_009` | người | `internet-messaging`, `ecommerce`, `phone` | Mai Lễ Tân / người nhận "Đỗ Thị Mai" | Vào bộ chọn (bẫy nghi ngờ) | `contact_009` | `suspect_06` |
 | `thread_005` / `contact_010` | người | `internet-messaging`, `phone` | Vợ | Mỏ neo, loại trừ | `contact_010` | `char_wife` |
-| `thread_010` / `contact_001` | người | `internet-messaging`, `phone`, `ecommerce` | Mẹ Ở Quê / người nhận "Nguyễn Thị Hòa" | Bề trên, loại trừ | `contact_001` | `char_mom` |
+| `thread_010` / `contact_001` | người | `internet-messaging`, `phone`, `ecommerce` | Mẹ / người nhận "Nguyễn Thị Hòa" | Bề trên, loại trừ | `contact_001` | `char_mom` |
 | `thread_006` / `contact_006` | người | `internet-messaging`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
 | `thread_002` / `contact_004` | nhóm / người | `internet-messaging`, `phone` | Team Dev Technosoft / Nam Dev / Bách Chut | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
 | `thread_001` / `contact_012` | nhóm / dịch vụ | `internet-messaging`, `phone` | Cư dân tầng 12 / BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
@@ -113,8 +113,8 @@ level: 1
 | `beat_002` bẫy | `choice_007` / `left` | *"Lẵng hoa gửi Đỗ Thị Mai là sao?"* | `smug`: *"Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."* |
 | `beat_002` bẫy | `choice_008` / `right` | *"Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?"* | `smug`: *"Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"* |
 | `beat_003` bẫy | `choice_010` / `down` | *"8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"* | `smug`: *"Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."* |
-| `ending` | `choice_011` / `left` (`divorce`) | *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi."* | `broken`: *"Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!"* |
-| `ending` | `choice_012` / `right` (`forgive`) | *"Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em và con, không có lần sau."* |
+| `ending` | `choice_011` / `left` (`divorce`) | *"Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi."* | `broken`: *"Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!"* |
+| `ending` | `choice_012` / `right` (`forgive`) | *"Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em, không có lần sau."* |
 | `epilogue` | - | - | Thông báo ngân hàng: `+1.000 đ` từ `NGUYEN THI THU HUONG`, lời nhắn *"Anh chan so em that a?"* |
 
 Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.

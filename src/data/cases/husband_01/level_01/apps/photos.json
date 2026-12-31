@@ -5,12 +5,6 @@
       "title": "Ảnh gần đây",
       "photos": [
         {
-          "id": "photo_001",
-          "title": "Giày đá bóng",
-          "date": "14/10",
-          "description": "14/10 - Đôi giày đá bóng đang phơi trên giá."
-        },
-        {
           "id": "photo_002",
           "title": "Bưởi mẹ gửi",
           "date": "14/10",
@@ -18,9 +12,9 @@
         },
         {
           "id": "photo_003",
-          "title": "Bình nóng lạnh hỏng",
+          "title": "Dây sạc bị đứt",
           "date": "13/10",
-          "description": "13/10 - Ảnh chụp bình nóng lạnh hỏng, mẹ gửi."
+          "description": "13/10 - Đầu dây sạc bị tước vỏ, cần thay dây mới."
         },
         {
           "id": "photo_004",
@@ -29,28 +23,10 @@
           "description": "13/10 - Ghi chú kiểm tra giỏ hàng trên bảng nhóm."
         },
         {
-          "id": "photo_005",
-          "title": "Gia đình ở quê",
-          "date": "12/10",
-          "description": "12/10 - Ảnh cả nhà chụp trong sân ở quê."
-        },
-        {
           "id": "photo_006",
           "title": "Đồ siêu thị",
           "date": "12/10",
           "description": "12/10 - Hai túi đồ siêu thị đặt cạnh cửa bếp."
-        },
-        {
-          "id": "photo_007",
-          "title": "Húng quế ban công",
-          "date": "11/10",
-          "description": "11/10 - Chậu húng quế bên lan can vừa được tưới."
-        },
-        {
-          "id": "photo_008",
-          "title": "Mâm cơm nhà",
-          "date": "11/10",
-          "description": "11/10 - Bữa cơm gia đình với canh và rau luộc."
         },
         {
           "id": "photo_009",
@@ -65,16 +41,10 @@
           "description": "10/10 - Bàn phím cơ màu nâu trên bàn làm việc."
         },
         {
-          "id": "photo_011",
-          "title": "Góc bàn làm việc",
-          "date": "27/09",
-          "description": "Bàn được dọn gọn sau khi thay dây sạc."
-        },
-        {
           "id": "photo_012",
           "title": "Lối vào sân bóng",
           "date": "26/09",
-          "description": "Ảnh chụp bảng thông báo ở sân."
+          "description": "Cổng vào sân bóng buổi chiều."
         },
         {
           "id": "photo_013",

@@ -248,7 +248,7 @@ describe('confrontation evidence review', () => {
       { nodeId: 'node_other', type: 'suspect', label: 'Hồng Emerald', suspectId: 'suspect_02', x: 300, y: 0 },
     ];
     const alibiEdge: BoardString = {
-      edgeId: 'edge_l2_sg4_alibi',
+      edgeId: 'edge_l3_sg4_alibi',
       sourceNodeId: 'node_wife',
       targetNodeId: 'node_grap',
       relationship: 'contradicts_alibi',
@@ -294,7 +294,7 @@ describe('dossier lists every link that proves the accused', () => {
   const graphs = {
     level0: loadCase('case_00'),
     level1: { ...loadCase('case_01'), knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH },
-    level2: loadCase('case_02'),
+    level3: loadCase('case_03'),
   };
   const run = (level: keyof typeof graphs, edgeIds: string[], accusedSuspectId: string, extraNodeIds: string[] = []) => {
     const caseConfig = graphs[level];
@@ -341,7 +341,7 @@ describe('dossier lists every link that proves the accused', () => {
 
   it.each([
     ['level0', ['edge_l0_alias_identity', 'edge_l0_alibi_photo']],
-    ['level2', ['edge_l2_sg1_mask', 'edge_l2_sg2_subaccount', 'edge_l2_sg3_gift', 'edge_l2_sg4_alibi']],
+    ['level3', ['edge_l3_sg1_mask', 'edge_l3_sg2_subaccount', 'edge_l3_sg3_gift', 'edge_l3_sg4_alibi']],
   ] as const)('%s: all key links for the culprit', (level, edgeIds) => {
     expect(run(level, [...edgeIds], 'suspect_01').listed).toEqual([...edgeIds].sort());
   });

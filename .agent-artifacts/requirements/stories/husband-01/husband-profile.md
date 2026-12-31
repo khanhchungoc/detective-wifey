@@ -4,7 +4,7 @@ husband: husband_01
 
 # Hồ sơ Nhân vật & Vũ trụ Cốt truyện - Người Chồng: Nguyễn Huy Thịnh
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là nguồn dữ liệu gốc duy nhất (SSOT) cho chân dung người chồng, ảnh đại diện gốc, mỏ neo thông tin người vợ và dàn nhân vật phụ cố định xuyên suốt các màn chơi (`level-01`, `level-02`, `level-03`).
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là nguồn dữ liệu gốc duy nhất (SSOT) cho chân dung người chồng, ảnh đại diện gốc, mỏ neo thông tin người vợ và dàn nhân vật phụ cố định xuyên suốt các màn chơi (`level-01`, `level-02`, `level-03`; Màn 2 đặc tả tại [LEVEL_2_SCRIPT](../../../plans/LEVEL_2_SCRIPT.md)).
 
 ---
 
@@ -32,7 +32,7 @@ husband: husband_01
 *Dữ liệu mỏ neo giúp người chơi đối chiếu và phát hiện điểm bất thường (sai cỡ quần áo/giày, dị ứng món ăn, sai địa chỉ nhà, sai ngày kỷ niệm) mà không cần đoán mò:*
 
 - **Tên Hiển thị trong Máy Chồng**: "Vợ" (Person ID: `person_001`, Contact ID: `contact_010`, SĐT: `0900112233`)
-- **Họ tên & Tuổi**: Trần Minh Thư, 28 tuổi (nhỏ hơn chồng 3 tuổi - xưng hô chuẩn: `anh` - `em`)
+- **Họ tên & Tuổi**: Trần Minh Thư, 25 tuổi (sinh năm 2001, nghề: "Marketing · Vợ hợp pháp", nhỏ hơn chồng 6 tuổi - xưng hô chuẩn: `anh` - `em`)
 - **Nghề nghiệp**: Nhân viên văn phòng / Kế toán
 - **Địa chỉ Nhà Chung**: Căn hộ 1206, tòa CT2, chung cư An Bình, 18 ngõ 68 Trung Kính, Cầu Giấy, Hà Nội
 - **Kích cỡ Trang phục & Giày dép**: Áo/váy size M, giày size 37 (Tiểu tam Hương mặc size S: `order_005` váy lụa size S)
@@ -47,8 +47,8 @@ husband: husband_01
 
 | Character ID | Họ tên & Tên lưu trong máy | Tuổi & Giới tính | Quan hệ với Chồng | Khẩu khí & Văn phong | Ánh xạ Avatar (`ContactAvatar` Sprite Sheet) |
 |---|---|---|---|---|---|
-| `char_wife` (`person_001`) | Vợ (Trần Minh Thư) | 28 tuổi, Nữ | Vợ hợp pháp | Quan tâm gia đình, nhắc nhở việc nhà, xưng hô `anh - em` | `contact-avatar-persona-sheet.webp` (Index 6) |
-| `char_mom` (`person_002`) | Mẹ Ở Quê (Nguyễn Thị Hòa, SĐT `0915220011`, sinh nhật 18/10) | 56 tuổi, Nữ | Mẹ ruột Thịnh, quê Nam Định | Mẫu mực, chu đáo, chính tả chuẩn mực, không viết tắt; chồng xưng `con` gọi `mẹ` | `contact-avatar-persona-sheet.webp` (Index 5) |
+| `char_wife` (`person_001`) | Vợ (Trần Minh Thư) | 25 tuổi, Nữ | Marketing · Vợ hợp pháp | Quan tâm gia đình, nhắc nhở việc nhà, xưng hô `anh - em` | `contact-avatar-persona-sheet.webp` (Index 6) |
+| `char_mom` (`person_002`) | Mẹ (Nguyễn Thị Hòa, SĐT `0915220011`, sinh nhật 18/10) | 56 tuổi, Nữ | Mẹ ruột Thịnh, quê Nam Định | Mẫu mực, chu đáo, chính tả chuẩn mực, không viết tắt; chồng xưng `con` gọi `mẹ` | `contact-avatar-persona-sheet.webp` (Index 5) |
 | `char_best_friend` (`person_009`) | Tuấn Chó (Nguyễn Tuấn, xem [friend-aliases](../friend-aliases.md)) | 29 tuổi (1997), Nam | Bạn thân chí cốt, kém 2 tuổi | Suồng sã, trẻ con, xưng hô `tôi - ông`, hẹn đá bóng sân cỏ nhân tạo | `contact-avatar-persona-sheet.webp` (Index 7) |
 | `char_boss` (`person_010`) | Nam Dev | 30 tuổi, Nam | Đồng nghiệp / Tech Lead bạn cùng nhóm Technosoft | Lịch sự công việc, từ lóng dev, xưng hô `ông - tôi` / `anh - em` | `contact-avatar-persona-sheet.webp` (Index 8) |
 
@@ -60,7 +60,7 @@ husband: husband_01
 |---|---|---|---|
 | **Màn 0 (Hướng dẫn)** | Bữa cà phê tăng ca | Tiền truyện hướng dẫn (3 app: `internet-messaging`, `phone`, `photos`; 0 khóa): lưu số Lê Ngọc Vy thành `"Tùng Gara"` nhưng quên xóa ghi chú danh bạ `"Lê Ngọc Vy - 45 Nguyễn Khang"`; nói dối vợ ngồi công ty lúc 20:10 nhưng chụp ảnh bàn 2 ly nước lúc 20:25 | `cheating` |
 | **Màn 1** | Cuộc gọi từ phòng tắm | Ngụy trang danh bạ cơ bản: lưu bồ thành đồng nghiệp nam "Khoa BE" (xưng `em` tự nhiên); lộ sơ hở qua số người nhận đơn váy size S, tên hiện trong nhóm chat công ty và biên lai ăn tối Cơm Niêu Phố Cổ trái lời khai họp; 0 khóa. Kết màn: Hương đổi kênh sang chuyển khoản 1.000đ kèm lời nhắn | `cheating` |
-| **Màn 2** | Quỹ đen & Tráo danh bạ | Rút kinh nghiệm màn 1: xóa/đổi cách liên lạc, đặt 1 mã khóa PIN ứng dụng ngân hàng/ghi chú, giấu qua kênh công việc/giao hàng | `cheating` |
-| **Màn 3** | Ngoại tình công sở đa tầng | Cảnh giác cao độ: 2 lớp khóa bảo mật, ảnh phản chiếu, hóa đơn ẩn, điều hướng qua nhiều ứng dụng | `cheating` |
+| **Màn 2** | Bó hoa thứ hai | Người cũ quay lại bằng số mới, đổi tên danh bạ, khóa PIN chat ẩn, dấu vết hoa và Grap | `cheating` |
+| **Màn 3** | Sugar Baby của Phú bà | Khóa PIN dùng chung, thẻ phụ, hợp đồng bình phong, ảnh đồng hồ và video OT | `sugar_relationship` |
 
 Màn 1 nối tiếp điện thoại Màn 0: "Tùng Gara" đổi thành "Vy Góc Phố - Đừng Nghe". Một mã liên hệ chỉ một người ở mọi màn.

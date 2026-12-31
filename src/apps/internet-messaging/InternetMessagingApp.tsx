@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { readMessagingData } from './data';
+import { isHiddenThread, threadLockId } from '../../shared/data/hiddenThread';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
 import { getAppBrand } from '../../shared/branding';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
@@ -91,7 +92,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
   onReturnHome,
-  onRequestUnlock,
+  onTryUnlock,
   unlockedChallenges,
 }) => {
   const messagingData = readMessagingData(
@@ -120,36 +121,23 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   const [activeTab, setActiveTab] = useState<MessagingTab>('messages');
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [showCloudDrawer, setShowCloudDrawer] = useState(false);
-  const pendingUnlockRef = useRef<{ threadId: string; challengeId: string } | null>(null);
 
-  const getThreadLockChallengeId = useCallback(
-    (thread: MessagingThread): string | undefined => {
-      if (thread.lockChallengeId) return thread.lockChallengeId;
-      const matched = caseData.lockChallenges?.find(
-        (challenge) => challenge.targetType === 'chat' && challenge.targetId === thread.threadId,
-      );
-      return matched?.challengeId;
-    },
-    [caseData.lockChallenges],
-  );
+  const isHidden = (thread: MessagingThread) => isHiddenThread(thread, caseData.lockChallenges, unlockedChallenges);
+  const shownThreads = threads.filter((t) => !isHidden(t));
+  const shownOtherThreads = otherThreads.filter((t) => !isHidden(t));
 
-  const isThreadLocked = useCallback(
-    (thread: MessagingThread): boolean => {
-      const challengeId = getThreadLockChallengeId(thread);
-      if (!challengeId) return false;
-      return !unlockedChallenges?.has(challengeId);
-    },
-    [getThreadLockChallengeId, unlockedChallenges],
-  );
-
-  useEffect(() => {
-    const pending = pendingUnlockRef.current;
-    if (pending && unlockedChallenges?.has(pending.challengeId)) {
-      pendingUnlockRef.current = null;
-      swipeProgressRef.current = 0;
-      setSelectedThreadId(pending.threadId);
+  /** A code typed in the search box opens the hidden chat it unlocks. */
+  const openByCode = (code: string): boolean => {
+    for (const thread of [...threads, ...otherThreads].filter(isHidden)) {
+      const lockId = threadLockId(thread, caseData.lockChallenges);
+      if (lockId && onTryUnlock?.(lockId, code)) {
+        swipeProgressRef.current = 0;
+        setSelectedThreadId(thread.threadId);
+        return true;
+      }
     }
-  }, [unlockedChallenges]);
+    return false;
+  };
   const [avatarPreview, setAvatarPreview] = useState<{
     name: string;
     avatarIndex?: number;
@@ -175,9 +163,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   };
 
   // Active chat thread if any
-  const activeThread =
-    threads.find((t) => t.threadId === selectedThreadId) ||
-    otherThreads.find((t) => t.threadId === selectedThreadId);
+  const activeThread = [...shownThreads, ...shownOtherThreads].find((t) => t.threadId === selectedThreadId);
 
   const isDetailActive = Boolean((selectedThreadId && activeThread) || showCloudDrawer);
   const detailKey = selectedThreadId && activeThread ? `thread-${activeThread.threadId}` : showCloudDrawer ? 'cloud' : null;
@@ -322,25 +308,14 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
               <MessagingInboxView
                 caseId={caseData.caseId}
                 contacts={contacts}
-                threads={threads}
-                otherThreads={otherThreads}
+                threads={shownThreads}
+                otherThreads={shownOtherThreads}
                 cloudDocuments={cloudDocuments}
                 onSelectThread={(id) => {
-                  const targetThread =
-                    threads.find((t) => t.threadId === id) ||
-                    otherThreads.find((t) => t.threadId === id);
-                  if (targetThread && isThreadLocked(targetThread)) {
-                    const challengeId = getThreadLockChallengeId(targetThread);
-                    if (challengeId && onRequestUnlock) {
-                      pendingUnlockRef.current = { threadId: id, challengeId };
-                      onRequestUnlock(challengeId);
-                    }
-                    return;
-                  }
                   swipeProgressRef.current = 0;
                   setSelectedThreadId(id);
                 }}
-                isThreadLocked={isThreadLocked}
+                onSearchCode={openByCode}
                 onTagSuspect={handleTag}
                 onReturnHome={onReturnHome}
                 onOpenMyDocuments={() => {
@@ -393,7 +368,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
           <MessagingBottomNav
             activeTab={activeTab}
             onTabChange={setActiveTab}
-            messageBadgeCount={[...threads, ...otherThreads].reduce((total, thread) => total + (thread.unreadCount ?? 0), 0)}
+            messageBadgeCount={[...shownThreads, ...shownOtherThreads].reduce((total, thread) => total + (thread.unreadCount ?? 0), 0)}
           />
 
           {/* Dimmed Scrim Overlay over previous screen when a detail screen is active */}

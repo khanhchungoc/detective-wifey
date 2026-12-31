@@ -1,0 +1,20 @@
+[
+  {
+    "action": "remove",
+    "path": "internet-messaging/threads/thread_003",
+    "reason": "Vợ bắt chồng chặn và xóa chat ở cuối Màn 1."
+  },
+  {
+    "action": "remove",
+    "path": "messages/threads/thread_025",
+    "reason": "Vợ bắt chồng chặn và xóa tin nhắn ở cuối Màn 1."
+  },
+  {
+    "action": "update",
+    "path": "contacts/contact_011",
+    "set": {
+      "savedName": "Thu Hương MKT (đã chặn)"
+    },
+    "reason": "Chồng sửa tên trước mặt vợ."
+  }
+]

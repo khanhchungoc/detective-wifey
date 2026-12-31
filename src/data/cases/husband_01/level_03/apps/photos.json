@@ -3,8 +3,7 @@
   "lockChallengeId": "lock_photos",
   "albums": [
     {
-      "id": "album_l2_recent",
-      "title": "Gần đây",
+      "id": "album_001",
       "isLocked": false,
       "photos": [
         {
@@ -67,7 +66,11 @@
             "aperture": "ƒ1,78",
             "shutterSpeed": "1/30 s",
             "locationName": "Văn phòng Technosoft - 28 Duy Tân",
-            "streetLabels": ["P. Dịch Vọng Hậu", "DUY TÂN", "PHẠM HÙNG"],
+            "streetLabels": [
+              "P. Dịch Vọng Hậu",
+              "DUY TÂN",
+              "PHẠM HÙNG"
+            ],
             "filename": "IMG_9812.MOV"
           }
         },
@@ -107,8 +110,8 @@
       "isLocked": true,
       "photos": [
         {
-          "id": "photo_l2_watch_purchase",
-          "photoId": "photo_l2_watch_purchase",
+          "id": "photo_l3_watch_purchase",
+          "photoId": "photo_l3_watch_purchase",
           "title": "Đồng hồ Thụy Sĩ (18.500.000đ)",
           "caption": "Chụp tại quầy trưng bày — tem giá 18.500.000đ",
           "description": "Ảnh chụp chiếc đồng hồ Thụy Sĩ mặt xanh đặt trên khay nhung kèm hộp gỗ, thẻ bảo hành và tem giá 18.500.000đ.",
@@ -116,7 +119,7 @@
           "timestamp": "30/10/2026 16:25",
           "locationTag": "Đồng hồ Hải Triều - Cầu Giấy",
           "suspectName": "Trần Kiều Oanh",
-          "clueRefId": "CLUE-PHOT-WATCH-L2",
+          "clueRefId": "CLUE-PHOT-WATCH-L3",
           "isHiddenAlbum": true,
           "exif": {
             "device": "Apple iPhone 15 Pro",
@@ -130,7 +133,11 @@
             "aperture": "ƒ1,78",
             "shutterSpeed": "1/100 s",
             "locationName": "Đồng hồ Hải Triều - Cầu Giấy, Hà Nội",
-            "streetLabels": ["P. Quan Hoa", "CẦU GIẤY", "XUÂN THỦY"],
+            "streetLabels": [
+              "P. Quan Hoa",
+              "CẦU GIẤY",
+              "XUÂN THỦY"
+            ],
             "filename": "IMG_9805.HEIC"
           }
         }

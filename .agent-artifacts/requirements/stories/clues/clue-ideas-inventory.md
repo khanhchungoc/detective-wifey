@@ -107,6 +107,18 @@
 
 ---
 
+### 1.9. Màn 2 "Bó hoa thứ hai" (mã khóa và câu chuyện: [LEVEL_2_SCRIPT](../../../plans/LEVEL_2_SCRIPT.md))
+| Clue ID | Clue Description | Sub-Type | Intended Truth / Twist | Difficulty |
+|---|---|---|---|---|
+| `CLUE-L2-NUM` | Tin HR công bố số mới `0377 482 916` của người cũ, trùng số lưu tên "Lừa Đảo - Đừng Nghe". | Identity Match | Cheating | Medium |
+| `CLUE-L2-PIN` | Thiệp đơn hoa nhắc ngày 15/09. Gõ mã này vào ô tìm kiếm Zola để hiện chat ẩn (mẹo nằm trong lịch sử Safali). | Unlock Puzzle | Cheating | Medium |
+| `CLUE-L2-1K` | Chuyển trả 1.000đ kèm câu gắt chỉ để vợ xem, chat ẩn dặn trước. | Staged Transfer | Cheating | Medium |
+| `CLUE-L2-ROSE` | Hai đơn hoa cùng ngày, đơn 20 bông hồng đỏ khớp tin trong chat ẩn. | Gift Match | Cheating | Easy |
+| `CLUE-L2-TRIP` | Chuyến Grap tới quán lẩu nấm và hóa đơn, trái lời khai kẹt xe. | Alibi Contradiction | Cheating | Easy |
+| `CLUE-L2-JAM` | Tin "kẹt cứng ở Mai Dịch" đúng lúc đang ở quán. | Alibi Statement | Cheating | Easy |
+
+---
+
 ## 2. Cross-App Puzzle Chaining Mechanics
 
 ```

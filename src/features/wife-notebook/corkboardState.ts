@@ -1,3 +1,4 @@
+import { SAVE_VERSION } from '../../shared/data/saveVersion';
 import { resolveConversationId } from '../../shared/contracts/conversationId';
 import {
   placeNewNodesBelow,
@@ -102,7 +103,7 @@ export function computeWallViewport(board: HTMLElement | null): CorkboardViewpor
 }
 
 function getStorageKey(caseId?: string): string {
-  return `detective:v2:${caseId || 'case_01'}:corkboard_state`;
+  return `detective:v${SAVE_VERSION}:${caseId || 'case_01'}:corkboard_state`;
 }
 
 export function loadSavedCorkboard(caseId?: string): SavedCorkboardState | null {

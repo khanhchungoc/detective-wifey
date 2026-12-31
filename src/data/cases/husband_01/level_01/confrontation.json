@@ -157,18 +157,18 @@
       "choiceId": "choice_011",
       "outcome": "divorce",
       "slot": "left",
-      "wifeLine": "Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Con tôi không cần một người bố nói dối. Ký đơn đi.",
+      "wifeLine": "Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi.",
       "cardLabel": "Ký đơn ly hôn",
-      "husbandLine": "Vợ ơi... con mình? Anh van em, cho anh một cơ hội thôi!",
+      "husbandLine": "Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!",
       "husbandMood": "broken"
     },
     {
       "choiceId": "choice_012",
       "outcome": "forgive",
       "slot": "right",
-      "wifeLine": "Chiều nay tôi đi khám... tôi có thai 6 tuần rồi. Vì con, tôi cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
+      "wifeLine": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
       "cardLabel": "Cho anh một cơ hội cuối",
-      "husbandLine": "Anh chặn ngay. Anh thề với em và con, không có lần sau.",
+      "husbandLine": "Anh chặn ngay. Anh thề với em, không có lần sau.",
       "husbandMood": "broken"
     }
   ]

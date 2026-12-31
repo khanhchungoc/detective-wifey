@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import level01Meta from '../../data/cases/husband_01/level_01/meta.json';
-import level02Meta from '../../data/cases/husband_01/level_02/meta.json';
+import level03Meta from '../../data/cases/husband_01/level_03/meta.json';
 import { getIntroAudioDir, hasIntroAudioManifest } from './introAudio';
 import '../../data/cases';
 
@@ -58,11 +58,12 @@ function assertIntroManifestMatches(
 }
 
 describe('introAudio', () => {
-  it('registers level 1 and level 2 intro audio manifest directories', () => {
+  it('registers level 1 and level 3 intro audio manifest directories', () => {
     expect(hasIntroAudioManifest('case_01')).toBe(true);
     expect(getIntroAudioDir('case_01')).toBe('./audio/intro/level_01');
-    expect(hasIntroAudioManifest('case_02')).toBe(true);
-    expect(getIntroAudioDir('case_02')).toBe('./audio/intro/level_02');
+    expect(hasIntroAudioManifest('case_03')).toBe(true);
+    expect(getIntroAudioDir('case_03')).toBe('./audio/intro/level_03');
+    expect(hasIntroAudioManifest('case_02')).toBe(false);
     expect(hasIntroAudioManifest('case_99')).toBe(false);
     expect(getIntroAudioDir('case_99')).toBeNull();
   });
@@ -71,9 +72,9 @@ describe('introAudio', () => {
     assertIntroManifestMatches('case_01', 1, 'public/audio/intro/level_01', level01Meta.briefing.introBeats);
   });
 
-  it('has valid wav files, manifest, and pre-roll lock SFX matching level_02 introBeats', () => {
-    const manifest = assertIntroManifestMatches('case_02', 2, 'public/audio/intro/level_02', level02Meta.briefing.introBeats);
-    const beat1 = manifest.items.find((item) => item.beatId === 'intro_l2_1');
+  it('has valid wav files, manifest, and pre-roll lock SFX matching level_03 introBeats', () => {
+    const manifest = assertIntroManifestMatches('case_03', 3, 'public/audio/intro/level_03', level03Meta.briefing.introBeats);
+    const beat1 = manifest.items.find((item) => item.beatId === 'intro_l3_1');
     expect(beat1?.preSfxUrl).toBe('./audio/sfx/lock_open_01.ogg');
   });
 

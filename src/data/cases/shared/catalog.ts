@@ -5,8 +5,6 @@ export interface HusbandCases {
   master: CaseMaster;
   /** In play order. */
   levels: Array<{ parts: LevelParts; config: CaseConfig }>;
-  /** Listed in the selector without bundled data. */
-  comingSoon?: LevelMetadata[];
 }
 
 const strings = (value: unknown): string[] => (Array.isArray(value) ? (value as string[]) : []);
@@ -28,4 +26,4 @@ function levelMetadata({ meta }: LevelParts): LevelMetadata {
 }
 
 export const buildLevelCatalog = (husbands: HusbandCases[]): LevelMetadata[] =>
-  husbands.flatMap(({ levels, comingSoon }) => [...levels.map((level) => levelMetadata(level.parts)), ...(comingSoon ?? [])]);
+  husbands.flatMap(({ levels }) => levels.map((level) => levelMetadata(level.parts)));
