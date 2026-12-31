@@ -18,22 +18,7 @@ import { CompleteCard } from './CompleteCard';
 import { targetOutlineCss } from './stepTargets';
 import type { TutorialPopupGuideProps, TutorialStepId } from './types';
 
-const GOAL_STEPS: readonly string[] = ['Tìm', 'Ghim', 'Nối', 'Đối chất'];
-
 type CoachStepId = Exclude<TutorialStepId, 'complete'>;
-
-/** The numbered path. Side cards (open_control_center, wrong_clue, confrontation_rules) are not counted. */
-const LINEAR_STEPS: readonly CoachStepId[] = [
-  'goal',
-  'open_messages',
-  'pin_message',
-  'find_contact',
-  'pin_contact_note',
-  'open_notebook',
-  'connect_alias',
-  'find_contradiction',
-  'start_confrontation',
-];
 
 const STEP_TITLES: Record<CoachStepId, string> = {
   goal: 'Có gì đó sai sai',
@@ -50,12 +35,12 @@ const STEP_TITLES: Record<CoachStepId, string> = {
   confrontation_rules: 'Hỏi sao cho chắc',
 };
 
-function getEyebrow(step: CoachStepId): string {
-  if (step === 'open_control_center') return 'Mẹo';
-  if (step === 'wrong_clue') return 'Gợi ý';
-  if (step === 'confrontation_rules') return 'Luật đối chất';
-  return `Bước ${LINEAR_STEPS.indexOf(step) + 1} / ${LINEAR_STEPS.length}`;
-}
+/** Only the side cards carry a label above the title. */
+const STEP_EYEBROWS: Partial<Record<CoachStepId, string>> = {
+  open_control_center: 'Mẹo',
+  wrong_clue: 'Gợi ý',
+  confrontation_rules: 'Luật đối chất',
+};
 
 const EASE_IOS_SPRING = [0.16, 1, 0.3, 1] as const;
 const EASE_EXIT = [0.4, 0, 1, 1] as const;
@@ -309,9 +294,9 @@ const StepHeader: React.FC<StepHeaderProps> = ({ step, titleId }) => {
         {renderStepIcon(step)}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-ios-caption-1 font-medium tabular-nums text-game-text-muted">
-          {getEyebrow(step)}
-        </p>
+        {STEP_EYEBROWS[step] ? (
+          <p className="text-ios-caption-1 font-medium text-game-text-muted">{STEP_EYEBROWS[step]}</p>
+        ) : null}
         <h2 id={titleId} className="text-ios-headline font-semibold text-game-text">
           {STEP_TITLES[step]}
         </h2>
@@ -337,21 +322,9 @@ const STEP_TEXT: Record<CoachStepId, string> = {
 };
 
 const StepBody: React.FC<{ step: CoachStepId }> = ({ step }) => (
-  <>
-    <p>
-      {STEP_TEXT[step].split('*').map((part, index) => (
-        index % 2 ? <span key={index} className="font-semibold text-game-text">{part}</span> : part
-      ))}
-    </p>
-    {step === 'goal' ? (
-      <ol className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-game-elevated p-3">
-        {GOAL_STEPS.map((line, index) => (
-          <li key={line} className="font-semibold text-game-text">
-            <span className="mr-2 tabular-nums text-game-text-muted">{index + 1}.</span>
-            {line}
-          </li>
-        ))}
-      </ol>
-    ) : null}
-  </>
+  <p>
+    {STEP_TEXT[step].split('*').map((part, index) => (
+      index % 2 ? <span key={index} className="font-semibold text-game-text">{part}</span> : part
+    ))}
+  </p>
 );
