@@ -47,10 +47,40 @@
     "0933112244": "không chín ba ba, một một hai, hai bốn bốn",
     "0988886677": "không chín tám tám, tám tám, sáu sáu bảy bảy"
   },
+  "delivery": {
+    "level_00": {
+      "intro_l0_1": "[softly] Anh về rồi... Fix lỗi xong là... anh phóng về luôn.",
+      "intro_l0_2": "[hesitates] Thứ Bảy... mà công ty cũng bắt làm à?",
+      "intro_l0_3": "[casually] Lỗi nó có nghỉ cuối tuần đâu em... [sighs] Anh đi uống cốc nước.",
+      "intro_l0_4": "[quietly] Tùng Gara... là ai... mà giờ này nhắn trả áo khoác?",
+      "choice_l0_01_wife": "[quietly] Tối nay... anh đi đâu?",
+      "choice_l0_01_husband": "[confident] Đi làm chứ đi đâu. Em nghĩ... tiền tự chui vào nhà mình à?",
+      "choice_l0_08_wife": "[coldly] Anh với người này... là thế nào?",
+      "choice_l0_08_husband": "[chuckles] Nhầm người rồi. Em định... hỏi hết cả danh bạ à?",
+      "choice_l0_03_wife": "[coldly] Thợ sửa xe nhà ai... tên là Lê Ngọc Vy... hả anh?",
+      "choice_l0_03_wife_unverified": "[quietly] Tùng Gara là ai... mà mười giờ đêm... còn nhắn anh?",
+      "choice_l0_03_husband_true": "[nervous] ...Nhà người ta... Anh... lưu nhầm thôi, anh vẫn ở công ty mà.",
+      "choice_l0_03_husband_false": "[sarcastic] Thợ sửa xe... Đến thợ sửa xe... em cũng ghen à?",
+      "choice_l0_03_husband_unlinked": "[sarcastic] Tin nhắn một nơi... danh bạ một nơi. Liên quan gì nhau?",
+      "choice_l0_04_wife": "[quietly] Chị Hằng... gọi anh chiều nay là sao?",
+      "choice_l0_04_husband_false": "[chuckles] Chị ấy in thẻ nhân viên... Em ghen đến máy in... thì anh chịu.",
+      "choice_l0_05_wife": "[coldly] Anh ngồi công ty fix lỗi... thế hai ly nước này... ai uống?",
+      "choice_l0_05_wife_unverified": "[quietly] Tối nay... anh ở công ty thật không?",
+      "choice_l0_05_husband_true": "[sighs] ...Anh uống một ly thôi... [sadly] Ly kia của Vy.",
+      "choice_l0_05_husband_false": "[sighs] Thật... Không tin thì thôi... anh buồn đấy.",
+      "choice_l0_05_husband_unlinked": "[sarcastic] Rồi sao? Cái nào bảo... anh không ở công ty?",
+      "choice_l0_05_wife_bonus": "[coldly] Quán này ở đúng địa chỉ anh ghi trong danh bạ... Trùng hợp nhỉ?",
+      "choice_l0_05_husband_bonus": "[sighs] ...Thôi... anh khai.",
+      "choice_l0_06_wife": "[coldly] Chặn số... Em đứng đây xem.",
+      "choice_l0_06_husband": "[resigned] Được rồi, chồng sẽ chú ý... Chặn, chặn ngay đây.",
+      "choice_l0_07_wife": "[quietly] Lần sau còn fix lỗi kiểu này... thì ngủ sofa.",
+      "choice_l0_07_husband": "[hesitates] Anh là chủ gia đình này... Anh ngủ đâu... là do em."
+    }
+  },
   "husband_01": {
     "wife": {
       "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội",
-      "voiceId": "",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "languageCode": "vi",
       "voiceSettings": {
@@ -74,7 +104,7 @@
     },
     "husband": {
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội",
-      "voiceId": "",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "languageCode": "vi",
       "voiceSettings": {

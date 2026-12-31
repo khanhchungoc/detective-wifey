@@ -64,11 +64,10 @@ If the user rejects an ElevenLabs clip, fix the pronunciation or the voice sheet
 
 The script creates the folders and the manifest. The game does not play the clips until you wire the level:
 
-- Intro: add the case id to `INTRO_AUDIO_DIRS` in `src/features/game-flow/introAudio.ts`.
-- Confrontation: add the case id to `LEVEL_AUDIO_DIRS` in `src/features/wife-notebook/confrontationAudio.ts`.
-- Tests: update `introAudio.test.ts` and `confrontationAudio.test.ts` next to those files.
+- Add `"voicePack": "level_00"` (the folder name) to the level `meta.json`.
+- Tests: update `introAudio.test.ts` and `confrontationAudio.test.ts`.
 - Offline cache: no change. `scripts/pwa-plugin.ts` caches all built files.
 
-Level 0 has no voice clips today.
+To set pauses and tags for one line, add `delivery.<level>.<id>` to the voice sheet file. It replaces the mood tag. Keep the words of the story line.
 
 Folders use only the level number. A second husband with the same level number needs a new folder layout first.

@@ -446,7 +446,7 @@ describe('LevelContextBriefing (US-037)', () => {
         />,
       );
     expect(render('case_01', vi.fn())).toContain('aria-label="Bật âm thanh"');
-    expect(render('case_00', vi.fn())).not.toContain('âm thanh');
+    expect(render('case_02', vi.fn())).not.toContain('âm thanh');
     expect(render('case_01')).not.toContain('âm thanh');
   });
 });

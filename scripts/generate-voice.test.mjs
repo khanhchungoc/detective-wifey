@@ -18,6 +18,8 @@ function sandbox(t) {
   for (const entry of ['src/data/cases', 'public/audio', 'audio-masters/voice-profiles.json']) {
     fs.cpSync(path.join(repo, entry), path.join(root, entry), { recursive: true, filter: (from) => !from.endsWith('.mp3') });
   }
+  // The tests below start from a level without clips.
+  for (const type of ['intro', 'confrontation']) fs.rmSync(path.join(root, 'public/audio', type, 'level_00'), { recursive: true, force: true });
   return root;
 }
 
@@ -148,4 +150,17 @@ test('level 0 board-dependent lines get their own clip ids', () => {
   const ids = new Set(deriveLines().filter(({ level }) => level === 'level_00').map(({ id }) => id));
   for (const id of ['choice_l0_03_husband_unlinked', 'choice_l0_05_wife_bonus', 'choice_l0_05_husband_bonus',
     'choice_l0_08_wife', 'choice_l0_08_husband']) assert.ok(ids.has(id), id);
+});
+
+test('delivery text reads the same words as the story line', () => {
+  const words = (text) => text.replace(/\[[^\]]*\]/g, '').match(/[\p{L}\p{N}]+/gu).join(' ').toLowerCase();
+  const { delivery } = readJson(path.join(repo, 'audio-masters/voice-profiles.json'));
+  const lines = deriveLines();
+  for (const [level, texts] of Object.entries(delivery)) {
+    for (const [id, text] of Object.entries(texts)) {
+      const line = lines.find((entry) => entry.level === level && entry.id === id);
+      assert.ok(line, id);
+      assert.equal(words(text), words(line.sourceText), id);
+    }
+  }
 });

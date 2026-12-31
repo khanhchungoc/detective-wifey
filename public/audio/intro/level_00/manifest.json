@@ -1,0 +1,79 @@
+{
+  "caseId": "case_00",
+  "levelNumber": 0,
+  "voices": {
+    "husband": {
+      "id": "K7ewtjKRNtwwt3lKQ6M0",
+      "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
+    },
+    "wife": {
+      "id": "dh0m9nWK0wtn3nKkk5Qr",
+      "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội"
+    }
+  },
+  "generatedAt": "2026-12-31T17:58:38.685Z",
+  "totalClips": 4,
+  "expectedClips": 4,
+  "items": [
+    {
+      "id": "intro_l0_1",
+      "file": "intro_l0_1.mp3",
+      "phase": "intro",
+      "beatId": "intro_l0_1",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.12,
+      "bytes": 25344,
+      "sourceText": "\"Anh về rồi. Fix lỗi xong là anh phóng về luôn.\"",
+      "spokenText": "[softly] Anh về rồi... Fix lỗi xong là... anh phóng về luôn."
+    },
+    {
+      "id": "intro_l0_2",
+      "file": "intro_l0_2.mp3",
+      "phase": "intro",
+      "beatId": "intro_l0_2",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.44,
+      "bytes": 28032,
+      "sourceText": "\"Thứ Bảy mà công ty cũng bắt làm à?\"",
+      "spokenText": "[hesitates] Thứ Bảy... mà công ty cũng bắt làm à?"
+    },
+    {
+      "id": "intro_l0_3",
+      "file": "intro_l0_3.mp3",
+      "phase": "intro",
+      "beatId": "intro_l0_3",
+      "speaker": "husband",
+      "mood": "confident",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4,
+      "bytes": 32448,
+      "sourceText": "\"Lỗi nó có nghỉ cuối tuần đâu em. Anh đi uống cốc nước.\"",
+      "spokenText": "[casually] Lỗi nó có nghỉ cuối tuần đâu em... [sighs] Anh đi uống cốc nước."
+    },
+    {
+      "id": "intro_l0_4",
+      "file": "intro_l0_4.mp3",
+      "phase": "intro",
+      "beatId": "intro_l0_4",
+      "speaker": "wife",
+      "mood": "nervous",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.72,
+      "bytes": 38208,
+      "sourceText": "\"Tùng Gara là ai mà giờ này nhắn trả áo khoác?\"",
+      "spokenText": "[quietly] Tùng Gara... là ai... mà giờ này nhắn trả áo khoác?"
+    }
+  ]
+}
