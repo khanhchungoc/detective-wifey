@@ -22,7 +22,7 @@ level: 2
     - `15:45` Them: *"Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ."*
     - `16:32` Me: *"Em lấy xong rồi ạ, đẹp quá chị ơi em chụp lại cất kỹ rồi. Tối nay em báo ở nhà bận việc."*
     - `17:50` Them (`msg_l2_oanh_03`): *"Ừ, 19h qua chỗ cũ ăn tối mừng sinh nhật chị nhé. Nhớ đừng lưu số chị vào máy."*
-    - `22:55` Them: *"Em về tới nơi chưa? Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé, kẻo vợ em lại nghi."* (unread: 1)
+    - `22:55` Them: *"Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm."* (unread: 1)
 - **Danh bạ Zola (`contacts`)**: Không chứa `0909 888 999` / Trần Kiều Oanh.
 
 ## 2. `photos` (Thư viện Ảnh & Video - 2 Tab `Thư viện` | `Album ẩn`)
@@ -90,8 +90,8 @@ level: 2
 - **`order_l2_02`** (`27/10/2026`): Yến sào mẹ bầu gửi `Trần Minh Thư` tại `Chung cư An Bình`.
 
 ## 11. `web-browser` (Safali)
-- `hist_l2_01` (`30/10 16:50`): *"Cách giấu đồng hồ đắt tiền để vợ tưởng hàng fake 300k"*
+- `hist_l2_01` (`30/10 16:50`): *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"*
 - `hist_l2_02` (`30/10 17:15`): *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"*
 - `hist_l2_03` (`28/10 21:00`): *"Yến sào loại nào tốt cho mẹ bầu 8 tuần?"*
-- Tab đang mở: `tab_l2_01` (giấu đồng hồ), `tab_l2_02` (yến sào).
+- Tab đang mở: `tab_l2_01` (so đồng hồ thật và fake), `tab_l2_02` (yến sào).
 - `hist_l2_04` (`26/10 11:30`): *"Cách cắt lỗ coin khi đu đỉnh và kẹt sàn chứng khoán"*

@@ -178,7 +178,7 @@
         "nodeId": "node_l2_zola_oanh",
         "type": "alias",
         "label": "Số lạ 0909 888 999 (Zola · Khác)",
-        "subtitle": "Trò chuyện ẩn (PIN 3010): hẹn tối 30/10 & 22:55 dặn đừng để lộ giá đồng hồ",
+        "subtitle": "Trò chuyện ẩn (PIN 3010): hẹn tối 30/10 & 22:55 khen \"chiếc hồi chiều\"",
         "sourceAppId": "internet-messaging",
         "recordRefId": "thread_l2_oanh",
         "alternateRecordRefIds": [
@@ -294,7 +294,7 @@
       {
         "nodeId": "node_l2_browser_watch",
         "type": "record_clue",
-        "label": "Safali: Giấu đồng hồ tưởng hàng fake 300k & Phú bà U45",
+        "label": "Safali: So đồng hồ Thụy Sĩ với hàng fake 300k",
         "subtitle": "Tìm cách nói dối vợ về đồng hồ đắt tiền mới mua",
         "sourceAppId": "web-browser",
         "recordRefId": "hist_l2_01",
@@ -353,7 +353,7 @@
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_zola_oanh",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn tin nhắn Zola 22:55 của bà Oanh dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi!"
+        "explanationRoastHint": "Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn bà Oanh khen \"chiếc hồi chiều\" đeo hợp với anh."
       },
       {
         "edgeId": "edge_l2_sg4_alibi",
@@ -385,7 +385,7 @@
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_browser_watch",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Safali lộ lịch sử tìm cách nói dối đồng hồ Thụy Sĩ thành hàng fake 300k."
+        "explanationRoastHint": "Safali còn lịch sử so đồng hồ Thụy Sĩ với hàng fake 300k."
       },
       {
         "edgeId": "edge_l2_shopoo_email",

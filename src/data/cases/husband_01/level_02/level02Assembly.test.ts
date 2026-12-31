@@ -88,7 +88,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     const msg04 = otherOanh?.messages.find((m) => m.id === 'msg_l2_oanh_04');
     expect(msg01?.text).toContain('tài khoản phụ');
     expect(msg04?.time).toBe('30/10 22:55');
-    expect(msg04?.text).toContain('đừng để lộ giá chiếc đồng hồ');
+    expect(msg04?.text).toBe('Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.');
 
     // No Hai Trieu watch SMS leak in Messages
     const smsData = case02.appsData.messages as { threads: Array<{ threadId: string }> };
@@ -198,7 +198,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         sourceApp: 'internet-messaging',
         timestamp: 1,
         conversationId: 'thread_l2_oanh',
-        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
         evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
       },
       {
@@ -408,7 +408,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
         sourceApp: 'internet-messaging',
         timestamp: 1,
         conversationId: 'thread_l2_oanh',
-        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+        messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
         evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
       },
       {

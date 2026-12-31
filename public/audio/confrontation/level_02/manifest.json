@@ -12,7 +12,7 @@
     }
   },
   "generatedAt": "2026-12-20T16:00:55.684Z",
-  "totalClips": 30,
+  "totalClips": 28,
   "expectedClips": 35,
   "pendingClips": [
     {
@@ -39,6 +39,16 @@
       "id": "l2_choice_011_husband_denied_evidence_l2_video_time",
       "speaker": "husband",
       "sourceText": "Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!"
+    },
+    {
+      "id": "l2_choice_009_wife",
+      "speaker": "wife",
+      "sourceText": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi?! Bà ta còn khen 'chiếc hồi chiều' đeo hợp với anh lắm!"
+    },
+    {
+      "id": "l2_choice_011_wife",
+      "speaker": "wife",
+      "sourceText": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả Thịnh?! Anh định giải thích với tôi thế nào đây?!"
     }
   ],
   "items": [
@@ -267,20 +277,6 @@
       "spokenText": "Linh Yoyo trả tiền bàn nhậu nhóm chín lăm hôm qua anh ứng trước, bà ấy hay đùa nhây thế trong nhóm chat đấy thôi!"
     },
     {
-      "id": "l2_choice_009_wife",
-      "file": "l2_choice_009_wife.mp3",
-      "phase": "l2_beat_003",
-      "choiceId": "l2_choice_009",
-      "speaker": "wife",
-      "variant": "onTrue_lead",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 13.7,
-      "bytes": 110016,
-      "sourceText": "Fake 300 nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà Oanh còn nguyên ảnh anh chụp chiếc đồng hồ giá 18 triệu rưỡi, lại còn tin nhắn lúc 22:55 bà ta dặn đừng để lộ giá kẻo vợ nghi?!",
-      "spokenText": "Fake ba trăm nghìn cái gì mà trong Album Ẩn khóa bằng ngày sinh của bà OANH còn nguyên ảnh anh chụp chiếc đồng hồ giá mười tám triệu rưỡi... <breath> lại còn tin nhắn lúc mười một giờ kém năm bà ta dặn đừng để lộ giá kẻo vợ nghi?!"
-    },
-    {
       "id": "l2_choice_009_wife_unverified",
       "file": "l2_choice_009_wife_unverified.mp3",
       "phase": "l2_beat_003",
@@ -349,20 +345,6 @@
       "bytes": 60480,
       "sourceText": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
       "spokenText": "Nó đùa câu cửa miệng, cần người yêu năm trăm tỷ, để nhờ anh với Bách Chut tư vấn mua laptop dưới hai lăm củ đấy. Em đọc cả đoạn chat nhóm đi!"
-    },
-    {
-      "id": "l2_choice_011_wife",
-      "file": "l2_choice_011_wife.mp3",
-      "phase": "l2_beat_004",
-      "choiceId": "l2_choice_011",
-      "speaker": "wife",
-      "variant": "onTrue_lead",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 30.73,
-      "bytes": 246336,
-      "sourceText": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh, rồi tận 22:55 mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả Thịnh?! Anh định giải thích với tôi thế nào đây?!",
-      "spokenText": "Chín giờ hai lăm tối, anh vẫn còn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận mười một giờ... Thế mà lịch sử chuyến xe Grap vẫn còn rành rành ra đây này! Bảy giờ tối anh rời Duy Tân, sang thẳng Indochina Plaza, mừng sinh nhật bà OANH... rồi đến tận mười một giờ kém năm mới bắt xe về tới nhà! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi HẾT LẦN NÀY ĐẾN LẦN KHÁC thế hả Thịnh?! Anh định giải thích với tôi THẾ NÀO ĐÂY?!"
     },
     {
       "id": "l2_choice_011_wife_unverified",

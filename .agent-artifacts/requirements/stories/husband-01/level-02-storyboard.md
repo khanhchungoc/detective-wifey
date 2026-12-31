@@ -16,7 +16,7 @@ level: 2
 - **Chiêu trò nâng cấp (10/12 app, 3 chỗ khóa chung PIN `3010`)**:
   1. **Không lưu danh bạ (`Zola` tab `Khác` + `Điện thoại`)**: Rút kinh nghiệm Màn 1, Thịnh không lưu tên giả trong danh bạ nữa. Cuộc chat tự xóa 24h nằm trong tab **`Khác`** (`otherThreads`) của `Zola` dưới dạng số lạ **`0909 888 999`**, còn `Điện thoại` chỉ có lịch sử gọi đi/đến số trần `0909 888 999` (không có trong danh bạ).
   2. **Hợp đồng Văn bản & một PIN cho ba chỗ khóa**: `Ghi chú` viết "đổi hết sang BD chị (4 số)". Hợp đồng `HĐ-AP-2026-8386` trên `GeeMail` ghi Bên A bà **Trần Kiều Oanh**, sinh **`30/10/1983`** (PIN **`3010`** và lý do tối `30/10` đi mừng sinh nhật), SĐT `0909 888 999`, `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, STK Bên B `1903 8866 5522`. PIN mở Album Ẩn, chat ẩn Zola và Thẻ phụ.
-  3. **Thẻ phụ (`Techcornbank`) và ảnh đồng hồ (`Photos`)**: Thẻ phụ STK `1903 8866 5522` nhận tổng `42.000.000đ` từ `TRAN KIEU OANH`, chi `18.500.000đ` tại Hải Triều. Album Ẩn có ảnh đồng hồ kèm tem giá; `Safali` có lịch sử tìm cách nói là "hàng fake 300k".
+  3. **Thẻ phụ (`Techcornbank`) và ảnh đồng hồ (`Photos`)**: Thẻ phụ STK `1903 8866 5522` nhận tổng `42.000.000đ` từ `TRAN KIEU OANH`, chi `18.500.000đ` tại Hải Triều. Album Ẩn có ảnh đồng hồ kèm tem giá; `Safali` có lịch sử so đồng hồ Thụy Sĩ với "hàng fake 300k".
   4. **Video OT giả và bản đồ Grap**: Thịnh quay sẵn clip văn phòng lúc **`18:12`**, `19:00` đi `GrapCar` từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy`. Vợ đợi lâu nên lúc `21:18` ép quay video; `21:25` Thịnh gửi lại clip 18:12. `22:55` về, tới nhà `23:10`.
 
 ---
@@ -53,11 +53,11 @@ level: 2
 | `ACT-05` | 29/10 - 30/10 | Hồng Emerald, Linh Yoyo, Trang Bịp | Các bẫy vô tội giải oan hoàn toàn (cài POS + voucher gội đầu bầu; trả tiền nhậu nhóm 95; tư vấn laptop cùng Bách Chut) | `banking`, `internet-messaging`, `email` | `tx_l2_hong`, `tx_l2_linh`, `thread_l2_laptop` |
 | `EVT-05` | D 15:40 - 15:45 | Trần Kiều Oanh | Chuyển `+20.000.000đ` (`"Gui em chuan bi toi sinh nhat chi"`, tổng `42.000.000đ`); nhắn Zola tab `Khác` bảo lấy món để tối đeo | `banking`, `internet-messaging` | `sub_account_02`, `thread_l2_oanh` |
 | `EVT-06` | D 16:25 - 16:32 | Tiệm đồng hồ | Quẹt Thẻ phụ `18.500.000đ` tại Hải Triều, chụp ảnh đồng hồ kèm tem giá vào **Album Ẩn**; nhắn bà Oanh đã lấy xong | `banking`, `photos`, `internet-messaging` | `tx_l2_sub_watch`, `photo_l2_watch_purchase` (`CLUE-PHOT-WATCH-L2`), `msg_l2_oanh_02` |
-| `EVT-07` | D 16:50 - 17:15 | Safali | Tìm *"Cách giấu đồng hồ đắt tiền để vợ tưởng hàng fake 300k"* và *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"* | `web-browser` | `hist_l2_01`, `hist_l2_02` (`CLUE-BROW-06`) |
+| `EVT-07` | D 16:50 - 17:15 | Safali | Tìm *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"* và *"Phú bà U45 thích đàn ông nói chuyện kiểu gì?"* | `web-browser` | `hist_l2_01`, `hist_l2_02` (`CLUE-BROW-06`) |
 | `EVT-08` | D 18:12 | Tự quay video | Quay sẵn clip văn phòng tối trời (monitor phụ hiện `18:12`) | `photos` | `video_office_ot` |
 | `EVT-09` | D 16:35 - 19:00 | Số lạ và GrapCar | Nhận gọi (72s) lúc 16:35, gọi đi (48s) lúc 18:55, đi `GrapCar` từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy` | `phone`, `ride-hailing` | `call_l2_02`, `call_l2_01`, `trip_l2_01` (`CLUE-GRAP-04`) |
 | `EVT-10` | D 21:18 - 21:25 | Vợ | Vợ đợi lâu và nhớ tiền sử nói dối Màn 1 nên ép Thịnh quay video tại văn phòng; lúc `21:25` Thịnh gửi lại clip quay từ `18:12` | `internet-messaging` | `msg_l2_wife_video` (`CLUE-ZOLA-13`) |
-| `EVT-11` | D 22:55 - 23:10 | GrapCar và số lạ | Đi `GrapCar` về `Chung cư An Bình`; số lạ dặn đừng để lộ giá đồng hồ | `ride-hailing`, `internet-messaging` | `trip_l2_02`, `msg_l2_oanh_04` |
+| `EVT-11` | D 22:55 - 23:10 | GrapCar và số lạ | Đi `GrapCar` về `Chung cư An Bình`; số lạ khen "chiếc hồi chiều" | `ride-hailing`, `internet-messaging` | `trip_l2_02`, `msg_l2_oanh_04` |
 
 ---
 
@@ -69,7 +69,7 @@ flowchart TD
   T2["19/10<br/>Hợp đồng HĐ-AP-2026-8386<br/>email"]
   T3["20/10 - 25/10<br/>Quà Shopoo; Thẻ phụ nhận tiền, mua vest<br/>ecommerce, banking"]
   T4["D 15:40 - 16:32<br/>Nhận 20tr, mua đồng hồ, chụp ảnh<br/>banking, photos, internet-messaging"]
-  T5["D 16:50 - 18:12<br/>Tìm cách giấu đồng hồ; quay sẵn video<br/>web-browser, photos"]
+  T5["D 16:50 - 18:12<br/>So đồng hồ thật và fake; quay sẵn video<br/>web-browser, photos"]
   T6["D 18:55 - 19:00<br/>Gọi số lạ, đi Grap tới Indochina Plaza<br/>phone, ride-hailing"]
   T7["D 21:18 - 21:25<br/>Vợ ép quay video; gửi clip cũ<br/>internet-messaging"]
   T8["D 22:55 - 23:10<br/>Số lạ dặn giấu giá; về nhà<br/>internet-messaging, ride-hailing"]

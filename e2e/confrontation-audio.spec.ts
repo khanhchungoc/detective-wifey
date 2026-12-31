@@ -228,7 +228,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
             sourceApp: 'internet-messaging',
             timestamp: 1,
             conversationId: 'thread_l2_oanh',
-            messages: [{ recordId: 'msg_l2_oanh_04', text: 'Nhớ đừng để lộ giá chiếc đồng hồ chiều nay nhé' }],
+            messages: [{ recordId: 'msg_l2_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
             evidence: { caseId: 'case_02', recordId: 'thread_l2_oanh', conversationId: 'thread_l2_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
           },
           {
