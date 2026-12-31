@@ -204,7 +204,14 @@ test.describe('Level 1 main game loop', () => {
     await choose(interrogation, 'choice_006');
     await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/tròn một tháng làm chung dự án/);
     await choose(interrogation, 'choice_009');
-    await choose(interrogation, 'choice_012');
+    if (PENDING_CLIP_IDS.has('choice_012_husband')) {
+      // Without voice the verdict lands at once and takes the husband's last line into its own panel.
+      await page.waitForTimeout(500);
+      await interrogation.locator('[data-choice-id="choice_012"]').click();
+    } else {
+      await choose(interrogation, 'choice_012');
+    }
+    await expect(interrogation.getByText(/không có lần sau/).filter({ visible: true }).first()).toBeVisible();
 
     // Win outcome: verdict roast, advance action, and no failure warning.
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toBeVisible();

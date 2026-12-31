@@ -175,9 +175,12 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
     const wifeWavPromise = page.waitForResponse(
       res => res.url().includes('/audio/confrontation/level_03/l3_choice_001_wife.mp3') && res.status() === 200,
     );
-    const husbandWavPromise = page.waitForResponse(
-      res => res.url().includes('/audio/confrontation/level_03/l3_choice_001_husband.mp3') && res.status() === 200,
-    );
+    // A line that waits for its recording has no clip to load.
+    const husbandWavPromise = readPendingClipIds('level_03').has('l3_choice_001_husband')
+      ? Promise.resolve()
+      : page.waitForResponse(
+        res => res.url().includes('/audio/confrontation/level_03/l3_choice_001_husband.mp3') && res.status() === 200,
+      );
 
     const errors = await seedLevel2UnlockedAndStart(page);
     const interrogation = await enterConfrontation(page);
@@ -305,7 +308,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
     );
 
     await page.goto('/');
-    await page.getByRole('button', { name: /Tiếp tục · Màn 2/ }).click();
+    await page.getByRole('button', { name: /Tiếp tục · Màn 3/ }).click();
     await expect(page.locator('.phone-shell')).toBeVisible();
 
     const advanceChoice = async (interrogation: Locator, choiceId: string) => {
