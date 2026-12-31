@@ -36,18 +36,18 @@ const LINEAR_STEPS: readonly CoachStepId[] = [
 ];
 
 const STEP_TITLES: Record<CoachStepId, string> = {
-  goal: 'Chào mừng thám tử',
-  open_control_center: 'Vuốt xuống',
-  open_messages: 'Mở Tin nhắn',
-  pin_message: 'Ghim manh mối đầu tiên',
-  find_contact: 'Tra danh bạ',
-  pin_contact_note: 'Ghim ghi chú bí mật',
-  open_notebook: 'Mở Sổ tay điều tra',
-  connect_alias: 'Nối dây vạch mặt',
-  find_contradiction: 'Tự tìm lời nói dối',
-  start_confrontation: 'Bắt đầu Đối chất',
-  wrong_clue: 'Chưa khớp lắm',
-  confrontation_rules: 'Chuẩn bị Đối chất',
+  goal: 'Có gì đó sai sai',
+  open_control_center: 'Menu game ở đâu?',
+  open_messages: 'Ai nhắn giờ này?',
+  pin_message: 'Giọng này lạ quá',
+  find_contact: '"Tùng Gara" là ai?',
+  pin_contact_note: 'Ghi chú này là sao?',
+  open_notebook: 'Ghép lại xem',
+  connect_alias: 'Một người hai tên?',
+  find_contradiction: 'Anh có ở công ty thật?',
+  start_confrontation: 'Hết đường chối',
+  wrong_clue: 'Chưa phải cái này',
+  confrontation_rules: 'Hỏi sao cho chắc',
 };
 
 function getEyebrow(step: CoachStepId): string {
@@ -320,20 +320,20 @@ const StepHeader: React.FC<StepHeaderProps> = ({ step, titleId }) => {
   );
 };
 
-/** One short sentence for each card (about 10 words at most). `*` marks the words in bold. */
+/** Each card leads the player's thought: what they see, then what to try. `*` marks the words in bold. */
 const STEP_TEXT: Record<CoachStepId, string> = {
-  goal: 'Chồng bạn đang giấu gì đó.',
-  open_control_center: 'Mở menu game.',
-  open_messages: 'Đọc tin của *"Tùng Gara"*.',
-  pin_message: '*Nhấn giữ* tin đáng nghi, chọn *Ghim*.',
-  find_contact: 'Mở *Điện thoại*, tìm *"Tùng Gara"* trong Danh bạ.',
-  pin_contact_note: '*Nhấn giữ* Ghi chú, chọn *Ghim*.',
-  open_notebook: 'Chạm *cuốn sổ* ở mép phải.',
-  connect_alias: 'Phóng to bảng, chạm 2 thẻ *"Tùng Gara"*.',
-  find_contradiction: 'So tin nhắn cho *"Vợ"* với *Ảnh* tối đó. Ghim và nối.',
-  start_confrontation: 'Đủ bằng chứng rồi. Chạm *Đối chất*.',
-  wrong_clue: 'Xem lại *"Tùng Gara"* nhé.',
-  confrontation_rules: 'Chọn câu có bằng chứng. Màn 0 không tính thua.',
+  goal: 'Chồng vừa đặt máy xuống đã có tin lạ. Mình thử soi xem sao.',
+  open_control_center: 'Cần menu game thì vuốt từ trên xuống.',
+  open_messages: 'Tin từ *"Tùng Gara"* à? Mở *Tin nhắn* đọc hết xem họ nói gì.',
+  pin_message: 'Thợ sửa xe mà giữ bàn, cất áo? *Nhấn giữ* tin đáng nghi, chọn *Ghim* để giữ làm bằng chứng.',
+  find_contact: 'Có tin nhắn như này thì mình thử xem bên app *Điện thoại* xem sao. Tìm tên đó trong Danh bạ.',
+  pin_contact_note: 'Thợ sửa xe mà ghi chú tên con gái và địa chỉ? *Nhấn giữ* Ghi chú, chọn *Ghim*.',
+  open_notebook: 'Hai manh mối này có liên quan không? Mở *cuốn sổ* ở mép phải để đặt cạnh nhau.',
+  connect_alias: 'Nếu *"Tùng Gara"* chính là cô gái kia thì nối lại. Phóng to bảng, chọn 2 thẻ đang sáng.',
+  find_contradiction: 'Đọc lại tin anh nhắn *"Vợ"*, rồi xem *Ảnh* tối đó có khớp không. Ghim cả hai và nối.',
+  start_confrontation: 'Đủ bằng chứng rồi. Chọn *Đối chất*.',
+  wrong_clue: 'Cái này chưa nói lên *"Tùng Gara"* là ai. Thử xem lại tin nhắn và danh bạ.',
+  confrontation_rules: 'Hỏi khơi khơi là anh chối ngay. Chọn câu mình có bằng chứng. Màn 0 không tính thua.',
 };
 
 const StepBody: React.FC<{ step: CoachStepId }> = ({ step }) => (
