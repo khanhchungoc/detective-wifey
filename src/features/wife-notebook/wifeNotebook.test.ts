@@ -517,10 +517,10 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       const bothKeyEdges: BoardString[] = [
         ...oneKeyPlusBridgeDuplicate,
         {
-          edgeId: 'edge_order_name',
-          sourceNodeId: 'node_record_ecommerce_order',
-          targetNodeId: 'node_bridge_name',
-          relationship: 'bridges_identity',
+          edgeId: 'edge_one_month',
+          sourceNodeId: 'node_record_gift_card',
+          targetNodeId: 'node_record_one_month',
+          relationship: 'occurred_at',
         },
         {
           edgeId: 'edge_alibi_contradiction',
@@ -537,7 +537,7 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
         // The booking string shares the bank card, so it belongs to the proven group.
         'edge_booking_receipt',
         'edge_order_phone',
-        'edge_order_name',
+        'edge_one_month',
         'edge_alibi_contradiction',
       ]);
     });

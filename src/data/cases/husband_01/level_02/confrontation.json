@@ -18,8 +18,8 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Số 0909 888 999 là của ai?",
-          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, giấu tin nhắn tự xóa ở mục Khác, nhưng số 0909 888 999 chính là Phó Tổng Giám đốc Trần Kiều Oanh bên Indochina Plaza đúng không?!",
-          "unverifiedWifeLine": "Số lạ 0909 888 999 nhắn tin tự xóa 24 giờ ở mục Khác của anh là ai thế?",
+          "wifeLine": "Rút kinh nghiệm lần trước nên anh không lưu danh bạ nữa, nhưng số 0909 888 999 chính là số của bà Oanh đúng không?!",
+          "unverifiedWifeLine": "Số lạ 0909 888 999 không lưu tên trong máy anh là ai thế?",
           "isLead": true,
           "onTrue": {
             "husbandLine": "À... chị Oanh là đối tác bên An Phát Holdings. Anh sợ em thấy tên phụ nữ trong danh bạ lại ghen như hồi trước nên mới không lưu số cho đỡ phiền thôi!",
@@ -137,7 +137,19 @@
           "onFalse": {
             "husbandLine": "Anh đã bảo hàng fake 300k ngoài chợ rồi, em cứ soi mói cái đồng hồ làm gì?",
             "husbandMood": "smug"
-          }
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l2_watch_payment",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            },
+            {
+              "evidenceId": "evidence_l2_watch_search",
+              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandMood": "smug"
+            }
+          ]
         },
         {
           "choiceId": "l2_choice_010",
@@ -176,7 +188,14 @@
           "onFalse": {
             "husbandLine": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?",
             "husbandMood": "smug"
-          }
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l2_video_time",
+              "husbandLine": "Clip đó anh quay từ chiều, gửi cho em yên tâm thôi. Nhưng tối anh vẫn ở công ty mà!",
+              "husbandMood": "smug"
+            }
+          ]
         }
       ]
     }

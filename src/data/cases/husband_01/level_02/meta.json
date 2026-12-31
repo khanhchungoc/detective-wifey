@@ -352,7 +352,7 @@
         "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_zola_oanh",
-        "relationship": "contradicts_alibi",
+        "relationship": "bridges_identity",
         "explanationRoastHint": "Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn tin nhắn Zola 22:55 của bà Oanh dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi!"
       },
       {
@@ -376,7 +376,7 @@
         "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_sub_account",
-        "relationship": "contradicts_alibi",
+        "relationship": "bridges_identity",
         "explanationRoastHint": "Chiếc đồng hồ 18.500.000đ trong Album Ẩn khớp đúng giao dịch quẹt Thẻ phụ -18.500.000đ tại Đồng hồ Hải Triều lúc 16:25."
       },
       {
@@ -408,7 +408,7 @@
         "beatId": "l2_beat_004",
         "sourceNodeId": "node_l2_photo_video",
         "targetNodeId": "node_l2_grap_trip",
-        "relationship": "contradicts_alibi",
+        "relationship": "occurred_at",
         "explanationRoastHint": "Video gốc quay lúc 18:12 tại văn phòng trước khi bắt Grap lúc 19:00 sang Indochina Plaza."
       }
     ],

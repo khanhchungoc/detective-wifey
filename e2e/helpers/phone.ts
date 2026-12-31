@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -207,4 +208,12 @@ export async function swipeDownControlCenter(page: Page): Promise<void> {
   const cx = box.x + box.width / 2;
   const startY = box.y + Math.min(20, box.height / 2);
   await touchSwipe(page, { x: cx, y: startY }, { x: cx, y: startY + 120 });
+}
+
+/** Clip ids without a recording yet. The game shows such a wife line together with the reply. */
+export function readPendingClipIds(level: 'level_01' | 'level_02'): Set<string> {
+  const manifest = JSON.parse(readFileSync(`public/audio/confrontation/${level}/manifest.json`, 'utf8')) as {
+    pendingClips: Array<{ id: string }>;
+  };
+  return new Set(manifest.pendingClips.map(clip => clip.id));
 }

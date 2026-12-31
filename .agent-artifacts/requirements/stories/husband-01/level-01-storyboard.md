@@ -142,6 +142,7 @@ flowchart LR
     Alias_KhoaGroup["node_alias_01_group<br/>'Khoa BE' trong nhóm toàn công ty"]
     Bridge_Phone["node_bridge_phone<br/>SĐT: 0988886677"]
     Bridge_Name["node_bridge_name<br/>Tên pháp lý: Nguyễn Thị Thu Hương - Marketing"]
+    Record_Thanks["node_record_hr_thanks (CLUE-ZOLA-08)<br/>HR: Cảm ơn Hương nha"]
     Alias_TuanDien["'Anh Tuấn Thợ Điện' (0912345801)"]
     Alias_Ngoc["'Bé Ngọc KTX'"]
     Alias_LanAnh["'Lan Anh Kế Toán'"]
@@ -214,6 +215,7 @@ flowchart LR
 
   %% 4. Direct Clue <-> Clue Edges
   Alias_Khoa <==>|"evidence_identity: edge_alias_name (bridges_identity)"| Bridge_Name
+  Alias_Khoa <==>|"evidence_identity: edge_alias_thanks (bridges_identity)"| Record_Thanks
   Record_Order <==>|"evidence_identity: edge_order_phone (bridges_identity)"| Bridge_Phone
   Alias_Khoa -.->|"edge_alias_phone (bridges_identity)"| Bridge_Phone
   Record_Call -.->|"edge_call_phone (bridges_identity)"| Bridge_Phone

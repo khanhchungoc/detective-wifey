@@ -366,15 +366,15 @@ export function calculateConfrontationPreflight({
     const sourceTitle = sourceNode?.label || edge.sourceNodeId;
     const targetTitle = targetNode?.label || edge.targetNodeId;
     const bothPlaced = placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId);
-    const isCulpritAlibiContradiction =
+    const isCulpritProof =
       !isWrongSuspect &&
-      link.relationship === 'contradicts_alibi' &&
+      (link.relationship === 'contradicts_alibi' || redStrings.has(edge.edgeId)) &&
       bothPlaced &&
       !isNodeForDifferentSuspect(sourceNode) &&
       !isNodeForDifferentSuspect(targetNode);
     const isConnectedToSuspect =
       (listedNodeIds.has(edge.sourceNodeId) && listedNodeIds.has(edge.targetNodeId)) ||
-      isCulpritAlibiContradiction;
+      isCulpritProof;
 
     verifiedStringsList.push({
       id: edge.edgeId,

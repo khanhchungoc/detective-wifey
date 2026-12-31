@@ -463,7 +463,7 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
       createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
 
     const watchSubaccountEdge = link('node_l2_photo_watch', 'node_l2_sub_account');
-    expect(getStringLinks(kg, watchSubaccountEdge, placedNodes).map(edge => edge.relationship)).toContain('contradicts_alibi');
+    expect(getStringLinks(kg, watchSubaccountEdge, placedNodes).map(edge => edge.edgeId)).toEqual(['edge_l2_watch_subaccount']);
 
     const activeEdges = [
       link('node_l2_zola_oanh', 'node_l2_email_contract'),
@@ -491,10 +491,10 @@ describe('Level 2 (case_02 - Sugar Baby của Phú bà)', () => {
     expect(labelById).toEqual({
       edge_l2_sg1_mask: 'Khớp danh tính',
       edge_l2_sg2_subaccount: 'Khớp dòng tiền',
-      edge_l2_sg3_gift: 'Mâu thuẫn lời khai',
+      edge_l2_sg3_gift: 'Khớp danh tính',
       edge_l2_sg4_alibi: 'Mâu thuẫn lời khai',
       edge_l2_zola_phone: 'Trùng số liên hệ',
-      edge_l2_watch_subaccount: 'Mâu thuẫn lời khai',
+      edge_l2_watch_subaccount: 'Khớp dòng tiền',
     });
 
     // All 6 verified bridges (including SG4 alibi contradiction) remain visible for Trần Kiều Oanh

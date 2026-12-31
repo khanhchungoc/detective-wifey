@@ -8,9 +8,8 @@ import type { TaggedEvidenceItem } from './types';
 import {
   calculateConfrontationPreflight,
   evaluateConfrontation,
-  getKeyConnectionProgress,
   getSuspectsOnBoard,
-  isBeatChoiceSatisfied,
+  resolveBeatChoicePresentation,
 } from './confrontationEngine';
 
 const GRAPH = case01.knowledgeGraph!;
@@ -38,11 +37,11 @@ function link(a: TaggedEvidenceItem, b: TaggedEvidenceItem) {
 const KHOA_PHONE = 'Số điện thoại: 0988 886 677';
 
 describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
-  it('has 12 nodes, 10 one-question links and five pieces of evidence over three questions', () => {
-    expect(GRAPH.nodes).toHaveLength(12);
-    expect(GRAPH.edges).toHaveLength(10);
+  it('has 15 nodes, 11 one-question links and six pieces of evidence over three questions', () => {
+    expect(GRAPH.nodes).toHaveLength(15);
+    expect(GRAPH.edges).toHaveLength(11);
     expect(GRAPH.evidence.map(item => [item.beatId, item.strength])).toEqual([
-      ['beat_001', 'undeniable'], ['beat_002', 'undeniable'], ['beat_003', 'undeniable'],
+      ['beat_001', 'undeniable'], ['beat_001', 'deniable'], ['beat_002', 'undeniable'], ['beat_003', 'undeniable'],
       ['beat_003', 'deniable'], ['beat_003', 'deniable'],
     ]);
     expect(JSON.stringify(GRAPH)).not.toMatch(/tuan|thợ điện|tx_02|photo_dinner/i);
@@ -90,28 +89,57 @@ describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
       expect(link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0004', 'msg_012_0001')).links)
         .toEqual(expect.arrayContaining(['edge_alias_name', 'edge_alias_group']));
     });
-    it('satisfies beat_002 and key progress with either edge_alias_name or edge_order_name without double counting', () => {
-      const beat2Lead = case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!;
-      const edgeOrderPhone = link(record('ecommerce', 'order_005', KHOA_PHONE, 'suspect_01'), record('phone', 'contact_011', '0988886677'));
-      const edgeAliasName = link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
-      const edgeOrderName = link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
-      const edgeAlibi = link(thread('thread_005', 'Vợ', 'msg_005_0082'), record('banking', 'tx_003', '- 640.000 đ 20:48'));
-
-      const won = (edge: ReturnType<typeof link>) => isBeatChoiceSatisfied({
-        choice: beat2Lead, beatId: 'beat_002', activeEdges: [edge], knowledgeGraph: GRAPH, placedNodes: edge.cards,
-      });
-      expect(won(edgeAliasName)).toBe(true);
-      expect(won(edgeOrderName)).toBe(true);
-      const cards = [edgeOrderPhone, edgeAliasName, edgeOrderName, edgeAlibi].flatMap(edge => edge.cards);
-      expect(getKeyConnectionProgress([edgeOrderPhone, edgeAliasName, edgeAlibi], GRAPH, cards)).toEqual({ verifiedCount: 3, requiredCount: 3 });
-      expect(getKeyConnectionProgress([edgeOrderPhone, edgeAliasName, edgeOrderName, edgeAlibi], GRAPH, cards)).toEqual({ verifiedCount: 3, requiredCount: 3 });
-      expect(evaluateBoard(GRAPH, [edgeAlibi], cards).wonBeats.get('beat_003')).toBe('undeniable');
+    it('identifies Khoa BE from the chats only when both the welcome and the "Cảm ơn Hương nha" reply are pinned', () => {
+      const viaChats = (...messageIds: string[]) => {
+        const edge = link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', ...messageIds));
+        return evaluateBoard(GRAPH, [edge], edge.cards);
+      };
+      expect(viaChats('msg_012_0001').provenIds.size).toBe(0);
+      expect(viaChats('msg_012_0005').provenIds.size).toBe(0);
+      const both = viaChats('msg_012_0001', 'msg_012_0005');
+      expect(both.wonBeats.get('beat_001')).toBe('undeniable');
+      expect(both.redStringIds).toHaveLength(1);
+    });
+    it('keeps the dress order with the HR welcome deniable: it names the recipient, not Khoa BE', () => {
+      const edge = link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
+      const board = evaluateBoard(GRAPH, [edge], edge.cards);
+      expect([...board.provenIds]).toEqual(['evidence_recipient']);
+      expect(board.wonBeats.size).toBe(0);
     });
     it('fails for the other recipients (Mai, Ngọc) or an unrelated group message', () => {
       for (const id of ['order_003', 'order_006']) {
         expect(link(order(id), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001')).links).toEqual([]);
       }
       expect(link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0005')).links).toEqual([]);
+    });
+  });
+
+  describe('edge_one_month pass/fail', () => {
+    const shopChat = (...ids: string[]): TaggedEvidenceItem => ({
+      ...thread('shopchat_004', 'Shop váy', ...ids.map(id => `chat:shopchat_004:message:${id}`)), sourceApp: 'ecommerce',
+    });
+    it('wins the second question with the gift card and the one-month message only', () => {
+      const edge = link(shopChat('shopmsg_004_0009'), thread('thread_003', 'Khoa BE', 'msg_003_0008'));
+      expect(edge.links).toEqual(['edge_one_month']);
+      expect(evaluateBoard(GRAPH, [edge], edge.cards).wonBeats.get('beat_002')).toBe('undeniable');
+      expect(link(shopChat('shopmsg_004_0007'), thread('thread_003', 'Khoa BE', 'msg_003_0008')).links).toEqual([]);
+      expect(link(shopChat('shopmsg_004_0009'), thread('thread_003', 'Khoa BE', 'msg_003_0014')).links).toEqual([]);
+    });
+  });
+
+  describe('third question: deniable evidence', () => {
+    const cancelled = link(thread('thread_002', 'Team Dev', 'msg_002_0012'), thread('thread_005', 'Vợ', 'msg_005_0079'));
+    const booking = link(thread('thread_003', 'Khoa BE', 'msg_003_0014'), record('banking', 'tx_003', '- 640.000 đ 20:48'));
+    const lead = case01.confrontationScript!.beats[2].choices.find(choice => choice.isLead)!;
+    const ask = (...edges: Array<ReturnType<typeof link>>) => resolveBeatChoicePresentation(lead, 'beat_003', {
+      activeEdges: edges, knowledgeGraph: GRAPH, placedNodes: edges.flatMap(edge => edge.cards), isWrongSuspect: false,
+    });
+    it('changes his excuse for the one item the player proved', () => {
+      expect(ask(cancelled)).toMatchObject({ matched: false, expectedHusbandAudioId: 'choice_009_husband_denied_evidence_meeting_cancelled' });
+      expect(ask(booking)).toMatchObject({ matched: false, expectedHusbandAudioId: 'choice_009_husband_denied_evidence_booking_receipt' });
+    });
+    it('wins with both items and asks the combined question', () => {
+      expect(ask(cancelled, booking)).toMatchObject({ matched: true, wifeLine: lead.combinedWifeLine, wifeAudioId: 'choice_009_wife_combined' });
     });
   });
 
@@ -155,16 +183,14 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     }
   });
 
-  it('reveals the real name after edge_order_phone or edge_alias_name', () => {
+  it('reveals the real name after the order and phone, or both HR messages', () => {
     const huong = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeOrderPhone]).find(suspect => suspect.id === 'suspect_01')!;
     expect(huong).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
     expect(huong.unmaskedEvidenceHint).toBe('Trùng SĐT: 0988886677');
 
-    const edgeAliasName: BoardString = {
-      edgeId: 'edge_alias_name', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_name',
-      relationship: 'bridges_identity' };
-    const huongViaZalo = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeAliasName]).find(suspect => suspect.id === 'suspect_01')!;
-    expect(huongViaZalo).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
+    const tags = [thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001', 'msg_012_0005')];
+    const huongViaChats = board(tags, [link(tags[0], tags[1])]).find(suspect => suspect.id === 'suspect_01')!;
+    expect(huongViaChats).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
   });
 
   it('treats Anh Tuấn Thợ Điện as a normal innocent suspect, separate from Khoa BE', () => {

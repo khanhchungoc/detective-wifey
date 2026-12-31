@@ -5,7 +5,7 @@ level: 2
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 2: Sugar Baby của Phú bà
 
-**Trạng thái**: chờ duyệt, game vẫn chạy bản cũ.
+**Trạng thái**: đã duyệt, đã có trong game. Còn thiếu bản thu cho các câu ở mục 3.4.
 
 > **Thẩm quyền Tác giả**: Tài liệu SSOT cho **Màn 2 (`case_02`, `levelNumber: 2`)** của người chồng Nguyễn Huy Thịnh (`husband_01`). Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [friend-aliases.md](../friend-aliases.md), [level-02-storyboard.md](level-02-storyboard.md) và [level-02-phone-data.md](level-02-phone-data.md).
 

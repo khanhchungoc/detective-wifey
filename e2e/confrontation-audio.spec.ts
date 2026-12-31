@@ -4,6 +4,7 @@ import {
   collectErrors,
   launchApp,
   longPressAndPin,
+  readPendingClipIds,
   openLevelToLockscreen,
   swipeUpHome,
   unlockBySwipeUp,
@@ -205,6 +206,7 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
 
   test('plays newly added real WAVs l2_choice_010_husband_false and l2_choice_011_husband_false with zero console errors', async ({ page }) => {
     const errors = collectErrors(page);
+    const pendingClipIds = readPendingClipIds('level_02');
     await page.addInitScript(() => {
       if (!window.sessionStorage.getItem('e2e:l2-beat3-seeded')) {
         window.localStorage.clear();
@@ -309,9 +311,11 @@ test.describe('Level 2 Confrontation Audio & Text Sync', () => {
     const advanceChoice = async (interrogation: Locator, choiceId: string) => {
       await page.waitForTimeout(500); // double-tap guard
       await interrogation.locator(`[data-choice-id="${choiceId}"]`).click();
-      await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
-      await page.waitForTimeout(220);
-      await interrogation.getByTestId('confrontation-wife-line').click();
+      if (!pendingClipIds.has(`${choiceId}_wife`)) {
+        await expect(interrogation.getByTestId('confrontation-wife-line')).toBeVisible();
+        await page.waitForTimeout(220);
+        await interrogation.getByTestId('confrontation-wife-line').click();
+      }
       await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
       await page.waitForTimeout(220);
       await interrogation.getByTestId('confrontation-husband-line').click();

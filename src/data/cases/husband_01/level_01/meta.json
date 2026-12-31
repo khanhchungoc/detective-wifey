@@ -192,13 +192,43 @@
         "isInitialDisguise": false
       },
       {
+        "nodeId": "node_record_hr_thanks",
+        "type": "record_clue",
+        "label": "HR trả lời Khoa BE: \"Cảm ơn Hương nha\"",
+        "subtitle": "Nhóm toàn công ty, 15/10 10:20",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_012_0005",
+        "clueRefId": "CLUE-ZOLA-08",
+        "isInitialDisguise": false
+      },
+      {
         "nodeId": "node_record_ecommerce_order",
         "type": "record_clue",
-        "label": "Váy lụa be size S + thiệp \"15/09 - 15/10\"",
-        "subtitle": "Kỷ niệm tròn 1 tháng hẹn hò",
+        "label": "Váy lụa be size S gửi Nguyễn Thị Thu Hương",
+        "subtitle": "Người nhận và SĐT 0988886677",
         "sourceAppId": "ecommerce",
         "recordRefId": "order_005",
         "clueRefId": "CLUE-POSH-05",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_gift_card",
+        "type": "record_clue",
+        "label": "Thiệp trong hộp váy: \"15/09 - 15/10 ♡\"",
+        "subtitle": "Chat với shop váy, 12/10 20:15",
+        "sourceAppId": "ecommerce",
+        "recordRefId": "chat:shopchat_004:message:shopmsg_004_0009",
+        "clueRefId": "CLUE-POSH-05",
+        "isInitialDisguise": false
+      },
+      {
+        "nodeId": "node_record_one_month",
+        "type": "record_clue",
+        "label": "Khoa BE 14/10 21:12: \"Thứ 5 tròn 1 tháng rồi đó a\"",
+        "subtitle": "Zola: nhắc vụ khao tròn 1 tháng",
+        "sourceAppId": "internet-messaging",
+        "recordRefId": "msg_003_0008",
+        "clueRefId": "CLUE-ZOLA-01",
         "isInitialDisguise": false
       },
       {
@@ -281,43 +311,46 @@
       },
       {
         "edgeId": "edge_alias_group",
-        "beatId": "beat_002",
+        "beatId": "beat_001",
         "sourceNodeId": "node_alias_01",
         "targetNodeId": "node_alias_01_group",
         "relationship": "bridges_identity",
         "explanationRoastHint": "\"Khoa BE\" có mặt trong nhóm toàn công ty."
       },
       {
-        "edgeId": "edge_group_name",
-        "beatId": "beat_002",
-        "sourceNodeId": "node_alias_01_group",
-        "targetNodeId": "node_bridge_name",
-        "relationship": "bridges_identity",
-        "explanationRoastHint": "HR cảm ơn \"Khoa BE\" là Hương, tin ghim ghi Nguyễn Thị Thu Hương - Marketing."
-      },
-      {
         "edgeId": "edge_order_phone",
         "beatId": "beat_001",
         "sourceNodeId": "node_record_ecommerce_order",
         "targetNodeId": "node_bridge_phone",
-        "relationship": "bridges_identity",
-        "explanationRoastHint": "Khoa... Khoa là dev mới bên anh. Nó nhờ anh đặt hộ váy cho người yêu nên để số nó thôi!"
+        "relationship": "bridges_identity"
       },
       {
         "edgeId": "edge_order_name",
-        "beatId": "beat_002",
+        "beatId": "beat_001",
         "sourceNodeId": "node_record_ecommerce_order",
         "targetNodeId": "node_bridge_name",
-        "relationship": "bridges_identity",
-        "explanationRoastHint": "À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"
+        "relationship": "bridges_identity"
       },
       {
         "edgeId": "edge_alias_name",
-        "beatId": "beat_002",
+        "beatId": "beat_001",
         "sourceNodeId": "node_alias_01",
         "targetNodeId": "node_bridge_name",
-        "relationship": "bridges_identity",
-        "explanationRoastHint": "À... Hương bên Marketing nhờ anh áp mã Freeship Extra thôi. Anh với nó chỉ là đồng nghiệp!"
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_alias_thanks",
+        "beatId": "beat_001",
+        "sourceNodeId": "node_alias_01",
+        "targetNodeId": "node_record_hr_thanks",
+        "relationship": "bridges_identity"
+      },
+      {
+        "edgeId": "edge_one_month",
+        "beatId": "beat_002",
+        "sourceNodeId": "node_record_gift_card",
+        "targetNodeId": "node_record_one_month",
+        "relationship": "occurred_at"
       },
       {
         "edgeId": "edge_alibi_contradiction",
@@ -332,8 +365,7 @@
         "beatId": "beat_003",
         "sourceNodeId": "node_record_dev_cancel",
         "targetNodeId": "node_record_wife_1855",
-        "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
+        "relationship": "contradicts_alibi"
       },
       {
         "edgeId": "edge_booking_receipt",
@@ -346,32 +378,43 @@
     ],
     "evidence": [
       {
-        "evidenceId": "evidence_order_phone",
+        "evidenceId": "evidence_identity",
         "beatId": "beat_001",
         "strength": "undeniable",
         "proofs": [
           [
             "node_record_ecommerce_order",
             "node_bridge_phone"
+          ],
+          [
+            "node_alias_01",
+            "node_bridge_name",
+            "node_record_hr_thanks"
           ]
         ],
         "unmasksSuspectId": "suspect_01"
       },
       {
-        "evidenceId": "evidence_recipient_name",
-        "beatId": "beat_002",
-        "strength": "undeniable",
+        "evidenceId": "evidence_recipient",
+        "beatId": "beat_001",
+        "strength": "deniable",
         "proofs": [
           [
             "node_record_ecommerce_order",
             "node_bridge_name"
-          ],
-          [
-            "node_alias_01",
-            "node_bridge_name"
           ]
-        ],
-        "unmasksSuspectId": "suspect_01"
+        ]
+      },
+      {
+        "evidenceId": "evidence_one_month",
+        "beatId": "beat_002",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_record_gift_card",
+            "node_record_one_month"
+          ]
+        ]
       },
       {
         "evidenceId": "evidence_alibi_receipt",
@@ -404,6 +447,15 @@
             "node_record_booking",
             "node_record_bank_receipt"
           ]
+        ]
+      }
+    ],
+    "combinedEvidence": [
+      {
+        "beatId": "beat_003",
+        "evidenceIds": [
+          "evidence_meeting_cancelled",
+          "evidence_booking_receipt"
         ]
       }
     ]

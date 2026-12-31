@@ -5,7 +5,7 @@ level: 1
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 1: Điện thoại ngoài phòng tắm
 
-**Trạng thái**: chờ duyệt, game vẫn chạy bản cũ.
+**Trạng thái**: đã duyệt, đã có trong game. Còn thiếu bản thu cho các câu ở mục 3.4.
 
 > **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) chứa hợp đồng đối chất, bảng phân bổ ứng dụng, bảng Nodes, Edges và Evidence (`knowledgeGraph`) và tiêu chí nghiệm thu kỹ thuật. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-01-storyboard.md](level-01-storyboard.md) và [level-01-phone-data.md](level-01-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa gói cấu hình `src/data/cases/husband_01/level_01/`.
 
@@ -187,6 +187,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `node_alias_01_group` | `alias` | Khoa BE (nhóm toàn công ty) | `internet-messaging` / `msg_012_0004` | `CLUE-ZOLA-08` | `true` |
 | `node_bridge_phone` | `bridge_id` | SĐT: 0988886677 | `phone` / `contact_011` | - | `false` |
 | `node_bridge_name` | `bridge_id` | Nguyễn Thị Thu Hương - Marketing Executive | `internet-messaging` / `msg_012_0001` | `CLUE-ZOLA-08` | `false` |
+| `node_record_hr_thanks` | `record_clue` | HR trả lời Khoa BE: "Cảm ơn Hương nha" | `internet-messaging` / `msg_012_0005` | `CLUE-ZOLA-08` | `false` |
 | `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S gửi Nguyễn Thị Thu Hương | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
 | `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
 | `node_record_one_month` | `record_clue` | Khoa BE 14/10 21:12: "Thứ 5 tròn 1 tháng rồi đó a" | `internet-messaging` / `msg_003_0008` | `CLUE-ZOLA-01` | `false` |
@@ -205,7 +206,8 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `edge_alias_group` | `beat_001` | `node_alias_01` | `node_alias_01_group` | `bridges_identity` | Cùng tên danh bạ "Khoa BE" và cùng `contact_011` (`thread_003` / `msg_012_0004`) | Đạt: ghim tin "Team MKT nhờ cả nhà share..." Không đạt: ghim tin của Nam Dev | "Khoa BE" có mặt trong nhóm toàn công ty. |
 | `edge_order_phone` | `beat_001` | `node_record_ecommerce_order` | `node_bridge_phone` | `bridges_identity` | SĐT người nhận đơn váy `0988886677` = SĐT "Khoa BE" (lột mặt nạ) (`order_005` / `contact_011`) | Đạt: số khớp đủ 10 chữ số. Không đạt: ghim `order_003` (số Mai) hoặc `order_004` (số mẹ) | - |
 | `edge_order_name` | `beat_001` | `node_record_ecommerce_order` | `node_bridge_name` | `bridges_identity` | Tên người nhận `Nguyễn Thị Thu Hương` khớp tên trong tin ghim HR (có dấu, so khớp không phân biệt hoa thường) (`order_005` / `msg_012_0001`) | Đạt: tên khớp. Không đạt: ghim `order_003` (Đỗ Thị Mai) hoặc `order_006` (Nguyễn Bảo Ngọc) | - |
-| `edge_alias_name` | `beat_001` | `node_alias_01` | `node_bridge_name` | `bridges_identity` | HR trả lời tin của "Khoa BE": "Cảm ơn Hương nha"; tin ghim ghi Nguyễn Thị Thu Hương - Marketing (`msg_012_0005`, `msg_012_0001`) | Đạt: nối thẻ "Khoa BE" với thẻ tên Hương. Không đạt: ghim tin của Nam Dev | - |
+| `edge_alias_name` | `beat_001` | `node_alias_01` | `node_bridge_name` | `bridges_identity` | Tin ghim ghi Nguyễn Thị Thu Hương - Marketing (`msg_012_0001`) | Đạt: nối chat "Khoa BE" với thẻ nhóm công ty. Một mình tin chào mừng chưa đủ chứng cứ | - |
+| `edge_alias_thanks` | `beat_001` | `node_alias_01` | `node_record_hr_thanks` | `bridges_identity` | HR trả lời tin của "Khoa BE": "Cảm ơn Hương nha" (`msg_012_0005`) | Đạt: nối chat "Khoa BE" với thẻ nhóm công ty có tin này. Một mình tin này chưa cho biết họ tên đầy đủ | - |
 | `edge_one_month` | `beat_002` | `node_record_gift_card` | `node_record_one_month` | `occurred_at` | Mốc 15/10 thứ Năm là tròn 1 tháng từ 15/09 (`shopmsg_004_0009`, `msg_003_0008`) | Đạt: ghim thiệp và tin 14/10. Không đạt: ghim tin đặt bàn `msg_003_0014` | - |
 | `edge_alibi_contradiction` | `beat_003` | `node_record_wife_alibi` | `node_record_bank_receipt` | `contradicts_alibi` | Cùng ngày 15/10: 20:46 khai đang họp, 20:48 quẹt thẻ tại quán ăn (`msg_005_0082` / `tx_003`) | Đạt: đúng cặp tin 20:46 và `tx_003`. Không đạt: ghép `msg_005_0082` với `tx_005` (20:10) hoặc `tx_004` (20:30) vì chuyển khoản online không chứng minh vị trí | Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi... |
 | `edge_meeting_cancelled` | `beat_003` | `node_record_dev_cancel` | `node_record_wife_1855` | `contradicts_alibi` | Họp dời sang thứ Hai lúc 17:30 (Thịnh đã trả lời "Ok ông 👍"), 18:55 vẫn khai họp (`msg_002_0012` / `msg_005_0079`) | Đạt: ghim đủ hai tin. Không đạt: ghim tin 09:05 về bản fix cart | - |
@@ -216,7 +218,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 
 | evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
 |---|---|---|---|---|---|
-| `evidence_identity` | `beat_001` | `undeniable` | `node_record_ecommerce_order + node_bridge_phone` `node_alias_01 + node_bridge_name` | `suspect_01` | "Khoa BE" là Nguyễn Thị Thu Hương |
+| `evidence_identity` | `beat_001` | `undeniable` | `node_record_ecommerce_order + node_bridge_phone` `node_alias_01 + node_bridge_name + node_record_hr_thanks` | `suspect_01` | "Khoa BE" là Nguyễn Thị Thu Hương |
 | `evidence_recipient` | `beat_001` | `deniable` | `node_record_ecommerce_order + node_bridge_name` | - | Người nhận váy là Hương, chưa chứng minh Hương là Khoa BE |
 | `evidence_one_month` | `beat_002` | `undeniable` | `node_record_gift_card + node_record_one_month` | - | Hai người kỷ niệm tròn một tháng |
 | `evidence_alibi_receipt` | `beat_003` | `undeniable` | `node_record_wife_alibi + node_record_bank_receipt` | - | Lời khai họp là giả |
@@ -240,7 +242,7 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 
 - **Đường suy luận chính**:
   1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" ở "chỗ hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
-  2. Câu 1 "Khoa BE là ai?": đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. Đối chiếu SĐT với danh bạ "Khoa BE", hoặc đối chiếu nhóm "Technosoft - Toàn công ty" nơi HR gọi "Khoa BE" là "Hương" (`evidence_identity`). Size S lệch size M của vợ là manh mối để đọc, không tính điểm.
+  2. Câu 1 "Khoa BE là ai?": đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. Đối chiếu SĐT với danh bạ "Khoa BE", hoặc nối chat "Khoa BE" với thẻ nhóm "Technosoft - Toàn công ty" đã ghim cả tin chào mừng và tin HR trả lời "Cảm ơn Hương nha" (`evidence_identity`). Size S lệch size M của vợ là manh mối để đọc, không tính điểm.
   3. Câu 2 "Chỉ là đồng nghiệp thôi à?": thiệp "15/09 - 15/10 ♡" trong chat shop váy và tin 14/10 của "Khoa BE" về tròn 1 tháng (`evidence_one_month`).
   4. Câu 3 "Tối nay anh thật sự ở đâu?": chat vợ 20:46 "sếp Tuấn Anh đang chốt nốt" và ngân hàng 20:48 quẹt thẻ COM NIEU PHO CO (`evidence_alibi_receipt`). Đường ghép: Team Dev 17:30 dời họp với tin báo vợ 18:55, cộng đặt chỗ 7h30 với khoản thanh toán. Tin sếp "đang ở Đà Nẵng" trong nhóm poker chỉ là chi tiết phụ.
 - **Các bẫy nghi ngờ và đường giải oan (người chơi đọc được trước đối chất)**:

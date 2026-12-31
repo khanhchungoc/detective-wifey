@@ -82,10 +82,10 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
   };
 
   const smokingGunEdge3: BoardString = {
-    edgeId: 'edge_order_name',
-    sourceNodeId: 'node_record_ecommerce_order',
-    targetNodeId: 'node_bridge_name',
-    relationship: 'bridges_identity',
+    edgeId: 'edge_one_month',
+    sourceNodeId: 'node_record_gift_card',
+    targetNodeId: 'node_record_one_month',
+    relationship: 'occurred_at',
   };
 
   describe('Pure Graph Evaluation & Tiered Excuse Ladder', () => {
@@ -1019,7 +1019,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(suspects.some(s => s.displayName === 'Vợ')).toBe(false);
     });
 
-    it('verifies 3/3 smoking guns (phone, legal name, alibi) to achieve a 3-star victory (US-016 AC 6)', () => {
+    it('verifies 3/3 smoking guns (phone, one month, alibi) to achieve a 3-star victory (US-016 AC 6)', () => {
       const edgeOrderPhone: BoardString = {
         edgeId: 'edge_order_phone',
         sourceNodeId: 'node_record_ecommerce_order',
@@ -1056,7 +1056,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(result.narrativeRoast).toBe(mockCaseConfig.groundTruth.narrativeRoast);
     });
 
-    it('counts edge_order_name as a smoking gun but never the auto edge_name_suspect', () => {
+    it('counts edge_one_month as a smoking gun but never the auto edge_name_suspect', () => {
       const edgeNameSuspect: BoardString = {
         edgeId: 'edge_name_suspect',
         sourceNodeId: 'node_bridge_name',
@@ -1183,7 +1183,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
           { nodeId: 'node_bridge_phone', type: 'bridge_id' as const, label: '0988886677', x: 700, y: 100 },
         ],
         edges: [
-          { edgeId: 'edge_order_name', sourceNodeId: 'node_record_ecommerce_order', targetNodeId: 'node_bridge_name', relationship: 'bridges_identity' as const },
+          { edgeId: 'edge_one_month', sourceNodeId: 'node_record_gift_card', targetNodeId: 'node_record_one_month', relationship: 'occurred_at' as const },
           { edgeId: 'edge_alibi_contradiction', sourceNodeId: 'node_record_wife_alibi', targetNodeId: 'node_record_bank_receipt', relationship: 'contradicts_alibi' as const },
           { edgeId: 'edge_alias_phone', sourceNodeId: 'node_alias_01', targetNodeId: 'node_bridge_phone', relationship: 'bridges_identity' as const },
         ],

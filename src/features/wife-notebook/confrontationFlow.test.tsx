@@ -34,10 +34,10 @@ const VERIFIED_EDGES_ALL: BoardString[] = [
     relationship: 'bridges_identity',
   },
   {
-    edgeId: 'edge_order_name',
-    sourceNodeId: 'node_record_ecommerce_order',
-    targetNodeId: 'node_bridge_name',
-    relationship: 'bridges_identity',
+    edgeId: 'edge_one_month',
+    sourceNodeId: 'node_record_gift_card',
+    targetNodeId: 'node_record_one_month',
+    relationship: 'occurred_at',
   },
   {
     edgeId: 'edge_alibi_contradiction',
@@ -298,7 +298,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     const beat2Lead = case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!;
     const displayedBeat2Line = beat2State.choices.find(c => c.choiceId === 'choice_006')?.wifeLine;
     expect(displayedBeat2Line).toBe(beat2Lead.unverifiedWifeLine);
-    expect(displayedBeat2Line).not.toContain('Marketing');
+    expect(displayedBeat2Line).not.toMatch(/15\/10|tròn/);
 
     const failedBeat2 = advanceScriptedConfrontation(beat2State, 'choice_006', {
       caseConfig: case01,
@@ -308,7 +308,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(failedBeat2.phase).toBe('failed');
     expect(failedBeat2.lastWifeLine).toBe(beat2Lead.unverifiedWifeLine);
     expect(failedBeat2.husbandMood).toBe('smug');
-    expect(failedBeat2.husbandLine).toContain('người yêu thằng Khoa tên Hương');
+    expect(failedBeat2.husbandLine).toContain('Anh sợ em ghen nên mới đổi');
 
     // Beat 3 without edge_alibi_contradiction shows weak alibi question instead of Cơm Niêu Phố Cổ
     const phoneAndNameEdges = [VERIFIED_EDGES_ALL[0], VERIFIED_EDGES_ALL[1]];
@@ -409,7 +409,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.hitSeq).toBe(1);
     expect(state.canAccuse).toBe(false);
 
-    // Beat 3: choice_006 (shows full Marketing unmask wifeLine) -> nervous
+    // Beat 3: choice_006 (shows full one-month wifeLine) -> nervous
     expect(state.choices.find(c => c.choiceId === 'choice_006')?.wifeLine).toBe(
       case01.confrontationScript!.beats[1].choices.find(c => c.choiceId === 'choice_006')!.wifeLine,
     );

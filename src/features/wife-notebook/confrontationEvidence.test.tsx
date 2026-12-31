@@ -189,10 +189,10 @@ describe('confrontation evidence review', () => {
       relationship: 'contradicts_alibi',
     };
     const eName: BoardString = {
-      edgeId: 'edge_order_name',
-      sourceNodeId: 'node_record_ecommerce_order',
-      targetNodeId: 'node_bridge_name',
-      relationship: 'bridges_identity',
+      edgeId: 'edge_one_month',
+      sourceNodeId: 'node_record_gift_card',
+      targetNodeId: 'node_record_one_month',
+      relationship: 'occurred_at',
     };
     const eAlias: BoardString = {
       edgeId: 'edge_alias_phone',
@@ -316,7 +316,7 @@ describe('dossier lists every link that proves the accused', () => {
       listed: preflight.verifiedStringsList.filter(item => item.isConnectedToSuspect).map(item => item.id).sort(),
     };
   };
-  const LEVEL_1_KEYS = ['edge_alibi_contradiction', 'edge_order_name', 'edge_order_phone'];
+  const LEVEL_1_KEYS = ['edge_alibi_contradiction', 'edge_one_month', 'edge_order_phone'];
   // The "Khoa BE" call puts the culprit in the picker without being part of any key link.
   const call = ['node_record_phone_call'];
 
@@ -333,7 +333,7 @@ describe('dossier lists every link that proves the accused', () => {
 
   it.each([
     [['edge_order_phone']],
-    [['edge_order_name']],
+    [['edge_one_month']],
     [['edge_order_phone', 'edge_alibi_contradiction']],
   ])('Level 1: a partial board lists exactly %j', edgeIds => {
     expect(run('level1', edgeIds, 'suspect_01', call).listed).toEqual([...edgeIds].sort());
