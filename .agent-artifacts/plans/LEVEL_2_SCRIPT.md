@@ -30,7 +30,7 @@ Tài liệu này chỉ ghi **phần thêm** và **phần đổi** so với Màn 
 
 ### 3.1. Zola: chat ẩn "Lừa Đảo - Đừng Nghe" (khóa, mã `1509`)
 
-Gợi ý ở màn hình khóa: "Ngày kỷ niệm của hai người".
+Màn hình khóa chỉ ghi "Nhập mã PIN 4 số mở Trò chuyện ẩn", không có gợi ý. Manh mối duy nhất của mã nằm ở thiệp hoa trên Shopoo (và thiệp váy ở Màn 1).
 
 | Lúc | Ai | Tin |
 |---|---|---|
