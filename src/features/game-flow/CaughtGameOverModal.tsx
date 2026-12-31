@@ -81,7 +81,6 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
         <motion.div
           ref={dialogRef}
           role="alertdialog"
-          data-ui-click
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={descId}

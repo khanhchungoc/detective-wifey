@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
+import { playSfx } from '../../shared/audio/gameAudio';
 import { IoChevronBackOutline } from 'react-icons/io5';
 import type { HusbandProfile, LevelCardItem } from '../../shared/contracts/game-flow';
 import { InkFilterDefs } from './case-files/FolderParts';
@@ -68,10 +69,18 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
 
   const openFolder = useCallback((folderRect: FolderRect) => {
     if (!activeHusband || activeHusband.comingSoon) return;
+    playSfx('folder');
     setOpenFrom(folderRect);
     setStage('levels');
   }, [activeHusband]);
-  const closeFolder = useCallback(() => setClosing(true), []);
+  const closeFolder = useCallback(() => {
+    playSfx('folder');
+    setClosing(true);
+  }, []);
+  const showHusband = useCallback((index: number) => {
+    playSfx('folder');
+    setHusbandIndex(index);
+  }, []);
   const showHusbands = useCallback(() => {
     setClosing(false);
     setStage('husbands');
@@ -116,7 +125,7 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
             husbands={husbands}
             activeIndex={safeIndex}
             reduced={reduced}
-            onIndexChange={setHusbandIndex}
+            onIndexChange={showHusband}
             onOpen={openFolder}
           />
         ) : (

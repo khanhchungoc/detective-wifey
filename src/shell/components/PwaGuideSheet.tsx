@@ -22,7 +22,6 @@ export const PwaGuideSheet: React.FC<PwaGuideSheetProps> = ({
     <div
       className="glass-scrim absolute inset-0 z-50 flex items-end animate-fadeIn select-none font-sans"
       onClick={onClose}
-      data-ui-click
     >
       <div
         {...swipeHandlers}
