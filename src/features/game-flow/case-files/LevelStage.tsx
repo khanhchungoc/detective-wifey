@@ -1,5 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
 import type { HusbandProfile, LevelCardItem } from '../../../shared/contracts/game-flow';
+import { playSfx } from '../../../shared/audio/gameAudio';
 import { PaperSurface, husbandFolderClipStyle, paperEdgeMaskStyle } from './FolderParts';
 import { HusbandFolderFront } from './HusbandFolder';
 import { LevelTab } from './LevelTab';
@@ -55,6 +56,7 @@ export const LevelStage: React.FC<LevelStageProps> = ({
   const lastSelectAtRef = useRef(-SELECT_DEBOUNCE_MS);
 
   const handleIndexChange = useCallback((next: number) => {
+    playSfx('folder');
     setIndex(next);
     setLockedFeedback(null);
     setShakingId(null);

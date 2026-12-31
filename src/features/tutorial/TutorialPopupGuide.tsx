@@ -230,7 +230,6 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
             if (centered || event.key === 'Escape') handleKeyDown(event);
           }}
           data-tutorial-step={step}
-          data-ui-click
           variants={scrimVariants}
           initial="initial"
           animate="animate"

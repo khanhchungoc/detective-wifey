@@ -311,7 +311,6 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         aria-modal="true"
         aria-labelledby="case-briefing-recall-title"
         data-briefing-phase="recall"
-        data-ui-click
         initial={prefersReducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={prefersReducedMotion ? undefined : { opacity: 0 }}

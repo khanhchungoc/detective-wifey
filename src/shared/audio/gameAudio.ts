@@ -6,7 +6,7 @@ import { subscribeSpeechActivity } from './speechAudioPlayer';
 
 const SFX = {
   accusation: 0.8,
-  click: 0.2,
+  folder: 0.8,
   keypad: 0.5,
   lose: 0.8,
   message: 0.7,
@@ -21,13 +21,14 @@ export type MusicTrack = 'menu' | 'showdown';
 
 /** Seconds. Must match scripts/encode-game-audio.mjs. */
 const MUSIC_LOOP = { pad: 0.25, length: 28 };
-const MUSIC_VOLUME = 0.3;
-const DUCKED_VOLUME = 0.09;
+const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, showdown: 0.3 };
+/** Share of the music volume that stays while a voice or a stinger plays. */
+const DUCK_RATIO = 0.3;
 const FADE_SEC = 0.4;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
 const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'win'];
-const WARM_SFX: readonly GameSfx[] = ['click', 'keypad'];
+const WARM_SFX: readonly GameSfx[] = ['folder', 'keypad'];
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -66,7 +67,7 @@ function wantedTrack(): MusicTrack | null {
 
 function duck() {
   if (!context || !musicGain) return;
-  const volume = speaking || stingers.size > 0 ? DUCKED_VOLUME : MUSIC_VOLUME;
+  const volume = speaking || stingers.size > 0 ? DUCK_RATIO : 1;
   musicGain.gain.setTargetAtTime(volume, context.currentTime, 0.12);
 }
 
@@ -91,7 +92,7 @@ function syncMusic() {
     source.loopStart = MUSIC_LOOP.pad;
     source.loopEnd = MUSIC_LOOP.pad + MUSIC_LOOP.length;
     gain.gain.setValueAtTime(0, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE_SEC);
+    gain.gain.linearRampToValueAtTime(MUSIC_VOLUME[track], ctx.currentTime + FADE_SEC);
     source.connect(gain).connect(musicGain);
     source.start(0, MUSIC_LOOP.pad);
     music = { track, source, gain };
@@ -113,7 +114,7 @@ function unlock() {
     master.gain.value = muted ? 0 : 1;
     master.connect(context.destination);
     musicGain = context.createGain();
-    musicGain.gain.value = speaking ? DUCKED_VOLUME : MUSIC_VOLUME;
+    musicGain.gain.value = speaking ? DUCK_RATIO : 1;
     musicGain.connect(master);
     if (!muted) WARM_SFX.forEach(name => void load(`sfx/${name}`));
     syncMusic();
@@ -176,24 +177,14 @@ export function setGameAudioMuted(next: boolean) {
   syncMusic();
 }
 
-/**
- * Unlocks sound on the first tap, pauses it while the page is hidden, and plays the click for buttons
- * inside a `data-ui-click` area (game menus, popups, showdown). `data-ui-click="off"` opts a button out.
- */
+/** Unlocks sound on the first tap and pauses it while the page is hidden. */
 export function installGameAudio(): () => void {
-  const onClick = (event: Event) => {
-    unlock();
-    const button = event.target instanceof Element ? event.target.closest('button, [role="button"]') : null;
-    const area = button?.closest('[data-ui-click]');
-    if (area && area.getAttribute('data-ui-click') !== 'off') playSfx('click');
-  };
   const onVisibility = () => {
     if (!context) return;
     void (document.hidden ? context.suspend() : context.resume()).catch(() => {});
   };
   const unlockEvents = ['pointerup', 'touchend', 'keydown'] as const;
   unlockEvents.forEach(type => document.addEventListener(type, unlock, true));
-  document.addEventListener('click', onClick, true);
   document.addEventListener('visibilitychange', onVisibility);
   const unsubscribe = subscribeSpeechActivity(active => {
     speaking = active;
@@ -201,7 +192,6 @@ export function installGameAudio(): () => void {
   });
   return () => {
     unlockEvents.forEach(type => document.removeEventListener(type, unlock, true));
-    document.removeEventListener('click', onClick, true);
     document.removeEventListener('visibilitychange', onVisibility);
     unsubscribe();
   };

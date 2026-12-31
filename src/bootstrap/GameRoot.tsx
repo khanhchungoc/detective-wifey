@@ -301,12 +301,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     }
     if (state.ongoingSession?.caseId === card.caseId) {
       if (game.resumeOngoing()) {
+        playSfx('folder');
         setLockscreenReturnStage('level-selector');
         setFlowStage('phone-lockscreen');
         return;
       }
     }
     if (game.selectLevel(card.levelNumber)) {
+      playSfx('folder');
       introAudioPlayer.unlock();
       setLockscreenReturnStage('level-context');
       setFlowStage('level-context');
@@ -334,7 +336,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         {flowStage === 'startup' ? (
           <motion.div
             key="startup"
-            data-ui-click
             className="w-full h-full flex justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -359,7 +360,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         ) : flowStage === 'level-selector' ? (
           <motion.div
             key="level-selector"
-            data-ui-click
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -395,7 +395,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         ) : flowStage === 'level-context' ? (
           <motion.div
             key="level-context"
-            data-ui-click
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -460,7 +459,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onLockscreenBack={() => setFlowStage(lockscreenReturnStage)}
               onLockscreenPasscodeFail={game.failChallenge}
               onControlCenterOpen={handleControlCenterOpen}
-              onOpenBriefing={() => setBriefingRecallOpen(true)}
+              onOpenBriefing={() => {
+                playSfx('folder');
+                setBriefingRecallOpen(true);
+              }}
               onRequestLevelSelector={() => {
                 // The save stays. The player is asked only if another level would replace it.
                 game.parkOngoingSession();
@@ -472,7 +474,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               renderLevelSelector={onClose => <LevelSelectorSheet levels={game.availableLevels()}
                 activeLevelNumber={caseConfig.levelNumber} unlockedMaxLevel={state.playerProgress.unlockedLevel}
                 starRatings={state.playerProgress.bestStarRatings}
-                onSelectLevel={level => { if (game.selectLevel(level)) onClose(); }} onClose={onClose} />}
+                onSelectLevel={level => {
+                  if (!game.selectLevel(level)) return;
+                  if (level !== caseConfig.levelNumber) playSfx('folder');
+                  onClose();
+                }} onClose={onClose} />}
               overlays={<>
                 <AnchoredOverlay key={caseConfig.caseId} open={notebookOpen} anchorSelector="[data-notebook-tab]"
                   label="Bảng bằng chứng" onClose={() => setOpenNotebookCase(null)}>
