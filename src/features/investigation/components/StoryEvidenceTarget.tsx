@@ -25,7 +25,7 @@ export function isEvidenceTriggerKey(key: string): boolean {
  * - Long-press (>= 380ms) triggers evidence modal with haptic feedback.
  * - Suppresses browser contextmenu and native text-drag.
  * - Keyboard Enter / Space triggers evidence modal.
- * - A ring fades in while holding. The target itself never scales or dims, because a full-screen
+ * - A pink ring closes in while holding. The target itself never scales or dims, because a full-screen
  *   target flickers.
  */
 export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
