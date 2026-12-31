@@ -50,7 +50,7 @@ it('keeps delivery names, phone numbers and addresses consistent across all leve
 it('preserves every order recipient identity through pinning and keeps the culprit masked until the bridge edge', () => {
   const caseConfig = loadCase('case_01');
   const orders = normalizeEcommerceData(caseConfig.appsData.ecommerce)!.orders;
-  const graph = { nodes: [], edges: [], requiredSmokingGunEdgeIds: [] };
+  const graph = { nodes: [], edges: [], evidence: [] };
   let tags: ReturnType<typeof tagSuspect>['suspects'] = [];
   const tagged = orders.filter(order => order.suspectName);
   expect(tagged.map(order => order.orderId)).not.toContain('order_004');

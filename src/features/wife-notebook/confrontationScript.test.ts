@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { case01 } from '../../data/cases';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 describe('Level 1 confrontationScript data', () => {
   const script = case01.confrontationScript!;
-  const edgeIds = new Set(LEVEL_01_KNOWLEDGE_GRAPH.edges.map(edge => edge.edgeId));
-
   it('opens with a single common confident choice', () => {
     expect(script.opening.map(choice => choice.slot)).toEqual(['left']);
     expect(script.opening.every(choice => choice.husbandMood === 'confident')).toBe(true);
@@ -14,11 +13,10 @@ describe('Level 1 confrontationScript data', () => {
     );
   });
 
-  it('gives every beat one lead backed by canonical edges, unique slots, non-spoiler weak prompts, and smug fallbacks', () => {
+  it('gives every beat one lead marked isLead, unique slots, non-spoiler weak prompts, and smug fallbacks', () => {
     script.beats.forEach((beat, index) => {
-      const leads = beat.choices.filter(choice => choice.requiredEdgeIds);
+      const leads = beat.choices.filter(choice => choice.isLead);
       expect(leads).toHaveLength(1);
-      expect(leads[0].requiredEdgeIds!.every(id => edgeIds.has(id))).toBe(true);
       expect(leads[0].unverifiedWifeLine).toBeTruthy();
       expect(leads[0].unverifiedWifeLine).not.toBe(leads[0].wifeLine);
       expect(leads[0].onTrue!.husbandMood).toBe(index === script.beats.length - 1 ? 'broken' : 'nervous');
@@ -27,9 +25,9 @@ describe('Level 1 confrontationScript data', () => {
     });
   });
 
-  it('covers every required smoking gun before the confession', () => {
-    const scripted = script.beats.flatMap(beat => beat.choices.flatMap(choice => choice.requiredEdgeIds ?? []));
-    for (const id of LEVEL_01_KNOWLEDGE_GRAPH.requiredSmokingGunEdgeIds) expect(scripted).toContain(id);
+  it('asks a lead for every question that has evidence before the confession', () => {
+    const asked = script.beats.filter(beat => beat.choices.some(choice => choice.isLead)).map(beat => beat.beatId);
+    expect(new Set(LEVEL_01_KNOWLEDGE_GRAPH.evidence.map(item => item.beatId))).toEqual(new Set(asked));
   });
 
   it('uses no em dashes in any line', () => {

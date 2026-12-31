@@ -188,7 +188,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `node_bridge_phone` | `bridge_id` | SĐT: 0988886677 | `phone` / `contact_011` | - | `false` |
 | `node_bridge_name` | `bridge_id` | Nguyễn Thị Thu Hương - Marketing Executive | `internet-messaging` / `msg_012_0001` | `CLUE-ZOLA-08` | `false` |
 | `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S gửi Nguyễn Thị Thu Hương | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
-| `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `shopmsg_004_0009` (chat `shopchat_004`) | `CLUE-POSH-05` | `false` |
+| `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
 | `node_record_one_month` | `record_clue` | Khoa BE 14/10 21:12: "Thứ 5 tròn 1 tháng rồi đó a" | `internet-messaging` / `msg_003_0008` | `CLUE-ZOLA-01` | `false` |
 | `node_record_booking` | `record_clue` | Khoa BE: đặt chỗ hôm trước lúc 7h30 | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
 | `node_record_dev_cancel` | `record_clue` | Team Dev 17:30: họp dời sang T2 | `internet-messaging` / `msg_002_0012` | `CLUE-ZOLA-09` | `false` |

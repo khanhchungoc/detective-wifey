@@ -128,7 +128,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     });
   });
 
-  it('resolves confrontationScript with husband shortName token and required smoking gun edges', () => {
+  it('resolves confrontationScript with husband shortName token and one piece of evidence per question', () => {
     const script = level00.confrontationScript;
     expect(script).toBeDefined();
     expect(script?.opening).toHaveLength(1);
@@ -140,13 +140,13 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(script?.beats).toHaveLength(2);
     const beat1Lead = script?.beats[0].choices.find((choice) => choice.choiceId === 'choice_l0_03');
     const beat2Lead = script?.beats[1].choices.find((choice) => choice.choiceId === 'choice_l0_05');
-    expect(beat1Lead?.requiredEdgeIds).toEqual(['edge_l0_alias_identity']);
-    expect(beat2Lead?.requiredEdgeIds).toEqual(['edge_l0_alibi_photo']);
+    expect(beat1Lead?.isLead).toBe(true);
+    expect(beat2Lead?.isLead).toBe(true);
     expect(script?.ending).toHaveLength(2);
 
-    expect(level00.knowledgeGraph?.requiredSmokingGunEdgeIds).toEqual([
-      'edge_l0_alias_identity',
-      'edge_l0_alibi_photo',
+    expect(level00.knowledgeGraph?.evidence.map(item => [item.beatId, item.strength, item.proofs])).toEqual([
+      ['beat_l0_01', 'undeniable', [['node_record_zola_tung', 'node_record_phone_contact']]],
+      ['beat_l0_02', 'undeniable', [['node_record_zola_alibi', 'node_record_photo_cafe']]],
     ]);
     const kgNodes = level00.knowledgeGraph?.nodes ?? [];
     for (const nodeId of ['node_alias_tung', 'node_record_zola_tung', 'node_record_zola_alibi']) {

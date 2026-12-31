@@ -108,6 +108,10 @@ export function validateCaseConfig(config: CaseConfig): { isValid: boolean; erro
     };
   }
 
+  if (!config.knowledgeGraph?.evidence?.length) {
+    return { isValid: false, error: 'Màn chơi thiếu dữ liệu chứng cứ (knowledgeGraph.evidence). Vui lòng tải lại trang!' };
+  }
+
   if (
     !config.deviceMetadata ||
     !config.deviceMetadata.narrativeTime ||

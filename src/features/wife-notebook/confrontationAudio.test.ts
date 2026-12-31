@@ -20,6 +20,7 @@ import {
   type HtmlAudioPort,
 } from './confrontationAudio';
 import { ConfrontationModal } from './components/ConfrontationModal';
+import { solvedStrings } from '../../tests/helpers/solvedStrings';
 
 function decodePcm16MonoWav(filePath: string): { samples: Float32Array; sampleRate: number } {
   const buf = readFileSync(filePath);
@@ -144,40 +145,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     expect(failedBeat1.lastHusbandAudioId).toBe('l2_choice_003_husband_false');
 
     // 3) Verified full chain + cross-check missing clips against manifest
-    const allSmokingGuns = [
-      {
-        edgeId: 'edge_l2_sg1_mask',
-        sourceNodeId: 'a',
-        targetNodeId: 'b',
-        relationship: 'bridges_identity' as const,
-        isCanonical: true,
-        isSmokingGun: true,
-      },
-      {
-        edgeId: 'edge_l2_sg2_subaccount',
-        sourceNodeId: 'c',
-        targetNodeId: 'd',
-        relationship: 'contradicts_alibi' as const,
-        isCanonical: true,
-        isSmokingGun: true,
-      },
-      {
-        edgeId: 'edge_l2_sg3_gift',
-        sourceNodeId: 'e',
-        targetNodeId: 'f',
-        relationship: 'contradicts_alibi' as const,
-        isCanonical: true,
-        isSmokingGun: true,
-      },
-      {
-        edgeId: 'edge_l2_sg4_alibi',
-        sourceNodeId: 'g',
-        targetNodeId: 'h',
-        relationship: 'contradicts_alibi' as const,
-        isCanonical: true,
-        isSmokingGun: true,
-      },
-    ];
+    const allSmokingGuns = solvedStrings(kg);
     state = advanceScriptedConfrontation(state, 'l2_choice_001', {
       caseConfig: case02,
       knowledgeGraph: kg,
@@ -238,11 +206,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     assertAllScriptClipsPresent('case_02', 'public/audio/confrontation/level_02', 32);
 
     // Verify engine state transitions produce the two newly added false-rebuttal IDs.
-    const sgEdgesExceptAlibi = [
-      { edgeId: 'edge_l2_sg1_mask', sourceNodeId: 'a', targetNodeId: 'b', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
-      { edgeId: 'edge_l2_sg2_subaccount', sourceNodeId: 'c', targetNodeId: 'd', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
-      { edgeId: 'edge_l2_sg3_gift', sourceNodeId: 'e', targetNodeId: 'f', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
-    ];
+    const sgEdgesExceptAlibi = solvedStrings(kg, ['l2_beat_001', 'l2_beat_002', 'l2_beat_003']);
     let beat3State = createScriptedConfrontation({
       caseConfig: case02,
       knowledgeGraph: kg,
@@ -304,11 +268,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     ]);
 
     // Full verified Level 1 progression
-    const allSmokingGuns = [
-      { edgeId: 'edge_order_phone', sourceNodeId: 'a', targetNodeId: 'b', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
-      { edgeId: 'edge_order_name', sourceNodeId: 'c', targetNodeId: 'd', relationship: 'bridges_identity' as const, isCanonical: true, isSmokingGun: true },
-      { edgeId: 'edge_alibi_contradiction', sourceNodeId: 'e', targetNodeId: 'f', relationship: 'contradicts_alibi' as const, isCanonical: true, isSmokingGun: true },
-    ];
+    const allSmokingGuns = solvedStrings(kg);
     let state = advanceScriptedConfrontation(initial, 'choice_001', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
     state = advanceScriptedConfrontation(state, 'choice_003', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
     expect(state.lastWifeAudioId).toBe('choice_003_wife');

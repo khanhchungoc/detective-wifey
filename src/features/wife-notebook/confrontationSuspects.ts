@@ -1,6 +1,7 @@
 import type { CaseConfig } from '../../shared/contracts/case-schema';
-import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
+import { evaluateBoard, getCardNodeIds, getUnmaskedByEvidence } from './evidenceEngine';
 
 export const DEFAULT_CULPRIT_SUSPECT_ID = 'suspect_01';
 
@@ -31,7 +32,7 @@ export function getSuspectsOnBoard({
   taggedSuspects?: TaggedEvidenceItem[];
   caseConfig?: CaseConfig;
   knowledgeGraph?: CaseKnowledgeGraph;
-  edges?: CaseGraphEdge[];
+  edges?: BoardString[];
   unmaskedSuspectIds?: string[];
 }): SuspectOnBoard[] {
   const culpritId = caseConfig?.groundTruth?.culpritSuspectId ?? DEFAULT_CULPRIT_SUSPECT_ID;
@@ -45,75 +46,17 @@ export function getSuspectsOnBoard({
     return clean === 'vợ' || clean === 'vo' || clean === 'vợ yêu' || cleanId.includes('wife');
   };
 
-  // Helper to test if identity bridging exists between alias / phone and real suspect / order
-  const hasIdentityBridgingEdge = (suspectId: string) => {
-    const culpritVariant = `node_${suspectId}`;
-    const nodeMapsToSuspect = (nodeId: string): boolean => {
-      const placed = placedNodes.find(n => n.nodeId === nodeId);
-      if (
-        placed &&
-        (placed.subjectSuspectId === suspectId ||
-          placed.suspectId === suspectId ||
-          placed.nodeId.includes(suspectId))
-      ) {
-        return true;
-      }
-      if (!knowledgeGraph) return false;
-      const kgNode = knowledgeGraph.nodes.find(n => n.nodeId === nodeId);
-      const refs = new Set<string>(
-        [
-          placed?.recordRefId,
-          placed?.conversationId,
-          kgNode?.recordRefId,
-          ...(kgNode?.alternateRecordRefIds ?? []),
-          ...(placed?.messages?.map(m => m.recordId) ?? []),
-        ].filter((ref): ref is string => Boolean(ref)),
-      );
-      const app = placed?.sourceAppId ?? kgNode?.sourceAppId;
-      return knowledgeGraph.nodes.some(n => {
-        const matchesUnmaskTarget =
-          n.unmasksToSuspectId === suspectId ||
-          n.unmasksToSuspectId === culpritVariant ||
-          Boolean(n.unmasksToSuspectId?.includes(suspectId));
-        if (!matchesUnmaskTarget) return false;
-        if (n.nodeId === nodeId) return true;
-        if (app && n.sourceAppId && n.sourceAppId !== app) return false;
-        const candidateRefs = [n.recordRefId, ...(n.alternateRecordRefIds ?? [])].filter(
-          (ref): ref is string => Boolean(ref),
-        );
-        return candidateRefs.some(ref => refs.has(ref));
-      });
-    };
-
-    return edges.some(edge => {
-      const rel = edge.relationship;
-      const isBridge = rel === 'bridges_identity' ||
-        edge.edgeId === 'edge_order_phone' ||
-        edge.edgeId === 'edge_order_name' ||
-        edge.edgeId === 'edge_alias_name' ||
-        edge.edgeId === 'edge_name_suspect' ||
-        edge.edgeId.startsWith('shared_phone_');
-      if (!isBridge) return false;
-
-      // The order/phone/name bridges identify the culprit behind the alias; only they lift the mask.
-      if (edge.edgeId === 'edge_order_phone' || edge.edgeId.startsWith('shared_phone_') || edge.edgeId === 'edge_order_name' ||
-          edge.edgeId === 'edge_alias_name' || edge.edgeId === 'edge_name_suspect') {
-        return suspectId === culpritId;
-      }
-
-      if (edge.isCanonical !== false && edge.isSmokingGun && rel === 'bridges_identity') {
-        if (nodeMapsToSuspect(edge.sourceNodeId) || nodeMapsToSuspect(edge.targetNodeId)) {
-          return true;
-        }
-      }
-
-      const sourceNode = placedNodes.find(n => n.nodeId === edge.sourceNodeId);
-      const targetNode = placedNodes.find(n => n.nodeId === edge.targetNodeId);
-      const touchesSuspect = (sourceNode && (sourceNode.subjectSuspectId === suspectId || sourceNode.suspectId === suspectId || sourceNode.nodeId.includes(suspectId))) ||
-                             (targetNode && (targetNode.subjectSuspectId === suspectId || targetNode.suspectId === suspectId || targetNode.nodeId.includes(suspectId)));
-      return Boolean(touchesSuspect);
-    });
-  };
+  const board = evaluateBoard(knowledgeGraph, edges, placedNodes);
+  const unmaskedByEvidence = knowledgeGraph ? getUnmaskedByEvidence(knowledgeGraph, board) : new Set<string>();
+  // The hint names the phone number only when a true string actually touches it.
+  const phoneNode = knowledgeGraph?.nodes.find(n => n.type === 'bridge_id' && /^SĐT/i.test(n.label));
+  const hasPhoneBridge = Boolean(knowledgeGraph && phoneNode && edges.some(edge =>
+    board.links.get(edge.edgeId)?.some(link => [
+      link.sourceNodeId,
+      link.targetNodeId,
+      ...getCardNodeIds(knowledgeGraph, edge.sourceNodeId, placedNodes),
+      ...getCardNodeIds(knowledgeGraph, edge.targetNodeId, placedNodes),
+    ].includes(phoneNode.nodeId))));
 
   // 1. From caseConfig suspectPool
   const suspectPool = caseConfig?.suspectPool ?? [];
@@ -220,8 +163,7 @@ export function getSuspectsOnBoard({
       const isUnmaskedByState = unmaskedSuspectIds.some(
         id => id === poolItem.suspectId || id === `node_${poolItem.suspectId}` || id.includes(poolItem.suspectId)
       );
-      const isUnmaskedByEdge = hasIdentityBridgingEdge(poolItem.suspectId);
-      const isUnmasked = isUnmaskedByState || isUnmaskedByEdge;
+      const isUnmasked = isUnmaskedByState || unmaskedByEvidence.has(poolItem.suspectId);
 
       // Has any identity card with the real suspect's name actually been placed or tagged?
       // Evidence cards (orders, receipts, bridges) may print the real name but must not unmask the alias.
@@ -251,16 +193,8 @@ export function getSuspectsOnBoard({
 
       let unmaskedEvidenceHint: string | undefined;
       if (isUnmasked) {
-        const hasPhoneBridge = edges.some(
-          e =>
-            e.edgeId === 'edge_order_phone' ||
-            e.edgeId.startsWith('shared_phone_') ||
-            e.edgeId === 'edge_alias_phone' ||
-            e.edgeId === 'edge_l0_alias_identity',
-        );
-        const phoneLabel = knowledgeGraph?.nodes.find(n => n.type === 'bridge_id' && /^SĐT/i.test(n.label))?.label;
-        if (hasPhoneBridge && phoneLabel) {
-          unmaskedEvidenceHint = `Trùng ${phoneLabel}`;
+        if (hasPhoneBridge && phoneNode) {
+          unmaskedEvidenceHint = `Trùng ${phoneNode.label}`;
         } else {
           unmaskedEvidenceHint = 'Khớp dữ liệu nhận diện';
         }

@@ -6,7 +6,7 @@ import chalkboardBoardUrl from '../assets/chalkboard-board.webp';
 import detectiveOfficeWallUrl from '../assets/detective-office-wall.webp';
 import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-desktop.webp';
 import type { CorkboardViewport, PlacedNode, PairingState } from '../types';
-import type { CaseGraphEdge } from '../../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../../shared/contracts/knowledge-graph';
 import type { ResolvedRideRouteCardData } from '../../../shared/map/tripRouteResolver';
 import { EmptyBoardNote } from './board/BoardOverlays';
 import { EvidenceCard } from './board/EvidenceCard';
@@ -24,13 +24,6 @@ function getCardTiltDeg(nodeId: string): number {
     hash = (hash * 31 + nodeId.charCodeAt(i)) | 0;
   }
   return ((Math.abs(hash) % 29) - 14) / 10;
-}
-
-/** Red strings are reserved strictly for verified key smoking-gun connections matching the top-right counter. */
-function isVerifiedKeyString(edge: CaseGraphEdge, verifiedKeyEdgeIdSet: ReadonlySet<string> | null): boolean {
-  return verifiedKeyEdgeIdSet
-    ? verifiedKeyEdgeIdSet.has(edge.edgeId)
-    : Boolean(edge.isCanonical !== false && edge.isSmokingGun);
 }
 
 const FluorescentLampHighlight = memo(function FluorescentLampHighlight() {
@@ -56,12 +49,13 @@ interface CorkboardCanvasProps {
   isOpen?: boolean;
   isPinching?: boolean;
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   verifiedKeyEdgeIds?: readonly string[];
   rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   activePairing: PairingState;
   unmaskedSuspectIds: string[];
-  activeContradictions: string[];
+  /** Strings that carry a true contradiction; they get the "not equal" mark. */
+  contradictionStringIds?: readonly string[];
   selectedEdgeId: string | null;
   selectedNodeId?: string | null;
   onSelectNode: (nodeId: string) => void;
@@ -99,7 +93,7 @@ const CorkboardContents = memo(function CorkboardContents({
   rideRouteLookup,
   activePairing,
   unmaskedSuspectIds,
-  activeContradictions,
+  contradictionStringIds,
   selectedEdgeId,
   selectedNodeId,
   onSelectNode,
@@ -121,13 +115,11 @@ const CorkboardContents = memo(function CorkboardContents({
     return map;
   }, [placedNodes]);
 
-  const verifiedKeyEdgeIdSet = useMemo(
-    () => (verifiedKeyEdgeIds ? new Set(verifiedKeyEdgeIds) : null),
-    [verifiedKeyEdgeIds],
-  );
+  const redIds = useMemo(() => new Set(verifiedKeyEdgeIds), [verifiedKeyEdgeIds]);
+  const contradictionIds = useMemo(() => new Set(contradictionStringIds), [contradictionStringIds]);
 
   const svgRef = useRef<SVGSVGElement>(null);
-  const isKeyEdge = (edge: CaseGraphEdge) => isVerifiedKeyString(edge, verifiedKeyEdgeIdSet);
+  const isKeyEdge = (edge: BoardString) => redIds.has(edge.edgeId);
 
   const { activeDragId, cardStack, getDragHandlers } = useCardDrag({
     edges,
@@ -161,7 +153,6 @@ const CorkboardContents = memo(function CorkboardContents({
             isSelected={selectedNodeId === node.nodeId || activePairing.sourceNodeId === node.nodeId}
             isDragging={activeDragId === node.nodeId}
             isUnmasked={unmaskedSuspectIds.includes(node.nodeId)}
-            hasContradiction={activeContradictions.some(id => id.includes(node.nodeId))}
             sourceApp={node.sourceAppId ? getSourceApp?.(node.sourceAppId) : undefined}
             rideRouteLookup={rideRouteLookup}
             dragHandlers={getDragHandlers(node, tiltDeg)}
@@ -186,6 +177,7 @@ const CorkboardContents = memo(function CorkboardContents({
         edges={edges}
         nodeMap={nodeMap}
         isKeyEdge={isKeyEdge}
+        contradictionIds={contradictionIds}
         selectedEdgeId={selectedEdgeId}
         onSelectEdge={onSelectEdge}
       />

@@ -309,131 +309,200 @@
     "edges": [
       {
         "edgeId": "edge_l2_sg1_mask",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_zola_oanh",
         "targetNodeId": "node_l2_email_contract",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "Số lạ 0909 888 999 giấu tin nhắn tự xóa trên Zola chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong Bên A hợp đồng HĐ-AP-2026-8386."
       },
       {
         "edgeId": "edge_l2_sg1_mask_shopoo",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_zola_oanh",
         "targetNodeId": "node_l2_shopoo_gift",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "Số lạ 0909 888 999 trên Zola trùng khớp hoàn toàn với người nhận 'Chị Oanh' trên đơn quà 20/10 Shopoo gửi Indochina Plaza."
       },
       {
         "edgeId": "edge_l2_sg1_mask_phone",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_phone_unknown",
         "targetNodeId": "node_l2_email_contract",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh trong hợp đồng HĐ-AP-2026-8386."
       },
       {
         "edgeId": "edge_l2_sg1_mask_phone_shopoo",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_phone_unknown",
         "targetNodeId": "node_l2_shopoo_gift",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "Số lạ 0909 888 999 trên nhật ký cuộc gọi trùng khớp với SĐT nhận đơn quà 20/10 của Chị Oanh trên Shopoo."
       },
       {
         "edgeId": "edge_l2_sg2_subaccount",
+        "beatId": "l2_beat_002",
         "sourceNodeId": "node_l2_email_contract",
         "targetNodeId": "node_l2_sub_account",
         "relationship": "bridges_identity",
-        "isSmokingGun": true,
         "explanationRoastHint": "Hợp đồng HĐ-AP-2026-8386 ghi nhận phí bảo trì chỉ 3.000.000đ/tháng qua STK 1903 8866 5522, nhưng Thẻ phụ đúng STK 1903 8866 5522 lại nhận tới 42.000.000đ từ TRAN KIEU OANH. Hợp đồng chỉ là bình phong!"
       },
       {
         "edgeId": "edge_l2_sg3_gift",
+        "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_zola_oanh",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": true,
         "explanationRoastHint": "Album Ẩn (PIN 3010) giữ ảnh mua chiếc đồng hồ Thụy Sĩ tem giá 18.500.000đ, còn tin nhắn Zola 22:55 của bà Oanh dặn đừng để lộ giá chiếc đồng hồ kẻo vợ nghi!"
       },
       {
         "edgeId": "edge_l2_sg4_alibi",
+        "beatId": "l2_beat_004",
         "sourceNodeId": "node_l2_zola_wife_video",
         "targetNodeId": "node_l2_grap_trip",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": true,
         "explanationRoastHint": "Zola 21:25 gửi video khẳng định đang ngồi OT ở công ty, nhưng bản đồ Grap chứng minh 19:00 chồng đã rời 28 Duy Tân sang Indochina Plaza 241 Xuân Thủy và 22:55 mới đi thẳng về nhà."
       },
       {
         "edgeId": "edge_l2_zola_phone",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_zola_oanh",
         "targetNodeId": "node_l2_phone_unknown",
         "relationship": "bridges_identity",
-        "isSmokingGun": false,
         "explanationRoastHint": "Chat tự xóa 24h ở tab Khác với số lạ 0909 888 999 trùng khớp lịch sử cuộc gọi Điện thoại."
       },
       {
         "edgeId": "edge_l2_watch_subaccount",
+        "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_sub_account",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": false,
         "explanationRoastHint": "Chiếc đồng hồ 18.500.000đ trong Album Ẩn khớp đúng giao dịch quẹt Thẻ phụ -18.500.000đ tại Đồng hồ Hải Triều lúc 16:25."
       },
       {
         "edgeId": "edge_l2_watch_browser",
+        "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_photo_watch",
         "targetNodeId": "node_l2_browser_watch",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": false,
         "explanationRoastHint": "Safali lộ lịch sử tìm cách nói dối đồng hồ Thụy Sĩ thành hàng fake 300k."
       },
       {
         "edgeId": "edge_l2_shopoo_email",
+        "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_shopoo_gift",
         "targetNodeId": "node_l2_email_contract",
         "relationship": "bridges_identity",
-        "isSmokingGun": false,
         "explanationRoastHint": "Đơn quà 20/10 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 và địa chỉ của bà Oanh trong hợp đồng."
       },
       {
         "edgeId": "edge_l2_video_time",
+        "beatId": "l2_beat_004",
         "sourceNodeId": "node_l2_zola_wife_video",
         "targetNodeId": "node_l2_photo_video",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": false,
         "explanationRoastHint": "Bị vợ ép quay video lúc 21:25 nhưng gửi lại clip gốc quay từ 18:12, lệch hơn 3 tiếng."
       },
       {
         "edgeId": "edge_l2_grap_photo_video",
+        "beatId": "l2_beat_004",
         "sourceNodeId": "node_l2_photo_video",
         "targetNodeId": "node_l2_grap_trip",
         "relationship": "contradicts_alibi",
-        "isSmokingGun": false,
         "explanationRoastHint": "Video gốc quay lúc 18:12 tại văn phòng trước khi bắt Grap lúc 19:00 sang Indochina Plaza."
       }
     ],
-    "requiredSmokingGunEdgeIds": [
-      "edge_l2_sg1_mask",
-      "edge_l2_sg2_subaccount",
-      "edge_l2_sg3_gift",
-      "edge_l2_sg4_alibi"
-    ],
-    "requiredSmokingGunEdgeGroups": [
-      [
-        "edge_l2_sg1_mask",
-        "edge_l2_sg1_mask_shopoo",
-        "edge_l2_sg1_mask_phone",
-        "edge_l2_sg1_mask_phone_shopoo"
-      ],
-      [
-        "edge_l2_sg2_subaccount"
-      ],
-      [
-        "edge_l2_sg3_gift"
-      ],
-      [
-        "edge_l2_sg4_alibi"
-      ]
+    "evidence": [
+      {
+        "evidenceId": "evidence_l2_identity",
+        "beatId": "l2_beat_001",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_l2_zola_oanh",
+            "node_l2_email_contract"
+          ],
+          [
+            "node_l2_zola_oanh",
+            "node_l2_shopoo_gift"
+          ],
+          [
+            "node_l2_phone_unknown",
+            "node_l2_email_contract"
+          ],
+          [
+            "node_l2_phone_unknown",
+            "node_l2_shopoo_gift"
+          ]
+        ],
+        "unmasksSuspectId": "suspect_01"
+      },
+      {
+        "evidenceId": "evidence_l2_sub_account",
+        "beatId": "l2_beat_002",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_l2_email_contract",
+            "node_l2_sub_account"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_watch_message",
+        "beatId": "l2_beat_003",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_l2_photo_watch",
+            "node_l2_zola_oanh"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_watch_payment",
+        "beatId": "l2_beat_003",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_l2_photo_watch",
+            "node_l2_sub_account"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_watch_search",
+        "beatId": "l2_beat_003",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_l2_photo_watch",
+            "node_l2_browser_watch"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_video_grap",
+        "beatId": "l2_beat_004",
+        "strength": "undeniable",
+        "proofs": [
+          [
+            "node_l2_zola_wife_video",
+            "node_l2_grap_trip"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l2_video_time",
+        "beatId": "l2_beat_004",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_l2_zola_wife_video",
+            "node_l2_photo_video"
+          ]
+        ]
+      }
     ]
   }
 }

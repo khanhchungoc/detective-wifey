@@ -109,7 +109,7 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
       edges: [],
       activePairing: { sourceNodeId: null },
       unmaskedSuspectIds: [],
-      activeContradictions: [],
+      contradictionStringIds: [],
       selectedEdgeId: null,
       onSelectNode,
       onSelectCard,

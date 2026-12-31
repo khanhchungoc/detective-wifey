@@ -1,3 +1,4 @@
+import { case01 } from '../../data/cases';
 import { createElement } from 'react';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -17,11 +18,12 @@ import { PhotoInfoDrawer } from './components/PhotoInfoDrawer';
 import { VideoPlayerControls } from './components/VideoPlayerControls';
 import { DEMO_OFFICE_PHOTOS_DATA, DEMO_OFFICE_VIDEO_RAW } from './demoVideoFixture';
 import { deriveNodesFromTaggedEvidence } from '../../features/wife-notebook/WifeNotebookModal';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from '../../features/wife-notebook/level01Fixture';
 import { loadCase } from '../../features/case-runtime';
 import { CorkboardCanvas } from '../../features/wife-notebook/components/CorkboardCanvas';
 import { UniversalEvidenceModal } from '../../features/investigation';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 describe('case-supplied photo library', () => {
   const albums = [
@@ -91,7 +93,7 @@ describe('case-supplied photo library', () => {
       edges: [],
       activePairing: { sourceNodeId: null },
       unmaskedSuspectIds: [],
-      activeContradictions: [],
+      contradictionStringIds: [],
       selectedEdgeId: null,
       onSelectNode: vi.fn(),
       onMoveNode: vi.fn(),

@@ -1,3 +1,4 @@
+import { case01 } from '../../data/cases';
 import { describe, it, expect, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
@@ -12,13 +13,15 @@ import {
   type PinnedMessageItem,
 } from '../investigation';
 import { deriveNodesFromTaggedEvidence } from './WifeNotebookModal';
-import { createEdgeBetweenNodes, placeNewNodesBelow, getEstimatedCardHeight, CORKBOARD_VERTICAL_GAP } from './graphEngine';
+import { placeNewNodesBelow, getEstimatedCardHeight, CORKBOARD_VERTICAL_GAP } from './graphEngine';
+import { getStringLinks, createEdgeBetweenNodes } from './evidenceEngine';
 import { CorkboardCanvas } from './components/CorkboardCanvas';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
-import type { CaseGraphEdge, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
+import type { BoardString, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
 import { ContactAvatar } from '../../shared/ui/ContactAvatar';
 import { IoChatbubbleOutline } from 'react-icons/io5';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 describe('Clue Card Revamp & Pinning Invariants Suite', () => {
   describe('formatEventDateTime & formatMessageBullet', () => {
@@ -480,7 +483,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         <CorkboardCanvas
           placedNodes={[node]} edges={[]} viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }} unmaskedSuspectIds={[]}
-          activeContradictions={[]} selectedEdgeId={null}
+          contradictionStringIds={[]} selectedEdgeId={null}
           getSourceApp={() => ({ displayName: 'Source app', icon: IoChatbubbleOutline, iconAsset: '/app.svg', themeGradient: 'from-blue-400 to-blue-600' })}
           onSelectNode={vi.fn()} onMoveNode={vi.fn()} onSelectEdge={vi.fn()}
           onNavigateToSource={vi.fn()}
@@ -503,7 +506,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId={null}
           onSelectNode={vi.fn()}
@@ -528,7 +531,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId="node_903"
           onSelectNode={vi.fn()}
@@ -642,8 +645,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         const { newEdge } = createEdgeBetweenNodes(
           LEVEL_01_KNOWLEDGE_GRAPH, [], chatId, 'node_record_ecommerce_order',
         );
-        expect(newEdge).toMatchObject({ isCanonical: false, isSmokingGun: false });
-        expect(newEdge!.explanationRoastHint).toBeUndefined();
+        expect(getStringLinks(LEVEL_01_KNOWLEDGE_GRAPH, newEdge!)).toEqual([]);
       }
     });
 
@@ -655,7 +657,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 500, y: 600, zoom: 1.75 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -686,38 +688,30 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         { nodeId: 'n4', type: 'bridge_id', label: 'SĐT', x: 400, y: 300 },
         { nodeId: 'n5', type: 'alias', label: 'Anh Tuấn', x: 700, y: 300 },
       ];
-      const edges: CaseGraphEdge[] = [
+      const edges: BoardString[] = [
         {
           edgeId: 'edge_alibi_contradiction',
           sourceNodeId: 'n1',
           targetNodeId: 'n2',
           relationship: 'contradicts_alibi',
-          isCanonical: true,
-          isSmokingGun: true,
         },
         {
           edgeId: 'edge_order_phone',
           sourceNodeId: 'n3',
           targetNodeId: 'n4',
           relationship: 'bridges_identity',
-          isCanonical: true,
-          isSmokingGun: true,
         },
         {
           edgeId: 'edge_alias_phone',
           sourceNodeId: 'n4',
           targetNodeId: 'n5',
           relationship: 'bridges_identity',
-          isCanonical: true,
-          isSmokingGun: false,
         },
         {
           edgeId: 'custom_speculative',
           sourceNodeId: 'n1',
           targetNodeId: 'n5',
           relationship: 'bridges_identity',
-          isCanonical: false,
-          isSmokingGun: true,
         },
       ];
 
@@ -729,7 +723,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={['edge_alibi_contradiction']}
+          contradictionStringIds={['edge_alibi_contradiction']}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -739,7 +733,9 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
       );
 
       // Each string is drawn twice: in full under the cards and faintly over them.
-      expect(html.match(/stroke="#DC2626"/g)).toHaveLength(2 * 2);
+      // The contradiction mark has its own red rim, so count the strings without it.
+      expect(html.match(/data-contradiction-mark/g)).toHaveLength(1);
+      expect(html.replace(/<g data-contradiction-mark.*?<\/g><\/g>/g, '').match(/stroke="#DC2626"/g)).toHaveLength(2 * 2);
       expect(html.match(/stroke="#FBBF24"/g)).toHaveLength(2 * 2);
     });
 
@@ -749,21 +745,17 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         { nodeId: 'n2', type: 'record_clue', label: 'Photos Video 18:12', x: 400, y: 100 },
         { nodeId: 'n3', type: 'record_clue', label: 'Grap 19:00', x: 700, y: 100 },
       ];
-      const supportingContradiction: CaseGraphEdge = {
+      const supportingContradiction: BoardString = {
         edgeId: 'edge_l2_video_time',
         sourceNodeId: 'n1',
         targetNodeId: 'n2',
         relationship: 'contradicts_alibi',
-        isCanonical: true,
-        isSmokingGun: false,
       };
-      const keyContradiction: CaseGraphEdge = {
+      const keyContradiction: BoardString = {
         edgeId: 'edge_l2_sg4_alibi',
         sourceNodeId: 'n2',
         targetNodeId: 'n3',
         relationship: 'contradicts_alibi',
-        isCanonical: true,
-        isSmokingGun: true,
       };
 
       const withExplicitKeys = renderToStaticMarkup(
@@ -774,7 +766,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -792,7 +784,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}
@@ -826,7 +818,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           selectedNodeId="node_photo_video"
           onSelectNode={vi.fn()}
@@ -902,7 +894,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           viewport={{ x: 0, y: 0, zoom: 1 }}
           activePairing={{ sourceNodeId: null }}
           unmaskedSuspectIds={[]}
-          activeContradictions={[]}
+          contradictionStringIds={[]}
           selectedEdgeId={null}
           onSelectNode={vi.fn()}
           onMoveNode={vi.fn()}

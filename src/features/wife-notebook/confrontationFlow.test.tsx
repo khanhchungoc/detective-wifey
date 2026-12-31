@@ -2,8 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
 import { case02Fixture as case02, case03Fixture as case03 } from '../../tests/helpers/caseFixtures';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import {
   advanceScriptedConfrontation,
   createScriptedConfrontation,
@@ -19,36 +18,32 @@ import {
 } from './confrontationMotion';
 import { husbandFixture } from '../../tests/helpers/husbandFixture';
 
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
+
 const motionPrefs = vi.hoisted(() => ({ reduced: false }));
 vi.mock('motion/react', async importOriginal => ({
   ...(await importOriginal<typeof import('motion/react')>()),
   useReducedMotion: () => motionPrefs.reduced,
 }));
 
-const VERIFIED_EDGES_ALL: CaseGraphEdge[] = [
+const VERIFIED_EDGES_ALL: BoardString[] = [
   {
     edgeId: 'edge_order_phone',
     sourceNodeId: 'node_record_ecommerce_order',
     targetNodeId: 'node_bridge_phone',
     relationship: 'bridges_identity',
-    isCanonical: true,
-    isSmokingGun: true,
   },
   {
     edgeId: 'edge_order_name',
     sourceNodeId: 'node_record_ecommerce_order',
     targetNodeId: 'node_bridge_name',
     relationship: 'bridges_identity',
-    isCanonical: true,
-    isSmokingGun: true,
   },
   {
     edgeId: 'edge_alibi_contradiction',
     sourceNodeId: 'node_record_wife_alibi',
     targetNodeId: 'node_record_bank_receipt',
     relationship: 'contradicts_alibi',
-    isCanonical: true,
-    isSmokingGun: true,
   },
 ];
 

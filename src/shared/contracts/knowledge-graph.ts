@@ -43,20 +43,41 @@ export interface CaseGraphNode extends EvidenceMediaFields {
   sender?: string;
 }
 
-export interface CaseGraphEdge {
+/** A string the player tied between two cards. What it proves is read from the graph, never stored. */
+export interface BoardString {
   edgeId: string;
   sourceNodeId: string;
   targetNodeId: string;
+  relationship?: GraphEdgeType;
+}
+
+/** A true link in the level data. */
+export interface CaseGraphEdge extends BoardString {
+  /** The one question this link belongs to. */
+  beatId: string;
   relationship: GraphEdgeType;
-  isCanonical?: boolean;
-  isSmokingGun: boolean;
   explanationRoastHint?: string;
+}
+
+export interface CaseEvidence {
+  evidenceId: string;
+  beatId: string;
+  strength: 'undeniable' | 'deniable';
+  /** OR list. Each proof is an AND set of node ids that must sit in one group. */
+  proofs: string[][];
+  /** Once proven, this evidence reveals the real name of that suspect. */
+  unmasksSuspectId?: string;
+}
+
+/** Two deniable items of one beat that are undeniable together. */
+export interface CombinedEvidence {
+  beatId: string;
+  evidenceIds: [string, string];
 }
 
 export interface CaseKnowledgeGraph {
   nodes: CaseGraphNode[];
   edges: CaseGraphEdge[];
-  requiredSmokingGunEdgeIds: string[];
-  requiredSmokingGunEdgeGroups?: string[][];
+  evidence: CaseEvidence[];
+  combinedEvidence?: CombinedEvidence[];
 }
-

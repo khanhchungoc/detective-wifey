@@ -1,11 +1,13 @@
+import { case01 } from '../../../../data/cases';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describeLink, LINK_NOTICES, restoreEdge, restorePositions } from './useBoardActions';
 import { EvidenceCard } from '../board/EvidenceCard';
 import { StringLayer } from '../board/StringLayer';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from '../../level01Fixture';
-import { createEdgeBetweenNodes } from '../../graphEngine';
+import { createEdgeBetweenNodes } from '../../evidenceEngine';
 import type { PlacedNode } from '../../types';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 const graph = LEVEL_01_KNOWLEDGE_GRAPH;
 const link = (a: string, b: string) => createEdgeBetweenNodes(graph, [], a, b).newEdge!;
@@ -39,7 +41,7 @@ describe('board markup', () => {
   it('gives a card one keyboard button that holds no other button', () => {
     const html = renderToStaticMarkup(
       <EvidenceCard
-        node={at('a', 0, 0)} tiltDeg={0} isSelected isDragging={false} isUnmasked={false} hasContradiction={false}
+        node={at('a', 0, 0)} tiltDeg={0} isSelected isDragging={false} isUnmasked={false}
         dragHandlers={{}} onPress={() => {}} onNavigateToSource={() => {}} onDelete={() => {}}
       />,
     );

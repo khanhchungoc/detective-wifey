@@ -1,12 +1,14 @@
+import { case01 } from '../../data/cases';
 import { expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MessagingContactsView } from './components/MessagingContactsView';
 import { MessagingInboxView } from './components/MessagingInboxView';
 import { normalizeTaggedSuspects, tagSuspect } from '../../features/investigation';
 import { deriveNodesFromTaggedEvidence } from '../../features/wife-notebook/WifeNotebookModal';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from '../../features/wife-notebook/level01Fixture';
 import type { MessagingContact, MessagingThread } from './types';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
+
+const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
 const state = vi.hoisted(() => ({
   contact: null as MessagingContact | null,

@@ -1,17 +1,6 @@
 import React, { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { LEVEL_01_KNOWLEDGE_GRAPH } from './level01Fixture';
-import {
-  createEdgeBetweenNodes,
-  evaluateUnmaskedSuspects,
-  evaluateContradictions,
-  placeNewNodesBelow,
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-} from './graphEngine';
-import {
-  getKeyConnectionProgress,
-  getVerifiedKeyEdgeIds,
-} from './confrontationEngine';
+import { placeNewNodesBelow, CANVAS_HEIGHT, CANVAS_WIDTH } from './graphEngine';
+import { evaluateBoard, evaluateUnmaskedSuspects, getKeyConnectionProgress } from './evidenceEngine';
 import {
   loadSavedCorkboard,
   persistCorkboard,
@@ -30,13 +19,16 @@ import { ConfrontationModal } from './components/ConfrontationModal';
 import { EvidenceContextModal } from './components/EvidenceContextModal';
 import './notebook.css';
 import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } from './types';
-import type { CaseKnowledgeGraph, CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
 import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
 import { buildRideRouteLookup } from '../../shared/map/tripRouteResolver';
 
 export { restoreCorkboardState, deriveNodesFromTaggedEvidence } from './corkboardState';
 export type { CorkboardMode } from './corkboardState';
+
+/** A board with no case data: strings can be tied, nothing is proven. */
+const EMPTY_GRAPH: CaseKnowledgeGraph = { nodes: [], edges: [], evidence: [] };
 
 export interface WifeNotebookModalProps {
   isOpen?: boolean;
@@ -58,7 +50,7 @@ export interface WifeNotebookModalProps {
   onUpdateTaggedSuspects?: (suspects: TaggedEvidenceItem[]) => void;
   onApplyConfrontationStrike?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
-  onVerifiedEdgesChange?: (verifiedEdgeIds: string[]) => void;
+  onWonBeatsChange?: (beatIds: string[]) => void;
   /** Phone message held during the confrontation, released when the player leaves a won one. */
   onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
@@ -72,7 +64,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   caseTitle: _caseTitle,
   caseConfig,
   getSourceApp,
-  knowledgeGraph = LEVEL_01_KNOWLEDGE_GRAPH,
+  knowledgeGraph = caseConfig?.knowledgeGraph ?? EMPTY_GRAPH,
   taggedSuspects,
   currentStrikes,
   maxStrikes,
@@ -85,7 +77,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   onUpdateTaggedSuspects,
   onApplyConfrontationStrike,
   onConfrontationVictory,
-  onVerifiedEdgesChange,
+  onWonBeatsChange,
   onEpilogue,
   onNextLevel,
   onCaught,
@@ -106,11 +98,13 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   const [placedNodes, setPlacedNodes] = useState<PlacedNode[]>(boardInit.placedNodes);
 
   // Edges restored from saved state, pruned to currently placed nodes so removed/reset cards leave no phantom links
-  const [storedEdges, setEdges] = useState<CaseGraphEdge[]>(boardInit.edges);
-  const edges = useMemo(() => pruneEdgesToNodes(storedEdges, placedNodes).map(edge => {
-    const { newEdge } = createEdgeBetweenNodes(knowledgeGraph, [], edge.sourceNodeId, edge.targetNodeId, allTaggedNodes);
-    return newEdge ? { ...newEdge, edgeId: newEdge.isCanonical ? newEdge.edgeId : edge.edgeId } : edge;
-  }), [storedEdges, placedNodes, knowledgeGraph, allTaggedNodes]);
+  const [storedEdges, setEdges] = useState<BoardString[]>(boardInit.edges);
+  const edges = useMemo(() => pruneEdgesToNodes(storedEdges, placedNodes), [storedEdges, placedNodes]);
+  // Cards as graded: the placed card with the newest pinned content.
+  const cards = useMemo(() => {
+    const tagged = new Map(allTaggedNodes.map(node => [node.nodeId, node]));
+    return placedNodes.map(placed => ({ ...placed, ...tagged.get(placed.nodeId) }));
+  }, [placedNodes, allTaggedNodes]);
 
   const [activePairing, setActivePairing] = useState<PairingState>({ sourceNodeId: null });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -151,7 +145,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   const saveCorkboard = useCallback((
     targetCaseId: string | undefined,
     nextNodes: PlacedNode[],
-    nextEdges: CaseGraphEdge[],
+    nextEdges: BoardString[],
     nextViewport?: CorkboardViewport,
   ) => {
     hasDirtyBoardRef.current = false;
@@ -231,13 +225,13 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
 
   // Graph Evaluation State
   const unmaskedSuspectIds = useMemo(
-    () => evaluateUnmaskedSuspects(knowledgeGraph, edges),
-    [knowledgeGraph, edges],
+    () => evaluateUnmaskedSuspects(knowledgeGraph, edges, cards),
+    [knowledgeGraph, edges, cards],
   );
 
-  const activeContradictions = useMemo(
-    () => evaluateContradictions(edges),
-    [edges],
+  const board = useMemo(
+    () => evaluateBoard(knowledgeGraph, edges, cards),
+    [knowledgeGraph, edges, cards],
   );
 
   const {
@@ -267,7 +261,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     caseId,
     caseConfig,
     knowledgeGraph,
-    placedNodes,
+    placedNodes: cards,
     edges,
     taggedSuspects,
     unmaskedSuspectIds,
@@ -404,18 +398,15 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     [inspectedEvidence, placedNodes],
   );
 
-  const verifiedKeyEdgeIds = useMemo(
-    () => getVerifiedKeyEdgeIds(edges, knowledgeGraph),
-    [edges, knowledgeGraph],
-  );
+  const wonBeatIds = useMemo(() => [...board.wonBeats.keys()], [board]);
 
   useEffect(() => {
-    onVerifiedEdgesChange?.(verifiedKeyEdgeIds);
-  }, [verifiedKeyEdgeIds, onVerifiedEdgesChange]);
+    onWonBeatsChange?.(wonBeatIds);
+  }, [wonBeatIds, onWonBeatsChange]);
 
   const keyConnectionProgress = useMemo(
-    () => getKeyConnectionProgress(edges, knowledgeGraph),
-    [edges, knowledgeGraph],
+    () => getKeyConnectionProgress(edges, knowledgeGraph, cards),
+    [edges, knowledgeGraph, cards],
   );
 
   const rideRouteLookup = useMemo(
@@ -439,11 +430,11 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           isPinching={isPinching}
           placedNodes={placedNodes}
           edges={edges}
-          verifiedKeyEdgeIds={verifiedKeyEdgeIds}
+          verifiedKeyEdgeIds={board.redStringIds}
           rideRouteLookup={rideRouteLookup}
           activePairing={activePairing}
           unmaskedSuspectIds={unmaskedSuspectIds}
-          activeContradictions={activeContradictions}
+          contradictionStringIds={board.contradictionStringIds}
           selectedEdgeId={selectedEdgeId}
           selectedNodeId={selectedCardId}
           onSelectNode={handleSelectNode}

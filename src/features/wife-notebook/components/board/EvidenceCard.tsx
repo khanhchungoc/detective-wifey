@@ -1,7 +1,6 @@
 import type { HTMLAttributes } from 'react';
 import {
   IoCallOutline,
-  IoFlashOutline,
   IoGlassesOutline,
   IoLocationOutline,
   IoPersonOutline,
@@ -68,7 +67,6 @@ export interface EvidenceCardProps {
   isSelected: boolean;
   isDragging: boolean;
   isUnmasked: boolean;
-  hasContradiction: boolean;
   sourceApp?: SourceApp;
   rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   dragHandlers: HTMLAttributes<HTMLDivElement>;
@@ -87,7 +85,6 @@ export function EvidenceCard({
   isSelected,
   isDragging,
   isUnmasked,
-  hasContradiction,
   sourceApp,
   rideRouteLookup,
   dragHandlers,
@@ -115,8 +112,6 @@ export function EvidenceCard({
     ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/85'
     : isUnmasked && isAlias
     ? 'z-20 border-game-crimson-deep ring-1 ring-game-crimson-deep'
-    : hasContradiction
-    ? 'z-20 border-game-amber ring-1 ring-game-amber/80'
     : 'z-20 border-game-paper-border';
 
   return (
@@ -237,12 +232,6 @@ export function EvidenceCard({
       {isAlias && isUnmasked && (
         <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-crimson-deep bg-game-film-frame px-1.5 py-0.5 font-sans text-ios-caption-1 uppercase text-game-ink">
           <span>Khớp danh tính</span>
-        </div>
-      )}
-      {hasContradiction && (
-        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-ink/40 bg-game-sticky px-1.5 py-0.5 font-sans text-ios-caption-1 uppercase text-game-ink">
-          <IoFlashOutline aria-hidden="true" className="shrink-0" />
-          <span>Mâu thuẫn</span>
         </div>
       )}
     </div>

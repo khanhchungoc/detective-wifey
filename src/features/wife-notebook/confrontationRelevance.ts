@@ -3,15 +3,15 @@ import type {
   ConfrontationBeatChoice,
   ConfrontationScript,
 } from '../../shared/contracts/case-schema';
-import type { CaseGraphEdge, CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
-import { isBeatChoiceSatisfied } from './confrontationScoring';
+import type { BoardString, CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
+import { evaluateBoard } from './evidenceEngine';
 import { getSuspectsOnBoard } from './confrontationSuspects';
 import type { PlacedNode } from './types';
 
 export interface BoardEvidence {
   caseConfig: CaseConfig;
   knowledgeGraph?: CaseKnowledgeGraph;
-  activeEdges: readonly CaseGraphEdge[];
+  activeEdges: readonly BoardString[];
   /** Cards on the board. Absent means "no board to filter by": every scripted choice stays visible. */
   placedNodes?: readonly PlacedNode[];
   isWrongSuspect?: boolean;
@@ -19,18 +19,35 @@ export interface BoardEvidence {
 
 /** A lead is the question that can move the case forward; every other choice is a red herring. */
 export function isLeadChoice(choice: ConfrontationBeatChoice): boolean {
-  return Boolean(choice.requiredEdgeIds?.length);
+  return Boolean(choice.isLead);
 }
 
-/** Record, chat and card ids that make a choice relevant: the authored ones plus both ends of its links. */
-function collectEvidenceIds(choice: ConfrontationBeatChoice, knowledgeGraph?: CaseKnowledgeGraph): Set<string> {
+const findBeatId = (caseConfig: CaseConfig, choice: ConfrontationBeatChoice) =>
+  caseConfig.confrontationScript?.beats.find(beat =>
+    beat.choices.some(item => item.choiceId === choice.choiceId))?.beatId;
+
+/** Evidence that can change this lead's answer: what wins the beat and what it has its own denial for. */
+function findAnsweredEvidence(choice: ConfrontationBeatChoice, beatId: string, knowledgeGraph: CaseKnowledgeGraph) {
+  const answered = new Set([
+    ...(knowledgeGraph.combinedEvidence ?? []).filter(pair => pair.beatId === beatId).flatMap(pair => pair.evidenceIds),
+    ...(choice.deniedReplies?.map(reply => reply.evidenceId) ?? []),
+  ]);
+  return knowledgeGraph.evidence.filter(evidence => evidence.beatId === beatId &&
+    (evidence.strength === 'undeniable' || answered.has(evidence.evidenceId)));
+}
+
+/** Record, chat and card ids that make a choice relevant: the authored ones plus the cards of its evidence. */
+function collectEvidenceIds(
+  choice: ConfrontationBeatChoice,
+  beatId: string | undefined,
+  knowledgeGraph?: CaseKnowledgeGraph,
+): Set<string> {
   const ids = new Set(choice.evidenceRefIds);
-  const linkIds = new Set([...(choice.requiredEdgeIds ?? []), ...(choice.alternativeEdgeIds ?? [])]);
-  for (const edge of knowledgeGraph?.edges ?? []) {
-    if (!linkIds.has(edge.edgeId)) continue;
-    for (const nodeId of [edge.sourceNodeId, edge.targetNodeId]) {
+  if (!choice.isLead || !beatId || !knowledgeGraph) return ids;
+  for (const evidence of findAnsweredEvidence(choice, beatId, knowledgeGraph)) {
+    for (const nodeId of evidence.proofs.flat()) {
       ids.add(nodeId);
-      const node = knowledgeGraph?.nodes.find(item => item.nodeId === nodeId);
+      const node = knowledgeGraph.nodes.find(item => item.nodeId === nodeId);
       if (node?.recordRefId) ids.add(node.recordRefId);
       node?.alternateRecordRefIds?.forEach(ref => ids.add(ref));
     }
@@ -42,10 +59,15 @@ function collectEvidenceIds(choice: ConfrontationBeatChoice, knowledgeGraph?: Ca
 export function isChoiceRelevant(choice: ConfrontationBeatChoice, evidence: BoardEvidence): boolean {
   const { caseConfig, knowledgeGraph, activeEdges, placedNodes } = evidence;
   if (!placedNodes) return true;
+  const beatId = findBeatId(caseConfig, choice);
   // A proven lead always counts, also when a shared phone number proves it without the canonical cards.
-  if (isBeatChoiceSatisfied({ choice, activeEdges, knowledgeGraph })) return true;
+  if (choice.isLead && beatId) {
+    const board = evaluateBoard(knowledgeGraph, activeEdges, placedNodes);
+    if (board.wonBeats.has(beatId) ||
+      choice.deniedReplies?.some(reply => board.provenIds.has(reply.evidenceId))) return true;
+  }
 
-  const evidenceIds = collectEvidenceIds(choice, knowledgeGraph);
+  const evidenceIds = collectEvidenceIds(choice, beatId, knowledgeGraph);
   const isPinned = placedNodes.some(node =>
     [node.nodeId, node.recordRefId, node.conversationId, ...(node.messages ?? []).map(message => message.recordId)]
       .some(id => id !== undefined && evidenceIds.has(id)),

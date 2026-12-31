@@ -2,24 +2,24 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { CORKBOARD_COLUMNS_X } from './graphEngine';
 import { pickEvidenceMedia } from '../../shared/contracts/evidence';
 import type { PlacedNode, PairingState, TaggedEvidenceItem, UndoAction, CorkboardViewport } from './types';
-import type { CaseGraphEdge } from '../../shared/contracts/knowledge-graph';
+import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import type { AppId } from '../../shared/contracts/app-contracts';
 
 interface UseNotebookUndoParams {
   caseId?: string;
   placedNodes: PlacedNode[];
-  edges: CaseGraphEdge[];
+  edges: BoardString[];
   taggedSuspects?: TaggedEvidenceItem[];
   selectedCardId: string | null;
   activePairing: PairingState;
   setPlacedNodes: React.Dispatch<React.SetStateAction<PlacedNode[]>>;
-  setEdges: React.Dispatch<React.SetStateAction<CaseGraphEdge[]>>;
+  setEdges: React.Dispatch<React.SetStateAction<BoardString[]>>;
   setSelectedCardId: React.Dispatch<React.SetStateAction<string | null>>;
   setActivePairing: React.Dispatch<React.SetStateAction<PairingState>>;
   saveCorkboard: (
     targetCaseId: string | undefined,
     nextNodes: PlacedNode[],
-    nextEdges: CaseGraphEdge[],
+    nextEdges: BoardString[],
     nextViewport?: CorkboardViewport,
   ) => void;
   onUpdateTaggedSuspects?: (suspects: TaggedEvidenceItem[]) => void;
@@ -156,7 +156,7 @@ export function useNotebookUndo({
     if (!messageToRemove) return;
 
     const remainingMessages = messages.filter(m => m.recordId !== messageRecordId);
-    let severedEdges: CaseGraphEdge[] = [];
+    let severedEdges: BoardString[] = [];
 
     if (remainingMessages.length === 0 && !node.isExplicitConversationPin) {
       severedEdges = edges.filter(e => e.sourceNodeId === nodeId || e.targetNodeId === nodeId);
