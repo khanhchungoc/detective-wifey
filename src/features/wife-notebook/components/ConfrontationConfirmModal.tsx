@@ -95,6 +95,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-confrontation-title"
+      data-ui-click
       className="absolute inset-0 z-[75] flex items-center justify-center p-4 sm:p-5 bg-game-backdrop/90 select-none font-sans animate-fadeIn"
       style={{ paddingTop: 'max(16px, var(--phone-system-top, 59px))' }}
       onClick={onCancel}
@@ -177,7 +178,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <ActionButton variant="secondary" onClick={onCancel}>Điều tra thêm</ActionButton>
-                  <ActionButton data-testid="confrontation-confirm-cta" onClick={handleConfirm}>{confrontLabel}!</ActionButton>
+                  <ActionButton data-testid="confrontation-confirm-cta" data-ui-click="off" onClick={handleConfirm}>{confrontLabel}!</ActionButton>
                 </div>
               </footer>
             </>

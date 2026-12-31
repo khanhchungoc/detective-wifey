@@ -202,6 +202,7 @@ export function ControlCenter({
       aria-modal={open}
       aria-hidden={!open}
       aria-label="Trung tâm điều khiển"
+      data-ui-click
       className="absolute inset-0 z-50 overflow-hidden"
       style={{ pointerEvents: open ? 'auto' : 'none' }}
       onKeyDown={onKeyDown}

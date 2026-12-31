@@ -20,6 +20,7 @@ import type {
   PhoneLockscreenConfig,
 } from '../../shared/contracts/game-flow';
 import { PIN_ERROR_MESSAGE, STRIKE_LABEL, strikesLeftText } from '../../shared/strikes';
+import { playSfx } from '../../shared/audio/gameAudio';
 import { AppIconVisual } from './AppIconSquircle';
 
 export interface PhoneLockscreenProps {
@@ -477,6 +478,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   const handleDigitPress = useCallback(
     (digit: string) => {
       if (!config.passcode || state.mode !== 'passcode') return;
+      playSfx('keypad');
       const nextPin = (state.enteredPin + digit).slice(0, 4);
       dispatch({
         type: 'DIGIT_PRESS',

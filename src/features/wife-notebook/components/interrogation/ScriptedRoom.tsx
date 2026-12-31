@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
+import { STAR_AFTER_WIN_MS } from '../../useConfrontationFlow';
+import { playSfx } from '../../../../shared/audio/gameAudio';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
@@ -189,6 +191,22 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   }, [dialogRef, isLeaveAsked]);
   const stampLanded = useStampLanded(turn.displayPhase === 'resolved' && turn.isDeckReady, prefersReducedMotion);
 
+  const failed = turn.displayPhase === 'failed';
+  const outOfLives = failed && !session.isSafePractice && session.newStrikesRemaining <= 0;
+  useEffect(() => {
+    if (failed) playSfx('wrong');
+  }, [failed]);
+  // Waits for the husband to finish. The game-over sound keeps playing after the room closes.
+  useEffect(() => {
+    if (outOfLives && turn.isDeckReady) playSfx('lose');
+  }, [outOfLives, turn.isDeckReady]);
+  const won = turn.displayPhase === 'resolved' && turn.isDeckReady;
+  useEffect(() => {
+    if (!won) return undefined;
+    const stops = [playSfx('win'), playSfx('star', STAR_AFTER_WIN_MS)];
+    return () => stops.forEach(stop => stop());
+  }, [won]);
+
   // The new count shows only once the husband's deflection is on screen.
   const strikesLeft = turn.displayPhase === 'failed' ? session.newStrikesRemaining : session.currentStrikes;
   const topicLabel = getTopicLabel(turn);
@@ -199,6 +217,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="confrontation-title"
+      data-ui-click
       className="wife-notebook absolute inset-0 z-[80] flex select-none flex-col items-center overflow-hidden bg-game-backdrop font-sans text-game-text"
       {...swipeHandlers}
     >

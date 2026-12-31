@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   IoChatbubbleEllipses,
   IoCard,
@@ -15,6 +15,7 @@ import {
 } from 'react-icons/io5';
 import type { NotificationToast } from '../contracts/case-schema';
 import { getAppDisplayName } from '../branding';
+import { playSfx } from '../audio/gameAudio';
 
 interface NotificationBannerProps {
   toast: NotificationToast | null;
@@ -49,6 +50,11 @@ export const NotificationBanner: React.FC<NotificationBannerProps> = ({
   onClick,
   top = 'calc(var(--phone-system-top, 59px) + 8px)',
 }) => {
+  const toastId = toast?.toastId;
+  useEffect(() => {
+    if (toastId) playSfx('message');
+  }, [toastId]);
+
   if (!toast) return null;
 
   const appMeta = APP_META[toast.sourceAppId] || {

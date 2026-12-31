@@ -119,6 +119,7 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="confrontation-title"
+      data-ui-click
       className="absolute inset-0 z-[80] flex select-none flex-col overflow-y-auto bg-game-backdrop font-sans text-game-text animate-fadeIn"
       {...swipeHandlers}
     >

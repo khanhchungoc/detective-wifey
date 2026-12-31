@@ -21,7 +21,7 @@ This is the implementation map for the current code. Product scope and app desig
 | Locks | Challenge lookup and shared PIN UI; nested unlocks retain the owning app | [locks](../../../../src/features/locks/index.ts) |
 | Suspicion | Remaining-strike transitions | [suspicion](../../../../src/features/suspicion/index.ts) |
 | Session | Repository contract, localStorage adapter, ordered snapshot writes/reset invalidation, resume UI | [session](../../../../src/features/session/index.ts) |
-| Shared | Small UI primitives, gestures, JSON readers, cross-owner contracts | `src/shared/` |
+| Shared | Small UI primitives, gestures, JSON readers, voice playback, [music and sound effects](../../../../src/shared/audio/gameAudio.ts), cross-owner contracts | `src/shared/` |
 | Data | Declarative case and default JSON, the husband/level registry, level chaining and its author checks | `src/data/`, [case registry](../../../../src/data/cases/index.ts) |
 
 ## Component placement

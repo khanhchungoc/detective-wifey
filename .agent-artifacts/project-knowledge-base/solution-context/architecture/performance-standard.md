@@ -71,6 +71,7 @@ To compare two builds, copy the old `dist` folder, then run `npm run perf:measur
 - **Pictures that the player can zoom** (photos, chat pictures, portraits, evidence): keep the original pixel size and use WebP quality 95. Do not apply the 2x to 3x rule. Compare small text and skin texture with the original at 3x zoom before you replace a picture.
 - **Images in lists or below the fold:** set `width`, `height`, `loading="lazy"` and `decoding="async"`.
 - **Voice:** WAV originals go in `audio-masters/`, never in `public/`. `npm run audio:encode` creates the MP3 files and updates the manifest.
+- **Music and sound effects:** originals go in `audio-masters/music` and `audio-masters/sfx`. `npm run audio:encode-game` (needs ffmpeg) creates the MP3 files. They load on demand, after the first tap.
 - **Fonts:** `woff2` only, Latin and Vietnamese subsets. Do not add a new family or weight before you check that an existing one does not fit.
 
 ### 3.5 Offline cache
