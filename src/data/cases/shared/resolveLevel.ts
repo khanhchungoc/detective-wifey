@@ -137,6 +137,7 @@ function messagingApp(data: Row, ctx: Context): Row {
 }
 
 function ecommerceApp(data: Row, ctx: Context): Row {
+  const shopChatIds = new Map(rows(data.chats).map((chat) => [chat.shopOrgId, chat.shopId]));
   return {
     ...data,
     orders: mapRows(data.orders, (order) => {
@@ -144,6 +145,7 @@ function ecommerceApp(data: Row, ctx: Context): Row {
       return defined({
         ...without(order, 'recipientPersonId', 'shopOrgId'),
         shopName: ctx.org(order.shopOrgId).name,
+        shopChatId: shopChatIds.get(order.shopOrgId),
         recipientName: typeof order.recipientName === 'string' && order.recipientName ? order.recipientName : recipient.name,
         recipientPhone: recipient.phone,
         suspectName: order.suspectId ? recipient.name : undefined,

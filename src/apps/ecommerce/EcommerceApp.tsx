@@ -376,6 +376,10 @@ function EcommerceSession({ caseData, onReturnHome, onTagSuspect }: VirtualAppPr
           <EcommerceOrderDetailDrawer
             order={selectedOrder}
             onClose={() => setSelectedOrder(null)}
+            onChat={selectedOrder.shopChatId ? () => {
+              setSelectedOrder(null);
+              push({ screen: 'thread', shopId: selectedOrder.shopChatId! });
+            } : undefined}
             {...evidenceProps}
           />
         </div>

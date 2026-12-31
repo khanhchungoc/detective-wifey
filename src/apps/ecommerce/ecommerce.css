@@ -86,6 +86,7 @@
 .ecommerce-sheet-header button { display: flex; align-items: center; justify-content: center; }
 .ecommerce-sheet-body { overflow-y: auto; overscroll-behavior: contain; min-height: 0; padding: 12px; }
 .ecommerce-sheet-body .ecommerce-card { margin-bottom: 12px; }
+.ecommerce-app .ecommerce-chat-shop { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ecommerce-accent-text); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .ecommerce-app * { transition: none !important; animation: none !important; } }
 /* Reference-aligned marketplace surfaces; shell owns status and home bars. */
 .ecommerce-app { --ecommerce-accent-text: #EE4D2D; }

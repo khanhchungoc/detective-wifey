@@ -56,14 +56,14 @@
   ],
   "chats": [
     {
-      "chatId": "shopchat_l2_01",
+      "shopId": "shopchat_l2_01",
       "shopOrgId": "org_028",
       "lastMessage": "Dạ shop đã ghi thiệp 'Chúc chị 20/10 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
       "timestamp": "20/10 15:10",
       "messages": [
         {
           "id": "sc_l2_01",
-          "sender": "me",
+          "sender": "user",
           "text": "Shop ghi giúp mình thiệp 'Chúc chị 20/10 luôn rạng rỡ', giao sảnh Indochina Plaza 241 Xuân Thủy gọi số 0909 888 999 nhé.",
           "time": "20/10 11:22"
         },

@@ -168,7 +168,7 @@ export const UniversalEvidenceModal = ({
 
         {/* Evidence Snippet on elevated dossier surface */}
         {item.snippet && (
-          <div className="rounded-xl border border-white/10 bg-game-elevated p-3.5 text-ios-subheadline leading-relaxed text-game-text/90 whitespace-pre-line select-text max-h-52 overflow-y-auto">
+          <div className="rounded-xl border border-white/10 bg-game-elevated p-3.5 text-ios-subheadline leading-relaxed text-game-text/90 whitespace-pre-line max-h-52 overflow-y-auto">
             <EvidenceSnippet text={item.snippet} fieldIconsEnabled={kind === 'order'} />
           </div>
         )}

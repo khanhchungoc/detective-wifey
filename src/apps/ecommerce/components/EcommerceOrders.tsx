@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { IoClose } from 'react-icons/io5';
+import { IoChatbubbleEllipsesOutline, IoClose } from 'react-icons/io5';
 import { StoryEvidenceTarget } from '../../../features/investigation';
 import type { UniversalEvidenceItem } from '../../../features/investigation';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
@@ -121,10 +121,12 @@ export function EcommerceOrderDetailDrawer({
   caseId,
   onEvidence,
   onClose,
-}: EvidenceProps & { order: EcommerceOrder; onClose: () => void }) {
+  onChat,
+}: EvidenceProps & { order: EcommerceOrder; onClose: () => void; onChat?: () => void }) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const chatRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const closingRef = useRef(false);
   const animsRef = useRef<Animation[]>([]);
@@ -208,7 +210,9 @@ export function EcommerceOrderDetailDrawer({
           }
           if (e.key === 'Tab') {
             e.preventDefault();
-            closeRef.current?.focus();
+            // Two controls at most, so Tab and Shift+Tab both toggle between them.
+            const next = document.activeElement === closeRef.current ? chatRef.current : null;
+            (next ?? closeRef.current)?.focus();
           }
         }}
       >
@@ -275,6 +279,12 @@ export function EcommerceOrderDetailDrawer({
               <p>Thanh toán: {order.paymentMethod ?? '-'}</p>
             </section>
           </StoryEvidenceTarget>
+          {onChat && (
+            <button ref={chatRef} type="button" className="ecommerce-card ecommerce-chat-shop" onClick={onChat}>
+              <IoChatbubbleEllipsesOutline aria-hidden="true" />
+              Chat với shop
+            </button>
+          )}
         </div>
       </section>
     </div>

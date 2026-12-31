@@ -233,6 +233,7 @@ Shopoo inherits the universal Apple HIG `text-ios-*` dynamic scale ([design.md �
 
 ### 4.7. Screen 6: Order Detail & Shipping Address Inspector (`PosheeOrderDetailDrawer`)
 * Slide-up modal drawer for inspecting order invoices.
+* If the shop has a chat, a "Chat với shop" button sits below the invoice (outside the long-press pin area).
 * Displays order status, tracking number, courier info (SPX), and recipient details:
   - Recipient Name: *"Thu Trang"*, Masked Phone Number: *"(+84) 912 *** 688"*.
   - Delivery Address: *"Chung cư mini số 12 ngõ 85 Chùa Láng, P. Láng Thượng, Đống Đa, HN"*.

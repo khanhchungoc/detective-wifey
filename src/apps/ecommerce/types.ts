@@ -35,6 +35,8 @@ export interface EcommerceOrder extends EvidenceReference {
   /** Player-facing order code. `orderId` stays the internal key. */
   displayCode?: string;
   shopName?: string;
+  /** `shopId` of the chat with the same shop, when one exists. */
+  shopChatId?: string;
   isFavorite?: boolean;
   status?: string;
   profileQueues?: EcommerceProfileQueue[];
