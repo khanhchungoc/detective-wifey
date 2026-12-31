@@ -187,7 +187,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const bottomTheme = activeAppDefinition?.bottomBarColor ?? appTheme;
   const systemInsets = {
     '--phone-system-top': showStatusBar ? '59px' : 'env(safe-area-inset-top, 0px)',
-    '--phone-system-bottom': 'calc(44px + env(safe-area-inset-bottom, 0px))',
+    '--phone-system-bottom': 'calc(32px + env(safe-area-inset-bottom, 0px))',
   } as React.CSSProperties;
 
   useEffect(() => {

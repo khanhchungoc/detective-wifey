@@ -313,8 +313,9 @@ body {
     inset 0 1px 0.5px var(--ios27-glass-specular-top),
     inset 0 -0.5px 0 var(--ios27-glass-specular-bottom),
     0 0 0 0.5px var(--ios27-glass-edge-dark),
-    0 12px 32px rgba(0, 0, 0, 0.28),
-    0 2px 8px rgba(0, 0, 0, 0.16);
+    /* Ends within the launcher's bottom padding (18px, 12px on short screens), so it is never cut into a line. */
+    0 4px 8px rgba(0, 0, 0, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.16);
 }
 
 .glass-toast-light {
