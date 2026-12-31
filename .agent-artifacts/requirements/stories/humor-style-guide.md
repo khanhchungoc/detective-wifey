@@ -4,7 +4,7 @@ Dùng khi viết hoặc sửa lời thoại của game. Nguồn: ảnh và ghi c
 
 ## Quy tắc dùng
 
-- Học **cách gây cười**, không chép nguyên câu. Meme và truyện tranh dưới đây là tác phẩm của người khác.
+- Được chép trực tiếp câu trong sổ tay vào lời thoại (người dùng cho phép ngày 31/12/2026). Meme và truyện tranh dưới đây là tác phẩm của người khác.
 - Câu có dấu **[thô]** chỉ để tham khảo nhịp, không đưa vào game.
 - Tránh kiểu chơi chữ lãng mạn. Người dùng đã chê câu "Sửa xe hay sửa tim?" là sến.
 - Ưu tiên lời vợ chồng nói hằng ngày, sau đó mới bẻ lái.
