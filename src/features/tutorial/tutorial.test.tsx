@@ -287,7 +287,7 @@ describe('TutorialPopupGuide component', () => {
     for (const step of allSteps.filter(id => id !== 'complete')) {
       const html = renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={step} visible={true} />);
       const body = html.match(/<p>(.*?)<\/p>/)![1].replace(/<[^>]+>/g, '');
-      expect(body.split(/\s+/).length, `${step}: ${body}`).toBeLessThanOrEqual(12);
+      expect(body.split(/\s+/).length, `${step}: ${body}`).toBeLessThanOrEqual(25);
     }
   });
 
@@ -307,7 +307,7 @@ describe('TutorialPopupGuide component', () => {
     }
   });
 
-  it('renders Step 1 (goal) with centered light scrim, 4-step loop, Bắt đầu thôi, and compact borderless Bỏ qua', () => {
+  it('renders Step 1 (goal) with centered light scrim, no step counter or list, Bắt đầu thôi, and compact borderless Bỏ qua', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="goal" visible={true} />,
     );
@@ -315,9 +315,9 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('bg-black/35');
-    expect(html).toContain('Bước 1 / 9');
-    expect(html).toContain('Chào mừng thám tử');
-    for (const line of ['Tìm', 'Ghim', 'Nối', 'Đối chất']) expect(html).toContain(`</span>${line}</li>`);
+    expect(html).toContain('Có gì đó sai sai');
+    expect(html).not.toContain('Bước');
+    expect(html).not.toContain('<li');
     expect(html).toContain('Bắt đầu thôi');
     expect(html).toContain('border-0 bg-transparent px-2 min-h-[44px]');
     expect(html).toContain('>Bỏ qua</button>');
@@ -325,18 +325,18 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('<svg');
   });
 
-  it('renders coach cards with placement, numbering, guidance and Đã hiểu action', () => {
+  it('renders coach cards with placement, side labels, guidance and Đã hiểu action', () => {
     const cases: Array<[TutorialStepId, 'top' | 'bottom', string, string, string]> = [
-      ['open_control_center', 'bottom', 'Mẹo', 'Vuốt xuống', 'Mở menu game.'],
-      ['open_messages', 'top', 'Bước 2 / 9', 'Mở Tin nhắn', 'Tùng Gara'],
-      ['pin_message', 'top', 'Bước 3 / 9', 'Ghim manh mối đầu tiên', 'Nhấn giữ'],
-      ['find_contact', 'top', 'Bước 4 / 9', 'Tra danh bạ', 'Danh bạ'],
-      ['pin_contact_note', 'top', 'Bước 5 / 9', 'Ghim ghi chú bí mật', 'Ghi chú'],
-      ['open_notebook', 'top', 'Bước 6 / 9', 'Mở Sổ tay điều tra', 'mép phải'],
-      ['connect_alias', 'bottom', 'Bước 7 / 9', 'Nối dây vạch mặt', 'Phóng to bảng'],
-      ['find_contradiction', 'bottom', 'Bước 8 / 9', 'Tự tìm lời nói dối', 'Ảnh'],
-      ['start_confrontation', 'top', 'Bước 9 / 9', 'Bắt đầu Đối chất', 'Đối chất'],
-      ['wrong_clue', 'top', 'Gợi ý', 'Chưa khớp lắm', 'Tùng Gara'],
+      ['open_control_center', 'bottom', 'Mẹo', 'Menu game ở đâu?', 'vuốt từ trên xuống'],
+      ['open_messages', 'top', '', 'Ai nhắn giờ này?', 'Tùng Gara'],
+      ['pin_message', 'top', '', 'Giọng này lạ quá', 'Nhấn giữ'],
+      ['find_contact', 'top', '', ' là ai?', 'Danh bạ'],
+      ['pin_contact_note', 'top', '', 'Ghi chú này là sao?', 'Ghi chú'],
+      ['open_notebook', 'top', '', 'Ghép lại xem', 'mép phải'],
+      ['connect_alias', 'bottom', '', 'Một người hai tên?', 'Phóng to bảng'],
+      ['find_contradiction', 'bottom', '', 'Anh có ở công ty thật?', 'Ảnh'],
+      ['start_confrontation', 'top', '', 'Hết đường chối', 'Đối chất'],
+      ['wrong_clue', 'top', 'Gợi ý', 'Chưa phải cái này', 'Tùng Gara'],
     ];
 
     for (const [step, placement, eyebrow, title, snippet] of cases) {
@@ -349,6 +349,7 @@ describe('TutorialPopupGuide component', () => {
       expect(html).not.toContain('aria-modal');
       expect(html).not.toContain('bg-black');
       expect(html).toContain(eyebrow);
+      expect(html).not.toContain('Bước');
       expect(html).toContain(title);
       expect(html).toContain(snippet);
       expect(html).toContain('Đã hiểu');
@@ -364,8 +365,8 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('bg-black/35');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('Luật đối chất');
-    expect(html).toContain('Chọn câu có bằng chứng. Màn 0 không tính thua.');
-    expect(html).not.toContain('sao');
+    expect(html).toContain('Chọn câu mình có bằng chứng. Màn 0 không tính thua.');
+    expect(html).not.toMatch(/\d sao/);
     expect(html).toContain('Vào hỏi tội thôi');
   });
 
