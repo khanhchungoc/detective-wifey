@@ -143,3 +143,9 @@ test('voice sheets fit the design text limits', () => {
     assert.ok(profile.sampleText.length >= 100 && profile.sampleText.length <= 1000, profile.name);
   }
 });
+
+test('level 0 board-dependent lines get their own clip ids', () => {
+  const ids = new Set(deriveLines().filter(({ level }) => level === 'level_00').map(({ id }) => id));
+  for (const id of ['choice_l0_03_husband_unlinked', 'choice_l0_05_wife_bonus', 'choice_l0_05_husband_bonus',
+    'choice_l0_08_wife', 'choice_l0_08_husband']) assert.ok(ids.has(id), id);
+});

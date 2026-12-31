@@ -12,7 +12,7 @@ import type { PlacedNode } from './types';
 import {
   hasConfrontationScript,
 } from './confrontationScoring';
-import { evaluateBoard } from './evidenceEngine';
+import { evaluateBoard, getCardNodeIds } from './evidenceEngine';
 import { getVisibleBeatChoices, isChoiceRelevant, isLeadChoice, type BoardEvidence } from './confrontationRelevance';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
@@ -168,7 +168,17 @@ export function resolveBeatChoicePresentation(
     ? undefined
     : evaluateBoard(context.knowledgeGraph, context.activeEdges, context.placedNodes);
   const win = board?.wonBeats.get(beatId);
-  if (win) {
+  if (board && win) {
+    const bonus = choice.bonusReply;
+    if (bonus && [...board.links.values()].some(links => links.some(link => link.edgeId === bonus.edgeId))) {
+      return {
+        wifeLine: bonus.wifeLine,
+        wifeAudioId: `${choiceId}_wife_bonus`,
+        expectedHusbandAudioId: `${choiceId}_husband_bonus`,
+        reply: bonus,
+        matched: true,
+      };
+    }
     const combined = win === 'combined' && choice.combinedWifeLine;
     return {
       wifeLine: combined || choice.wifeLine,
@@ -180,12 +190,24 @@ export function resolveBeatChoicePresentation(
   }
 
   const denied = choice.deniedReplies?.find(reply => board?.provenIds.has(reply.evidenceId));
-  return {
+  const weak = {
     ...denial,
     wifeLine: choice.unverifiedWifeLine ?? choice.wifeLine,
     wifeAudioId: choice.unverifiedWifeLine ? `${choiceId}_wife_unverified` : `${choiceId}_wife`,
-    ...(denied ? { reply: denied, expectedHusbandAudioId: `${choiceId}_husband_denied_${denied.evidenceId}` } : {}),
   };
+  if (denied) return { ...weak, reply: denied, expectedHusbandAudioId: `${choiceId}_husband_denied_${denied.evidenceId}` };
+  if (board && choice.unlinkedReply && hasProofCards(beatId, context)) {
+    return { ...weak, reply: choice.unlinkedReply, expectedHusbandAudioId: `${choiceId}_husband_unlinked` };
+  }
+  return weak;
+}
+
+/** True when the pinned cards already hold every node of one proof of this beat, strings or not. */
+function hasProofCards(beatId: string, { knowledgeGraph, placedNodes = [] }: BeatChoiceDisplayContext): boolean {
+  if (!knowledgeGraph) return false;
+  const nodeIds = new Set(placedNodes.flatMap(card => getCardNodeIds(knowledgeGraph, card.nodeId, placedNodes)));
+  return knowledgeGraph.evidence.some(evidence => evidence.beatId === beatId &&
+    evidence.proofs.some(proof => proof.every(nodeId => nodeIds.has(nodeId))));
 }
 
 function toActiveChoices(
@@ -213,9 +235,44 @@ function toActiveChoices(
       wifeLine: item.wifeLine,
       cardLabel: item.cardLabel,
       wifeAudioId: `${item.choiceId}_wife`,
-      expectedHusbandAudioId: `${item.choiceId}_husband`,
+      expectedHusbandAudioId: 'onFalse' in item ? `${item.choiceId}_husband_false` : `${item.choiceId}_husband`,
     };
   });
+}
+
+const findHerring = (script: ConfrontationScript, matches: (choice: ConfrontationBeatChoice) => boolean) =>
+  script.beats.flatMap(beat => beat.choices).find(choice => !choice.isLead && matches(choice));
+
+/** The run is over: the husband got away. Level 0 is safe practice and costs no strike. */
+function failRun(
+  state: ScriptedConfrontationState,
+  caseConfig: CaseConfig,
+  turn: {
+    wifeLine: string;
+    wifeAudioId: string;
+    husbandAudioId: string;
+    reply: ConfrontationReply<ConfrontationMood>;
+    failureCause: ConfrontationFailureCause;
+  },
+): ScriptedConfrontationState {
+  const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
+  const newStrikesRemaining = isSafePractice ? state.currentStrikes : Math.max(0, state.currentStrikes - 1);
+  return {
+    ...state,
+    phase: 'failed',
+    lastWifeLine: turn.wifeLine,
+    lastWifeAudioId: turn.wifeAudioId,
+    husbandLine: turn.reply.husbandLine,
+    lastHusbandAudioId: turn.husbandAudioId,
+    husbandMood: turn.reply.husbandMood,
+    choices: [],
+    canAccuse: false,
+    stars: 0,
+    newStrikesRemaining,
+    isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
+    isSafePractice,
+    failureCause: turn.failureCause,
+  };
 }
 
 /** Cards and heading of one beat. The heading names the lead's clue, so it hides together with the lead. */
@@ -254,6 +311,10 @@ export function createScriptedConfrontation({
   const isWrongSuspect = resolveIsWrongSuspect(caseConfig, accusedSuspectId, knowledgeGraph);
 
   const isSafePractice = caseConfig.levelNumber === 0;
+  // A wrong accusation gets one card: the red herring about that person, else the generic one.
+  const openingChoices = isWrongSuspect && script.wrongSuspect
+    ? [findHerring(script, choice => choice.aboutSuspectId === accusedSuspectId) ?? script.wrongSuspect]
+    : script.opening;
 
   return {
     caseId: caseConfig.caseId,
@@ -272,7 +333,7 @@ export function createScriptedConfrontation({
     totalSteps,
     verifiedBeatCount: 0,
     hitSeq: 0,
-    choices: toActiveChoices(script.opening),
+    choices: toActiveChoices(openingChoices),
     canAccuse: false,
     selectedEndingChoiceId: null,
     selectedEndingOutcome: null,
@@ -310,6 +371,18 @@ export function advanceScriptedConfrontation(
   const evidence: BoardEvidence = {
     caseConfig, knowledgeGraph, activeEdges, placedNodes, isWrongSuspect: state.isWrongSuspect,
   };
+
+  if (state.phase === 'opening' && state.isWrongSuspect && script.wrongSuspect) {
+    const card = state.choices.find(item => item.choiceId === choiceId);
+    if (!card?.wifeAudioId || !card.expectedHusbandAudioId) return state;
+    return failRun(state, caseConfig, {
+      wifeLine: card.wifeLine,
+      wifeAudioId: card.wifeAudioId,
+      husbandAudioId: card.expectedHusbandAudioId,
+      reply: findHerring(script, choice => choice.choiceId === choiceId)?.onFalse ?? script.wrongSuspect,
+      failureCause: 'wrong_suspect',
+    });
+  }
 
   if (state.phase === 'opening') {
     const choice = script.opening.find(item => item.choiceId === choiceId);
@@ -375,30 +448,17 @@ export function advanceScriptedConfrontation(
     const spokenWifeLine = presentation.wifeLine;
     const lastWifeAudioId = presentation.wifeAudioId;
 
-    if (!presentation.matched || !choice.onTrue) {
-      const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
-      const newStrikesRemaining = isSafePractice
-        ? state.currentStrikes
-        : Math.max(0, state.currentStrikes - 1);
-      return {
-        ...state,
-        phase: 'failed',
-        lastWifeLine: spokenWifeLine,
-        lastWifeAudioId,
-        husbandLine: presentation.reply.husbandLine,
-        lastHusbandAudioId: presentation.expectedHusbandAudioId,
-        husbandMood: presentation.reply.husbandMood,
-        choices: [],
-        canAccuse: false,
-        stars: 0,
-        newStrikesRemaining,
-        isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
-        isSafePractice,
+    if (!presentation.matched) {
+      return failRun(state, caseConfig, {
+        wifeLine: spokenWifeLine,
+        wifeAudioId: lastWifeAudioId,
+        husbandAudioId: presentation.expectedHusbandAudioId,
+        reply: presentation.reply,
         failureCause: resolveFailureCause(state.isWrongSuspect, choice, presentation.matched),
-      };
+      });
     }
 
-    const reply = choice.onTrue;
+    const reply = presentation.reply;
     const lastHusbandAudioId = presentation.expectedHusbandAudioId;
     const verifiedBeatCount = state.verifiedBeatCount + 1;
     const hitSeq = state.hitSeq + 1;

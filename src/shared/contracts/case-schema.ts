@@ -100,6 +100,10 @@ export type ConfrontationBeatChoice =
       onTrue: ConfrontationReply<'nervous' | 'broken'>;
       /** The first entry whose deniable evidence is proven replaces onFalse. */
       deniedReplies?: ConfrontationDeniedReply[];
+      /** Replaces onFalse when the cards of a proof are pinned but no string proves them. */
+      unlinkedReply?: ConfrontationReply<'smug'>;
+      /** Replaces the question and confession of a won beat when the board also carries this link. */
+      bonusReply?: ConfrontationReply<'nervous' | 'broken'> & { edgeId: string; wifeLine: string };
     })
   | (ConfrontationChoiceBase & {
       isLead?: never;
@@ -107,6 +111,8 @@ export type ConfrontationBeatChoice =
       unverifiedWifeLine?: never;
       onTrue?: never;
       deniedReplies?: never;
+      unlinkedReply?: never;
+      bonusReply?: never;
     });
 
 export interface ConfrontationDeniedReply extends ConfrontationReply<'smug'> {
@@ -129,9 +135,18 @@ export interface ConfrontationEndingChoice extends ConfrontationReply {
   outcome: 'divorce' | 'forgive';
 }
 
+/** The only card of a wrong accusation that no red herring is about. */
+export interface ConfrontationWrongSuspectChoice extends ConfrontationReply<'smug'> {
+  choiceId: string;
+  slot: ConfrontationSlot;
+  wifeLine: string;
+}
+
 /** Beat 1 = opening; beats 2..N follow in order; the last lead's onTrue (broken) unlocks the ending. */
 export interface ConfrontationScript {
   opening: ConfrontationOpeningChoice[];
+  /** When set, a wrong accusation fails at the opening with one card. */
+  wrongSuspect?: ConfrontationWrongSuspectChoice;
   beats: ConfrontationBeat[];
   ending: ConfrontationEndingChoice[];
 }

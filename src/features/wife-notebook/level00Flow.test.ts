@@ -276,4 +276,54 @@ describe('Level 0 suggested clues & confrontation flow', () => {
     expect(session.newStrikesRemaining).toBe(5);
     expect(session.isMaxStrikesReached).toBe(false);
   });
+
+  describe('dialogue follows the cards and strings on the board', () => {
+    const card = (nodeId: string) => ({ ...kg.nodes.find(node => node.nodeId === nodeId)!, x: 0, y: 0 });
+    const cards = ['node_record_zola_tung', 'node_record_phone_contact', 'node_record_zola_alibi',
+      'node_record_photo_cafe', 'node_suspect_02'].map(card);
+    const edges = (...ids: string[]) => kg.edges.filter(edge => ids.includes(edge.edgeId));
+    const run = (choiceIds: string[], activeEdges = edges(), placedNodes = cards, accusedSuspectId = 'suspect_01') => {
+      const context = { caseConfig: case00, knowledgeGraph: kg, activeEdges, placedNodes };
+      return choiceIds.reduce(
+        (session, choiceId) => advanceScriptedConfrontation(session, choiceId, context),
+        createScriptedConfrontation({ ...context, accusedSuspectId, currentStrikes: 5 })!,
+      );
+    };
+
+    it('tells missing cards apart from cards without a string', () => {
+      expect(run(['choice_l0_01', 'choice_l0_03'], edges(), [cards[0]]).lastHusbandAudioId)
+        .toBe('choice_l0_03_husband_false');
+      const unlinked = run(['choice_l0_01', 'choice_l0_03']);
+      expect(unlinked.lastHusbandAudioId).toBe('choice_l0_03_husband_unlinked');
+      expect(unlinked.husbandLine).toBe(case00.confrontationScript!.beats[0].choices[0].unlinkedReply!.husbandLine);
+      expect(unlinked.failureCause).toBe('missing_link');
+    });
+
+    it('adds the bonus exchange only when the address string backs a won beat', () => {
+      const both = ['edge_l0_alias_identity', 'edge_l0_alibi_photo'];
+      const plain = run(['choice_l0_01', 'choice_l0_03', 'choice_l0_05'], edges(...both));
+      expect(plain.lastHusbandAudioId).toBe('choice_l0_05_husband_true');
+      const bonus = run(['choice_l0_01', 'choice_l0_03', 'choice_l0_05'], edges(...both, 'edge_l0_address_cafe'));
+      const line = case00.confrontationScript!.beats[1].choices[0].bonusReply!;
+      expect(bonus).toMatchObject({
+        phase: 'ending', lastWifeLine: line.wifeLine, husbandLine: line.husbandLine,
+        lastWifeAudioId: 'choice_l0_05_wife_bonus', lastHusbandAudioId: 'choice_l0_05_husband_bonus',
+      });
+      // The address string alone wins nothing.
+      expect(run(['choice_l0_01', 'choice_l0_03', 'choice_l0_05'], edges('edge_l0_alias_identity', 'edge_l0_address_cafe'))
+        .lastHusbandAudioId).toBe('choice_l0_05_husband_unlinked');
+    });
+
+    it.each([
+      ['suspect_02', 'choice_l0_04', 'choice_l0_04_husband_false'],
+      ['node_record_photo_cafe', 'choice_l0_08', 'choice_l0_08_husband'],
+    ])('fails a wrong accusation of %s with one card', (accused, choiceId, audioId) => {
+      const opening = run([], edges(), cards, accused);
+      expect(opening.choices.map(choice => choice.choiceId)).toEqual([choiceId]);
+      expect(run([choiceId], edges(), cards, accused)).toMatchObject({
+        phase: 'failed', failureCause: 'wrong_suspect', lastWifeAudioId: `${choiceId}_wife`,
+        lastHusbandAudioId: audioId, newStrikesRemaining: 5,
+      });
+    });
+  });
 });

@@ -42,6 +42,11 @@ export function deriveLines(root = repo) {
         talk(c.choiceId, 'opening', 'wife', 'wife', 'default', c.wifeLine);
         talk(c.choiceId, 'opening', 'husband', 'husband', 'default', c.husbandLine, c.husbandMood);
       }
+      if (script.wrongSuspect) {
+        const c = script.wrongSuspect;
+        talk(c.choiceId, 'opening', 'wife', 'wife', 'wrong_suspect', c.wifeLine);
+        talk(c.choiceId, 'opening', 'husband', 'husband', 'wrong_suspect', c.husbandLine, c.husbandMood);
+      }
       for (const beat of script.beats ?? []) {
         for (const c of beat.choices) {
           talk(c.choiceId, beat.beatId, 'wife', 'wife', c.onTrue ? 'onTrue_lead' : 'red_herring', c.wifeLine);
@@ -49,6 +54,9 @@ export function deriveLines(root = repo) {
           talk(c.choiceId, beat.beatId, 'wife_unverified', 'wife', 'unverified', c.unverifiedWifeLine);
           talk(c.choiceId, beat.beatId, 'husband_true', 'husband', 'onTrue', c.onTrue?.husbandLine, c.onTrue?.husbandMood);
           talk(c.choiceId, beat.beatId, 'husband_false', 'husband', 'onFalse', c.onFalse?.husbandLine, c.onFalse?.husbandMood);
+          talk(c.choiceId, beat.beatId, 'husband_unlinked', 'husband', 'unlinked', c.unlinkedReply?.husbandLine, c.unlinkedReply?.husbandMood);
+          talk(c.choiceId, beat.beatId, 'wife_bonus', 'wife', 'bonus', c.bonusReply?.wifeLine);
+          talk(c.choiceId, beat.beatId, 'husband_bonus', 'husband', 'bonus', c.bonusReply?.husbandLine, c.bonusReply?.husbandMood);
           for (const d of c.deniedReplies ?? []) {
             talk(c.choiceId, beat.beatId, `husband_denied_${d.evidenceId}`, 'husband', 'denied', d.husbandLine, d.husbandMood);
           }

@@ -5,7 +5,7 @@ import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 
 export const FAILURE_REASONS: Record<ConfrontationFailureCause, string> = {
-  wrong_suspect: 'Hỏi đúng chuyện nhưng nhầm người. Xem lại ai mới là nghi phạm.',
+  wrong_suspect: 'Nhầm người rồi. Xem lại ai mới là nghi phạm.',
   red_herring: 'Chuyện này anh ấy giải thích được. Hỏi hướng khác.',
   missing_link: 'Hướng này đúng, nhưng chưa có dây nối làm bằng chứng. Quay lại bảng và nối thêm thẻ.',
 };
