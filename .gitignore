@@ -6,3 +6,6 @@ package-stage/
 docs/
 playwright-report/
 test-results/
+voice-samples/
+# Local secrets written by `elevenlabs onboard`
+/.env
