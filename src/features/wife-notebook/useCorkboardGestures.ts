@@ -15,6 +15,16 @@ export function formatBoardTransform(viewport: CorkboardViewport): string {
 }
 
 const DOUBLE_TAP_ZOOM = MAX_ZOOM;
+const DOUBLE_TAP_MS = 400;
+const DOUBLE_TAP_SLOP = 64;
+
+export interface Tap { time: number; x: number; y: number }
+
+/** True when `next` follows `prev` closely enough in time and place. */
+export function isDoubleTap(prev: Tap | null, next: Tap): boolean {
+  return prev !== null && next.time - prev.time < DOUBLE_TAP_MS &&
+    Math.hypot(next.x - prev.x, next.y - prev.y) <= DOUBLE_TAP_SLOP;
+}
 
 export interface UseCorkboardGesturesOptions {
   initialViewport?: CorkboardViewport;
@@ -133,7 +143,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
     minAllowedZoom: number;
   } | null>(null);
   const pinchClosedRef = useRef(false);
-  const lastTap = useRef<{ time: number; x: number; y: number } | null>(null);
+  const lastTap = useRef<Tap | null>(null);
   const captureTapStart = useRef<{ pointerId: number; x: number; y: number; moved: boolean; onCard: boolean } | null>(null);
   const touchPointers = useRef(new Map<number, { clientX: number; clientY: number }>());
   const multiTouch = useRef(false);
@@ -364,7 +374,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
       };
       const now = Date.now();
       const prevTap = lastTap.current;
-      if (prevTap && now - prevTap.time < 400 && Math.hypot(e.clientX - prevTap.x, e.clientY - prevTap.y) <= 64 && !lockedRef.current) {
+      if (isDoubleTap(prevTap, { time: now, x: e.clientX, y: e.clientY }) && !lockedRef.current) {
         lastTap.current = null;
         if (onDoubleTapBackground) {
           onDoubleTapBackground(point);
@@ -482,7 +492,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
       if (!multiTouch.current && !lockedRef.current && cap.onCard && !cap.moved && (Boolean(onDoubleTapBackground) || viewportRef.current.zoom > 1.15)) {
         const now = Date.now();
         const prevTap = lastTap.current;
-        if (prevTap && now - prevTap.time < 400 && Math.hypot(e.clientX - prevTap.x, e.clientY - prevTap.y) <= 64) {
+        if (isDoubleTap(prevTap, { time: now, x: e.clientX, y: e.clientY })) {
           const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
           const cam = viewportRef.current;
           const point = {

@@ -61,6 +61,7 @@ interface CorkboardCanvasProps {
   onSelectCard?: (nodeId: string | null) => void;
   onMoveNode: (nodeId: string, x: number, y: number) => void;
   onSelectEdge: (edgeId: string | null) => void;
+  onCutEdge?: (edgeId: string) => void;
   onRemoveNode?: (nodeId: string) => void;
   onDeleteCard?: (nodeId: string) => void;
   onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
@@ -98,6 +99,7 @@ const CorkboardContents = memo(function CorkboardContents({
   onSelectCard,
   onMoveNode,
   onSelectEdge,
+  onCutEdge,
   onRemoveNode,
   onDeleteCard,
   onDeleteMessage,
@@ -176,6 +178,7 @@ const CorkboardContents = memo(function CorkboardContents({
         isKeyEdge={isKeyEdge}
         selectedEdgeId={selectedEdgeId}
         onSelectEdge={onSelectEdge}
+        onCutEdge={onCutEdge}
       />
       <KeyMatch verifiedKeyEdgeIds={verifiedKeyEdgeIds} edges={edges} nodeMap={nodeMap} />
     </>

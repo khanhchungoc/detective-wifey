@@ -444,6 +444,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onSelectCard={handleSelectCard}
           onMoveNode={handleMoveNode}
           onSelectEdge={handleSelectEdge}
+          onCutEdge={handleSeverEdge}
           onRemoveNode={handleRemoveNode}
           onDeleteCard={handleDeleteCard}
           onDeleteMessage={handleDeleteMessage}
