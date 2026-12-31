@@ -1,0 +1,92 @@
+{
+  "pronunciation": {
+    "OT": "ô tê",
+    "PT": "Pê Tê",
+    "BE": "Bê E",
+    "POS": "pốt",
+    "size S": "size ÉT",
+    "size M": "size MỜ",
+    "ny": "người yêu",
+    "1 lần": "một lần",
+    "2 ly": "hai ly",
+    "2 quán": "hai quán",
+    "6 giờ": "sáu giờ",
+    "24 giờ": "hai bốn giờ",
+    "11 giờ": "mười một giờ",
+    "6 tuần": "sáu tuần",
+    "8 tuần": "tám tuần",
+    "8%": "tám phần trăm",
+    "45 Nguyễn Khang": "bốn mươi lăm Nguyễn Khang",
+    "nhóm 95": "nhóm chín lăm",
+    "19:00": "bảy giờ tối",
+    "20:10": "tám giờ mười",
+    "20:25": "tám giờ hai lăm",
+    "20:46": "tám giờ bốn sáu",
+    "20:48": "tám giờ bốn tám",
+    "21:25": "chín giờ hai lăm",
+    "22:55": "mười một giờ kém năm",
+    "8 rưỡi": "tám rưỡi",
+    "9 rưỡi": "chín rưỡi",
+    "11 rưỡi đêm": "mười một giờ rưỡi đêm",
+    "15/09 - 15/10": "mười lăm tháng chín, mười lăm tháng mười",
+    "15/10": "mười lăm tháng mười",
+    "17/10": "mười bảy tháng mười",
+    "1.000đ": "một nghìn đồng",
+    "300k": "ba trăm nghìn",
+    "300 nghìn": "ba trăm nghìn",
+    "640 nghìn": "sáu trăm bốn mươi nghìn",
+    "2 triệu": "hai triệu",
+    "3 triệu": "ba triệu",
+    "3 triệu rưỡi": "ba triệu rưỡi",
+    "18 triệu": "mười tám triệu",
+    "18 triệu rưỡi": "mười tám triệu rưỡi",
+    "42 triệu": "bốn mươi hai triệu",
+    "500 tỷ": "năm trăm tỷ",
+    "25 củ": "hai lăm củ",
+    "0909 888 999": "không chín không chín, tám tám tám, chín chín chín",
+    "0933112244": "không chín ba ba, một một hai, hai bốn bốn",
+    "0988886677": "không chín tám tám, tám tám, sáu sáu bảy bảy"
+  },
+  "husband_01": {
+    "wife": {
+      "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội",
+      "voiceId": "",
+      "model": "eleven_v3",
+      "languageCode": "vi",
+      "voiceSettings": {
+        "stability": 0.5
+      },
+      "seed": 28,
+      "tone": "Phụ nữ trẻ làm văn phòng, kế toán. Quan tâm gia đình, hay nhắc chồng về ăn cơm. Khi nghi ngờ thì nói chậm, rõ, kìm nén. Khi đối chất thì sắc và dứt khoát.",
+      "accent": "Giọng Bắc, Hà Nội",
+      "formsOfAddress": "Bình thường xưng em, gọi anh. Khi đối chất xưng tôi, gọi anh hoặc Thịnh.",
+      "moodTags": {
+        "confident": "[confident]",
+        "nervous": "[nervous]",
+        "smug": "[sarcastic]",
+        "broken": "[crying]"
+      },
+      "sampleText": "Anh về rồi à? Em đợi anh cả tối, có chuyện này em muốn hỏi anh."
+    },
+    "husband": {
+      "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội",
+      "voiceId": "",
+      "model": "eleven_v3",
+      "languageCode": "vi",
+      "voiceSettings": {
+        "stability": 0.5
+      },
+      "seed": 31,
+      "tone": "Lập trình viên, trưởng nhóm kỹ thuật. Nửa đùa nửa thật, hay nịnh vợ, chen tiếng lóng công sở IT. Khi bị dồn thì lúng túng hoặc chống chế.",
+      "accent": "Giọng Bắc, Hà Nội",
+      "formsOfAddress": "Xưng anh, gọi em hoặc vợ.",
+      "moodTags": {
+        "confident": "[confident]",
+        "nervous": "[nervous]",
+        "smug": "[mischievously]",
+        "broken": "[crying]"
+      },
+      "sampleText": "Vợ ơi, anh về rồi. Nay họp sprint tới giờ mới xong, đói rã rời."
+    }
+  }
+}
