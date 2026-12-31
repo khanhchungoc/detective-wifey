@@ -2,7 +2,7 @@
  * Makes ElevenLabs voice clips for story lines that have no clip yet.
  * Default is a dry run with no network: `npm run audio:generate -- level_01`.
  * Add `--run` to generate, then run `npm run audio:encode`. See .claude/skills/generate-voice/SKILL.md.
- * Voice sheets: audio-masters/voice-profiles.json.
+ * Voice sheets: audio-masters/voice-profiles.json. The CLI reads a local .env file if one exists.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -185,6 +185,54 @@ function save(root, line, pcm, expectedClips) {
   writeJson(file, { ...head, items });
 }
 
+/** Finds the sheet named like `husband_01.wife`. */
+function persona(root, key) {
+  const file = path.join(root, 'audio-masters/voice-profiles.json');
+  const profiles = readJson(file);
+  const [husbandId, name] = key.split('.');
+  const profile = profiles[husbandId]?.[name];
+  if (!profile) throw new Error(`No voice sheet "${key}". Use a name like husband_01.wife`);
+  return { file, profiles, profile, slug: `${husbandId}-${name}` };
+}
+
+const description = ({ gender, age, region, voiceDescription }) =>
+  `Vietnamese ${gender}, ${age} years old, ${region} accent. ${voiceDescription}`;
+
+function sampleFile(root, name, audio) {
+  const file = path.join(root, 'voice-samples', name.replace(/[^\w.-]/g, ''));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, audio);
+  return file;
+}
+
+/** Makes preview voices from the description. Costs credits and saves nothing to the account. */
+async function design(fetchFn, env, root, key, log) {
+  const { profile, slug } = persona(root, key);
+  const { previews } = await (await call(fetchFn, env, '/v1/text-to-voice/design', {
+    voice_description: description(profile),
+    model_id: 'eleven_ttv_v3',
+    text: profile.sampleText,
+  })).json();
+  for (const preview of previews) {
+    const file = sampleFile(root, `${slug}-${preview.generated_voice_id}.mp3`, Buffer.from(preview.audio_base_64, 'base64'));
+    log(`Preview ${preview.generated_voice_id}: ${file}`);
+  }
+}
+
+async function saveVoice(fetchFn, env, root, key, generatedId, log) {
+  const { file, profiles, profile } = persona(root, key);
+  if (!generatedId) throw new Error('Use --save-voice husband_01.wife --generated <id>');
+  if (profile.voiceId) throw new Error(`${key} already has a voiceId`);
+  const voice = await (await call(fetchFn, env, '/v1/text-to-voice', {
+    voice_name: profile.name,
+    voice_description: description(profile),
+    generated_voice_id: generatedId,
+  })).json();
+  profile.voiceId = voice.voice_id;
+  writeJson(file, profiles);
+  log(`Saved voice ${voice.voice_id} to ${key}`);
+}
+
 async function listVoices(fetchFn, env, log) {
   const mine = await (await call(fetchFn, env, '/v2/voices?page_size=100')).json();
   log('Account voices:');
@@ -205,20 +253,20 @@ export async function main(argv, { root = repo, fetchFn = fetch, env = process.e
       voices: { type: 'boolean' },
       sample: { type: 'string' },
       voice: { type: 'string' },
+      design: { type: 'string' },
+      'save-voice': { type: 'string' },
+      generated: { type: 'string' },
     },
   });
   if (values.voices) { await listVoices(fetchFn, env, log); return 0; }
+  if (values.design) { await design(fetchFn, env, root, values.design, log); return 0; }
+  if (values['save-voice']) { await saveVoice(fetchFn, env, root, values['save-voice'], values.generated, log); return 0; }
   if (values.sample) {
-    const profiles = readJson(path.join(root, 'audio-masters/voice-profiles.json'));
-    const [husbandId, persona] = values.sample.split('.');
-    const profile = profiles[husbandId]?.[persona];
-    if (!profile || !values.voice) throw new Error('Use --sample husband_01.wife --voice <voiceId>');
+    const { profiles, profile, slug } = persona(root, values.sample);
+    if (!values.voice) throw new Error('Use --sample husband_01.wife --voice <voiceId>');
     const line = { sourceText: profile.sampleText };
     const pcm = await speak(fetchFn, env, values.voice, profile, spokenText(line, profile, profiles.pronunciation));
-    const file = path.join(root, 'voice-samples', `${husbandId}-${persona}-${values.voice.replace(/[^\w-]/g, '')}.wav`);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, wav(pcm));
-    log(`Sample: ${file}`);
+    log(`Sample: ${sampleFile(root, `${slug}-${values.voice}.wav`, wav(pcm))}`);
     return 0;
   }
 
@@ -250,7 +298,9 @@ export async function main(argv, { root = repo, fetchFn = fetch, env = process.e
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const argv = process.argv.slice(2);
-  const online = argv.some((arg) => /^--(run|voices|sample)\b/.test(arg));
+  const envFile = path.join(repo, '.env');
+  if (process.loadEnvFile && fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  const online = argv.some((arg) => /^--(run|voices|sample|design|save-voice)\b/.test(arg));
   // Node reads NODE_USE_ENV_PROXY only at start, so restart once behind a proxy. Works on every OS.
   if (online && process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
     const child = spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], {

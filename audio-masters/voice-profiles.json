@@ -66,7 +66,11 @@
         "smug": "[sarcastic]",
         "broken": "[crying]"
       },
-      "sampleText": "Anh về rồi à? Em đợi anh cả tối, có chuyện này em muốn hỏi anh."
+      "sampleText": "Anh về rồi à? Em đợi anh cả tối, có chuyện này em muốn hỏi anh. Cơm em để phần trên bàn, canh còn nóng đấy. Anh ăn đi rồi mình nói chuyện.",
+      "gender": "female",
+      "age": 28,
+      "region": "Hà Nội",
+      "voiceDescription": "Clear, mid pitch, soft at home. Slow and cold when suspicious, sharp when she confronts him."
     },
     "husband": {
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội",
@@ -86,7 +90,30 @@
         "smug": "[mischievously]",
         "broken": "[crying]"
       },
-      "sampleText": "Vợ ơi, anh về rồi. Nay họp sprint tới giờ mới xong, đói rã rời."
+      "sampleText": "Vợ ơi, anh về rồi. Nay họp sprint tới giờ mới xong, đói rã rời. Vợ nấu gì mà thơm thế? Để anh rửa tay rồi ăn ngay, cơm vợ nấu là ngon nhất.",
+      "gender": "male",
+      "age": 31,
+      "region": "Hà Nội",
+      "voiceDescription": "Warm, relaxed, a bit fast. Sweet and joking when he flatters, higher and hesitant when cornered."
+    },
+    "mom": {
+      "name": "Nguyễn Thị Hòa, nữ 56 tuổi, Nam Định",
+      "voiceId": "",
+      "model": "eleven_v3",
+      "languageCode": "vi",
+      "voiceSettings": {
+        "stability": 0.5
+      },
+      "seed": 56,
+      "tone": "Mẹ chồng mẫu mực, chu đáo. Nói chậm, ấm, nhẹ nhàng.",
+      "accent": "Giọng Bắc, Nam Định, hơi âm quê",
+      "formsOfAddress": "Xưng mẹ, gọi con.",
+      "moodTags": {},
+      "gender": "female",
+      "age": 56,
+      "region": "Nam Định",
+      "voiceDescription": "Slow, warm, gentle. A light country accent.",
+      "sampleText": "Con đấy à? Dạo này công việc thế nào, có ăn uống đầy đủ không? Mẹ ở nhà vẫn khỏe, con đừng lo. Cuối tuần rảnh thì hai vợ chồng về quê ăn cơm với mẹ nhé."
     }
   }
 }

@@ -63,7 +63,7 @@ test('changed legacy line is blocked until --replace-legacy with --ids', (t) => 
 
 test('unknown persona is blocked and gets no audio', async (t) => {
   const root = sandbox(t);
-  edit(root, 'src/data/cases/husband_01/level_00/meta.json', (m) => { m.briefing.introBeats[0].speakerRole = 'mom'; });
+  edit(root, 'src/data/cases/husband_01/level_00/meta.json', (m) => { m.briefing.introBeats[0].speakerRole = 'boss'; });
   const line = plan({ root }).find((entry) => entry.id === 'intro_l0_1');
   assert.equal(line.status, 'blocked');
   assert.match(line.reason, /no voice profile/);
@@ -97,4 +97,33 @@ test('--run writes a WAV master and a manifest item', async (t) => {
   // A later run keeps the clip. Naming it remakes it.
   assert.equal(plan({ root, level: 'level_00' }).find(({ id }) => id === 'intro_l0_1').status, 'skip');
   assert.equal(plan({ root, ids: ['intro_l0_1'] })[0].status, 'make');
+});
+
+test('--design writes previews and --save-voice stores the new voiceId once', async (t) => {
+  const root = sandbox(t);
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push({ url, body: JSON.parse(init.body) });
+    const data = url.endsWith('/design')
+      ? { previews: [{ generated_voice_id: 'gen1', audio_base_64: Buffer.from('mp3').toString('base64') }] }
+      : { voice_id: 'v9' };
+    return { ok: true, json: async () => data };
+  };
+  const options = { root, fetchFn, env: {}, log: quiet };
+  await main(['--design', 'husband_01.mom'], options);
+  assert.match(calls[0].body.voice_description, /^Vietnamese female, 56 years old, Nam Định accent\./);
+  assert.equal(fs.readFileSync(path.join(root, 'voice-samples/husband_01-mom-gen1.mp3'), 'utf8'), 'mp3');
+
+  const save = ['--save-voice', 'husband_01.mom', '--generated', 'gen1'];
+  await main(save, options);
+  assert.equal(calls[1].body.generated_voice_id, 'gen1');
+  assert.equal(readJson(path.join(root, 'audio-masters/voice-profiles.json')).husband_01.mom.voiceId, 'v9');
+  await assert.rejects(main(save, options), /already has a voiceId/);
+  assert.equal(calls.length, 2);
+});
+
+test('voice sheets fit the design text limits', () => {
+  for (const profile of Object.values(readJson(path.join(repo, 'audio-masters/voice-profiles.json')).husband_01)) {
+    assert.ok(profile.sampleText.length >= 100 && profile.sampleText.length <= 1000, profile.name);
+  }
 });
