@@ -3,7 +3,7 @@ husband: husband_01
 level: 0
 ---
 
-# Hồ sơ Đặc tả Cốt truyện - Màn 0 (Hướng dẫn): Bữa cà phê tăng ca
+# Hồ sơ Đặc tả Cốt truyện - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
 > **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 3 ứng dụng sẵn có (`internet-messaging`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.
 
@@ -13,7 +13,7 @@ level: 0
 
 ### 1.1. Liên kết Hồ sơ Người Chồng & Người Vợ (SSOT)
 - **Hồ sơ Người Chồng, Ảnh đại diện gốc, Mỏ neo Người Vợ & Nhân vật cố định**: Tái sử dụng từ [husband-profile.md](husband-profile.md) (không định nghĩa lặp lại tại đây).
-- **Hành vi Khả nghi Kích hoạt Cơn Ghen Ở Màn 0**: 22:15 thứ Bảy 12/09/2026 (tiền truyện ngắn, trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp", ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên thông báo tin nhắn ngắn từ **"Tùng Gara"** nhắc chuyện áo khoác để quên.
+- **Hành vi Khả nghi Kích hoạt Cơn Ghen Ở Màn 0**: 22:09 thứ Bảy 12/09/2026 (tiền truyện ngắn, trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp", ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên thông báo tin nhắn ngắn từ **"Tùng Gara"** nhắc chuyện áo khoác để quên.
 
 ### 1.2. Chất liệu Trào phúng & Bản chất Vụ việc
 - **Nguồn cảm hứng**: Chiêu lưu tên người lạ thành thợ sửa xe ("Tùng Gara") với lời nhắn trung tính dễ gây lầm tưởng, kết hợp bài cớ kinh điển "ngồi công ty fix lỗi gấp" nhưng quên xóa ảnh chụp bàn nước trong máy.

@@ -3,7 +3,7 @@ husband: husband_01
 level: 3
 ---
 
-# Hồ sơ Đặc tả Cốt truyện - Màn 3: Sugar Baby của Phú bà
+# Hồ sơ Đặc tả Cốt truyện - Màn 3: Chiếc đồng hồ 300k
 
 **Trạng thái**: đã duyệt, đã có trong game. Còn thiếu bản thu cho các câu ở mục 3.4.
 

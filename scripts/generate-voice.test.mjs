@@ -92,7 +92,7 @@ test('--run writes a WAV master and a manifest item', async (t) => {
   assert.equal(wav.length, 48044);
   const manifest = readJson(path.join(root, 'public/audio/intro/level_00/manifest.json'));
   assert.equal(manifest.totalClips, 1);
-  assert.equal(manifest.expectedClips, 2);
+  assert.equal(manifest.expectedClips, 4);
   assert.deepEqual(
     [manifest.items[0].file, manifest.items[0].provider, manifest.items[0].durationSec, manifest.items[0].mood],
     ['intro_l0_1.wav', 'elevenlabs', 1, 'confident'],

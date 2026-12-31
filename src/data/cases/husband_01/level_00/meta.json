@@ -3,28 +3,42 @@
   "husbandId": "husband_01",
   "levelNumber": 0,
   "catalog": {
-    "title": "MÀN 0 (HƯỚNG DẪN): Bữa cà phê tăng ca",
-    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:15, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\"..."
+    "title": "MÀN 0 (HƯỚNG DẪN): Tăng ca tối thứ Bảy",
+    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:10, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\"..."
   },
   "narrativeDate": "2026-09-12",
   "briefing": {
     "hookQuestion": "Đằng sau tin nhắn \"Tùng Gara\" tối muộn là sự thật gì?",
     "statedAlibi": "Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về.",
-    "suspicionHook": "22:15 tối thứ Bảy 12/09. Chồng vừa về nhà, ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\" nhắc chuyện áo khoác để quên.",
+    "suspicionHook": "22:10 tối thứ Bảy 12/09. Chồng vừa về nhà, ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\" nhắc chuyện áo khoác để quên.",
     "introBeats": [
       {
         "beatId": "intro_l0_1",
         "speakerRole": "husband",
-        "locationTime": "22:14 - Phòng khách",
+        "locationTime": "22:09 - Phòng khách",
         "mood": "confident",
-        "line": "\"Vợ ơi, nay anh ngồi công ty fix lỗi gấp giờ mới về tới. Anh ra bếp uống ngụm nước, điện thoại anh để trên bàn nhé.\""
+        "line": "\"Anh về rồi. Fix lỗi xong là anh phóng về luôn.\""
       },
       {
         "beatId": "intro_l0_2",
         "speakerRole": "wife",
-        "locationTime": "22:15 - Phòng khách",
+        "locationTime": "22:09 - Phòng khách",
         "mood": "nervous",
-        "line": "\"Sao vừa đặt máy xuống đã có tin nhắn từ 'Tùng Gara' nhắc áo khoác để quên? Kiểm tra thử xem sao.\""
+        "line": "\"Thứ Bảy mà công ty cũng bắt làm à?\""
+      },
+      {
+        "beatId": "intro_l0_3",
+        "speakerRole": "husband",
+        "locationTime": "22:09 - Phòng khách",
+        "mood": "confident",
+        "line": "\"Lỗi nó có nghỉ cuối tuần đâu em. Anh đi uống cốc nước.\""
+      },
+      {
+        "beatId": "intro_l0_4",
+        "speakerRole": "wife",
+        "locationTime": "22:10 - Phòng khách",
+        "mood": "nervous",
+        "line": "\"Tùng Gara là ai mà giờ này nhắn trả áo khoác?\""
       }
     ]
   },
