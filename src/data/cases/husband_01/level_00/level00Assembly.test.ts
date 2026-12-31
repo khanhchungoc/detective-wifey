@@ -128,12 +128,12 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     });
   });
 
-  it('resolves confrontationScript with husband shortName token and one piece of evidence per question', () => {
+  it('resolves confrontationScript with one opening line and one piece of evidence per question', () => {
     const script = level00.confrontationScript;
     expect(script).toBeDefined();
     expect(script?.opening).toHaveLength(1);
     expect(script?.opening[0].wifeLine).toBe(
-      'Thịnh, thứ Bảy mà anh bận thế? Tối nay anh đi đâu?',
+      'Tối nay anh đi đâu?',
     );
     expect(script?.opening[0].wifeLine).not.toContain('{{');
 

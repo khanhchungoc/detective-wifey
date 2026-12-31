@@ -3,8 +3,8 @@
     {
       "choiceId": "choice_l0_01",
       "slot": "left",
-      "wifeLine": "{{husband.shortName}}, thứ Bảy mà anh bận thế? Tối nay anh đi đâu?",
-      "husbandLine": "Đi đâu được, anh ở công ty fix lỗi. Mệt muốn xỉu đây.",
+      "wifeLine": "Tối nay anh đi đâu?",
+      "husbandLine": "Đi làm chứ đi đâu. Em nghĩ tiền tự chui vào nhà mình à?",
       "husbandMood": "confident"
     }
   ],
@@ -12,7 +12,7 @@
     "choiceId": "choice_l0_08",
     "slot": "up",
     "wifeLine": "Anh với người này là thế nào?",
-    "husbandLine": "Em nghi nhầm người rồi. Xem lại đi.",
+    "husbandLine": "Nhầm người rồi. Em định hỏi hết cả danh bạ à?",
     "husbandMood": "smug"
   },
   "beats": [
@@ -25,19 +25,19 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Thợ sửa xe thật à?",
-          "wifeLine": "Thợ sửa xe mà danh bạ ghi 'Lê Ngọc Vy - 45 Nguyễn Khang'. Anh giải thích đi.",
+          "wifeLine": "Thợ sửa xe nhà ai tên là Lê Ngọc Vy hả anh?",
           "unverifiedWifeLine": "Tùng Gara là ai mà mười giờ đêm còn nhắn anh?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "À... người quen thôi. Anh lưu tạm tên vậy, tối nay anh vẫn ở công ty mà.",
+            "husbandLine": "...Nhà người ta. Anh lưu nhầm thôi, anh vẫn ở công ty mà.",
             "husbandMood": "nervous"
           },
           "onFalse": {
-            "husbandLine": "Thợ sửa xe thôi. Em nghĩ đi đâu vậy?",
+            "husbandLine": "Thợ sửa xe. Đến thợ sửa xe em cũng ghen à?",
             "husbandMood": "smug"
           },
           "unlinkedReply": {
-            "husbandLine": "Tin nhắn một nơi, danh bạ một nơi. Thế thì chứng minh được gì?",
+            "husbandLine": "Tin nhắn một nơi, danh bạ một nơi. Liên quan gì nhau?",
             "husbandMood": "smug"
           }
         },
@@ -49,9 +49,9 @@
           ],
           "slot": "left",
           "cardLabel": "Chị Hằng In Ấn gọi anh làm gì?",
-          "wifeLine": "Còn chị Hằng gọi anh chiều nay là sao?",
+          "wifeLine": "Chị Hằng gọi anh chiều nay là sao?",
           "onFalse": {
-            "husbandLine": "Chị ấy xin file PDF in thẻ. Em đọc tin nhắn đi, oan cho người ta.",
+            "husbandLine": "Chị ấy in thẻ nhân viên. Em ghen đến máy in thì anh chịu.",
             "husbandMood": "smug"
           }
         }
@@ -65,25 +65,25 @@
           "choiceId": "choice_l0_05",
           "slot": "up",
           "cardLabel": "Tối nay anh có ở công ty không?",
-          "wifeLine": "Anh bảo fix lỗi đến 9 rưỡi. Sao 20:25 máy anh có ảnh hai ly nước, trên ghế còn vắt áo khoác nam?",
-          "unverifiedWifeLine": "Anh ở công ty cả tối thật không?",
+          "wifeLine": "Anh ngồi công ty fix lỗi, thế hai ly nước này ai uống?",
+          "unverifiedWifeLine": "Tối nay anh ở công ty thật không?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "...Anh xin lỗi. Tối nay anh ra Góc Phố gặp Vy.",
+            "husbandLine": "...Anh uống một ly thôi. Ly kia của Vy.",
             "husbandMood": "broken"
           },
           "onFalse": {
-            "husbandLine": "Thật. Anh nói mấy lần rồi.",
+            "husbandLine": "Thật. Không tin thì thôi, anh buồn đấy.",
             "husbandMood": "smug"
           },
           "unlinkedReply": {
-            "husbandLine": "Em bày mấy thứ đó ra làm gì? Có cái nào nói anh không ở công ty đâu.",
+            "husbandLine": "Rồi sao? Cái nào bảo anh không ở công ty?",
             "husbandMood": "smug"
           },
           "bonusReply": {
             "edgeId": "edge_l0_address_cafe",
-            "wifeLine": "20:25 anh ngồi đúng quán ở địa chỉ của 'thợ sửa xe', hai ly nước, áo khoác vắt trên ghế. Còn chối không?",
-            "husbandLine": "Thôi... anh không chối nữa. Tối nay anh ra đó gặp Vy.",
+            "wifeLine": "Quán này ở đúng địa chỉ anh ghi trong danh bạ. Trùng hợp nhỉ?",
+            "husbandLine": "...Thôi, anh khai.",
             "husbandMood": "broken"
           }
         }
@@ -95,16 +95,16 @@
       "choiceId": "choice_l0_06",
       "outcome": "forgive",
       "slot": "left",
-      "wifeLine": "Chặn số ngay. Em đứng đây nhìn.",
-      "husbandLine": "Rồi, anh chặn ngay đây. Anh xin lỗi.",
+      "wifeLine": "Chặn số. Em đứng đây xem.",
+      "husbandLine": "Được rồi, chồng sẽ chú ý... Chặn, chặn ngay đây.",
       "husbandMood": "broken"
     },
     {
       "choiceId": "choice_l0_07",
       "outcome": "forgive",
       "slot": "right",
-      "wifeLine": "Lần sau còn 'fix lỗi' kiểu này thì đừng về nhà.",
-      "husbandLine": "Anh hứa, không có lần sau.",
+      "wifeLine": "Lần sau còn fix lỗi kiểu này thì ngủ sofa.",
+      "husbandLine": "Anh là chủ gia đình này. Anh ngủ đâu là do em.",
       "husbandMood": "broken"
     }
   ]
