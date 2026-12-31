@@ -1,12 +1,13 @@
 # Kịch bản Màn 2: Bó hoa thứ hai
 
-**Trạng thái:** Chờ duyệt. Chưa đưa vào game. Kế hoạch chung: [PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md](PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md).
+**Trạng thái:** Đã duyệt. Đang đưa vào game. Kế hoạch chung: [PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md](PROGRESSIVE_PHONE_AND_LEVEL_2_PLAN.md).
 
 Tài liệu này chỉ ghi **phần thêm** và **phần đổi** so với Màn 1. Mọi thứ khác trong máy giữ nguyên từ Màn 1.
 
 ## 1. Tóm tắt
 
-- **Lúc điều tra:** 21:50, Thứ Ba 20/10/2026. Vợ có thai gần 7 tuần.
+- **Lúc điều tra:** 21:50, Thứ Ba 20/10/2026.
+- **Vợ:** Trần Minh Thư, 25 tuổi, vừa lên Team Lead Marketing ngày 15/10. Cô làm khác công ty với chồng và Hương. Không màn nào nhắc chuyện có thai hay con nhỏ.
 - **Lời khai của chồng:** "Anh kẹt xe ở Mai Dịch từ lúc tan làm."
 - **Sự thật:** Hương sắp chuyển vào chi nhánh TP.HCM. Chồng tặng cô 20 bông hồng đỏ, rồi hai người ăn lẩu chia tay.
 - **Thủ phạm:** Nguyễn Thị Thu Hương, số mới `0377 482 916`, lưu tên "Lừa Đảo - Đừng Nghe".
@@ -55,9 +56,9 @@ Gợi ý ở màn hình khóa: "Ngày kỷ niệm của hai người".
 | 16/10 07:15 | Chồng | Anh cảm ơn vợ. Anh biết lỗi rồi. |
 | 17/10 08:30 | Chồng | Vợ xem sao kê nhé, anh trả lại 1.000đ, nhắn dứt khoát luôn rồi. |
 | 17/10 08:41 | Vợ | Ừ, em biết rồi. |
-| 18/10 06:10 | Vợ | Anh nhớ cầm ảnh siêu âm về khoe mẹ nhé. |
-| 20/10 08:05 | Chồng | Chúc hai mẹ con 20/10 vui vẻ ❤️ Tối anh về sớm. |
-| 20/10 18:48 | Vợ | Em nấu cơm xong rồi, anh về tới đâu rồi? |
+| 18/10 06:10 | Vợ | Anh nhớ cầm quà sinh nhật mẹ nhé, đừng quên đấy. |
+| 20/10 08:05 | Chồng | Chúc team lead của anh 20/10 vui vẻ ❤️ Tối anh về sớm. |
+| 20/10 18:48 | Vợ | Em nấu cơm xong rồi nè, anh tới đâu rồi? |
 | 20/10 19:25 | Chồng | **Kẹt cứng ở Mai Dịch rồi vợ ơi, xe ko nhúc nhích. Vợ ăn trước nhé.** |
 | 20/10 20:30 | Vợ | Vẫn kẹt à anh? |
 | 20/10 20:34 | Chồng | Vẫn kẹt em ạ, nay 20/10 đường đông quá. |
@@ -87,14 +88,14 @@ Gợi ý ở màn hình khóa: "Ngày kỷ niệm của hai người".
 |---|---|---|
 | 20/10 12:18 | Ngọc | 20/10 của e đâu a ơi 🥺 Đừng nói vs chị Thư nha |
 | 20/10 12:30 | Chồng | 200k uống trà sữa. Lần này đừng trượt môn nữa. |
-| 20/10 12:33 | Ngọc | A trai số 1 😍 E đang gom tiền mua quà cho cháu nên mới giấu c Thư đó |
+| 20/10 12:33 | Ngọc | A trai số 1 😍 E đang gom tiền mua quà sinh nhật c Thư nên mới giấu đó |
 
 **Sinh hoạt**
 
 | Chat | Lúc | Ai | Tin |
 |---|---|---|---|
 | Mẹ Ở Quê | 16/10 09:10 | Mẹ | Sáng nay có người đến lắp bình nóng lạnh. Con bày vẽ quá, nhưng mẹ thích lắm. |
-| Mẹ Ở Quê | 18/10 20:40 | Mẹ | Hai đứa về tới nhà chưa? Thư đang bầu bí, đi đứng phải cẩn thận con nhé. |
+| Mẹ Ở Quê | 18/10 20:40 | Mẹ | Hai đứa về tới nhà chưa? Thư dạo này nhiều việc, con đỡ đần vợ nhé. |
 | Mẹ Ở Quê | 18/10 20:52 | Chồng | Chúng con về tới nơi rồi mẹ ạ. |
 | Anh Tuấn Thợ Điện | 16/10 09:20 | Anh Tuấn | Anh lắp xong rồi nhé. Bà ấy cười suốt. |
 | Hội Poker Tối Thứ 6 | 16/10 19:05 | Chồng | Tôi xin nghỉ, vợ cấm cung rồi. |
@@ -140,7 +141,7 @@ Số dư Màn 1: `18.500.000 đ`. Số dư Màn 2: `9.209.000 đ`.
 | Lúc | Tên | Số tiền | Lời nhắn |
 |---|---|---|---|
 | 15/10 23:55 | NGUYEN THI THU HUONG | +1.000 đ | Anh chan so em that a? |
-| 16/10 09:00 | Quỹ Sắm Đồ Em Bé (mở mới) | -5.000.000 đ | Trich tien sam do em be |
+| 16/10 09:00 | Quỹ Đi Đà Lạt (mở mới) | -5.000.000 đ | Trich tien di Da Lat |
 | 17/10 08:15 | NGUYEN THI THU HUONG | **-1.000 đ** | **Dung lam phien gia dinh toi nua** |
 | 17/10 12:10 | COM VAN PHONG | -45.000 đ | Thanh toan QR |
 | 18/10 10:20 | NGUYEN THI HOA | -500.000 đ | Con bieu me |
@@ -159,10 +160,10 @@ Số dư Màn 1: `18.500.000 đ`. Số dư Màn 2: `9.209.000 đ`.
 | Grap | 20/10 08:00 | Nhà đến Technosoft |
 | Grap | **20/10 18:20** | **Technosoft đến Lẩu Nấm Ngõ Nhỏ, tới nơi 18:42** |
 | Grap | 20/10 21:02 | Lẩu Nấm Ngõ Nhỏ đến nhà, tới nơi 21:25 |
-| Ảnh | 16/10 07:40 | Ảnh siêu âm trên bàn ăn |
+| Ảnh | 17/10 20:15 | Bánh kem ghi "Chúc mừng team lead" |
 | Ảnh | 18/10 11:30 | Mâm cơm sinh nhật mẹ |
 | Ảnh | 20/10 21:40 | Bó cúc họa mi hơi héo trong lọ |
-| Safali | 18/10 21:15 | Vợ bầu 7 tuần nên ăn gì? |
+| Safali | 18/10 21:15 | Vợ giận thì nên làm gì? |
 | Safali | 19/10 22:25 | 20/10 tặng hoa gì cho khỏi bị dỗi? |
 
 ## 4. Nội dung đổi
@@ -216,11 +217,11 @@ Vy vẫn nhắn được, vì chồng chỉ đổi tên chứ không chặn. Vì
 
 **Bẫy Bé Ngọc:**
 - Vợ: "Bé Ngọc xin tiền rồi dặn anh đừng nói với tôi, chuyện gì đấy?"
-- Chồng: "Em gái anh gom tiền mua quà cho cháu nó! Em vừa phá hỏng bất ngờ của chính con mình đấy."
+- Chồng: "Em gái anh gom tiền mua quà sinh nhật cho em đấy! Em vừa phá hỏng bất ngờ của chính mình rồi."
 
 **Mồi chị Oanh:**
 - Vợ: "Quà 1 triệu 850 gửi chị Oanh là quà gì?"
-- Chồng: "Khách hàng mới của anh. 20/10 không tặng khách thì lấy đâu ra tiền nuôi con hả em?"
+- Chồng: "Khách hàng mới của anh. 20/10 không tặng khách thì lấy đâu ra tiền nộp cho vợ?"
 
 Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tội, để Màn 3 lật lại.
 
@@ -233,7 +234,7 @@ Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tộ
 | Chối được | Hai thẻ bất kỳ trong ba thẻ: tin "kẹt xe", chuyến Grap, khoản trả quán lẩu | Quán lẩu hoặc giờ |
 
 - **Vợ, chưa đủ chứng cứ:** "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?"
-- **Vợ, đủ chứng cứ:** "Hương giữ bàn góc ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Tôi ở nhà hâm cơm ba lần, {{husband.shortName}} ạ."
+- **Vợ, đủ chứng cứ:** "Hương giữ bàn góc ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi."
 - **Chồng thoát:** "Kẹt xe thật mà! Em mở bản tin giao thông mà xem, Mai Dịch đỏ lòm."
 - **Chồng đổi cớ khi có chứng cứ chối được:** "Thì... anh ghé quán lẩu mua mang về cho em. Đông quá, chờ mãi không được nên anh về tay không!"
 - **Chồng hết đường:** "Anh sai rồi... Cô ấy sắp đi, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối..."
@@ -244,9 +245,9 @@ Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tộ
 
 ### Kết thúc
 
-- **Ly hôn.** Vợ: "Bó hoa héo này anh cầm về đi. Mai tôi với con về nhà ngoại, anh ở lại mà nghe điện thoại của 'Lừa Đảo'."
-  - Chồng: "Vợ ơi, anh xóa số ngay đây! Đừng đưa con đi mà em..."
-- **Tha thứ.** Vợ: "Xóa số, xóa chat, ngay trước mặt tôi. Con tôi cần một người bố, không cần một diễn viên."
+- **Ly hôn.** Vợ: "Bó hoa héo này anh cầm về đi. Từ mai anh cứ ở một mình mà nghe điện thoại của 'Lừa Đảo'."
+  - Chồng: "Vợ ơi, anh xóa số ngay đây! Đừng bỏ anh mà!"
+- **Tha thứ.** Vợ: "Xóa số, xóa chat, ngay trước mặt tôi. Tôi cần một người chồng, không cần một diễn viên."
   - Chồng: "Anh xóa hết, anh xóa ngay! Từ nay anh không diễn nữa, anh thề."
 
 ### Lời kết
@@ -270,10 +271,51 @@ Câu này vẫn tính là hỏi sai. Lời đáp không nói chị Oanh vô tộ
 | Lời dẫn đầu màn | "hai tuần sau vụ Thu Hương" | "mười ngày sau vụ bó hoa thứ hai" | Không |
 | Vợ nhắn 30/10 21:18 | "Lần trước anh cũng bảo họp rồi nói dối em đấy" | "Lần trước anh cũng bảo kẹt xe rồi nói dối em đấy" | Không |
 | Tiền coin và chứng khoán | Chuyển ngày 18/10, tổng 18 triệu | Chuyển ngày 22/10, sau khi rút 15 triệu từ sổ tiết kiệm. Sửa ngày trong chat tương ứng | Không |
-| Quỹ Sắm Đồ Em Bé | Mở ngày 12/10 | Mở ngày 16/10, từ Màn 2 | Không |
+| Quỹ Sắm Đồ Em Bé | Mở ngày 12/10 | Bỏ. Dùng "Quỹ Đi Đà Lạt" từ Màn 2 | Không |
 | Đơn quà chị Oanh | Chỉ có ở màn sugar baby | Có từ Màn 2. Màn 3 dùng lại làm chứng cứ | Không |
 | Chat ẩn "Lừa Đảo - Đừng Nghe" | Chưa có | Xóa, vì vợ bắt xóa ở cuối Màn 2 | Không |
 
 ## 8. Hình cần tạo sau khi duyệt
 
-Ảnh siêu âm trên bàn ăn, mâm cơm sinh nhật mẹ, bó cúc họa mi trong lọ, và hình hai bó hoa trên Shopoo.
+Bánh kem "Chúc mừng team lead", mâm cơm sinh nhật mẹ, bó cúc họa mi trong lọ, và hình hai bó hoa trên Shopoo.
+
+## 9. Bỏ chuyện có thai ở Màn 1 và Màn 3
+
+Vợ có tin vui: được lên team lead. Câu mở màn "có chuyện này định nói với anh" giữ nguyên.
+
+**Màn 1, tin nhắn với vợ (`thread_005`)**
+
+| Lúc | Hiện tại | Đổi thành |
+|---|---|---|
+| 13/10 21:00 | Thứ 5 em đi khám, anh xin về sớm đi cùng em được không? | Thứ 5 anh về sớm đi ăn với em được không? |
+| 13/10 21:05 | Thứ 5 anh có họp sprint rồi vợ ơi. Em đi trước, có gì nhắn anh nhé. | Thứ 5 anh có họp sprint rồi vợ ơi. Để hôm khác nhé. |
+| 15/10 16:05 | Em khám xong rồi. Tối về em có chuyện muốn nói 🙂 | Tối về em có chuyện vui muốn kể 🙂 |
+| 15/10 16:20 | Chuyện gì thế vợ? Khám ổn không em? | Chuyện gì thế vợ? Kể luôn đi. |
+| 15/10 16:21 | Ổn mà. Tối nói 😊 | Tối kể cơ 😊 |
+
+**Màn 1, lời kết (thu lại 4 câu)**
+
+| Câu | Đổi thành |
+|---|---|
+| Vợ, ly hôn | Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi. |
+| Chồng, ly hôn | Vợ ơi... team lead ơi! Cho anh một cơ hội thôi! |
+| Vợ, tha thứ | Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi. |
+| Chồng, tha thứ | Anh chặn ngay. Anh thề với em, không có lần sau. |
+
+**Màn 3, lời thoại (thu lại 6 câu, thêm 1 câu về Hương ở mục 7)**
+
+| Câu | Đổi thành |
+|---|---|
+| Chồng, mở đầu | "Ơ vợ bầu đừng nghĩ linh tinh!" thành "Ơ vợ đừng nghĩ linh tinh!". Phần sau giữ nguyên |
+| Chồng, về chị Hồng | "tặng vợ bầu voucher" thành "tặng em voucher". Phần còn lại giữ nguyên |
+| Chồng, câu cuối | "...rồi mua yến sào cho em bầu thôi..." thành "...rồi mua quà cho em thôi..." |
+| Vợ, ly hôn | Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi. |
+| Chồng, ly hôn | "đừng bỏ anh lúc con mình mới 8 tuần!" thành "đừng bỏ anh mà!" |
+| Vợ, tha thứ | "Đây là cơ hội cuối cùng vì con." thành "Đây là cơ hội cuối cùng của anh." |
+
+**Màn 3, nội dung trong máy**
+
+- Shop "Yến Sào Mẹ Bầu" thành "Yến Sào An Nhiên". Yến sào là quà bồi bổ cho vợ.
+- Chị Hồng biết Thư mới lên team lead nên tặng voucher spa. Bỏ chữ "mẹ bầu".
+- Ghi chú "Đồ bầu cho Thư" thành "Đồ mua cho Thư": yến sào, sữa hạt, đặt vé Đà Lạt.
+- Các chỗ khác: "vợ bầu" thành "vợ".
