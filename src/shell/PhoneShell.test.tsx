@@ -51,7 +51,7 @@ describe('app surface and stationary system chrome', () => {
     expect(html).toContain('display:none');
     expect(html).toContain('data-launcher-hidden="false"');
     expect(html).toContain('--phone-system-top:59px');
-    expect(html).toContain('--phone-system-bottom:calc(44px + env(safe-area-inset-bottom, 0px))');
+    expect(html).toContain('--phone-system-bottom:calc(38px + env(safe-area-inset-bottom, 0px))');
     expect(html.slice(html.indexOf('phone-system-home'))).toContain('color:#FFFFFF');
     expect(html).toContain('touch-action:none');
   });
@@ -60,7 +60,7 @@ describe('app surface and stationary system chrome', () => {
     vi.stubGlobal('navigator', { userAgent: 'iPhone', maxTouchPoints: 5 });
     const html = renderToStaticMarkup(<PhoneShell {...props} />);
     expect(html).toContain('--phone-system-top:env(safe-area-inset-top, 0px)');
-    expect(html).toContain('--phone-system-bottom:calc(44px + env(safe-area-inset-bottom, 0px))');
+    expect(html).toContain('--phone-system-bottom:calc(38px + env(safe-area-inset-bottom, 0px))');
     expect(html).toContain('data-app-surface');
     expect(html).not.toContain('phone-system-status');
     expect(html).toContain('phone-system-home');

@@ -12,7 +12,7 @@ export function GameToast({ message, inApp = false }: { message: string | null; 
       role="status"
       aria-live="polite"
       className="pointer-events-none absolute inset-x-0 z-[90] flex select-none justify-center px-6"
-      style={{ bottom: inApp ? '120px' : 'calc(var(--phone-system-bottom, 44px) + 120px)' }}
+      style={{ bottom: inApp ? '120px' : 'calc(var(--phone-system-bottom, 38px) + 120px)' }}
     >
       <AnimatePresence mode="wait">
         {message && (
