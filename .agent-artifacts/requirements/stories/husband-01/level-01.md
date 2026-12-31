@@ -90,7 +90,6 @@ level: 1
 | beatId | evidenceId | husbandLine |
 |---|---|---|
 | `beat_003` | `evidence_meeting_cancelled` | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
-| `beat_003` | `evidence_booking_receipt` | *"Thì họp xong anh có ăn với Hương. Đồng nghiệp khao nhau một bữa thôi mà!"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
@@ -102,7 +101,7 @@ level: 1
 |---|---|---|---|---|---|---|---|
 | `beat_001` | Khoa BE là ai? (thẻ: "Khoa BE thật ra là ai?") | `choice_003` / `up` | *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | *"'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"* | - | `nervous`: *"Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"* | `smug`: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"* |
 | `beat_002` | Chỉ là đồng nghiệp thôi à? (thẻ: "Đồng nghiệp kiểu gì?") | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Thứ 5 tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
-| `beat_003` | Tối nay anh thật sự ở đâu? (thẻ: "Anh họp với sếp Tuấn Anh thật à?") | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"20:46 anh nhắn sếp Tuấn Anh đang chốt nốt. 20:48 thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ. Sếp anh họp trong quán cơm à?"* | *"Họp dời sang thứ Hai từ 17:30. Khoa BE đặt chỗ 7h30, 20:48 anh trả tiền quán cơm. Anh họp với ai?"* | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?"* |
+| `beat_003` | Tối nay anh thật sự ở đâu? (thẻ: "Anh họp với sếp Tuấn Anh thật à?") | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
 
 #### Mở màn, bẫy nghi ngờ và kết thúc
 
@@ -120,10 +119,10 @@ level: 1
 
 Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
-#### Lời thoại mới cần thu âm (10)
+#### Lời thoại mới cần thu âm (9)
 - `choice_003`: `wife`, `husband_true`.
 - `choice_006`: `wife`, `wife_unverified`, `husband_true`, `husband_false`.
-- `choice_009`: `wife`, `wife_combined`, `husband_denied_evidence_meeting_cancelled`, `husband_denied_evidence_booking_receipt`.
+- `choice_009`: `wife`, `husband_false`, `husband_denied_evidence_meeting_cancelled`.
 
 ---
 
@@ -191,7 +190,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S gửi Nguyễn Thị Thu Hương | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
 | `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
 | `node_record_one_month` | `record_clue` | Khoa BE 14/10 21:12: "Thứ 5 tròn 1 tháng rồi đó a" | `internet-messaging` / `msg_003_0008` | `CLUE-ZOLA-01` | `false` |
-| `node_record_booking` | `record_clue` | Khoa BE: đặt chỗ hôm trước lúc 7h30 | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
+| `node_record_booking` | `record_clue` | Khoa BE: "vẫn cơm niêu như hôm trước" | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
 | `node_record_dev_cancel` | `record_clue` | Team Dev 17:30: họp dời sang T2 | `internet-messaging` / `msg_002_0012` | `CLUE-ZOLA-09` | `false` |
 | `node_record_wife_1855` | `record_clue` | Báo vợ 18:55: "họp sprint với cả team" | `internet-messaging` / `msg_005_0079` | `CLUE-ZOLA-09` | `false` |
 | `node_record_wife_alibi` | `record_clue` | Báo vợ 20:46: "sếp Tuấn Anh đang chốt nốt" | `internet-messaging` / `msg_005_0082` | `CLUE-ZOLA-09` | `false` |
@@ -210,8 +209,9 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `edge_alias_thanks` | `beat_001` | `node_alias_01` | `node_record_hr_thanks` | `bridges_identity` | HR trả lời tin của "Khoa BE": "Cảm ơn Hương nha" (`msg_012_0005`) | Đạt: nối chat "Khoa BE" với thẻ nhóm công ty có tin này. Một mình tin này chưa cho biết họ tên đầy đủ | - |
 | `edge_one_month` | `beat_002` | `node_record_gift_card` | `node_record_one_month` | `occurred_at` | Mốc 15/10 thứ Năm là tròn 1 tháng từ 15/09 (`shopmsg_004_0009`, `msg_003_0008`) | Đạt: ghim thiệp và tin 14/10. Không đạt: ghim tin đặt bàn `msg_003_0014` | - |
 | `edge_alibi_contradiction` | `beat_003` | `node_record_wife_alibi` | `node_record_bank_receipt` | `contradicts_alibi` | Cùng ngày 15/10: 20:46 khai đang họp, 20:48 quẹt thẻ tại quán ăn (`msg_005_0082` / `tx_003`) | Đạt: đúng cặp tin 20:46 và `tx_003`. Không đạt: ghép `msg_005_0082` với `tx_005` (20:10) hoặc `tx_004` (20:30) vì chuyển khoản online không chứng minh vị trí | Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi... |
+| `edge_alibi_1855_receipt` | `beat_003` | `node_record_wife_1855` | `node_record_bank_receipt` | `contradicts_alibi` | 18:55 khai "họp sprint với cả team, chắc 9h", 20:48 quẹt thẻ tại quán ăn (`msg_005_0079` / `tx_003`) | Đạt: đúng cặp tin 18:55 và `tx_003`. Không đạt: ghép với chuyển khoản online `tx_004`, `tx_005` | - |
 | `edge_meeting_cancelled` | `beat_003` | `node_record_dev_cancel` | `node_record_wife_1855` | `contradicts_alibi` | Họp dời sang thứ Hai lúc 17:30 (Thịnh đã trả lời "Ok ông 👍"), 18:55 vẫn khai họp (`msg_002_0012` / `msg_005_0079`) | Đạt: ghim đủ hai tin. Không đạt: ghim tin 09:05 về bản fix cart | - |
-| `edge_booking_receipt` | `beat_003` | `node_record_booking` | `node_record_bank_receipt` | `occurred_at` | Bàn 7h30 cùng tối; thanh toán 20:48 cùng tối D (`msg_003_0014` / `tx_003`) | Đạt: cùng ngày D. Không đạt: ghép với `tx_013` ngày 13/10 | Bàn 7h30 và khoản thanh toán 20:48 cùng một tối. |
+| `edge_booking_receipt` | `beat_003` | `node_record_booking` | `node_record_bank_receipt` | `bridges_identity` | "cơm niêu" trong tin = `COM NIEU PHO CO` trên giao dịch, không phân biệt dấu và hoa thường (`msg_003_0014` / `tx_003`) | Đạt: cùng "cơm niêu", không cần so giờ. Không đạt: ghép với `tx_013` (`COM VAN PHONG`) | "Cơm niêu" trong chat và COM NIEU PHO CO trên thẻ là một quán. |
 
 #### Evidence
 *Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
@@ -221,15 +221,14 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `evidence_identity` | `beat_001` | `undeniable` | `node_record_ecommerce_order + node_bridge_phone` `node_alias_01 + node_bridge_name + node_record_hr_thanks` | `suspect_01` | "Khoa BE" là Nguyễn Thị Thu Hương |
 | `evidence_recipient` | `beat_001` | `deniable` | `node_record_ecommerce_order + node_bridge_name` | - | Người nhận váy là Hương, chưa chứng minh Hương là Khoa BE |
 | `evidence_one_month` | `beat_002` | `undeniable` | `node_record_gift_card + node_record_one_month` | - | Hai người kỷ niệm tròn một tháng |
-| `evidence_alibi_receipt` | `beat_003` | `undeniable` | `node_record_wife_alibi + node_record_bank_receipt` | - | Lời khai họp là giả |
+| `evidence_alibi_receipt` | `beat_003` | `undeniable` | `node_record_wife_alibi + node_record_bank_receipt` `node_record_wife_1855 + node_record_bank_receipt` | - | Lời khai họp là giả |
 | `evidence_meeting_cancelled` | `beat_003` | `deniable` | `node_record_dev_cancel + node_record_wife_1855` | - | Anh biết họp đã dời |
-| `evidence_booking_receipt` | `beat_003` | `deniable` | `node_record_booking + node_record_bank_receipt` | - | Bữa tối có thể là cuộc hẹn với "Khoa BE" |
+| `evidence_booking_receipt` | `beat_003` | `undeniable` | `node_record_booking + node_record_bank_receipt` | - | Tối nay anh ăn ở quán cơm niêu như đã hẹn "Khoa BE" |
 
 #### Ghép chứng cứ (`combinedEvidence`)
 
 | beatId | evidenceId 1 | evidenceId 2 |
 |---|---|---|
-| `beat_003` | `evidence_meeting_cancelled` | `evidence_booking_receipt` |
 
 Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số điện thoại).
 
@@ -241,10 +240,10 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 ## 6. Lộ trình Phá án & Bảng Điều tra Nối dây
 
 - **Đường suy luận chính**:
-  1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" ở "chỗ hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
+  1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" bằng "cơm niêu như hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
   2. Câu 1 "Khoa BE là ai?": đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. Đối chiếu SĐT với danh bạ "Khoa BE", hoặc nối chat "Khoa BE" với thẻ nhóm "Technosoft - Toàn công ty" đã ghim cả tin chào mừng và tin HR trả lời "Cảm ơn Hương nha" (`evidence_identity`). Size S lệch size M của vợ là manh mối để đọc, không tính điểm.
   3. Câu 2 "Chỉ là đồng nghiệp thôi à?": thiệp "15/09 - 15/10 ♡" trong chat shop váy và tin 14/10 của "Khoa BE" về tròn 1 tháng (`evidence_one_month`).
-  4. Câu 3 "Tối nay anh thật sự ở đâu?": chat vợ 20:46 "sếp Tuấn Anh đang chốt nốt" và ngân hàng 20:48 quẹt thẻ COM NIEU PHO CO (`evidence_alibi_receipt`). Đường ghép: Team Dev 17:30 dời họp với tin báo vợ 18:55, cộng đặt chỗ 7h30 với khoản thanh toán. Tin sếp "đang ở Đà Nẵng" trong nhóm poker chỉ là chi tiết phụ.
+  4. Câu 3 "Tối nay anh thật sự ở đâu?": tin "vẫn cơm niêu như hôm trước" của "Khoa BE" và ngân hàng quẹt thẻ COM NIEU PHO CO (`evidence_booking_receipt`). Đường phụ: tin báo vợ 18:55 hoặc 20:46 với cùng giao dịch (`evidence_alibi_receipt`). Team Dev 17:30 dời họp với tin 18:55 là chứng cứ chối được. Tin sếp "đang ở Đà Nẵng" trong nhóm poker chỉ là chi tiết phụ.
 - **Các bẫy nghi ngờ và đường giải oan (người chơi đọc được trước đối chất)**:
 
 | Nghi phạm | Khoảnh khắc trông có tội | Đường giải oan (app khác hoặc cùng luồng) |

@@ -249,7 +249,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
   it('has every Level 1 line recorded or listed as pending and maps all Level 1 branches deterministically', () => {
     const case01 = loadCase('case_01');
     const kg = case01.knowledgeGraph!;
-    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 31);
+    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 29);
 
     const initial = createScriptedConfrontation({
       caseConfig: case01,

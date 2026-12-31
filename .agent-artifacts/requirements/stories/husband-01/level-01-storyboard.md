@@ -65,7 +65,7 @@ level: 1
 | `ACT-10` | D 15:30 - 15:35 | Anh Tuấn Thợ Điện | Thịnh chuyển cọc 1.500.000đ; Tuấn: "Anh nhận cọc rồi nhé" | Ngân hàng | `banking` + `internet-messaging` | `tx_006`, `thread_004` (Giải oan thợ điện) | Nội dung chuyển khoản chỉ ghi "Coc" |
 | `ACT-11` | D 16:05 - 16:21 | Vợ | "Em khám xong rồi. Tối về em có chuyện muốn nói 🙂" | Bệnh viện | `internet-messaging` | `thread_005` (Cài cảm xúc) | Thư biết mình có thai 6 tuần |
 | `EVT-05` | D 17:30 - 17:33 | Team Dev | Nam: "Sếp Tuấn Anh 6h bay Đà Nẵng, họp sprint tối nay dời sang T2 nhé ae"; Thịnh: "Ok ông 👍" | - | `internet-messaging` | `thread_002` / `msg_002_0012` (`CLUE-ZOLA-09`) | Thịnh biết không còn cuộc họp nào |
-| `EVT-06` | D 17:35 - 17:40 | Hương ("Khoa BE") | Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"; Khoa: "Ok a, e đặt chỗ hôm trước lúc 7h30 nha." | Quán Cơm Niêu Phố Cổ (không nêu tên trong chat) | `internet-messaging` | `thread_003` / `msg_003_0014` (`CLUE-ZOLA-01`) | Cuộc họp bị hủy biến thành buổi hẹn |
+| `EVT-06` | D 17:35 - 17:40 | Hương ("Khoa BE") | Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"; Khoa: "Ok a, vẫn cơm niêu như hôm trước nha." | Quán Cơm Niêu Phố Cổ (chat chỉ nhắc món "cơm niêu") | `internet-messaging` | `thread_003` / `msg_003_0014` (`CLUE-ZOLA-01`) | Cuộc họp bị hủy biến thành buổi hẹn |
 | `ACT-12` | D 18:00 | Thịnh rời văn phòng | Lan Anh sau đó nhắn thấy Thịnh về từ 6h | Sảnh Minh An | - | (Không có bản ghi trực tiếp) | Không có app nào ghi vị trí 18:00 - 19:20 (khoảng trống có chủ đích) |
 | `ACT-13` | D 18:20 - 18:45 | Thảo PT | "A tới chưa? E đợi a nãy giờ 😤"; "A ko tới thì e trừ buổi nha a" | Gym tầng 5 | `internet-messaging` | `thread_009` (Bẫy nghi ngờ trong giờ tối) | Thịnh quên lịch tập |
 | `EVT-07` | D 18:52 - 18:56 | Vợ | Vợ: canh cua mồng tơi, mấy giờ về; Thịnh: "Tối nay họp sprint với cả team, chắc 9h. Vợ ăn trước nhé ❤️" | - | `internet-messaging` | `thread_005` / `msg_005_0079` (`CLUE-ZOLA-09`) | Lời khai giả lần 1 (sau khi họp đã hủy) |
@@ -101,7 +101,7 @@ flowchart TD
     T6["15:30 - ACT-10<br/>Cọc 1,5tr cho TRAN VAN TUAN<br/>📱 banking (tx_006)"]
     T7["16:05 - ACT-11<br/>Vợ: Tối về em có chuyện muốn nói<br/>📱 internet-messaging (thread_005)"]
     T8["17:30 - EVT-05<br/>Team Dev: họp sprint dời sang T2, Thịnh: Ok ông<br/>📱 internet-messaging (thread_002)"]
-    T9["17:35 - 17:40 - EVT-06<br/>Thịnh: xong sớm, khao luôn nhé? Khoa: đặt chỗ hôm trước 7h30<br/>📱 internet-messaging (thread_003)"]
+    T9["17:35 - 17:40 - EVT-06<br/>Thịnh: xong sớm, khao luôn nhé? Khoa: vẫn cơm niêu như hôm trước<br/>📱 internet-messaging (thread_003)"]
   end
 
   subgraph D_DAY_NIGHT ["3. Tối D-Day: ngoại phạm giả & các bẫy nghi ngờ"]
@@ -162,7 +162,7 @@ flowchart LR
     Record_Order["node_record_ecommerce_order (CLUE-POSH-05)<br/>Váy lụa be size S, người nhận Hương 0988886677"]
     Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: 15/09 - 15/10"]
     Record_Month["node_record_one_month (CLUE-ZOLA-01)<br/>14/10 21:12: Thứ 5 tròn 1 tháng"]
-    Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: đặt chỗ hôm trước lúc 7h30"]
+    Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: vẫn cơm niêu như hôm trước"]
     Record_DevCancel["node_record_dev_cancel (CLUE-ZOLA-09)<br/>17:30 họp sprint dời sang T2, Thịnh: Ok ông"]
     Record_Wife1855["node_record_wife_1855 (CLUE-ZOLA-09)<br/>18:55: họp sprint với cả team"]
     Record_Wife2046["node_record_wife_alibi (CLUE-ZOLA-09)<br/>20:46: sếp Tuấn Anh đang chốt nốt"]
@@ -224,7 +224,8 @@ flowchart LR
   Record_Card <==>|"evidence_one_month: edge_one_month (occurred_at)"| Record_Month
   Record_Wife2046 <==>|"evidence_alibi_receipt: edge_alibi_contradiction (contradicts_alibi)"| Record_Receipt
   Record_DevCancel -.->|"edge_meeting_cancelled (contradicts_alibi)"| Record_Wife1855
-  Record_Booking -.->|"edge_booking_receipt (occurred_at)"| Record_Receipt
+  Record_Wife1855 <==>|"evidence_alibi_receipt: edge_alibi_1855_receipt (contradicts_alibi)"| Record_Receipt
+  Record_Booking <==>|"evidence_booking_receipt: edge_booking_receipt (bridges_identity)"| Record_Receipt
 
   %% 5. Red Herring Exonerations
   Alias_TuanDien -.->|"Giải oan: quà sinh nhật mẹ"| Proof_TuanDien

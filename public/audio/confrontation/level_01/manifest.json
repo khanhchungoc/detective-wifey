@@ -12,8 +12,8 @@
     }
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
-  "totalClips": 21,
-  "expectedClips": 31,
+  "totalClips": 20,
+  "expectedClips": 29,
   "pendingClips": [
     {
       "id": "choice_003_wife",
@@ -48,22 +48,17 @@
     {
       "id": "choice_009_wife",
       "speaker": "wife",
-      "sourceText": "20:46 anh nhắn sếp Tuấn Anh đang chốt nốt. 20:48 thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ. Sếp anh họp trong quán cơm à?"
+      "sourceText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"
     },
     {
-      "id": "choice_009_wife_combined",
-      "speaker": "wife",
-      "sourceText": "Họp dời sang thứ Hai từ 17:30. Khoa BE đặt chỗ 7h30, 20:48 anh trả tiền quán cơm. Anh họp với ai?"
+      "id": "choice_009_husband_false",
+      "speaker": "husband",
+      "sourceText": "Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"
     },
     {
       "id": "choice_009_husband_denied_evidence_meeting_cancelled",
       "speaker": "husband",
       "sourceText": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
-    },
-    {
-      "id": "choice_009_husband_denied_evidence_booking_receipt",
-      "speaker": "husband",
-      "sourceText": "Thì họp xong anh có ăn với Hương. Đồng nghiệp khao nhau một bữa thôi mà!"
     }
   ],
   "items": [
@@ -262,20 +257,6 @@
       "bytes": 110016,
       "sourceText": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
       "spokenText": "Anh xin lỗi... <short pause> không có họp nào cả. <sigh> Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
-    },
-    {
-      "id": "choice_009_husband_false",
-      "file": "choice_009_husband_false.mp3",
-      "phase": "beat_003",
-      "choiceId": "choice_009",
-      "speaker": "husband",
-      "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 4.25,
-      "bytes": 34560,
-      "sourceText": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?",
-      "spokenText": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?"
     },
     {
       "id": "choice_010_wife",

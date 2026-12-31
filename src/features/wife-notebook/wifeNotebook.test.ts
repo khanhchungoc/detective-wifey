@@ -67,11 +67,14 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       const nodes = deriveNodesFromTaggedEvidence(LEVEL_01_KNOWLEDGE_GRAPH, tags());
       return linksBetween(nodes[0].nodeId, nodes[1].nodeId, nodes);
     };
-    // 18:55 alone does not contradict the 20:48 card swipe.
-    expect(connect()).toEqual([]);
+    // The 18:55 report (meeting until about 9) also contradicts the 20:48 card swipe.
+    expect(connect()).toEqual(['edge_alibi_1855_receipt']);
     wife.push({ recordId: 'msg_005_0082', text: 'Sếp Tuấn Anh đang chốt nốt, anh chưa về được.' });
+    expect(connect()).toEqual(['edge_alibi_contradiction', 'edge_alibi_1855_receipt']);
+    wife.shift();
     expect(connect()).toEqual(['edge_alibi_contradiction']);
     wife.pop();
+    wife.push({ recordId: 'msg_005_0083', text: 'Anh về tới hầm rồi.' });
     expect(connect()).toEqual([]);
   });
 
@@ -105,14 +108,14 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
   it('keeps one canonical node per thread card: Khoa BE thread resolves to the alias even for a booking message', () => {
     const [node] = deriveNodesFromTaggedEvidence(LEVEL_01_KNOWLEDGE_GRAPH, [
       { suspectId: 'chat', displayName: 'Khoa BE', sourceApp: 'internet-messaging', timestamp: 1,
-        conversationId: 'thread_003', messages: [{ recordId: 'msg_003_0014', text: 'Book bàn 7h30 tầng 2' }] },
+        conversationId: 'thread_003', messages: [{ recordId: 'msg_003_0014', text: 'Ok a, vẫn cơm niêu như hôm trước nha.' }] },
     ]);
     expect(node).toMatchObject({ nodeId: 'node_alias_01', type: 'alias', label: 'Khoa BE' });
   });
 
-  it('pairs the booking message with the card-swipe receipt only on the same night', () => {
+  it('pairs the "cơm niêu" message only with the COM NIEU PHO CO receipt', () => {
     const khoa = { suspectId: 'chat', displayName: 'Khoa BE', sourceApp: 'internet-messaging' as const, timestamp: 1,
-      conversationId: 'thread_003', messages: [{ recordId: 'msg_003_0014', text: 'Book bàn 7h30' }] };
+      conversationId: 'thread_003', messages: [{ recordId: 'msg_003_0014', text: 'Ok a, vẫn cơm niêu như hôm trước nha.' }] };
     const connect = (recordId: string) => {
       const nodes = deriveNodesFromTaggedEvidence(LEVEL_01_KNOWLEDGE_GRAPH, [khoa,
         { suspectId: recordId, displayName: recordId, sourceApp: 'banking', timestamp: 2,
@@ -141,10 +144,9 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     ['node_record_bank_receipt', 'node_record_booking'],
   ])('verifies the booking and payment connection: %s to %s', (source, target) => {
     const { newEdge } = createEdgeBetweenNodes(LEVEL_01_KNOWLEDGE_GRAPH, [], source, target);
-    expect(newEdge?.relationship).toBe('occurred_at');
+    expect(newEdge?.relationship).toBe('bridges_identity');
     expect(linksBetween(source, target)).toEqual(['edge_booking_receipt']);
-    // A deniable fact alone wins nothing.
-    expect(evaluateBoard(LEVEL_01_KNOWLEDGE_GRAPH, [newEdge!]).wonBeats.size).toBe(0);
+    expect(evaluateBoard(LEVEL_01_KNOWLEDGE_GRAPH, [newEdge!]).wonBeats.get('beat_003')).toBe('undeniable');
   });
 
   it('maps pinned orders to records instead of matching a person with the same name', () => {
@@ -477,10 +479,11 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
 
       const nonKeyEdges: BoardString[] = [
         {
-          edgeId: 'edge_booking_receipt',
-          sourceNodeId: 'node_record_booking',
-          targetNodeId: 'node_record_bank_receipt',
-          relationship: 'occurred_at',
+          // True but deniable.
+          edgeId: 'edge_meeting_cancelled',
+          sourceNodeId: 'node_record_dev_cancel',
+          targetNodeId: 'node_record_wife_1855',
+          relationship: 'contradicts_alibi',
         },
         {
           edgeId: 'custom_decoy_edge',
@@ -534,8 +537,6 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
         requiredCount: 3,
       });
       expect(evaluateBoard(LEVEL_01_KNOWLEDGE_GRAPH, bothKeyEdges).redStringIds).toEqual([
-        // The booking string shares the bank card, so it belongs to the proven group.
-        'edge_booking_receipt',
         'edge_order_phone',
         'edge_one_month',
         'edge_alibi_contradiction',

@@ -16,11 +16,11 @@ import {
  * Win needs the three canonical strings (see level_01/meta.json knowledgeGraph):
  *   edge_order_phone          Shopee order  <-> late call to "Khoa BE" (same number)
  *   edge_one_month            Shopee gift card "15/09 - 15/10 ♡" <-> "Khoa BE": "Thứ 5 tròn 1 tháng rồi đó a"
- *   edge_alibi_contradiction  Zola "Chưa em, sếp Tuấn Anh đang chốt nốt." (20:46) <-> card swipe 20:48
+ *   edge_booking_receipt      "Khoa BE": "vẫn cơm niêu như hôm trước" <-> card swipe COM NIEU PHO CO
  * and accusing the culprit, suspect_01 (alias "Khoa BE").
  */
 
-const WIN_CLUE_COUNT = 6;
+const WIN_CLUE_COUNT = 5;
 
 const PENDING_CLIP_IDS = readPendingClipIds('level_01');
 
@@ -171,19 +171,19 @@ async function choose(interrogation: Locator, choiceId: string): Promise<void> {
 
 test.describe('Level 1 main game loop', () => {
   test('finds clues, pins and connects them, then accusing the culprit wins the confrontation', async ({ page }) => {
-    // Six pins across four apps plus three board links: longer than the default budget.
+    // Six pins (two on one chat card) across four apps plus three board links: longer than the default budget.
     test.setTimeout(90_000);
     const errors = await startCleanPhone(page);
     const tab = page.locator('[data-notebook-tab]');
 
-    // Find and pin the six clues that carry the win through the real apps.
+    // Find and pin the clues that carry the win through the real apps.
     await pinShopeeOrder(page);
     await expect(tab).toHaveAttribute('aria-label', /1 manh mối/);
     await pinGiftCard(page);
     await pinBankRows(page, ['COM NIEU PHO CO']);
     await pinKhoaCall(page);
-    await pinMessage(page, 'Anh về tới hầm rồi', 'sếp Tuấn Anh đang chốt nốt');
     await pinMessage(page, 'Khoa BE', 'Thứ 5 tròn 1 tháng');
+    await pinMessage(page, 'Khoa BE', 'vẫn cơm niêu');
     await expect(tab).toHaveAttribute('aria-label', new RegExp(`${WIN_CLUE_COUNT} manh mối`));
 
     // Connect them on the evidence board: 3/3 key strings unlocks the strong beats.
@@ -192,7 +192,8 @@ test.describe('Level 1 main game loop', () => {
     await expect(keyProgress(page)).toHaveAttribute('aria-label', /0\/3 mắt xích/);
     await connectCards(page, 'node_record_ecommerce_order', 'node_record_phone_call');
     await connectCards(page, 'node_record_gift_card', 'node_alias_01');
-    await connectCards(page, 'node_record_wife_alibi', 'node_record_bank_receipt');
+    // Start from the bank card: a second quick tap on the chat card would be a double tap.
+    await connectCards(page, 'node_record_bank_receipt', 'node_alias_01');
     await expect(keyProgress(page)).toHaveAttribute('aria-label', /3\/3 mắt xích/);
 
     // Confront Thịnh and accuse the right person, backing each beat with its string.

@@ -21,7 +21,7 @@ describe('Story JSON Data Ingestion & Evidence Long-Press Target Suite', () => {
     const booking = khoa.messages.find((m) => m.id === 'msg_003_0014');
     assert.ok(booking);
     assert.ok(at(booking).includes('15/10') && at(booking).includes('17:40'));
-    assert.ok(booking.text.includes('7h30') && booking.text.includes('chỗ hôm trước'), 'Booking must keep its time and repeat venue');
+    assert.ok(booking.text.includes('cơm niêu') && !/Phố Cổ|7h30/.test(booking.text), 'The dinner names the dish the bank card shows, never the venue or time');
     assert.equal(booking.clueRefId, 'CLUE-ZOLA-01');
     assert.ok(!booking.text.toLowerCase().includes('váy'), 'Chat never names the dress');
     assert.ok(khoa.messages.every((m) => !m.locationData), 'No location shortcut survives');

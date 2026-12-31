@@ -31,7 +31,7 @@ Liên hệ `contact_011`, SĐT `0988886677`. Danh tính tác giả: `suspect_01`
 - D 09:30 - Khoa: "Bản build sáng nay lên staging chưa a? Bên e cần chụp màn hình làm bài đăng"
 - D 09:41 - Thịnh: "Lên rồi e."
 - D 17:35 - Thịnh: "Tối nay a xong sớm. Vụ khao làm luôn nhé?"
-- D 17:40 - Khoa: "Ok a, e đặt chỗ hôm trước lúc 7h30 nha." (`msg_003_0014`, `CLUE-ZOLA-01`)
+- D 17:40 - Khoa: "Ok a, vẫn cơm niêu như hôm trước nha." (`msg_003_0014`, `CLUE-ZOLA-01`)
 - D 21:31 - Thịnh: "Mai a xem lại banner cho e nhé."
 - D 21:33 - Khoa: "Vâng ạ, e gửi file từ sáng."
 

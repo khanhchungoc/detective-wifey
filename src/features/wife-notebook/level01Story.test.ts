@@ -37,12 +37,12 @@ function link(a: TaggedEvidenceItem, b: TaggedEvidenceItem) {
 const KHOA_PHONE = 'Số điện thoại: 0988 886 677';
 
 describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
-  it('has 15 nodes, 11 one-question links and six pieces of evidence over three questions', () => {
+  it('has 15 nodes, 12 one-question links and six pieces of evidence over three questions', () => {
     expect(GRAPH.nodes).toHaveLength(15);
-    expect(GRAPH.edges).toHaveLength(11);
+    expect(GRAPH.edges).toHaveLength(12);
     expect(GRAPH.evidence.map(item => [item.beatId, item.strength])).toEqual([
       ['beat_001', 'undeniable'], ['beat_001', 'deniable'], ['beat_002', 'undeniable'], ['beat_003', 'undeniable'],
-      ['beat_003', 'deniable'], ['beat_003', 'deniable'],
+      ['beat_003', 'deniable'], ['beat_003', 'undeniable'],
     ]);
     expect(JSON.stringify(GRAPH)).not.toMatch(/tuan|thợ điện|tx_02|photo_dinner/i);
   });
@@ -127,19 +127,23 @@ describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
     });
   });
 
-  describe('third question: deniable evidence', () => {
-    const cancelled = link(thread('thread_002', 'Team Dev', 'msg_002_0012'), thread('thread_005', 'Vợ', 'msg_005_0079'));
-    const booking = link(thread('thread_003', 'Khoa BE', 'msg_003_0014'), record('banking', 'tx_003', '- 640.000 đ 20:48'));
+  describe('third question', () => {
+    const swipe = record('banking', 'tx_003', '- 640.000 đ 20:48');
+    const wife = (id: string) => thread('thread_005', 'Vợ', id);
     const lead = case01.confrontationScript!.beats[2].choices.find(choice => choice.isLead)!;
-    const ask = (...edges: Array<ReturnType<typeof link>>) => resolveBeatChoicePresentation(lead, 'beat_003', {
-      activeEdges: edges, knowledgeGraph: GRAPH, placedNodes: edges.flatMap(edge => edge.cards), isWrongSuspect: false,
+    const ask = (edge: ReturnType<typeof link>) => resolveBeatChoicePresentation(lead, 'beat_003', {
+      activeEdges: [edge], knowledgeGraph: GRAPH, placedNodes: edge.cards, isWrongSuspect: false,
     });
-    it('changes his excuse for the one item the player proved', () => {
-      expect(ask(cancelled)).toMatchObject({ matched: false, expectedHusbandAudioId: 'choice_009_husband_denied_evidence_meeting_cancelled' });
-      expect(ask(booking)).toMatchObject({ matched: false, expectedHusbandAudioId: 'choice_009_husband_denied_evidence_booking_receipt' });
+    it.each([
+      ['the "cơm niêu" message', thread('thread_003', 'Khoa BE', 'msg_003_0014')],
+      ['the 18:55 report', wife('msg_005_0079')],
+      ['the 20:46 report', wife('msg_005_0082')],
+    ])('wins with the card swipe and %s, asking the same question', (_name, card) => {
+      expect(ask(link(card, swipe))).toMatchObject({ matched: true, wifeLine: lead.wifeLine });
     });
-    it('wins with both items and asks the combined question', () => {
-      expect(ask(cancelled, booking)).toMatchObject({ matched: true, wifeLine: lead.combinedWifeLine, wifeAudioId: 'choice_009_wife_combined' });
+    it('changes his excuse when only the cancelled meeting is proven', () => {
+      expect(ask(link(thread('thread_002', 'Team Dev', 'msg_002_0012'), wife('msg_005_0079'))))
+        .toMatchObject({ matched: false, expectedHusbandAudioId: 'choice_009_husband_denied_evidence_meeting_cancelled' });
     });
   });
 
@@ -149,11 +153,10 @@ describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
       expect(link(thread('thread_005', 'Vợ', 'msg_005_0082'), swipe)
         .links).toContain('edge_alibi_contradiction');
     });
-    it('fails with online transfers (tx_005, tx_004) or the 18:55 message', () => {
+    it('fails with online transfers (tx_005, tx_004)', () => {
       for (const tx of ['tx_005', 'tx_004']) {
         expect(link(thread('thread_005', 'Vợ', 'msg_005_0082'), record('banking', tx, 'Chuyển khoản')).links).toEqual([]);
       }
-      expect(link(thread('thread_005', 'Vợ', 'msg_005_0079'), swipe).links).toEqual([]);
     });
     it('cancelled meeting needs both the 17:30 cancel and the 18:55 report', () => {
       expect(link(thread('thread_002', 'Team Dev', 'msg_002_0012'), thread('thread_005', 'Vợ', 'msg_005_0079')).links).toContain('edge_meeting_cancelled');

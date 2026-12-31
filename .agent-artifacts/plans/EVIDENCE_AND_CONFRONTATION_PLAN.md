@@ -77,9 +77,7 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 |---|---|---|
 | 1 | Đơn váy + nhóm công ty | Cho thấy người nhận váy là Hương, chưa cho thấy cô ấy là Khoa BE |
 | 1 | Chat, danh bạ và cuộc gọi của Khoa BE | Dùng để bắc cầu |
-| 3 | (a) Họp đã hủy lúc 17:30 + tin 18:55 "họp sprint với cả team" | Có lời chối riêng |
-| 3 | (b) Đặt chỗ 7h30 + thanh toán 20:48 | Có lời chối riêng |
-| 3 | **(a) + (b)** | **Thành không thể chối cãi** |
+| 3 | Họp đã hủy lúc 17:30 + tin 18:55 "họp sprint với cả team" | Có lời chối riêng |
 
 ### Lời thoại nháp
 
@@ -95,9 +93,8 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 - Chồng: "Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"
 
 **Câu 3**
-- Vợ, đủ chứng cứ: "20:46 anh nhắn sếp Tuấn Anh đang chốt nốt. 20:48 thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ. Sếp anh họp trong quán cơm à?"
-- Vợ, ghép (a) + (b): "Họp dời sang thứ Hai từ 17:30. Khoa BE đặt chỗ 7h30, 20:48 anh trả tiền quán cơm. Anh họp với ai?"
-- Chồng, chỉ có (a): "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
+- Vợ, đủ chứng cứ: "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"
+- Chồng, chỉ có họp đã hủy: "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
 - Chồng, chỉ có (b): "Thì họp xong anh có ăn với Hương. Đồng nghiệp khao nhau một bữa thôi mà!"
 - Chồng, nhận tội: giữ lời thoại hiện tại.
 

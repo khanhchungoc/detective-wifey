@@ -116,7 +116,7 @@
           ],
           "slot": "up",
           "cardLabel": "Anh họp với sếp Tuấn Anh thật à?",
-          "wifeLine": "20:46 anh nhắn sếp Tuấn Anh đang chốt nốt. 20:48 thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ. Sếp anh họp trong quán cơm à?",
+          "wifeLine": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
           "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
           "isLead": true,
           "onTrue": {
@@ -124,19 +124,13 @@
             "husbandMood": "broken"
           },
           "onFalse": {
-            "husbandLine": "Anh họp tới khuya, cả Team Dev làm chứng. Em định gọi hỏi từng người à?",
+            "husbandLine": "Anh họp suốt ở công ty, có đi ăn ở đâu đâu!",
             "husbandMood": "smug"
           },
-          "combinedWifeLine": "Họp dời sang thứ Hai từ 17:30. Khoa BE đặt chỗ 7h30, 20:48 anh trả tiền quán cơm. Anh họp với ai?",
           "deniedReplies": [
             {
               "evidenceId": "evidence_meeting_cancelled",
               "husbandLine": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!",
-              "husbandMood": "smug"
-            },
-            {
-              "evidenceId": "evidence_booking_receipt",
-              "husbandLine": "Thì họp xong anh có ăn với Hương. Đồng nghiệp khao nhau một bữa thôi mà!",
               "husbandMood": "smug"
             }
           ]
