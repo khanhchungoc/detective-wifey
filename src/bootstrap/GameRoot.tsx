@@ -49,6 +49,7 @@ import {
   type TutorialProgressState,
 } from '../features/tutorial';
 import { RetainedApp } from './RetainedAppView';
+import { installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
 const getSourceApp = (id: string) => APP_REGISTRY[id];
 
@@ -83,6 +84,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const handleToggleMute = useCallback(() => {
     game.toggleAudioMute();
   }, [game]);
+  useEffect(installGameAudio, []);
+  useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
+  const onMenu = flowStage === 'startup' || flowStage === 'level-selector';
+  useEffect(() => (onMenu ? requestMusic('menu') : undefined), [onMenu]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -329,6 +334,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         {flowStage === 'startup' ? (
           <motion.div
             key="startup"
+            data-ui-click
             className="w-full h-full flex justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -353,6 +359,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         ) : flowStage === 'level-selector' ? (
           <motion.div
             key="level-selector"
+            data-ui-click
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -388,6 +395,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         ) : flowStage === 'level-context' ? (
           <motion.div
             key="level-context"
+            data-ui-click
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -443,6 +451,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               currentStrikes={state.strikes}
               maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId) => {
+                playSfx('unlock');
                 setFlowStage('phone-home');
                 if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);

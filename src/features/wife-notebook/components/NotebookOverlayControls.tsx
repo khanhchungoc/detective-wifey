@@ -129,6 +129,7 @@ export const NotebookOverlayControls: React.FC<NotebookOverlayControlsProps> = (
         <button
           type="button"
           onClick={onOpenConfrontation}
+          data-ui-click
           aria-label={isReady ? 'Đối chất - đủ chứng cứ' : 'Đối chất'}
           data-ready={isReady || undefined}
           className={`${TOUCH} game-btn-primary pointer-events-auto col-start-2 rounded-xl px-6 text-white`}

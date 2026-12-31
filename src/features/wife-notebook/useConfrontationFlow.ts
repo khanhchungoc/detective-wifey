@@ -10,9 +10,13 @@ import {
   type ConfrontationPreflightInfo,
   type ScriptedConfrontationState,
 } from './confrontationEngine';
+import { playSfx, preloadSfx } from '../../shared/audio/gameAudio';
 import type { PlacedNode, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { CaseConfig, EpilogueNotification } from '../../shared/contracts/case-schema';
+
+const ACCUSATION_MS = 3400;
+export const STAR_AFTER_WIN_MS = 6000;
 
 interface UseConfrontationFlowParams {
   caseId?: string;
@@ -105,6 +109,7 @@ export function useConfrontationFlow({
 
     setConfrontationPreflight(preflight);
     setIsConfirmingConfrontation(true);
+    preloadSfx('accusation', 'wrong', 'win', 'lose', 'star');
   }, [caseConfig, edges, knowledgeGraph, placedNodes, taggedSuspects]);
 
   const handleSelectConfrontationSuspect = useCallback((suspectId: string | null) => {
@@ -132,6 +137,7 @@ export function useConfrontationFlow({
     const resolvedConfig = caseConfig;
     if (!resolvedConfig) return;
     const activeStrikes = currentStrikes ?? (maxStrikes || 5);
+    playSfx('accusation');
 
     if (hasConfrontationScript(resolvedConfig)) {
       scriptedPenaltyAppliedRef.current = false;
@@ -167,13 +173,17 @@ export function useConfrontationFlow({
     setConfrontationEvaluation(evalResult);
     setIsConfronting(true);
 
+    // A level without a script has its verdict at once, so the outcome sound waits for the accusation.
     if (evalResult.stars === 0) {
+      playSfx(evalResult.isMaxStrikesReached ? 'lose' : 'wrong', ACCUSATION_MS);
       onApplyConfrontationStrike?.();
       if (evalResult.isMaxStrikesReached) {
         onCaught?.();
         onClose();
       }
     } else {
+      playSfx('win', ACCUSATION_MS);
+      playSfx('star', ACCUSATION_MS + STAR_AFTER_WIN_MS);
       onConfrontationVictory?.(evalResult.stars, evalResult.wifeTitle);
     }
   }, [

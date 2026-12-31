@@ -1,0 +1,56 @@
+/**
+ * Builds the music and sound effects the game ships in public/audio/ from audio-masters/. Needs ffmpeg.
+ * Run `npm run audio:encode-game` after you replace a master.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'game-audio-'));
+// LOOP_SEC and PAD_SEC must match MUSIC_LOOP in src/shared/audio/gameAudio.ts.
+const LOOP_SEC = 28;
+const PAD_SEC = 0.25;
+const FADE_SEC = 1.5;
+
+const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
+
+/** Mono first, so the loudness measured is the loudness shipped. */
+const MONO = 'aformat=channel_layouts=mono';
+
+/** Gain to one loudness for all files, with a peak limiter so loud parts cannot clip. */
+function levelTo(file, lufs) {
+  const report = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `${MONO},ebur128`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const measured = Number([...report.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1]);
+  if (!Number.isFinite(measured)) throw new Error(`${file}: loudness not measured`);
+  return `${MONO},volume=${(lufs - measured).toFixed(1)}dB,alimiter=limit=0.84:level=false`;
+}
+
+function masters(kind) {
+  fs.mkdirSync(path.join(root, 'public/audio', kind), { recursive: true });
+  return fs.readdirSync(path.join(root, 'audio-masters', kind)).map(name => ({
+    input: path.join(root, 'audio-masters', kind, name),
+    output: path.join(root, 'public/audio', kind, `${path.parse(name).name}.mp3`),
+  }));
+}
+
+const mp3 = bitrate => ['-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', bitrate, '-map_metadata', '-1'];
+
+for (const { input, output } of masters('sfx')) ffmpeg(['-i', input, '-af', levelTo(input, -16), ...mp3('96k'), output]);
+
+for (const { input, output } of masters('music')) {
+  // Cross-fade the tail into the head, so the last sample leads into the first.
+  const loop = path.join(tmp, 'loop.wav');
+  ffmpeg(['-i', input, '-filter_complex', `[0]${levelTo(input, -18)},asplit=3[a][b][c];`
+    + `[a]atrim=${LOOP_SEC}:${LOOP_SEC + FADE_SEC},asetpts=PTS-STARTPTS[tail];`
+    + `[b]atrim=0:${FADE_SEC}[head];[c]atrim=${FADE_SEC}:${LOOP_SEC},asetpts=PTS-STARTPTS[body];`
+    + `[tail]afade=t=out:d=${FADE_SEC}:curve=qsin[out];[head]afade=t=in:d=${FADE_SEC}:curve=qsin[in];`
+    + `[out][in]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.84:level=false[joint];[joint][body]concat=n=2:v=0:a=1`, loop]);
+  // Padding repeats the loop, so the player can skip the silence that MP3 adds at both ends.
+  ffmpeg(['-i', loop, '-filter_complex', `[0]asplit=3[a][b][c];[a]atrim=${LOOP_SEC - PAD_SEC},asetpts=PTS-STARTPTS[pre];`
+    + `[c]atrim=0:${PAD_SEC}[post];[pre][b][post]concat=n=3:v=0:a=1`, ...mp3('64k'), output]);
+}
+
+fs.rmSync(tmp, { recursive: true, force: true });

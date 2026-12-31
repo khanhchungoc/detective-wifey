@@ -390,6 +390,15 @@ function defaultCreateHtmlAudio(url: string): HtmlAudioPort | null {
   }
 }
 
+const speakingPlayers = new Set<object>();
+const speechListeners = new Set<(active: boolean) => void>();
+
+/** Tells background music when any voice player is busy, so it can duck. */
+export function subscribeSpeechActivity(listener: (active: boolean) => void): () => void {
+  speechListeners.add(listener);
+  return () => { speechListeners.delete(listener); };
+}
+
 /**
  * Manages level audio manifest loading, Web Audio decoding, speech-envelope caching,
  * iOS Safari gesture-unlocked playback, mute gain control, and deterministic fallback timers.
@@ -403,7 +412,7 @@ export class SpeechAudioPlayer {
   private audioCtx: AudioContextPort | null = null;
   private gainNode: GainNode | null = null;
   private muted = false;
-  private activeStopper: (() => void) | null = null;
+  private stopper: (() => void) | null = null;
   private activeHtmlAudio: HtmlAudioPort | null = null;
 
   private readonly levelAudioDirs: Readonly<Record<string, string>>;
@@ -429,6 +438,17 @@ export class SpeechAudioPlayer {
 
   getAudioDir(caseId: string): string | null {
     return this.levelAudioDirs[caseId] ?? null;
+  }
+
+  private get activeStopper(): (() => void) | null {
+    return this.stopper;
+  }
+
+  private set activeStopper(next: (() => void) | null) {
+    this.stopper = next;
+    if (next) speakingPlayers.add(this);
+    else speakingPlayers.delete(this);
+    speechListeners.forEach(listener => listener(speakingPlayers.size > 0));
   }
 
   private ensureAudioContext(): AudioContextPort | null {

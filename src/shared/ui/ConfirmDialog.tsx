@@ -39,6 +39,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
     <div
       ref={dialogRef}
       role="alertdialog"
+      data-ui-click
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={messageId}

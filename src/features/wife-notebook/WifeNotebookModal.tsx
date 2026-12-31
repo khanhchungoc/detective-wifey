@@ -19,6 +19,7 @@ import { ConfrontationConfirmModal } from './components/ConfrontationConfirmModa
 import { ConfrontationModal } from './components/ConfrontationModal';
 import { EvidenceContextModal } from './components/EvidenceContextModal';
 import './notebook.css';
+import { requestMusic } from '../../shared/audio/gameAudio';
 import type { PlacedNode, CorkboardViewport, PairingState, TaggedEvidenceItem } from './types';
 import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
@@ -416,6 +417,9 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     () => buildRideRouteLookup(caseConfig?.appsData?.['ride-hailing']),
     [caseConfig?.appsData],
   );
+
+  const showdown = isOpen && confrontation.isConfronting;
+  useEffect(() => (showdown ? requestMusic('showdown') : undefined), [showdown]);
 
   return (
     <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">

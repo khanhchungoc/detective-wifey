@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IoBackspaceOutline, IoChevronBack, IoLockClosedOutline, IoWarningOutline } from 'react-icons/io5';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
+import { playSfx } from '../../../shared/audio/gameAudio';
 import { PIN_ERROR_MESSAGE, STRIKE_LABEL, STRIKE_SHARED_NOTE, strikesLeftText } from '../../../shared/strikes';
 
 interface SharedPinLockpadProps {
@@ -38,6 +39,7 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
 
   const handleDigitPress = (digit: string) => {
     if (isShaking || digits.length >= 4) return;
+    playSfx('keypad');
 
     const next = [...digits, digit];
     setDigits(next);
