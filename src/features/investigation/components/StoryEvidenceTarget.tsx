@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef } from 'react';
 import type { UniversalEvidenceItem } from '../../../shared/contracts/evidence';
 import { PinnedEvidenceContext } from '../pinnedEvidence';
 import './evidenceTarget.css';
@@ -25,7 +25,7 @@ export function isEvidenceTriggerKey(key: string): boolean {
  * - Long-press (>= 380ms) triggers evidence modal with haptic feedback.
  * - Suppresses browser contextmenu and native text-drag.
  * - Keyboard Enter / Space triggers evidence modal.
- * - Provides active tactile feedback (scale-98 & cursor-pointer) while holding.
+ * - No press effect: a target can fill the screen, so a scale or opacity change flickers.
  */
 export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   item,
@@ -39,7 +39,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   const activePointerIdRef = useRef<number | null>(null);
   const isLongPressTriggeredRef = useRef(false);
   const windowCleanupRef = useRef<(() => void) | null>(null);
-  const [isPressing, setIsPressing] = useState(false);
   const { recordIds } = useContext(PinnedEvidenceContext);
   const isPinned = Boolean(item.source && recordIds.has(item.source.recordId));
 
@@ -57,7 +56,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
       detachWindowListeners();
       activePointerIdRef.current = null;
       startCoordsRef.current = null;
-      setIsPressing(false);
     }
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -71,7 +69,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
       timerRef.current = null;
     }
     detachWindowListeners();
-    setIsPressing(false);
     activePointerIdRef.current = null;
     startCoordsRef.current = null;
   };
@@ -79,7 +76,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
   const triggerEvidence = () => {
     detachWindowListeners();
     isLongPressTriggeredRef.current = true;
-    setIsPressing(false);
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       try {
         navigator.vibrate(50);
@@ -99,7 +95,6 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
     isLongPressTriggeredRef.current = false;
     activePointerIdRef.current = e.pointerId;
     startCoordsRef.current = { x: e.clientX, y: e.clientY };
-    setIsPressing(true);
 
     // Track pointerup/cancel/move on window while pressing so an ancestor calling
     // setPointerCapture() (e.g., lightbox stage) cannot swallow release and trigger a tap.
@@ -205,9 +200,7 @@ export const StoryEvidenceTarget: React.FC<StoryEvidenceTargetProps> = ({
       onContextMenu={handleContextMenu}
       onKeyDown={handleKeyDown}
       onDragStart={(e) => e.preventDefault()}
-      className={`select-none cursor-pointer transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-sky-500 focus-visible:outline-offset-2 ${
-        isPressing ? 'scale-[0.98] opacity-95' : ''
-      } ${className}`}
+      className={`select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-500 focus-visible:outline-offset-2 ${className}`}
       style={{
         WebkitTouchCallout: 'none',
         userSelect: 'none',
