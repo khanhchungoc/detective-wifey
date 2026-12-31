@@ -99,6 +99,7 @@ export function normalizeEcommerceData(value: unknown): EcommerceData | null {
           orderId: o.orderId,
           displayCode: text(o.displayCode) ?? o.orderId,
           shopName: text(o.shopName),
+          shopChatId: text(o.shopChatId),
           isFavorite: bool(o.isFavorite),
           profileQueues: profileQueues(o.profileQueues),
           status:

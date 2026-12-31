@@ -1,6 +1,6 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React, { useState } from 'react';
-import { IoAdd, IoCloudOutline, IoLockClosed, IoNotificationsOffOutline, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAdd, IoCloudOutline, IoLockClosed, IoNotificationsOffOutline, IoPin, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
 import { MessagingThread, MessagingCloudDocument, MessagingContact } from '../types';
 import { contactEvidence } from '../contactEvidence';
 import { threadPreview } from '../groupChat';
@@ -221,6 +221,9 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
                     </p>
 
                     <div className="shrink-0 flex items-center gap-1">
+                      {thread.isPinned && (
+                        <IoPin role="img" aria-label="Đã ghim" className="w-3.5 h-3.5 text-[#64748B]" />
+                      )}
                       {thread.isMuted && (
                         <IoNotificationsOffOutline className="w-3.5 h-3.5 text-[#64748B]" />
                       )}

@@ -328,6 +328,7 @@
     {
       "threadId": "thread_005",
       "contactId": "contact_010",
+      "isPinned": true,
       "avatarGradient": "from-slate-400 to-slate-600",
       "timestamp": "15/10/2026 22:10",
       "unreadCount": 0,

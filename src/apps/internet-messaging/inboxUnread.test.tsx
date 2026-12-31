@@ -18,3 +18,14 @@ describe('Zola inbox unread markers', () => {
     expect(counts.length).toBe((data.threads ?? []).filter(thread => thread.unreadCount).length);
   });
 });
+
+it('keeps the pinned wife chat first with a pin mark, although other chats are newer', () => {
+  const data = readMessagingData(loadCase('case_01').appsData['internet-messaging'])!;
+  expect(data.threads?.filter(thread => thread.isPinned).map(thread => thread.threadId)).toEqual(['thread_005']);
+  expect(data.threads?.[0].threadId).toBe('thread_005');
+  const html = renderToStaticMarkup(
+    <MessagingInboxView caseId="case_01" contacts={data.contacts ?? []} threads={data.threads ?? []}
+      onSelectThread={vi.fn()} onTagSuspect={vi.fn()} onReturnHome={vi.fn()} />,
+  );
+  expect(html.match(/aria-label="Đã ghim"/g)).toHaveLength(1);
+});

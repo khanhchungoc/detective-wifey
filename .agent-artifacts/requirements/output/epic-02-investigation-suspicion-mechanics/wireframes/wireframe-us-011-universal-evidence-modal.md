@@ -30,7 +30,7 @@ tags: [requirement, wireframe, evidence, long-press, context-menu, bookmark, us-
 
 | Mã | Trạng thái / Màn hình | Thành phần chính |
 |---|---|---|
-| M1 | Nhấn giữ dữ liệu chưa ghim (`380ms`) | Giữ nguyên UI sạch (Zero-Spoiler), co nhẹ `scale-[0.98]`, rung haptic `50ms` khi đạt `380ms` |
+| M1 | Nhấn giữ dữ liệu chưa ghim (`380ms`) | Giữ nguyên UI sạch (Zero-Spoiler), thẻ đứng yên, rung haptic `50ms` khi đạt `380ms` |
 | M2 | Context Menu nền tối (Chế độ Ghim) | Nền mờ tối, mục đang chọn nổi sáng có viền highlight, thẻ `.glass-elevated` neo ngay dưới/trên mục, tóm tắt 2 dòng + phụ đề nguồn/giờ, 1 hàng nút `"Ghim vào Sổ tay"` + `[IoBookmarkOutline]` |
 | M3 | Đánh dấu đã ghim trên mọi ứng dụng | Huy hiệu tròn màu đỏ (`#EF4444`) chứa icon `[IoBookmark]` màu trắng gắn ở góc/cạnh phải mọi `StoryEvidenceTarget` đã ghim (không hiện trên mục chưa ghim) |
 | M4 | Context Menu nền tối (Chế độ Bỏ ghim) | Khi nhấn giữ lại vào mục đã có dấu đỏ, hàng hành động đổi thành `"Bỏ ghim khỏi Sổ tay"` (chữ cảnh báo nổi bật) + `[IoBookmark]`; bấm để gỡ khỏi Sổ tay và xóa dấu đỏ |
@@ -54,7 +54,7 @@ tags: [requirement, wireframe, evidence, long-press, context-menu, bookmark, us-
 |  +------------------------------------------+  |
 |                                                |
 |  [Đang nhấn giữ >= 380ms]                      |
-|  -> Thu nhỏ nhẹ (scale-[0.98]), rung 50ms      |
+|  -> Thẻ đứng yên, rung 50ms                    |
 |  -> Thả trước 380ms hoặc trượt > 18px: HỦY     |
 |  -> Mục chưa ghim: KHÔNG có bất kỳ dấu hiệu nào|
 |  -> Thanh điều hướng, Back, Tab bar: KHÔNG bấm |

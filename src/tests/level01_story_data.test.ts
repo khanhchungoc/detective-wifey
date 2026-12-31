@@ -43,8 +43,8 @@ describe('Level 1 story content through runtime adapters', () => {
     expect(level01.deviceMetadata).toEqual({ narrativeTime: '23:45', batteryPercent: '8%', carrierTag: '5G', pwaThemeColor: '#0f172a' });
     expect(new Set(level01.activeAppIds)).toEqual(new Set(Object.keys(data)));
     expect(messaging.threads!.map(item => item.threadId)).toEqual([
-      // Late friend and group chatter buries the alias thread mid-list (position #9).
-      'thread_001', 'thread_002', 'thread_046', 'thread_047', 'thread_004', 'thread_048', 'thread_005',
+      // The wife is pinned first. Late friend and group chatter buries the alias thread mid-list (position #9).
+      'thread_005', 'thread_001', 'thread_002', 'thread_046', 'thread_047', 'thread_004', 'thread_048',
       'thread_006', 'thread_003', 'thread_008', 'thread_010', 'thread_012',
     ]);
     expect(messaging.otherThreads!.map(item => item.threadId)).toEqual(['thread_013']);
@@ -146,9 +146,10 @@ describe('Level 1 story content through runtime adapters', () => {
     });
   });
 
-  it('lists threads by last message time and resolves group senders to saved contacts', () => {
+  it('lists the pinned thread first, then the others by last message time, and resolves group senders to saved contacts', () => {
     const key = (value: string) => { const [d, m, y, h, n] = value.split(/[/ :]/); return `${y}${m}${d}${h}${n}`; };
-    const times = messaging.threads!.map(item => item.timestamp);
+    expect(messaging.threads!.map(item => Boolean(item.isPinned)).lastIndexOf(true)).toBe(0);
+    const times = messaging.threads!.slice(1).map(item => item.timestamp);
     expect(times).toEqual([...times].sort((a, b) => key(b).localeCompare(key(a))));
     const groups = messaging.threads!.filter(item => item.isGroup);
     expect(groups.map(item => item.threadId).sort()).toEqual(['thread_001', 'thread_002', 'thread_012', 'thread_046', 'thread_047']);

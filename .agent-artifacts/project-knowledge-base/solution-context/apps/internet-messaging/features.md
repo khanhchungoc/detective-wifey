@@ -22,7 +22,7 @@ Zola serves as the husband's primary domestic chat application. For the player (
 
 ### 2.1. Conversation Stream Management
 * **List & Search**: Filters active chats by contact name or message keywords.
-* **Pinned Threads**: Suspicious or frequent contacts are pinned to the top with a pushpin icon (`📌`).
+* **Pinned Threads**: Everyday contacts (for example the wife thread) are pinned to the top with a small pin icon. Clue threads are never promoted by pinning.
 * **Unread Indicators**: Red badge counter indicating unread incoming messages.
 
 ### 2.2. Interactive Bubble Types
