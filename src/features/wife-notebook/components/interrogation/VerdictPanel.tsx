@@ -11,33 +11,38 @@ import { ScrollBox } from './ScrollBox';
 import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './verdictLabels';
 
 const STAMP_TILT = -3;
+const CORNER_TILT = -30;
+/** Lower right corner of the photo, partly outside the frame, clear of the face and the name. */
+const STAMP_CORNER = 'absolute -right-16 top-[72px]';
 const PHOTO_SIZE = 128;
 
 const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReducedMotion: boolean }> = ({
   session,
   prefersReducedMotion,
-}) => (
+}) => {
+  const tilt = session.culprit ? CORNER_TILT : STAMP_TILT;
+  return (
   <div className="relative rounded-[2px] bg-game-paper px-5 py-4 text-center shadow-lg short:py-3">
     <PaperSurface worn={false} />
     <div className="relative">
-      {session.culprit && (
-        <figure data-verdict-culprit className="mx-auto w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
-          <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={PHOTO_SIZE} />
-          {/* Extra room above the name for the stamp that lands on the photo. */}
-          <figcaption className={`${PAPER_TEXT_STRONG} pt-8 text-ios-footnote`}>{session.culprit.name}</figcaption>
-        </figure>
-      )}
-      {/* The negative margin drops the stamp onto the lower edge of the photo, clear of the face. */}
-      <motion.p
-        data-testid="confrontation-verdict-stamp"
-        className={`relative mx-auto w-fit max-w-full rounded-sm border-2 border-game-crimson-deep bg-game-paper/90 px-3 py-1.5 font-dossier text-ios-title-3 short:text-ios-headline font-extrabold uppercase text-game-crimson-deep ${session.culprit ? '-mt-[68px]' : ''}`}
-        initial={prefersReducedMotion ? { opacity: 0, rotate: STAMP_TILT } : { opacity: 0, scale: 1.9, rotate: STAMP_TILT }}
-        animate={{ opacity: 1, scale: 1, rotate: STAMP_TILT }}
-        transition={prefersReducedMotion ? REDUCED_FADE : POP}
-      >
-        {VERDICT_STAMP_LABELS[session.verdict]}
-      </motion.p>
-      <div className={`${session.culprit ? 'mt-11' : 'mt-3'} flex items-center justify-center gap-1.5 text-game-crimson-deep`} role="img" aria-label={`${session.stars} trên 3 sao`}>
+      <div className="relative mx-auto w-fit">
+        {session.culprit && (
+          <figure data-verdict-culprit className="w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
+            <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={PHOTO_SIZE} />
+            <figcaption className={`${PAPER_TEXT_STRONG} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
+          </figure>
+        )}
+        <motion.p
+          data-testid="confrontation-verdict-stamp"
+          className={`w-max rounded-sm border-2 border-game-crimson-deep bg-game-paper/90 px-3 py-1.5 font-dossier text-ios-title-3 short:text-ios-headline font-extrabold uppercase text-game-crimson-deep ${session.culprit ? STAMP_CORNER : ''}`}
+          initial={prefersReducedMotion ? { opacity: 0, rotate: tilt } : { opacity: 0, scale: 1.9, rotate: tilt }}
+          animate={{ opacity: 1, scale: 1, rotate: tilt }}
+          transition={prefersReducedMotion ? REDUCED_FADE : POP}
+        >
+          {VERDICT_STAMP_LABELS[session.verdict]}
+        </motion.p>
+      </div>
+      <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label={`${session.stars} trên 3 sao`}>
         {Array.from({ length: 3 }).map((_, idx) => {
           const Star = idx < session.stars ? IoStar : IoStarOutline;
           return <Star key={idx} className="h-5 w-5" aria-hidden="true" />;
@@ -53,7 +58,8 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
       )}
     </div>
   </div>
-);
+  );
+};
 
 export const VerdictPanel: React.FC<{
   session: ScriptedConfrontationState;
