@@ -11,9 +11,11 @@ import { ScrollBox } from './ScrollBox';
 import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './verdictLabels';
 
 const STAMP_TILT = -3;
-const CORNER_TILT = -30;
-/** Upper left corner of the photo, mostly outside the frame, so the picture stays visible. */
-const STAMP_CORNER = 'absolute -left-[88px] top-5';
+const CORNER_TILT = -15;
+/** Round seal centred on the upper left corner of the photo. No fill, so the picture shows through. */
+const STAMP_CORNER =
+  'absolute -left-[52px] -top-[52px] flex h-[104px] w-[104px] items-center justify-center rounded-full border-[3px] px-1.5 text-center leading-tight outline-2 -outline-offset-8 outline-game-crimson-deep [outline-style:solid]';
+const STAMP_STRIP = 'w-max rounded-sm border-2 bg-game-paper/90 px-3 py-1.5';
 const PHOTO_SIZE = 128;
 
 const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReducedMotion: boolean }> = ({
@@ -25,7 +27,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
   <div className="relative rounded-[2px] bg-game-paper px-5 py-4 text-center shadow-lg short:py-3">
     <PaperSurface worn={false} />
     <div className="relative">
-      <div className={`relative mx-auto w-fit ${session.culprit ? 'mt-6' : ''}`}>
+      <div className={`relative mx-auto w-fit ${session.culprit ? 'mt-10' : ''}`}>
         {session.culprit && (
           <figure data-verdict-culprit className="w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
             <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={PHOTO_SIZE} />
@@ -34,7 +36,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
         )}
         <motion.p
           data-testid="confrontation-verdict-stamp"
-          className={`w-max rounded-sm border-2 border-game-crimson-deep bg-game-paper/90 px-3 py-1.5 font-dossier text-ios-headline short:text-ios-subheadline font-black uppercase text-game-crimson-deep [-webkit-text-stroke:0.6px_currentColor] ${session.culprit ? STAMP_CORNER : ''}`}
+          className={`border-game-crimson-deep font-dossier text-ios-headline short:text-ios-subheadline font-black uppercase text-game-crimson-deep [-webkit-text-stroke:0.6px_currentColor] ${session.culprit ? STAMP_CORNER : STAMP_STRIP}`}
           initial={prefersReducedMotion ? { opacity: 0, rotate: tilt } : { opacity: 0, scale: 1.9, rotate: tilt }}
           animate={{ opacity: 1, scale: 1, rotate: tilt }}
           transition={prefersReducedMotion ? REDUCED_FADE : POP}
