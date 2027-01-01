@@ -28,7 +28,9 @@ describe('Level 1 confrontationScript data', () => {
       expect(leads[0].unverifiedWifeLine).toBeTruthy();
       expect(leads[0].unverifiedWifeLine).not.toBe(leads[0].wifeLine);
       expect(leads[0].onTrue!.husbandMood).toBe(index === script.beats.length - 1 ? 'broken' : 'nervous');
-      expect(new Set(beat.choices.map(choice => choice.slot)).size).toBe(beat.choices.length);
+      // Weak cards reuse slots; confrontationGraded.test.tsx checks the slots of the cards shown together.
+      const authored = beat.choices.filter(choice => !choice.isWeak);
+      expect(new Set(authored.map(choice => choice.slot)).size).toBe(authored.length);
       expect(beat.choices.every(choice => choice.onFalse.husbandMood === 'smug')).toBe(true);
     });
   });

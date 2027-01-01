@@ -9,7 +9,7 @@ interface RoomKeyboardParams {
   beatIndex: number;
   isEnabled: boolean;
   onSelect: (choice: ActiveConfrontationChoice) => void;
-  /** The card after the choices, in a beat only. */
+  /** The button after the choices, in a beat only. */
   onGatherMore: () => void;
   onBack: () => void;
 }

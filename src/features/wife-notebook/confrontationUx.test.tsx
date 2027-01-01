@@ -1,5 +1,6 @@
 import gatherMore from '../../shared/content/gatherMore.json';
 import { describe, expect, it, vi } from 'vitest';
+import { loadCase } from '../case-runtime';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
 import type { BoardString } from '../../shared/contracts/knowledge-graph';
@@ -38,20 +39,31 @@ const room = (session: ScriptedConfrontationState, hasNextLevel?: boolean) => re
 
 describe('why a run failed', () => {
   it('records the cause, with the wrong suspect taking priority', () => {
-    expect(play(['choice_001', 'choice_003']).failureCause).toBe('missing_link');
-    expect(play(['choice_001', 'choice_005']).failureCause).toBe('red_herring');
-    expect(play(['choice_001', 'choice_005'], { suspect: 'suspect_04' }).failureCause).toBe('wrong_suspect');
+    expect(play(['choice_001', 'choice_003']).failureCause).toBe('no_proof');
+    expect(play(['choice_001', 'choice_004']).failureCause).toBe('red_herring');
+    expect(play(['choice_001', 'choice_004'], { suspect: 'suspect_04' }).failureCause).toBe('wrong_suspect');
   });
 
   it('shows the reason and the lives that remain', () => {
     const html = room(play(['choice_001', 'choice_003']));
-    expect(html).toContain('còn thiếu bằng chứng: Khoa BE thật ra là ai. Quay lại bảng');
+    expect(html).toContain('Chưa đủ bằng chứng. Đi tìm thêm rồi hỏi lại.');
     expect(html).toContain('Lượt còn lại: 4/5');
     expect(html).toContain('Quay lại điều tra');
   });
 
+  it('names the missing proof in a beat that is not graded', () => {
+    const caseConfig = loadCase('case_03');
+    const ctx = { caseConfig, knowledgeGraph: caseConfig.knowledgeGraph!, activeEdges: [] };
+    const opened = createScriptedConfrontation({ ...ctx, currentStrikes: 4 })!;
+    const beat = advanceScriptedConfrontation(opened, opened.choices[0].choiceId, ctx);
+    const failed = advanceScriptedConfrontation(beat, 'l3_choice_003', ctx);
+    expect(failed.failureCause).toBe('missing_link');
+    const { missingProof } = caseConfig.confrontationScript!.beats[0];
+    expect(room(failed)).toContain(`còn thiếu bằng chứng: ${missingProof}. Quay lại bảng`);
+  });
+
   it('leads to the ending when no life remains', () => {
-    const html = room(play(['choice_001', 'choice_005'], { strikes: 1 }));
+    const html = room(play(['choice_001', 'choice_004'], { strikes: 1 }));
     expect(html).toContain('Xem kết cục');
     expect(html).not.toContain('Quay lại điều tra');
     expect(html).toContain('Lượt còn lại: 0/5');
@@ -82,9 +94,10 @@ describe('confirm step', () => {
 describe('leaving and finishing', () => {
   it('offers a free way out in every beat, so the button never hints at the answer', () => {
     const beat = play(['choice_001']);
-    expect(room({ ...beat, choices: beat.choices.slice(0, 1) })).toContain(gatherMore.wifeLine);
-    expect(room(beat)).toContain(gatherMore.wifeLine);
-    expect(room(play([]))).not.toContain(gatherMore.wifeLine);
+    const button = 'data-testid="confrontation-gather-more"';
+    expect(room({ ...beat, choices: beat.choices.slice(0, 1) })).toContain(button);
+    expect(room(beat)).toContain(gatherMore.buttonLabel);
+    expect(room(play([]))).not.toContain(button);
   });
 
   it('asks before dropping answers already given', () => {

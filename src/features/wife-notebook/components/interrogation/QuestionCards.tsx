@@ -8,10 +8,8 @@ import { DivorcePapersArt } from './EndingIllustrations';
 
 interface QuestionCardProps {
   label: string;
-  /** Absent on the gather-more card, which answers no question. */
-  choiceId?: string;
-  slot?: ConfrontationSlot;
-  testId?: string;
+  choiceId: string;
+  slot: ConfrontationSlot;
   index: number;
   /** Set on a closing card. Only a divorce has a picture. */
   outcome?: 'divorce' | 'forgive';
@@ -24,7 +22,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   label,
   choiceId,
   slot,
-  testId,
   index,
   outcome,
   isDeckReady,
@@ -38,7 +35,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       type="button"
       data-choice-id={choiceId}
       data-choice-slot={slot}
-      data-testid={testId}
       aria-label={`${index + 1}. ${label}`}
       disabled={!isDeckReady}
       onClick={(event) => {
@@ -59,7 +55,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       }
       exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      className="confrontation-choice interrogation-card relative flex w-full min-h-[60px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-3 text-left shadow-md outline-none"
+      className="confrontation-choice interrogation-card relative flex w-full min-h-[60px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-3 text-left shadow-md outline-none short:py-2"
     >
       <PaperSurface worn={false} />
       <span
@@ -68,7 +64,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       >
         {index + 1}
       </span>
-      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-body`}>{label}</span>
+      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-callout`}>{label}</span>
       {outcome === 'divorce' && (
         <span className="confrontation-chevron relative shrink-0" aria-hidden="true">
           <DivorcePapersArt className="h-8 w-7" />
