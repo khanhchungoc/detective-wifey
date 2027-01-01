@@ -26,7 +26,7 @@ const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 const MONO = 'aformat=channel_layouts=mono';
 
 /** Effects that must stand out. The extra gain is pressed into the limiter, which makes them louder, not clipped. */
-const SFX_BOOST = { sense: { db: 15, limit: 0.89 }, verdict: { db: 7, limit: 0.98 } };
+const SFX_BOOST = { sense: { db: 15, limit: 0.89 }, verdict: { db: 5, limit: 0.89 } };
 
 /** Gain to one loudness for all files, with a peak limiter so loud parts cannot clip. */
 function levelTo(file, lufs, { db = 0, limit = 0.84 } = {}) {
