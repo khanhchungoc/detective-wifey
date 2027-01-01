@@ -122,13 +122,12 @@ test.describe('Level 0 tutorial popup motion', () => {
       'goal scrim stops blocking pointer events on close',
     ).toBe(true);
 
-    // The menu tip comes first: it marks the arrow, and the swipe works once the card is closed.
+    // The menu tip comes first: its arrow stays bright, so the swipe works while the card is open.
     const arrow = page.locator('[data-notification-swipe-hint]');
     await expect(page.locator('[data-tutorial-step="open_control_center"]')).toBeVisible({ timeout: 4000 });
     await expect(arrow).toBeVisible();
-    await page.locator('[data-tutorial-step="open_control_center"]').getByRole('button', { name: 'Đã hiểu' }).click();
-    await expect(page.locator('[data-tutorial-step]')).toHaveCount(0);
     await swipeDownControlCenter(page);
+    await expect(page.locator('[data-tutorial-step="open_control_center"]')).toHaveCount(0);
     const menu = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
     await expect(menu.getByRole('button', { name: 'Chơi lại' })).toBeInViewport();
     await expect(page.locator('[data-tutorial-step]')).toHaveCount(0);
