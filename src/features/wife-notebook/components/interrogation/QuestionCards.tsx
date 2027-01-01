@@ -55,7 +55,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       }
       exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      className="confrontation-choice interrogation-card relative flex w-full min-h-[60px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-3 text-left shadow-md outline-none"
+      className="confrontation-choice interrogation-card relative flex w-full min-h-[60px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-3 text-left shadow-md outline-none short:py-2"
     >
       <PaperSurface worn={false} />
       <span
