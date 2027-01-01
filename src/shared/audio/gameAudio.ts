@@ -26,7 +26,7 @@ const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, sho
 const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3 };
 /** Share of the music volume that stays while a voice or a stinger plays. */
 const DUCK_RATIO = 0.15;
-/** Share of the menu theme volume that stays on the phone. The showdown theme is not softened. */
+/** Share of the theme volume that stays on the phone. The showdown theme is not softened. */
 const SOFT_RATIO = 0.4;
 const FADE_SEC = 0.4;
 /** A sound that arrives this late no longer belongs to its moment. */
@@ -197,7 +197,7 @@ export function holdMusicLow(): () => void {
   };
 }
 
-/** Turns the menu theme down while the player is on the phone. */
+/** Turns the theme down while the player is on the phone. */
 export function setMusicSoft(next: boolean) {
   soft = next;
   duck();

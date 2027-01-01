@@ -87,10 +87,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   }, [game]);
   useEffect(installGameAudio, []);
   useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
-  // One theme for the whole game, softer on the phone. The confrontation swaps in the showdown theme.
-  // shortcut: the 'lock' theme is parked on trial, request it on 'phone-lockscreen' to bring it back.
-  useEffect(() => requestMusic('menu'), []);
+  // Menu theme up to the lock screen, then the lock theme, softer, for the lock screen and play.
+  // The confrontation swaps in the showdown theme.
   const onPhone = flowStage === 'phone-lockscreen' || flowStage === 'phone-home';
+  useEffect(() => requestMusic(onPhone ? 'lock' : 'menu'), [onPhone]);
   useEffect(() => setMusicSoft(onPhone), [onPhone]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
