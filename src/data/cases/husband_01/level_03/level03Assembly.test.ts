@@ -27,7 +27,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     expect(validateCaseConfig(case03).isValid).toBe(true);
     expect(case03.levelNumber).toBe(3);
     expect(case03.allowedStrikes).toBe(3);
-    expect(case03.narrativeDate).toBe('2026-10-30');
+    expect(case03.narrativeDate).toBe('2027-10-30');
     expect(case03.deviceMetadata.narrativeTime).toBe('23:10');
     expect(case03.groundTruth.verdict).toBe('sugar_relationship');
     expect(case03.groundTruth.wifeTitle).toBe('Khắc tinh Sugar Baby');
@@ -63,7 +63,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
 
     const lockscreen = buildLockscreenConfig(case03);
     expect(lockscreen.passcode).toBeUndefined();
-    expect(lockscreen.narrativeDate).toBe('Th 6, 30 thg 10');
+    expect(lockscreen.narrativeDate).toBe('Th 7, 30 thg 10');
   });
 
   it('keeps 0909 888 999 unsaved in Phone & Zola contacts and hides watch-price & sub-account messages in Zola otherThreads', () => {
@@ -87,7 +87,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     const msg01 = otherOanh?.messages.find((m) => m.id === 'msg_l3_oanh_01');
     const msg04 = otherOanh?.messages.find((m) => m.id === 'msg_l3_oanh_04');
     expect(msg01?.text).toContain('tài khoản phụ');
-    expect(msg04?.time).toBe('30/10 22:55');
+    expect(msg04?.time).toBe('30/10/2027 22:55');
     expect(msg04?.text).toBe('Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.');
 
     // No Hai Trieu watch SMS leak in Messages
@@ -101,7 +101,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     const contractMail = emailData.emails.find((m) => m.id === 'email_l3_01');
     expect(contractMail?.attachmentDocument).toBeDefined();
     expect(contractMail?.attachmentDocument?.nationalHeader).toContain('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM');
-    expect(contractMail?.attachmentDocument?.documentNumber).toBe('HĐ-AP-2026-8386');
+    expect(contractMail?.attachmentDocument?.documentNumber).toBe('HĐ-AP-2027-8386');
     expect(contractMail?.attachmentDocument?.partyA.representative).toContain('Trần Kiều Oanh');
     expect(contractMail?.attachmentDocument?.partyA.dob).toBe('30/10/1983');
     expect(contractMail?.attachmentDocument?.partyA.phone).toBe('0909 888 999');
@@ -205,7 +205,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
         displayName: 'Hợp đồng An Phát',
         sourceApp: 'email',
         timestamp: 2,
-        evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'HĐ-AP-2026-8386', snippet: 'STK 1903 8866 5522' },
+        evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'HĐ-AP-2027-8386', snippet: 'STK 1903 8866 5522' },
       },
       {
         suspectId: 'tag_sub_account',
@@ -422,7 +422,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
         displayName: 'Hợp đồng An Phát',
         sourceApp: 'email',
         timestamp: 3,
-        evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
+        evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2027-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
       },
       {
         suspectId: 'tag_sub_account',

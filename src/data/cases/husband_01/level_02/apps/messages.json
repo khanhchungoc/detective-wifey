@@ -2,19 +2,19 @@
   "threads": [
     {
       "threadId": "thread_l0_001",
-      "lastMessageTimestamp": "20/10 17:06",
+      "lastMessageTimestamp": "08/03/2027 17:06",
       "messages": [
         {
           "messageId": "msg_l2_sms_vy_01",
-          "timestamp": "20/10/2026 17:05",
+          "timestamp": "08/03/2027 17:05",
           "sender": "incoming",
           "bodyText": "Áo khoác em gửi lễ tân công ty anh rồi nhé."
         },
         {
           "messageId": "msg_l2_sms_vy_02",
-          "timestamp": "20/10/2026 17:06",
+          "timestamp": "08/03/2027 17:06",
           "sender": "incoming",
-          "bodyText": "Đừng nhắn cho em nữa. Tháng 12 em cưới."
+          "bodyText": "Đừng nhắn cho em nữa. Tháng 4 em cưới."
         }
       ]
     }
