@@ -45,7 +45,7 @@ describe('why a run failed', () => {
 
   it('shows the reason and the lives that remain', () => {
     const html = room(play(['choice_001', 'choice_003']));
-    expect(html).toContain('chưa có dây nối làm bằng chứng');
+    expect(html).toContain('còn thiếu bằng chứng: Khoa BE thật ra là ai. Quay lại bảng');
     expect(html).toContain('Lượt còn lại: 4/5');
     expect(html).toContain('Quay lại điều tra');
   });

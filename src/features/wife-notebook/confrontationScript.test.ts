@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { case01 } from '../../data/cases';
+import { case00, case01, case02, case03 } from '../../data/cases';
 
 const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
@@ -11,6 +11,14 @@ describe('Level 1 confrontationScript data', () => {
     expect(script.opening[0].wifeLine).toBe(
       'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?',
     );
+  });
+
+  it('says what is still to prove on every beat with a lead, in every level', () => {
+    for (const { confrontationScript } of [case00, case01, case02, case03]) {
+      for (const beat of confrontationScript!.beats) {
+        if (beat.choices.some(choice => choice.isLead)) expect(beat.missingProof, beat.beatId).toBeTruthy();
+      }
+    }
   });
 
   it('gives every beat one lead marked isLead, unique slots, non-spoiler weak prompts, and smug fallbacks', () => {
