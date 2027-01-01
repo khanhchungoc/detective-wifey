@@ -36,6 +36,15 @@ export type {
   ConfrontationEvaluationResult,
 } from './confrontationScoring';
 
+export type WinStars = 1 | 2 | 3;
+
+/** Stars of a won run: one less for each life lost in this level, wrong PINs included. Never below 1. */
+function getWinStars(caseConfig: CaseConfig, state: ScriptedConfrontationState): WinStars {
+  const lost = state.isSafePractice ? 0 : caseConfig.allowedStrikes - state.currentStrikes;
+  if (lost <= 0) return 3;
+  return lost === 1 ? 2 : 1;
+}
+
 export type ConfrontationStepPhase =
   | 'opening'
   | 'beat'
@@ -92,7 +101,7 @@ export interface ScriptedConfrontationState {
   selectedEndingChoiceId: string | null;
   selectedEndingOutcome: 'divorce' | 'forgive' | null;
   verdict: VerdictType;
-  stars: 0 | 3;
+  stars: 0 | WinStars;
   wifeTitle?: string;
   narrativeRoast?: string;
   culprit?: CaseConfig['culprit'];
@@ -102,6 +111,8 @@ export interface ScriptedConfrontationState {
   isSafePractice?: boolean;
   isWrongSuspect: boolean;
   failureCause?: ConfrontationFailureCause;
+  /** Set on a `missing_link` fail when the beat says what is still to prove. */
+  missingProof?: string;
 }
 
 function resolveFailureCause(
@@ -275,6 +286,7 @@ function failRun(
     husbandAudioId: string;
     reply: ConfrontationReply<ConfrontationMood>;
     failureCause: ConfrontationFailureCause;
+    missingProof?: string;
   },
 ): ScriptedConfrontationState {
   const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
@@ -295,6 +307,7 @@ function failRun(
     isMaxStrikesReached: isFree ? false : newStrikesRemaining === 0,
     isSafePractice,
     failureCause: turn.failureCause,
+    missingProof: turn.missingProof,
   };
 }
 
@@ -443,7 +456,7 @@ export function advanceScriptedConfrontation(
         husbandMood: choice.husbandMood,
         choices: [],
         canAccuse: true,
-        stars: 3,
+        stars: getWinStars(caseConfig, state),
         wifeTitle,
         narrativeRoast: caseConfig.groundTruth.narrativeRoast,
       };
@@ -473,15 +486,17 @@ export function advanceScriptedConfrontation(
     const lastWifeAudioId = presentation.wifeAudioId;
 
     if (!presentation.matched) {
+      // isFree is set only by a graded lead.
+      const failureCause: ConfrontationFailureCause = presentation.isFree === undefined
+        ? resolveFailureCause(state.isWrongSuspect, choice, presentation.matched)
+        : presentation.isFree ? 'unlinked' : 'no_proof';
       return failRun(state, caseConfig, {
         wifeLine: spokenWifeLine,
         wifeAudioId: lastWifeAudioId,
         husbandAudioId: presentation.expectedHusbandAudioId,
         reply: presentation.reply,
-        // isFree is set only by a graded lead.
-        failureCause: presentation.isFree === undefined
-          ? resolveFailureCause(state.isWrongSuspect, choice, presentation.matched)
-          : presentation.isFree ? 'unlinked' : 'no_proof',
+        failureCause,
+        missingProof: failureCause === 'missing_link' ? script.beats[state.beatIndex].missingProof : undefined,
       });
     }
 
@@ -544,7 +559,7 @@ export function advanceScriptedConfrontation(
       topic: null,
       choices: [],
       canAccuse: true,
-      stars: 3,
+      stars: getWinStars(caseConfig, state),
       wifeTitle,
       narrativeRoast: caseConfig.groundTruth.narrativeRoast,
     };
@@ -567,7 +582,7 @@ export function advanceScriptedConfrontation(
       husbandMood: endingChoice.husbandMood,
       choices: [],
       canAccuse: true,
-      stars: 3,
+      stars: getWinStars(caseConfig, state),
       wifeTitle,
       narrativeRoast: caseConfig.groundTruth.narrativeRoast,
     };

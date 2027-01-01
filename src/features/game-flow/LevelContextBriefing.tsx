@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useReducer, useRef, useState } from 'rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   IoChevronBackOutline,
+  IoChevronDownOutline,
   IoPhonePortraitOutline,
 } from 'react-icons/io5';
 import type { CaseBriefingData } from '../../shared/contracts/game-flow';
@@ -100,6 +101,25 @@ function briefingRules({ allowedStrikes, hasPinLocks }: CaseBriefingData): strin
   if (allowedStrikes === undefined) return null;
   return `Sai ${allowedStrikes} lần là bị lộ${hasPinLocks ? ', tính cả nhập sai mã PIN' : ''}.`;
 }
+
+const BriefingDisclosure: React.FC<{
+  title: string;
+  dataAttr: string;
+  children: React.ReactNode;
+}> = ({ title, dataAttr, children }) => (
+  <details
+    {...{ [`data-briefing-${dataAttr}`]: 'true' }}
+    className="group rounded-md border border-game-ink/40"
+  >
+    <summary
+      className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-4 py-2 text-ios-caption-1 uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson [&::-webkit-details-marker]:hidden ${INK_TEXT_SOFT}`}
+    >
+      {title}
+      <IoChevronDownOutline className="h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+    </summary>
+    <div className="px-4 pb-3 pt-1">{children}</div>
+  </details>
+);
 
 export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfaceProps> = ({
   briefing,
@@ -205,27 +225,14 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         {briefing.hookQuestion}
       </h3>
 
-      {/* Level 0 teaches these steps in its tutorial. */}
-      {briefing.levelNumber !== 0 && (
-        <section
-          data-briefing-mission="true"
-          className="relative rounded-md border border-game-ink/40 px-4 py-3"
-        >
-          <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
-            Nhiệm vụ
-          </p>
-          <ol className={`mt-2 list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
-            <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
-            <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
-            <li>Đối chất</li>
-          </ol>
-          {rules && (
-            <p data-briefing-rules="true" className={`mt-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
-              {rules}
-            </p>
-          )}
-        </section>
-      )}
+      <section data-briefing-alibi="true">
+        <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
+          Lời khai tối nay
+        </p>
+        <p className={`mt-2 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
+          &ldquo;{briefing.statedAlibi}&rdquo;
+        </p>
+      </section>
 
       <section data-briefing-suspicion="true">
         <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
@@ -236,72 +243,88 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         </p>
       </section>
 
-      <section data-briefing-alibi="true">
-        <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
-          Lời khai tối nay
-        </p>
-        <p className={`mt-2 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
-          &ldquo;{briefing.statedAlibi}&rdquo;
-        </p>
-      </section>
+      {/* Level 0 teaches these in its tutorial. */}
+      {briefing.levelNumber !== 0 && (
+        <>
+          {rules && (
+            <p data-briefing-rules="true" className={`text-ios-footnote leading-snug ${INK_TEXT}`}>
+              {rules}
+            </p>
+          )}
 
-      {personaTraits.length > 0 && (
-        <section data-briefing-persona="true">
-          <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
-            Hồ sơ nhân vật
-          </p>
-          <ul className="mt-2 space-y-2">
-            {personaTraits.map((trait) => (
-              <li
-                key={trait}
-                className={`flex items-start gap-2.5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-game-ink-secondary"
-                />
-                <span>{trait}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <BriefingDisclosure title="Cách chơi" dataAttr="mission">
+            <ol className={`list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
+              <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
+              <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
+              <li>Đối chất</li>
+            </ol>
+          </BriefingDisclosure>
+        </>
       )}
 
-      {wifeProfile && (
-        <section data-briefing-wife-profile="true">
-          <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
-            Hồ sơ người vợ
-          </p>
-          <div className="mt-3 flex items-center gap-3">
-            <img
-              src={wifeProfile.portraitUrl}
-              alt={wifeProfile.displayName}
-              className="aspect-[3/4] w-12 shrink-0 rounded-sm border-2 border-game-film-frame bg-game-paper-slip object-cover object-center shadow-sm"
-            />
-            <p className={`min-w-0 flex-1 text-ios-subheadline ${INK_TEXT}`}>
-              <span className="block uppercase tabular-nums">
-                {wifeProfile.displayName} · {wifeProfile.age} tuổi
-              </span>
-              <span className="block">{wifeProfile.occupation}</span>
-            </p>
-          </div>
-          {wifeProfile.anchors.length > 0 && (
-            <ul data-briefing-wife-anchor="true" className="mt-3 space-y-2">
-              {wifeProfile.anchors.map((anchor) => (
-                <li
-                  key={anchor}
-                  className={`flex items-start gap-2.5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-1 w-1 shrink-0 rounded-full bg-game-ink-secondary"
+      {(personaTraits.length > 0 || wifeProfile) && (
+        <BriefingDisclosure title="Hồ sơ hai vợ chồng" dataAttr="profiles">
+          <div className="flex flex-col gap-6">
+            {personaTraits.length > 0 && (
+              <section data-briefing-persona="true">
+                <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
+                  Hồ sơ nhân vật
+                </p>
+                <ul className="mt-2 space-y-2">
+                  {personaTraits.map((trait) => (
+                    <li
+                      key={trait}
+                      className={`flex items-start gap-2.5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-game-ink-secondary"
+                      />
+                      <span>{trait}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {wifeProfile && (
+              <section data-briefing-wife-profile="true">
+                <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
+                  Hồ sơ người vợ
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <img
+                    src={wifeProfile.portraitUrl}
+                    alt={wifeProfile.displayName}
+                    className="aspect-[3/4] w-12 shrink-0 rounded-sm border-2 border-game-film-frame bg-game-paper-slip object-cover object-center shadow-sm"
                   />
-                  <span>{anchor}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  <p className={`min-w-0 flex-1 text-ios-subheadline ${INK_TEXT}`}>
+                    <span className="block uppercase tabular-nums">
+                      {wifeProfile.displayName} · {wifeProfile.age} tuổi
+                    </span>
+                    <span className="block">{wifeProfile.occupation}</span>
+                  </p>
+                </div>
+                {wifeProfile.anchors.length > 0 && (
+                  <ul data-briefing-wife-anchor="true" className="mt-3 space-y-2">
+                    {wifeProfile.anchors.map((anchor) => (
+                      <li
+                        key={anchor}
+                        className={`flex items-start gap-2.5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-2 h-1 w-1 shrink-0 rounded-full bg-game-ink-secondary"
+                        />
+                        <span>{anchor}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
+          </div>
+        </BriefingDisclosure>
       )}
     </motion.article>
   );

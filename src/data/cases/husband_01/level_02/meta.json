@@ -9,13 +9,13 @@
   "levelNumber": 2,
   "catalog": {
     "title": "MÀN 2: Bó hoa thứ hai",
-    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). 21:50 tối 8/3, chồng ôm hoa về muộn vì kẹt xe. Nhưng anh đã đặt tới hai bó..."
+    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). Tối 8/3, chồng về muộn, tay ôm bó hoa hơi héo."
   },
   "narrativeDate": "2027-03-08",
   "briefing": {
     "hookQuestion": "Anh đặt hai bó hoa. Bó còn lại đang ở đâu?",
     "statedAlibi": "Anh kẹt xe ở Mai Dịch từ lúc tan làm.",
-    "suspicionHook": "21:50 tối Thứ Hai 8/3. Chồng vừa ôm bó cúc hơi héo về nhà. Màn hình điện thoại sáng lên: Shopoo cảm ơn anh đã đặt 2 bó hoa.",
+    "suspicionHook": "21:50 thứ Hai 8/3. Shopoo cảm ơn anh đã đặt 2 bó hoa. Trên tay anh chỉ có một.",
     "introBeats": [
       {
         "beatId": "intro_l2_1",
@@ -58,7 +58,7 @@
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
-    "wifeTitle": "Thánh soi hoa 8/3",
+    "wifeTitle": "Cảnh sát giao hoa",
     "narrativeRoast": "Lưu bồ là 'Lừa Đảo - Đừng Nghe' mà vẫn gọi hẳn 14 phút! Dặn người ta nhắn đuổi cho vợ đọc, xong tặng luôn 20 bông hồng đỏ. Anh kẹt xe hay kẹt trong nồi lẩu nấm thế?",
     "overJealousRoast": "HR báo cả công ty là Hương đổi số rồi vào Sài Gòn! Số mới của cô ấy là số khác, em ghen nhầm người rồi."
   },
@@ -131,6 +131,7 @@
       "sourceAppId": "ecommerce",
       "senderTitle": "Shopoo • 21:48",
       "snippetBody": "Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.",
+      "lockscreenBody": "Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa!",
       "triggerDelaySeconds": 3
     },
     {

@@ -19,7 +19,7 @@ level: 1
 
 ### 1.2. Chất liệu Trào phúng & Bản chất Vụ việc
 - **Nguồn cảm hứng**: Meme "lưu số bồ là Anh Tuấn Thợ Điện" trên TikTok / *Tâm sự Eva*, chiêu "đặt hộ đồng nghiệp lấy mã Freeship Extra", hành vi thật của app nhắn tin: tên danh bạ đã lưu hiện thay tên thật trong nhóm chat.
-- **Bản chất Câu chuyện**: Thịnh quen Thu Hương (25 tuổi, Marketing Executive, vào Technosoft 08/09) từ 15/09. Anh lưu số Hương thành đồng nghiệp nam "Khoa BE"; cách xưng `anh - em` của một đồng nghiệp trẻ giữ cho vỏ bọc tự nhiên. Ngày 12/10 Thịnh đặt váy lụa size S kèm thiệp "15/09 - 15/10 ♡", để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ". Chiều D, Team Dev hủy họp sprint vì sếp Tuấn Anh bay Đà Nẵng. Thịnh không báo vợ, hẹn Hương ăn tối kỷ niệm 1 tháng tại Cơm Niêu Phố Cổ, rồi hai lần nói dối vợ là đang họp. Cùng chiều đó, vợ anh được lên team lead và đang đợi anh về để khoe.
+- **Bản chất Câu chuyện**: Thịnh quen Thu Hương (25 tuổi, Marketing Executive, vào Technosoft 08/09) từ 15/09. Anh lưu số Hương thành đồng nghiệp nam "Khoa BE"; cách xưng `anh - em` của một đồng nghiệp trẻ giữ cho vỏ bọc tự nhiên. Ngày 12/10 Thịnh đặt váy lụa size S kèm thiệp "Tròn 1 tháng ♡ 15/09 - 15/10", để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ". Chiều D, Team Dev hủy họp sprint vì sếp Tuấn Anh bay Đà Nẵng. Thịnh không báo vợ, hẹn Hương ăn tối kỷ niệm 1 tháng tại Cơm Niêu Phố Cổ, rồi hai lần nói dối vợ là đang họp. Cùng chiều đó, vợ anh được lên team lead và đang đợi anh về để khoe.
 - **Cú lừa thiết kế**: "Anh Tuấn Thợ Điện" là thợ điện thật ở quê, đang bí mật lắp bình nóng lạnh làm quà sinh nhật mẹ Thịnh (18/10). Người chơi bắt ghen theo meme sẽ bị trừ lượt và nhận roast.
 - **Storyboard & Sơ đồ Dòng thời gian**: Xem [level-01-storyboard.md](level-01-storyboard.md).
 
@@ -117,10 +117,10 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 
 | beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
 |---|---|---|---|
-| `beat_001` | `choice_013` / `down` | *"11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
-| `beat_001` | `choice_014` / `left` | *"Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
+| `beat_001` | `choice_013` / `left` | *"11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
+| `beat_001` | `choice_014` / `down` | *"Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
 | `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
-| `beat_002` | `choice_016` / `up` | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
+| `beat_002` | `choice_016` / `left` | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
 | `beat_003` | `choice_017` / `left` | *"Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"* | *"Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."* |
 | `beat_003` | `choice_018` / `right` | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
 
@@ -137,7 +137,7 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 | `ending` | `choice_012` / `right` (`forgive`) | *"Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em, không có lần sau."* |
 | `epilogue` | - | - | Thông báo ngân hàng: `+1.000 đ` từ `NGUYEN THI THU HUONG`, lời nhắn *"Anh chan so em that a?"* |
 
-Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
+Phải thắng cả 3 câu, thiếu một câu thì không thắng. Sao theo số mạng đã mất trong màn (kể cả nhập sai PIN): 0 mạng là 3 sao, 1 mạng là 2 sao, từ 2 mạng là 1 sao. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
 #### Lời thoại mới cần thu âm (28)
 - `choice_003`: `wife`, `husband_true`.
@@ -191,7 +191,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
   - **Tiêu đề Người gửi**: `Tin nhắn • 23:42`
   - **Nội dung Rút gọn**: `"Hội Poker Tối Thứ 6: A9: {{husband.shortName}} còn nợ anh 2 phỉnh tuần trước đấy nhé, đừng có lặn 😏"` (mồi tò mò về tiền và "lặn", vô hại khi đọc nhóm)
   - **Thời gian Trì hoãn**: 5 giây
-- **Lời giới thiệu màn (`storySnippet`, đề xuất cho dev)**: *"Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). 23:45, chồng đang tắm, điện thoại 8% pin cắm sạc ngoài phòng. Màn hình sáng lên hai lần..."*
+- **Lời giới thiệu màn (`storySnippet`, đề xuất cho dev)**: *"Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). Anh đi tắm, lần đầu tiên để điện thoại ở ngoài."*
 
 ---
 
@@ -213,7 +213,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `node_bridge_name` | `bridge_id` | Nguyễn Thị Thu Hương - Marketing Executive | `internet-messaging` / `msg_012_0001` | `CLUE-ZOLA-08` | `false` |
 | `node_record_hr_thanks` | `record_clue` | HR trả lời Khoa BE: "Cảm ơn Hương nha" | `internet-messaging` / `msg_012_0005` | `CLUE-ZOLA-08` | `false` |
 | `node_record_ecommerce_order` | `record_clue` | Váy lụa be size S gửi Nguyễn Thị Thu Hương | `ecommerce` / `order_005` | `CLUE-POSH-05` | `false` |
-| `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "15/09 - 15/10 ♡" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
+| `node_record_gift_card` | `record_clue` | Thiệp trong hộp váy: "Tròn 1 tháng ♡ 15/09 - 15/10" | `ecommerce` / `chat:shopchat_004:message:shopmsg_004_0009` | `CLUE-POSH-05` | `false` |
 | `node_record_one_month` | `record_clue` | Khoa BE 14/10 21:12: "Ngày 15 này tròn 1 tháng rồi đó a" | `internet-messaging` / `msg_003_0008` | `CLUE-ZOLA-01` | `false` |
 | `node_record_booking` | `record_clue` | Khoa BE: "vẫn cơm niêu như hôm trước" | `internet-messaging` / `msg_003_0014` | `CLUE-ZOLA-01` | `false` |
 | `node_record_dev_cancel` | `record_clue` | Team Dev 17:30: họp dời sang T2 | `internet-messaging` / `msg_002_0012` | `CLUE-ZOLA-09` | `false` |
@@ -267,7 +267,7 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 - **Đường suy luận chính**:
   1. Hai thông báo trên màn hình khóa. Người chơi theo meme mở "Anh Tuấn Thợ Điện" trước, đọc trọn luồng và luồng Mẹ để giải oan. "Khoa BE" nằm giữa hộp thư (thứ 9), sau các nhóm bạn bè chat khuya; mở ra chỉ thấy trao đổi công việc và hẹn "khao" bằng "cơm niêu như hôm trước"; phải đối chiếu với đơn váy, thiệp, bảng size đã xem và biên lai mới thấy nghĩa.
   2. Câu 1 "Khoa BE là ai?": đơn váy size S giao sảnh công ty, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`. Đối chiếu SĐT với danh bạ "Khoa BE", hoặc nối chat "Khoa BE" với thẻ nhóm "Technosoft - Toàn công ty" đã ghim tin chào mừng hoặc tin HR trả lời "Cảm ơn Hương nha" (`evidence_identity`). Size S lệch size M của vợ là manh mối để đọc, không tính điểm.
-  3. Câu 2 "Chỉ là đồng nghiệp thôi à?": thiệp "15/09 - 15/10 ♡" trong chat shop váy và tin 14/10 của "Khoa BE" về tròn 1 tháng (`evidence_one_month`).
+  3. Câu 2 "Chỉ là đồng nghiệp thôi à?": thiệp "Tròn 1 tháng ♡ 15/09 - 15/10" trong chat shop váy và tin 14/10 của "Khoa BE" về tròn 1 tháng (`evidence_one_month`).
   4. Câu 3 "Tối nay anh thật sự ở đâu?": tin "vẫn cơm niêu như hôm trước" của "Khoa BE" và ngân hàng quẹt thẻ COM NIEU PHO CO (`evidence_booking_receipt`). Đường phụ: tin báo vợ 18:55 hoặc 20:46 với cùng giao dịch (`evidence_alibi_receipt`). Team Dev 17:30 dời họp với tin 18:55 là chứng cứ chối được. Tin sếp "đang ở Đà Nẵng" trong nhóm poker chỉ là chi tiết phụ.
 - **Các bẫy nghi ngờ và đường giải oan (người chơi đọc được trước đối chất)**:
 
@@ -279,7 +279,7 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 | Thảo PT California | 18:20 "A tới chưa? E đợi a nãy giờ 😤" | Luồng Thảo 13/10 chốt buổi đánh giá cột sống 18:00; SMS California Fitness 19:05 báo vắng mặt |
 | Mai Lễ Tân | Đơn lẵng hoa sáp người nhận "Đỗ Thị Mai" kèm thiệp sinh nhật | Luồng Lan Anh 14/10 dặn để tên Mai nhận; chat shop hoa: thiệp "Chúc mừng sinh nhật! - Team Dev"; luồng Mai: hoa cất kho tới thứ Hai |
 
-- **Thứ tự gợi ý Giác quan thứ 6**: theo `sixthSense` trong `src/data/cases/husband_01/level_01/meta.json`: đơn hàng Shopoo -> tin chào người mới (nhóm công ty) -> tin HR cảm ơn -> chat đồng nghiệp -> chat shop ghi thiệp -> tin nhắc một tháng -> tin hẹn ăn -> giao dịch ngân hàng. Không gợi ý luồng "Anh Tuấn Thợ Điện".
+- **Thứ tự gợi ý Giác quan thứ 6**: theo `sixthSense` trong `src/data/cases/husband_01/level_01/meta.json`: đơn hàng Shopoo -> tin HR cảm ơn (nhóm công ty) -> chat đồng nghiệp -> chat shop ghi thiệp -> tin nhắc một tháng -> tin hẹn ăn -> giao dịch ngân hàng. Không gợi ý luồng "Anh Tuấn Thợ Điện".
 - **Đặc tả bố cục Bảng Điều tra Nối dây**: Tuân thủ [US-015](../../output/epic-03-wife-notebook-verdict-social-sharing/us-015-wife-split-section-investigation-notebook-suspect-evidence-linkage-hub.md#corkboard-canvas-layout--swimlane-architecture).
 
 ---

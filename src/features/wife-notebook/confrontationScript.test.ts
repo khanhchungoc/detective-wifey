@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { case01 } from '../../data/cases';
+import { case00, case01, case02, case03 } from '../../data/cases';
 
 const LEVEL_01_KNOWLEDGE_GRAPH = case01.knowledgeGraph!;
 
@@ -13,6 +13,14 @@ describe('Level 1 confrontationScript data', () => {
     );
   });
 
+  it('says what is still to prove on every beat with a lead, in every level', () => {
+    for (const { confrontationScript } of [case00, case01, case02, case03]) {
+      for (const beat of confrontationScript!.beats) {
+        if (beat.choices.some(choice => choice.isLead)) expect(beat.missingProof, beat.beatId).toBeTruthy();
+      }
+    }
+  });
+
   it('gives every beat one lead marked isLead, unique slots, non-spoiler weak prompts, and smug fallbacks', () => {
     script.beats.forEach((beat, index) => {
       const leads = beat.choices.filter(choice => choice.isLead);
@@ -20,7 +28,9 @@ describe('Level 1 confrontationScript data', () => {
       expect(leads[0].unverifiedWifeLine).toBeTruthy();
       expect(leads[0].unverifiedWifeLine).not.toBe(leads[0].wifeLine);
       expect(leads[0].onTrue!.husbandMood).toBe(index === script.beats.length - 1 ? 'broken' : 'nervous');
-      expect(new Set(beat.choices.map(choice => choice.slot)).size).toBe(beat.choices.length);
+      // Weak cards reuse slots; confrontationGraded.test.tsx checks the slots of the cards shown together.
+      const authored = beat.choices.filter(choice => !choice.isWeak);
+      expect(new Set(authored.map(choice => choice.slot)).size).toBe(authored.length);
       expect(beat.choices.every(choice => choice.onFalse.husbandMood === 'smug')).toBe(true);
     });
   });

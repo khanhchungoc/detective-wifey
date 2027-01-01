@@ -15,11 +15,12 @@ export const FAILURE_REASONS: Record<Exclude<ConfrontationFailureCause, 'unlinke
 export const FailedPanel: React.FC<{
   isSafePractice: boolean;
   cause?: ConfrontationFailureCause;
+  missingProof?: string;
   strikesLeft: number;
   maxStrikes: number;
   isDeckReady: boolean;
   onBack: () => void;
-}> = ({ isSafePractice, cause, strikesLeft, maxStrikes, isDeckReady, onBack }) => {
+}> = ({ isSafePractice, cause, missingProof, strikesLeft, maxStrikes, isDeckReady, onBack }) => {
   const isOutOfLives = !isSafePractice && strikesLeft <= 0;
   let cost = 'Mất 1 lượt.';
   if (isSafePractice) cost = 'Màn hướng dẫn: Chưa mất lượt, quay lại nối thêm chứng cứ.';
@@ -30,7 +31,9 @@ export const FailedPanel: React.FC<{
       {/* An unlinked miss costs nothing, so there is no slip: only the way back. */}
       {cause !== 'unlinked' && (
         <StrikeSlip
-          reason={cause && FAILURE_REASONS[cause]}
+          reason={missingProof
+            ? `Hướng này đúng, nhưng còn thiếu bằng chứng: ${missingProof}. Quay lại bảng và nối thêm thẻ.`
+            : cause && FAILURE_REASONS[cause]}
           message={cost}
           strikesLeft={strikesLeft}
           maxStrikes={maxStrikes}

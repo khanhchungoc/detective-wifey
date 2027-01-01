@@ -360,7 +360,7 @@ Trả lãi cuối kỳ",
               "date": "12/10",
               "id": "shopmsg_004_0009",
               "sender": "user",
-              "text": "Gửi kèm thiệp ghi giúp mình: 15/09 - 15/10 ♡",
+              "text": "Gửi kèm thiệp ghi giúp mình: Tròn 1 tháng ♡ 15/09 - 15/10",
               "time": "20:15",
             },
             {
@@ -4051,7 +4051,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     },
   },
   "briefing": {
-    "hookQuestion": "Bạn có đủ tỉnh táo để tìm ra bằng chứng?",
+    "hookQuestion": "Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?",
     "introBeats": [
       {
         "beatId": "intro_l1_1",
@@ -4090,7 +4090,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       },
     ],
     "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
-    "suspicionHook": "23:45 đêm 15/10. Chồng vào phòng tắm, lần đầu tiên để điện thoại còn 8% pin cắm sạc bên ngoài. Màn hình khóa liên tục sáng lên hai thông báo mới.",
+    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc ngoài phòng tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
   },
   "caseId": "case_01",
   "confrontationScript": {
@@ -4100,7 +4100,6 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
         "choices": [
           {
             "aboutSuspectId": "suspect_01",
-            "cardLabel": "Khoa BE thật ra là ai?",
             "choiceId": "choice_003",
             "isLead": true,
             "onFalse": {
@@ -4112,12 +4111,16 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
               "husbandMood": "nervous",
             },
             "slot": "up",
+            "unlinkedReply": {
+              "husbandLine": "Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã.",
+              "husbandMood": "nervous",
+            },
+            "unlinkedWifeLine": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy.",
             "unverifiedWifeLine": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
             "wifeLine": "'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?",
           },
           {
             "aboutSuspectId": "suspect_02",
-            "cardLabel": "Thợ điện nhắn gì lúc nửa đêm?",
             "choiceId": "choice_004",
             "onFalse": {
               "husbandLine": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?",
@@ -4128,7 +4131,6 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
           },
           {
             "aboutSuspectId": "suspect_05",
-            "cardLabel": "Thảo PT đợi anh tối nay à?",
             "choiceId": "choice_005",
             "onFalse": {
               "husbandLine": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình.",
@@ -4137,14 +4139,34 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "slot": "right",
             "wifeLine": "Thảo PT đợi anh tối nay là sao?",
           },
+          {
+            "choiceId": "choice_013",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi.",
+              "husbandMood": "smug",
+            },
+            "slot": "left",
+            "wifeLine": "11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?",
+          },
+          {
+            "choiceId": "choice_014",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep.",
+              "husbandMood": "smug",
+            },
+            "slot": "down",
+            "wifeLine": "Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?",
+          },
         ],
+        "missingProof": "Khoa BE thật ra là ai",
         "topic": "Khoa BE là ai?",
       },
       {
         "beatId": "beat_002",
         "choices": [
           {
-            "cardLabel": "Đồng nghiệp kiểu gì?",
             "choiceId": "choice_006",
             "isLead": true,
             "onFalse": {
@@ -4156,12 +4178,16 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
               "husbandMood": "nervous",
             },
             "slot": "up",
+            "unlinkedReply": {
+              "husbandLine": "Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã.",
+              "husbandMood": "nervous",
+            },
+            "unlinkedWifeLine": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?",
             "unverifiedWifeLine": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?",
             "wifeLine": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
           },
           {
             "aboutSuspectId": "suspect_06",
-            "cardLabel": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
             "choiceId": "choice_007",
             "evidenceRefIds": [
               "order_003",
@@ -4175,7 +4201,6 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
           },
           {
             "aboutSuspectId": "suspect_03",
-            "cardLabel": "Bé Ngọc dặn anh giấu gì?",
             "choiceId": "choice_008",
             "evidenceRefIds": [
               "tx_005",
@@ -4187,20 +4212,41 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "slot": "right",
             "wifeLine": "Bé Ngọc dặn anh "đừng kể gì" là chuyện gì?",
           },
+          {
+            "choiceId": "choice_015",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?",
+              "husbandMood": "smug",
+            },
+            "slot": "down",
+            "wifeLine": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?",
+          },
+          {
+            "choiceId": "choice_016",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm.",
+              "husbandMood": "smug",
+            },
+            "slot": "left",
+            "wifeLine": "Lưu con gái thành con trai được, thế em lưu anh là 'Chị Thịnh' nhé?",
+          },
         ],
+        "missingProof": "hẹn khao vì dịp gì",
         "topic": "Chỉ là đồng nghiệp thôi à?",
       },
       {
         "beatId": "beat_003",
         "choices": [
           {
-            "cardLabel": "Anh họp với sếp Tuấn Anh thật à?",
             "choiceId": "choice_009",
             "deniedReplies": [
               {
                 "evidenceId": "evidence_meeting_cancelled",
                 "husbandLine": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!",
                 "husbandMood": "smug",
+                "wifeLine": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?",
               },
             ],
             "evidenceRefIds": [
@@ -4217,12 +4263,16 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
               "husbandMood": "broken",
             },
             "slot": "up",
+            "unlinkedReply": {
+              "husbandLine": "Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?",
+              "husbandMood": "nervous",
+            },
+            "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?",
             "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
             "wifeLine": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
           },
           {
             "aboutSuspectId": "suspect_04",
-            "cardLabel": "Anh chuyển tiền cho Lan Anh làm gì?",
             "choiceId": "choice_010",
             "evidenceRefIds": [
               "tx_004",
@@ -4234,7 +4284,28 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
             "slot": "down",
             "wifeLine": "8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?",
           },
+          {
+            "choiceId": "choice_017",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm.",
+              "husbandMood": "smug",
+            },
+            "slot": "left",
+            "wifeLine": "Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?",
+          },
+          {
+            "choiceId": "choice_018",
+            "isWeak": true,
+            "onFalse": {
+              "husbandLine": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng.",
+              "husbandMood": "smug",
+            },
+            "slot": "right",
+            "wifeLine": "Họp với sếp mà về không than sếp câu nào. Bất thường.",
+          },
         ],
+        "missingProof": "tối nay anh ấy thật sự ở đâu",
         "topic": "Tối nay anh thật sự ở đâu?",
       },
     ],
@@ -4286,6 +4357,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     "narrativeRoast": "Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp hủy họp! Anh fix bug hay fix luôn lời khai?",
     "overJealousRoast": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?",
     "verdict": "cheating",
+    "wifeTitle": "Khoa nào mặc váy?",
   },
   "husband": {
     "birthYear": 1995,
@@ -4555,7 +4627,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       {
         "clueRefId": "CLUE-POSH-05",
         "isInitialDisguise": false,
-        "label": "Thiệp trong hộp váy: "15/09 - 15/10 ♡"",
+        "label": "Thiệp trong hộp váy: "Tròn 1 tháng ♡ 15/09 - 15/10"",
         "nodeId": "node_record_gift_card",
         "recordRefId": "chat:shopchat_004:message:shopmsg_004_0009",
         "sourceAppId": "ecommerce",
@@ -4659,15 +4731,11 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       "nodeId": "node_record_ecommerce_order",
     },
     {
-      "line": "Công ty anh ấy dạo này có ai mới không ta? Zola chắc biết.",
-      "nodeId": "node_bridge_name",
-    },
-    {
-      "line": "Cái nhóm công ty trên Zola... hình như mình xem sót gì đó.",
+      "line": "Trong nhóm công ty trên Zola, không biết mọi người gọi Khoa BE là gì nhỉ?",
       "nodeId": "node_record_hr_thanks",
     },
     {
-      "line": "Đồng nghiệp gì mà trên Zola nói mãi không hết chuyện nhỉ?",
+      "line": "Không biết trên Zola, anh ấy với Khoa BE nói gì mà nhiều thế nhỉ?",
       "nodeId": "node_alias_01",
     },
     {
@@ -4675,7 +4743,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       "nodeId": "node_record_gift_card",
     },
     {
-      "line": "Có khi nào trên Zola có người nhớ ngày kỷ niệm hộ mình không?",
+      "line": "Ai trên Zola đang nhắc anh ấy vụ tròn 1 tháng nhỉ?",
       "nodeId": "node_record_one_month",
     },
     {

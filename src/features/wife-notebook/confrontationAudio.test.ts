@@ -62,11 +62,20 @@ function assertAllScriptClipsPresent(caseId: 'case_01' | 'case_03', audioDirRela
   for (const beat of script.beats) {
     for (const c of beat.choices) {
       expectedEntries.push({ id: `${c.choiceId}_wife`, text: c.wifeLine });
+      if (c.unlinkedWifeLine) {
+        expectedEntries.push({ id: `${c.choiceId}_wife_unlinked`, text: c.unlinkedWifeLine });
+      }
+      if (c.unlinkedReply) {
+        expectedEntries.push({ id: `${c.choiceId}_husband_unlinked`, text: c.unlinkedReply.husbandLine });
+      }
       if (c.combinedWifeLine) {
         expectedEntries.push({ id: `${c.choiceId}_wife_combined`, text: c.combinedWifeLine });
       }
       for (const denied of c.deniedReplies ?? []) {
         expectedEntries.push({ id: `${c.choiceId}_husband_denied_${denied.evidenceId}`, text: denied.husbandLine });
+        if (denied.wifeLine) {
+          expectedEntries.push({ id: `${c.choiceId}_wife_denied_${denied.evidenceId}`, text: denied.wifeLine });
+        }
       }
       if (c.unverifiedWifeLine) {
         expectedEntries.push({ id: `${c.choiceId}_wife_unverified`, text: c.unverifiedWifeLine });
@@ -249,7 +258,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
   it('has every Level 1 line recorded or listed as pending and maps all Level 1 branches deterministically', () => {
     const case01 = loadCase('case_01');
     const kg = case01.knowledgeGraph!;
-    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 27);
+    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 46);
 
     const initial = createScriptedConfrontation({
       caseConfig: case01,
@@ -272,12 +281,12 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     expect(beat1Unverified.choices.map(c => c.wifeAudioId)).toEqual([
       'choice_003_wife_unverified',
       'choice_004_wife',
-      'choice_005_wife',
+      'choice_014_wife',
     ]);
     expect(beat1Unverified.choices.map(c => c.expectedHusbandAudioId)).toEqual([
       'choice_003_husband_false',
       'choice_004_husband_false',
-      'choice_005_husband_false',
+      'choice_014_husband_false',
     ]);
 
     // Full verified Level 1 progression

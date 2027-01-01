@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 /** Bounded scroll area that fades its bottom edge while there is more text below. */
-export const ScrollBox = React.forwardRef<HTMLDivElement, React.PropsWithChildren<{ className: string }>>(
-  ({ className, children }, ref) => {
+export const ScrollBox = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { className: string }>(
+  ({ className, children, ...props }, ref) => {
     const [box, setBox] = useState<HTMLDivElement | null>(null);
     const [hasMore, setHasMore] = useState(false);
 
@@ -13,6 +13,7 @@ export const ScrollBox = React.forwardRef<HTMLDivElement, React.PropsWithChildre
 
     return (
       <div
+        {...props}
         ref={(node) => {
           if (node !== box) setBox(node);
           if (typeof ref === 'function') ref(node);

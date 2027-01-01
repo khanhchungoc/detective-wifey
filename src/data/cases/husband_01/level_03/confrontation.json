@@ -12,6 +12,7 @@
     {
       "beatId": "l3_beat_001",
       "topic": "Số lạ 0909 888 999 là ai?",
+      "missingProof": "số 0909 888 999 là của ai",
       "choices": [
         {
           "choiceId": "l3_choice_003",
@@ -64,6 +65,7 @@
     {
       "beatId": "l3_beat_002",
       "topic": "Anh còn khoản tiền nào khác?",
+      "missingProof": "ngoài hợp đồng, anh ấy còn nhận khoản tiền nào",
       "choices": [
         {
           "choiceId": "l3_choice_006",
@@ -118,6 +120,7 @@
     {
       "beatId": "l3_beat_003",
       "topic": "Đồng hồ mới của anh",
+      "missingProof": "chiếc đồng hồ đó không phải hàng fake",
       "choices": [
         {
           "choiceId": "l3_choice_009",
@@ -169,6 +172,7 @@
     {
       "beatId": "l3_beat_004",
       "topic": "Tối đó anh thật sự ở đâu?",
+      "missingProof": "tối đó anh ấy không hề ở công ty",
       "choices": [
         {
           "choiceId": "l3_choice_011",

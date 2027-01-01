@@ -29,7 +29,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     expect(case03.narrativeDate).toBe('2027-10-30');
     expect(case03.deviceMetadata.narrativeTime).toBe('23:10');
     expect(case03.groundTruth.verdict).toBe('sugar_relationship');
-    expect(case03.groundTruth.wifeTitle).toBe('Khắc tinh Sugar Baby');
+    expect(case03.groundTruth.wifeTitle).toBe('Cục Thuế tại gia');
     expect(case03.grayedOutAppIds).toEqual(['professional-network', 'team-collaboration']);
 
     // Suspect 01 starts as an unsaved raw phone number until unmasked via GeeMail contract or Shopoo
@@ -387,11 +387,11 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     state = advanceScriptedConfrontation(state, 'l3_choice_009', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     state = advanceScriptedConfrontation(state, 'l3_choice_011', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     expect(state.phase).toBe('ending');
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
+    expect(state.wifeTitle).toBe('Cục Thuế tại gia');
 
     state = advanceScriptedConfrontation(state, 'l3_choice_012', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     expect(state.phase).toBe('resolved');
     expect(state.stars).toBe(3);
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
+    expect(state.wifeTitle).toBe('Cục Thuế tại gia');
   });
 });

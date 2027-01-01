@@ -39,7 +39,7 @@ level: 3
 ### 3.1. Kết luận Sự thật (`groundTruth`)
 - **`verdict`**: `sugar_relationship`
 - **`culpritSuspectId`**: `suspect_01`
-- **`wifeTitle`**: "Khắc tinh Sugar Baby"
+- **`wifeTitle`**: "Cục Thuế tại gia"
 
 ### 3.2. Lời Roasting Kết thúc Vụ án
 - **Chiến thắng (`narrativeRoast`)**:
@@ -83,7 +83,7 @@ level: 3
 | `ending` | `l3_choice_012` / `left` (`divorce`) | *"Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi."* | `broken`: *"Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!"* |
 | `epilogue` | - | - | InkedLin: *"Bạn có 1 lời mời kết nối mới từ một tài khoản ẩn danh cùng công ty..."* |
 
-Thắng cả 4 câu là 3 sao với danh hiệu "Khắc tinh Sugar Baby", thiếu một câu thì không thắng.
+Thắng cả 4 câu thì được danh hiệu "Cục Thuế tại gia", thiếu một câu thì không thắng. Sao theo số mạng đã mất trong màn (kể cả nhập sai PIN): 0 mạng là 3 sao, 1 mạng là 2 sao, từ 2 mạng là 1 sao.
 
 #### Lời thoại mới cần thu âm (6 câu)
 - `l3_choice_003`: `wife`, `wife_unverified`.

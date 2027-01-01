@@ -4,14 +4,14 @@
   "levelNumber": 1,
   "catalog": {
     "title": "MÀN 1: Điện thoại ngoài phòng tắm",
-    "snippet": "Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). 23:45, chồng đang tắm, điện thoại 8% pin cắm sạc ngoài phòng. Màn hình sáng lên hai lần..."
+    "snippet": "Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). Anh đi tắm, lần đầu tiên để điện thoại ở ngoài."
   },
   "voicePack": "level_01",
   "narrativeDate": "2026-10-15",
   "briefing": {
-    "hookQuestion": "Bạn có đủ tỉnh táo để tìm ra bằng chứng?",
+    "hookQuestion": "Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?",
     "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
-    "suspicionHook": "23:45 đêm 15/10. Chồng vào phòng tắm, lần đầu tiên để điện thoại còn 8% pin cắm sạc bên ngoài. Màn hình khóa liên tục sáng lên hai thông báo mới.",
+    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc ngoài phòng tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
     "introBeats": [
       {
         "beatId": "intro_l1_1",
@@ -54,6 +54,7 @@
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
+    "wifeTitle": "Khoa nào mặc váy?",
     "narrativeRoast": "Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp hủy họp! Anh fix bug hay fix luôn lời khai?",
     "overJealousRoast": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"
   },
@@ -218,7 +219,7 @@
       {
         "nodeId": "node_record_gift_card",
         "type": "record_clue",
-        "label": "Thiệp trong hộp váy: \"15/09 - 15/10 ♡\"",
+        "label": "Thiệp trong hộp váy: \"Tròn 1 tháng ♡ 15/09 - 15/10\"",
         "subtitle": "Chat với shop váy, 12/10 20:15",
         "sourceAppId": "ecommerce",
         "recordRefId": "chat:shopchat_004:message:shopmsg_004_0009",
@@ -471,11 +472,10 @@
   },
   "sixthSense": [
     { "nodeId": "node_record_ecommerce_order", "line": "Dạo này Shopoo của anh ấy có món gì mà mình chưa thấy mặt nhỉ?" },
-    { "nodeId": "node_bridge_name", "line": "Công ty anh ấy dạo này có ai mới không ta? Zola chắc biết." },
-    { "nodeId": "node_record_hr_thanks", "line": "Cái nhóm công ty trên Zola... hình như mình xem sót gì đó." },
-    { "nodeId": "node_alias_01", "line": "Đồng nghiệp gì mà trên Zola nói mãi không hết chuyện nhỉ?" },
+    { "nodeId": "node_record_hr_thanks", "line": "Trong nhóm công ty trên Zola, không biết mọi người gọi Khoa BE là gì nhỉ?" },
+    { "nodeId": "node_alias_01", "line": "Không biết trên Zola, anh ấy với Khoa BE nói gì mà nhiều thế nhỉ?" },
     { "nodeId": "node_record_gift_card", "line": "Không biết anh ấy dặn dò gì người bán trên Shopoo." },
-    { "nodeId": "node_record_one_month", "line": "Có khi nào trên Zola có người nhớ ngày kỷ niệm hộ mình không?" },
+    { "nodeId": "node_record_one_month", "line": "Ai trên Zola đang nhắc anh ấy vụ tròn 1 tháng nhỉ?" },
     { "nodeId": "node_record_booking", "line": "Tối nay ai rủ anh ấy đi ăn nhỉ? Chắc lại hẹn nhau trên Zola." },
     { "nodeId": "node_record_bank_receipt", "line": "Không biết tối nay cái thẻ ngân hàng của anh ấy đi đâu chơi." }
   ]

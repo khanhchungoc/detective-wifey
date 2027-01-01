@@ -51,7 +51,7 @@ level: 1
 | `ACT-00` | 08/09 09:00 (tin ghim) | HR Technosoft | Chào mừng nhân sự mới trong nhóm toàn công ty | - | `internet-messaging` | `thread_012` / `msg_012_0001` (`CLUE-ZOLA-08`) | Tên thật và chức danh của Hương, ghim từ trước |
 | `ACT-01` | 10/10 08:30 - 08:45 | Công ty, Vợ | Nhận lương 35tr, nộp vợ 31,5tr | Ngân hàng | `banking` | `tx_020`, `tx_019` (Sinh hoạt) | Mỏ neo tài chính gia đình |
 | `EVT-01` | 12/10 09:40 | Hương ("Khoa BE") | Nhờ Thịnh xem banner, phần CTA | Văn phòng | `internet-messaging` | `thread_003` (Sinh hoạt khả nghi nhẹ) | Việc Marketing thật; lỡ lộ "dev backend" làm banner |
-| `EVT-02` | 12/10 20:10 - 20:15 | Shop Lụa Satin | Đặt set váy lụa be **size S**, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`, giao sảnh Technosoft; dặn thiệp "15/09 - 15/10 ♡" | Shop -> sảnh Minh An | `ecommerce` | `order_005`, `shopchat_004` (`CLUE-POSH-05`) | Quà kỷ niệm 1 tháng (bắt đầu 15/09). Để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ" |
+| `EVT-02` | 12/10 20:10 - 20:15 | Shop Lụa Satin | Đặt set váy lụa be **size S**, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`, giao sảnh Technosoft; dặn thiệp "Tròn 1 tháng ♡ 15/09 - 15/10" | Shop -> sảnh Minh An | `ecommerce` | `order_005`, `shopchat_004` (`CLUE-POSH-05`) | Quà kỷ niệm 1 tháng (bắt đầu 15/09). Để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ" |
 | `ACT-02` | 13/10 07:15 - 07:30 | Mẹ | Mẹ kể bình nóng lạnh hỏng, đun nước tắm; Thịnh "để con tính" | Nhà mẹ ở quê | `internet-messaging` | `thread_010` (Giải oan thợ điện) | Động cơ thật của chuyện thợ điện |
 | `ACT-03` | 13/10 08:10 - 08:30 | Anh Tuấn Thợ Điện | Thịnh nhờ lắp bình nóng lạnh nhà mẹ trước chủ nhật, làm bất ngờ dịp sinh nhật mẹ | Nhà mẹ | `internet-messaging` | `thread_004` (Giải oan thợ điện) | Thợ điện thật |
 | `ACT-04` | 13/10 09:30 | Shop điện máy | Đặt bình nóng lạnh 20L, người nhận `Nguyễn Thị Hòa`, SĐT `0915220011`, giao nhà mẹ | Shop -> nhà mẹ | `ecommerce` | `order_004` (`CLUE-POSH-06`) | Người nhận nữ lạ nhưng SĐT trùng danh bạ "Mẹ" |
@@ -160,7 +160,7 @@ flowchart LR
 
   subgraph CLUE_NODES ["4. 🔍 NÚT MANH MỐI & LIÊN KẾT (CLUE NODES & EDGES)"]
     Record_Order["node_record_ecommerce_order (CLUE-POSH-05)<br/>Váy lụa be size S, người nhận Hương 0988886677"]
-    Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: 15/09 - 15/10"]
+    Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: Tròn 1 tháng ♡ 15/09 - 15/10"]
     Record_Month["node_record_one_month (CLUE-ZOLA-01)<br/>14/10 21:12: Ngày 15 này tròn 1 tháng"]
     Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: vẫn cơm niêu như hôm trước"]
     Record_DevCancel["node_record_dev_cancel (CLUE-ZOLA-09)<br/>17:30 họp sprint dời sang T2, Thịnh: Ok ông"]

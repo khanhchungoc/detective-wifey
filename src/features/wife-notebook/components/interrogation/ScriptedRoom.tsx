@@ -119,6 +119,7 @@ const Deck: React.FC<
             <FailedPanel
               isSafePractice={Boolean(session.isSafePractice)}
               cause={session.failureCause}
+              missingProof={session.missingProof}
               strikesLeft={props.strikesLeft}
               maxStrikes={props.maxStrikes}
               isDeckReady={isDeckReady}
@@ -230,6 +231,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     >
       <div
         ref={dialogRef}
+        data-room-frame
         tabIndex={-1}
         onClick={
           isBusy

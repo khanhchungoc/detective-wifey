@@ -15,7 +15,7 @@ import {
  *
  * Win needs the three canonical strings (see level_01/meta.json knowledgeGraph):
  *   edge_order_phone          Shopee order  <-> late call to "Khoa BE" (same number)
- *   edge_one_month            Shopee gift card "15/09 - 15/10 ♡" <-> "Khoa BE": "Ngày 15 này tròn 1 tháng rồi đó a"
+ *   edge_one_month            Shopee gift card "Tròn 1 tháng ♡ 15/09 - 15/10" <-> "Khoa BE": "Ngày 15 này tròn 1 tháng rồi đó a"
  *   edge_booking_receipt      "Khoa BE": "vẫn cơm niêu như hôm trước" <-> card swipe COM NIEU PHO CO
  * and accusing the culprit, suspect_01 (alias "Khoa BE").
  */
