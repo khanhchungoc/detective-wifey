@@ -72,32 +72,36 @@ level: 0
 
 *Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md).*
 
+Màn 0 không dùng `cardLabel`: thẻ câu hỏi in đúng lời vợ sẽ nói (`unverifiedWifeLine` khi chưa nối dây, `wifeLine` khi đã nối).
+
+Thẻ cuối trong mỗi câu hỏi là lời xin đi tìm thêm bằng chứng. Lời của thẻ dùng chung mọi màn, nguồn: `src/shared/content/gatherMore.json`.
+
 #### Câu hỏi chính (`isLead: true`)
 
 | beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
 |---|---|---|---|---|---|---|---|---|
-| `beat_l0_01` | Tùng Gara là ai? (thẻ: "Thợ sửa xe thật à?") | `choice_l0_03` / `up` | *"Tùng Gara là ai mà mười giờ đêm còn nhắn anh?"* | *"Thợ sửa xe nhà ai tên là Lê Ngọc Vy hả anh?"* | - | `nervous`: *"...Nhà người ta. Anh lưu nhầm thôi, anh vẫn ở công ty mà."* | `smug`: *"Thợ sửa xe. Đến thợ sửa xe em cũng ghen à?"* | `smug`: *"Tin nhắn một nơi, danh bạ một nơi. Liên quan gì nhau?"* |
-| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? (thẻ: "Tối nay anh có ở công ty không?") | `choice_l0_05` / `up` | *"Tối nay anh ở công ty thật không?"* | *"Anh ngồi công ty fix lỗi, thế hai ly nước này ai uống?"* | - | `broken`: *"...Anh uống một ly thôi. Ly kia của Vy."* | `smug`: *"Thật. Không tin thì thôi, anh buồn đấy."* | `smug`: *"Rồi sao? Cái nào bảo anh không ở công ty?"* |
+| `beat_l0_01` | Tùng Gara là ai? | `choice_l0_03` / `up` | *"Tùng Gara là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"* | *"Tùng Gara sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?"* | - | `nervous`: *"...À thì, Vy là chủ gara. Anh lưu tên gara cho dễ nhớ. Anh vẫn ở công ty mà."* | `smug`: *"Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê thì anh chịu."* | `smug`: *"Thì sao? Em lục máy anh cả tối mà chỉ được có thế thôi à?"* |
+| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? | `choice_l0_05` / `up` | *"Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?"* | *"8 giờ 10 anh bảo ở công ty, 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?"* | - | `confident`: *"...Thì một cốc của anh, cốc kia của chủ gara. Thì sao? Nghe hợp lý vãi mà em."* | `smug`: *"Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ."* | `smug`: *"Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang."* |
 
 `unlinkedReply`: chưa thắng câu hỏi, nhưng bảng đã có đủ thẻ của một proof (dây bất kỳ). Thiếu thẻ thì dùng `onFalse`.
 
 #### Lời thưởng (`bonusReply`)
 
-Thắng `beat_l0_02` và bảng có thêm dây `edge_l0_address_cafe` thì hai lời này thay `wifeLine` và `onTrue`. Chữ trên thẻ câu hỏi giữ nguyên.
+Thắng `beat_l0_02` và bảng có thêm dây `edge_l0_address_cafe` thì hai lời này thay `wifeLine` và `onTrue`. Chữ trên thẻ câu hỏi giữ nguyên lời hỏi thường.
 
 | choiceId | wifeLine | Phản ứng của chồng |
 |---|---|---|
-| `choice_l0_05` | *"Quán này ở đúng địa chỉ anh ghi trong danh bạ. Trùng hợp nhỉ?"* | `broken`: *"...Thôi, anh khai."* |
+| `choice_l0_05` | *"Quán đấy ở đúng địa chỉ "thợ sửa xe" của anh. Trùng hợp ghê nhỉ?"* | `broken`: *"...Thôi, anh khai. Lỗi này hết fix được rồi."* |
 
 #### Mở màn, bẫy nghi ngờ, nhầm người và kết thúc
 
 | Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
 |---|---|---|---|
-| `opening` | `choice_l0_01` / `left` | *"Tối nay anh đi đâu?"* | `confident`: *"Đi làm chứ đi đâu. Em nghĩ tiền tự chui vào nhà mình à?"* |
-| `beat_l0_01` bẫy | `choice_l0_04` / `left` | *"Chị Hằng gọi anh chiều nay là sao?"* | `smug`: *"Chị ấy in thẻ nhân viên. Em ghen đến máy in thì anh chịu."* |
-| nhầm người (`wrongSuspect`) | `choice_l0_08` / `up` | *"Anh với người này là thế nào?"* | `smug`: *"Nhầm người rồi. Em định hỏi hết cả danh bạ à?"* |
-| `ending` | `choice_l0_06` / `left` (`forgive`) | *"Chặn số. Em đứng đây xem."* | `broken`: *"Được rồi, chồng sẽ chú ý... Chặn, chặn ngay đây."* |
-| `ending` | `choice_l0_07` / `right` (`forgive`) | *"Lần sau còn fix lỗi kiểu này thì ngủ sofa."* | `broken`: *"Anh là chủ gia đình này. Anh ngủ đâu là do em."* |
+| `opening` | `choice_l0_01` / `left` | *"Anh bảo 9 rưỡi về, sao 10 giờ mới thấy mặt? Tối nay anh đi đâu?"* | `confident`: *"Anh đi làm chứ đi đâu. Lỗi nó sập đúng tối thứ Bảy, anh không sửa thì ai sửa cho?"* |
+| `beat_l0_01` bẫy | `choice_l0_04` / `left` | *"Chị Hằng chiều nay vừa gọi vừa nhắn "Em ơi" là sao?"* | `smug`: *"Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in thì anh chịu thật."* |
+| nhầm người (`wrongSuspect`) | `choice_l0_08` / `up` | *"Anh giải thích em nghe, anh với người này là thế nào?"* | `smug`: *"Nhầm người rồi. Em hỏi hết danh bạ thì sáng mai mình hỏi đến bác tổ trưởng."* |
+| `ending` | `choice_l0_06` / `left` (`forgive`) | *"Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy."* | `broken`: *"Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."* |
+| `ending` | `choice_l0_07` / `right` (`forgive`) | *"Lần sau còn fix lỗi kiểu này thì ôm laptop ra sofa mà ngủ."* | `broken`: *"Anh là chủ cái nhà này. Anh thích ngủ sofa thì kệ anh."* |
 
 Cáo buộc nhầm người thì mở màn chỉ có một thẻ: câu bẫy có `aboutSuspectId` là người bị cáo buộc, nếu không có thì thẻ `wrongSuspect`. Chọn thẻ đó là thất bại (`wrong_suspect`).
 

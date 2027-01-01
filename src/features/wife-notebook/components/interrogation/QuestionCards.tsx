@@ -3,40 +3,47 @@ import { motion } from 'motion/react';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT } from '../../paperText';
 import { CHOICE_STAGGER_S, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
-import type { ActiveConfrontationChoice } from '../../confrontationEngine';
+import type { ConfrontationSlot } from '../../../../shared/contracts/case-schema';
 import { DivorcePapersArt, WeddingRingArt } from './EndingIllustrations';
 
 interface QuestionCardProps {
-  choice: ActiveConfrontationChoice;
+  label: string;
+  /** Absent on the gather-more card, which answers no question. */
+  choiceId?: string;
+  slot?: ConfrontationSlot;
+  testId?: string;
   index: number;
   isEnding: boolean;
   isDeckReady: boolean;
   prefersReducedMotion: boolean;
-  onSelect: (choice: ActiveConfrontationChoice) => void;
+  onSelect: () => void;
 }
 
 export const QuestionCard: React.FC<QuestionCardProps> = ({
-  choice,
+  label,
+  choiceId,
+  slot,
+  testId,
   index,
   isEnding,
   isDeckReady,
   prefersReducedMotion,
   onSelect,
 }) => {
-  const label = choice.cardLabel ?? choice.wifeLine;
-  const EndingArt = choice.slot === 'left' ? DivorcePapersArt : WeddingRingArt;
+  const EndingArt = slot === 'left' ? DivorcePapersArt : WeddingRingArt;
   const restY = prefersReducedMotion ? 0 : 8;
 
   return (
     <motion.button
       type="button"
-      data-choice-id={choice.choiceId}
-      data-choice-slot={choice.slot}
+      data-choice-id={choiceId}
+      data-choice-slot={slot}
+      data-testid={testId}
       aria-label={`${index + 1}. ${label}`}
       disabled={!isDeckReady}
       onClick={(event) => {
         event.stopPropagation();
-        if (isDeckReady) onSelect(choice);
+        if (isDeckReady) onSelect();
       }}
       initial={{ opacity: 0, y: restY }}
       animate={

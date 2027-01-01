@@ -4,11 +4,13 @@ import type { UseConfrontationDialogueTurnResult } from '../../useConfrontationD
 
 interface RoomKeyboardParams {
   turn: UseConfrontationDialogueTurnResult;
-  /** In displayed order: keys 1-4 follow what the player sees. */
+  /** In displayed order: number keys follow what the player sees. */
   choices: readonly ActiveConfrontationChoice[];
   beatIndex: number;
   isEnabled: boolean;
   onSelect: (choice: ActiveConfrontationChoice) => void;
+  /** The card after the choices, in a beat only. */
+  onGatherMore: () => void;
   onBack: () => void;
 }
 
@@ -21,7 +23,7 @@ function moveFocus(root: HTMLElement | null, step: 1 | -1): boolean {
   return true;
 }
 
-export function useRoomKeyboard({ turn, choices, beatIndex, isEnabled, onSelect, onBack }: RoomKeyboardParams) {
+export function useRoomKeyboard({ turn, choices, beatIndex, isEnabled, onSelect, onGatherMore, onBack }: RoomKeyboardParams) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   // Focus the room, not card 1, so every card stays at rest until keyboard navigation.
@@ -37,7 +39,7 @@ export function useRoomKeyboard({ turn, choices, beatIndex, isEnabled, onSelect,
         onBack();
         return;
       }
-      const isNumber = event.key >= '1' && event.key <= '4';
+      const isNumber = event.key >= '1' && event.key <= '9';
       if (!turn.isDeckReady) {
         if (event.key === ' ' || event.key === 'Enter' || (!turn.isAudioActive && isNumber)) {
           event.preventDefault();
@@ -54,6 +56,9 @@ export function useRoomKeyboard({ turn, choices, beatIndex, isEnabled, onSelect,
       if (choice) {
         event.preventDefault();
         onSelect(choice);
+      } else if (turn.displayPhase === 'beat' && Number(event.key) === choices.length + 1) {
+        event.preventDefault();
+        onGatherMore();
       }
     };
     window.addEventListener('keydown', handleKeyDown);

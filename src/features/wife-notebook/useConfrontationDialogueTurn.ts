@@ -5,15 +5,14 @@ import type {
   ConfrontationStepPhase,
   ScriptedConfrontationState,
 } from './confrontationEngine';
-import { getTypewriterStepMs } from './confrontationMotion';
+import gatherMore from '../../shared/content/gatherMore.json';
 import {
-  buildTextProgressTable,
-  computeRevealedCharCount,
   confrontationAudioPlayer,
   hasConfrontationAudioManifest,
   type ActiveAudioPlayback,
   type ConfrontationAudioPlayer,
 } from './confrontationAudio';
+import { useSpokenLine } from './useSpokenLine';
 
 export type ConfrontationTurnStage = 'ready' | 'wife' | 'husband';
 
@@ -58,11 +57,20 @@ export interface UseConfrontationDialogueTurnResult {
   /** False just after the cards appear, so the second tap of a double-tap skip cannot answer. */
   isInputArmed: () => boolean;
   skipCurrentTurn: () => void;
+  /** True while the couple says the gather-more lines, before the room closes. */
+  isLeaving: boolean;
+  handleGatherMore: (onLeave: () => void) => void;
 }
 
 const SKIP_TAP_GUARD_MS = 180;
 export const CHOICE_TAP_GUARD_MS = 450;
 const WIFE_TO_HUSBAND_BEAT_MS = 110;
+/** Time to read the last reply before the room closes. */
+const LEAVE_HOLD_MS = 900;
+const GATHER_CLIP_IDS = {
+  wife: `${gatherMore.choiceId}_wife`,
+  husband: `${gatherMore.choiceId}_husband`,
+};
 
 export function useConfrontationDialogueTurn({
   isOpen,
@@ -94,6 +102,9 @@ export function useConfrontationDialogueTurn({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastProcessedHusbandKeyRef = useRef<string | null>(null);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const onLeaveRef = useRef<(() => void) | null>(null);
+  const isHoldingRef = useRef(false);
 
   const clearTimersAndAnimations = useCallback(() => {
     if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
@@ -131,6 +142,11 @@ export function useConfrontationDialogueTurn({
     void audioPlayer.prefetchClips(caseId, ids);
   }, [audioPlayer, caseId, choices, isBrowser, isOpen]);
 
+  useEffect(() => {
+    if (!isBrowser || !isOpen || session?.phase !== 'beat') return;
+    void audioPlayer.prefetchClips(gatherMore.audioKey, Object.values(GATHER_CLIP_IDS));
+  }, [audioPlayer, isBrowser, isOpen, session?.phase]);
+
   // Reset cleanly on close, unmount, or session reset to opening.
   useEffect(() => {
     if (!isOpen || !session) {
@@ -161,140 +177,17 @@ export function useConfrontationDialogueTurn({
     };
   }, [clearTimersAndAnimations]);
 
-  const startTypewriterOrAudioForText = useCallback((
-    text: string,
-    targetCaseId: string,
-    clipId: string | null,
-    seq: number,
-    fallbackTypewriterWhenNoAudio: boolean,
-    onDone: () => void,
-  ) => {
-    const chars = Array.from(text);
-    const totalChars = chars.length;
-
-    if (!isBrowser || totalChars === 0) {
-      setRevealedCount(totalChars);
-      setIsAudioActive(false);
-      onDone();
-      return;
-    }
-
-    const startFallbackTypewriter = () => {
-      if (seq !== turnSeqRef.current) return;
-      if (!fallbackTypewriterWhenNoAudio) {
-        setRevealedCount(totalChars);
-        setIsAudioActive(false);
-        onDone();
-        return;
-      }
-      setIsAudioActive(false);
-      if (prefersReducedMotion) {
-        setRevealedCount(totalChars);
-        onDone();
-        return;
-      }
-      let current = 0;
-      setRevealedCount(0);
-      const stepMs = getTypewriterStepMs(totalChars);
-      intervalRef.current = setInterval(() => {
-        if (seq !== turnSeqRef.current) {
-          if (intervalRef.current !== null) clearInterval(intervalRef.current);
-          return;
-        }
-        current += 1;
-        setRevealedCount(current);
-        if (current >= totalChars) {
-          if (intervalRef.current !== null) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-          }
-          onDone();
-        }
-      }, stepMs);
-    };
-
-    const startAudioSyncedReveal = (playback: ActiveAudioPlayback) => {
-      if (seq !== turnSeqRef.current) {
-        playback.stop();
-        return;
-      }
-      activePlaybackRef.current = playback;
-      setIsAudioActive(true);
-
-      if (prefersReducedMotion) {
-        setRevealedCount(totalChars);
-        return;
-      }
-
-      const textTable = buildTextProgressTable(text);
-      setRevealedCount(0);
-
-      const tick = () => {
-        if (seq !== turnSeqRef.current || !playback.isPlaying()) {
-          return;
-        }
-        const envelope = playback.getEnvelope();
-        const duration = playback.getDurationSec();
-        const elapsed = playback.getElapsedSec();
-        if (envelope) {
-          const nextCount = computeRevealedCharCount(textTable, envelope, elapsed, duration);
-          setRevealedCount(prev => (nextCount > prev ? nextCount : prev));
-        }
-        if (typeof requestAnimationFrame === 'function') {
-          rafRef.current = requestAnimationFrame(tick);
-        }
-      };
-
-      if (typeof requestAnimationFrame === 'function') {
-        rafRef.current = requestAnimationFrame(tick);
-      }
-    };
-
-    const finishAudioTurn = () => {
-      if (seq !== turnSeqRef.current) return;
-      if (rafRef.current !== null && typeof cancelAnimationFrame === 'function') {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      activePlaybackRef.current = null;
-      setRevealedCount(totalChars);
-      setIsAudioActive(false);
-      onDone();
-    };
-
-    if (!clipId || !hasConfrontationAudioManifest(targetCaseId)) {
-      startFallbackTypewriter();
-      return;
-    }
-
-    const cachedManifest = audioPlayer.getCachedManifest(targetCaseId);
-    if (cachedManifest) {
-      const playback = audioPlayer.playClip(targetCaseId, clipId, text, {
-        onEnded: finishAudioTurn,
-      });
-      if (playback) {
-        startAudioSyncedReveal(playback);
-      } else {
-        startFallbackTypewriter();
-      }
-      return;
-    }
-
-    // Manifest is still loading (e.g. player tapped immediately on opening).
-    setIsAudioActive(true);
-    setRevealedCount(prefersReducedMotion ? totalChars : 0);
-    void audioPlayer.loadManifest(targetCaseId).then(() => {
-      if (seq !== turnSeqRef.current) return;
-      const playback = audioPlayer.playClip(targetCaseId, clipId, text, {
-        onEnded: finishAudioTurn,
-      });
-      if (playback) {
-        startAudioSyncedReveal(playback);
-      } else {
-        startFallbackTypewriter();
-      }
-    });
-  }, [audioPlayer, isBrowser, prefersReducedMotion]);
+  const startTypewriterOrAudioForText = useSpokenLine({
+    audioPlayer,
+    isBrowser,
+    prefersReducedMotion,
+    turnSeqRef,
+    activePlaybackRef,
+    rafRef,
+    intervalRef,
+    setRevealedCount,
+    setIsAudioActive,
+  });
 
   const husbandKey = session
     ? `${session.caseId}-${session.phase}-${session.beatIndex}-${session.selectedEndingChoiceId ?? 'none'}-${session.husbandLine ?? ''}`
@@ -418,6 +311,67 @@ export function useConfrontationDialogueTurn({
     turnStage,
   ]);
 
+  const holdThenLeave = useCallback((seq: number) => {
+    isHoldingRef.current = true;
+    timerRef.current = setTimeout(() => {
+      if (seq === turnSeqRef.current) onLeaveRef.current?.();
+    }, LEAVE_HOLD_MS);
+  }, []);
+
+  const sayGatherReply = useCallback((seq: number) => {
+    setRevealedCount(0);
+    setTurnStage('husband');
+    startTypewriterOrAudioForText(
+      gatherMore.husbandLine,
+      gatherMore.audioKey,
+      GATHER_CLIP_IDS.husband,
+      seq,
+      true,
+      () => {
+        if (seq === turnSeqRef.current) holdThenLeave(seq);
+      },
+    );
+  }, [holdThenLeave, startTypewriterOrAudioForText]);
+
+  const handleGatherMore = useCallback((onLeave: () => void) => {
+    if (!session || turnStage !== 'ready' || !isInputArmed()) return;
+
+    audioPlayer.unlock();
+    const seq = ++turnSeqRef.current;
+    turnStartedAtRef.current = Date.now();
+    clearTimersAndAnimations();
+    // The last answer is already on screen, so its reply must not play again.
+    lastProcessedHusbandKeyRef.current = husbandKey;
+    onLeaveRef.current = onLeave;
+    isHoldingRef.current = false;
+    setIsLeaving(true);
+    setWifeTurn(null);
+    setRevealedCount(0);
+    setTurnStage('wife');
+    startTypewriterOrAudioForText(
+      gatherMore.wifeLine,
+      gatherMore.audioKey,
+      GATHER_CLIP_IDS.wife,
+      seq,
+      true,
+      () => {
+        if (seq !== turnSeqRef.current) return;
+        timerRef.current = setTimeout(() => {
+          if (seq === turnSeqRef.current) sayGatherReply(seq);
+        }, WIFE_TO_HUSBAND_BEAT_MS);
+      },
+    );
+  }, [
+    audioPlayer,
+    clearTimersAndAnimations,
+    husbandKey,
+    isInputArmed,
+    sayGatherReply,
+    session,
+    startTypewriterOrAudioForText,
+    turnStage,
+  ]);
+
   const skipCurrentTurn = useCallback(() => {
     if (turnStage === 'ready' || !session) return;
     if (Date.now() - turnStartedAtRef.current < SKIP_TAP_GUARD_MS) return;
@@ -426,6 +380,18 @@ export function useConfrontationDialogueTurn({
     const seq = ++turnSeqRef.current;
     clearTimersAndAnimations();
     setIsAudioActive(false);
+
+    if (isLeaving) {
+      if (turnStage === 'wife') {
+        sayGatherReply(seq);
+      } else if (isHoldingRef.current) {
+        onLeaveRef.current?.();
+      } else {
+        setRevealedCount(Array.from(gatherMore.husbandLine).length);
+        holdThenLeave(seq);
+      }
+      return;
+    }
 
     if (turnStage === 'wife') {
       setWifeTurn(null);
@@ -438,14 +404,24 @@ export function useConfrontationDialogueTurn({
       lastProcessedHusbandKeyRef.current = husbandKey;
       setRevealedCount(Array.from(session.husbandLine ?? '').length);
       setTurnStage('ready');
-      void seq;
     }
-  }, [audioPlayer, clearTimersAndAnimations, husbandKey, prefersReducedMotion, session, turnStage]);
+  }, [
+    audioPlayer,
+    clearTimersAndAnimations,
+    holdThenLeave,
+    husbandKey,
+    isLeaving,
+    prefersReducedMotion,
+    sayGatherReply,
+    session,
+    turnStage,
+  ]);
 
-  const activeWifeLine =
-    turnStage === 'wife' && wifeTurn ? wifeTurn.text : (session?.lastWifeLine ?? '');
+  const activeWifeLine = isLeaving
+    ? gatherMore.wifeLine
+    : turnStage === 'wife' && wifeTurn ? wifeTurn.text : (session?.lastWifeLine ?? '');
   const activeHusbandLine =
-    turnStage === 'wife' ? '' : (session?.husbandLine ?? '');
+    turnStage === 'wife' ? '' : isLeaving ? gatherMore.husbandLine : (session?.husbandLine ?? '');
 
   const wifeChars = Array.from(activeWifeLine);
   const husbandChars = Array.from(activeHusbandLine);
@@ -475,7 +451,9 @@ export function useConfrontationDialogueTurn({
     isAudioActive,
     displayPhase: snapshot ? snapshot.phase : (session?.phase ?? 'opening'),
     displayTopic: snapshot ? snapshot.topic : (session?.topic ?? null),
-    displayMood: snapshot ? snapshot.husbandMood : (session?.husbandMood ?? 'confident'),
+    displayMood: isLeaving && turnStage === 'husband'
+      ? (gatherMore.husbandMood as ConfrontationMood)
+      : snapshot ? snapshot.husbandMood : (session?.husbandMood ?? 'confident'),
     displayHitSeq: snapshot ? snapshot.hitSeq : (session?.hitSeq ?? 0),
     displayStepIndex: snapshot ? snapshot.currentStepIndex : (session?.currentStepIndex ?? 0),
     activeWifeLine,
@@ -485,5 +463,7 @@ export function useConfrontationDialogueTurn({
     handleChoiceSelect,
     isInputArmed,
     skipCurrentTurn,
+    isLeaving,
+    handleGatherMore,
   };
 }

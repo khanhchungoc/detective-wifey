@@ -33,7 +33,7 @@ describe('level media list', () => {
     const level0 = await mediaOf(0);
     const voices = level0.filter(url => url.endsWith('.mp3'));
     expect(voices.length).toBeGreaterThan(0);
-    expect(voices.every(url => url.includes('/level_00/'))).toBe(true);
+    expect(voices.every(url => /\/(level_00|shared)\//.test(url))).toBe(true);
     expect(level0.some(url => url.includes('photos-level0-cafe'))).toBe(true);
     expect(level0.some(url => /luxury-watch|family-meal|\.mp4|shopoo/.test(url))).toBe(false);
 
