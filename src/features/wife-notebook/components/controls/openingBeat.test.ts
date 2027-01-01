@@ -88,14 +88,16 @@ describe('notebook opening beat', () => {
   it('starts a cluster that is too tall under the top pill', () => {
     const nodes = [{ nodeId: 'a', x: 0, y: 100 }, { nodeId: 'b', x: 0, y: 900 }] as PlacedNode[];
     const view = frameClueCluster(nodes, () => ({ width: 200, height: 100 }), { width: 390, height: 664 });
-    expect((100 - view.y) * view.zoom + 664 / 2).toBeCloseTo(112);
+    expect((100 - view.y) * view.zoom + 664 / 2).toBeCloseTo(120);
   });
 
   it('frames the cluster centre at a readable zoom', () => {
     const at = (nodeId: string, x: number, y: number) => ({ nodeId, x, y }) as PlacedNode;
     const size = () => ({ width: 200, height: 100 });
     const board = { width: 390, height: 844 };
-    expect(frameClueCluster([at('a', 100, 100)], size, board)).toEqual({ x: 200, y: 150, zoom: 1 });
-    expect(frameClueCluster([at('a', 0, 0), at('b', 800, 300)], size, board)).toEqual({ x: 500, y: 200, zoom: 0.9 });
+    expect(frameClueCluster([at('a', 100, 100)], size, board)).toEqual({ x: 200, y: 145, zoom: 1 });
+    const wide = frameClueCluster([at('a', 0, 0), at('b', 800, 300)], size, board);
+    expect(wide).toMatchObject({ x: 500, zoom: 0.92 });
+    expect(wide.y).toBeCloseTo(200 - 5 / 0.92);
   });
 });

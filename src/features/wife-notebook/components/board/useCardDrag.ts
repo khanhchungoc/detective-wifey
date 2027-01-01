@@ -19,6 +19,8 @@ interface CardDragOptions {
   onSelectNode: (nodeId: string) => void;
   onSelectCard?: (nodeId: string | null) => void;
   onMoveNode: (nodeId: string, x: number, y: number) => void;
+  /** A tap on a card's picture. */
+  onOpenMedia?: (nodeId: string, entryId?: string) => void;
 }
 
 interface CardDrag {
@@ -33,6 +35,8 @@ interface CardDrag {
   pendingX: number;
   pendingY: number;
   hasMoved: boolean;
+  /** Entry id when the press started on a picture. */
+  media?: string;
   connectedEdges: Array<{
     isSource: boolean;
     otherX: number;
@@ -57,6 +61,7 @@ export function useCardDrag({
   onSelectNode,
   onSelectCard,
   onMoveNode,
+  onOpenMedia,
 }: CardDragOptions) {
   // Active dragging node ID for cursor and rotation styling
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -135,8 +140,10 @@ export function useCardDrag({
       onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
         edgeTapRef.current = null;
         if (e.button !== 0 || isLocked()) return;
-        // Don't drag if clicking action buttons
-        if ((e.target as HTMLElement).closest('button')) return;
+        // Don't drag if clicking action buttons; a picture drags like the paper around it.
+        const button = (e.target as HTMLElement).closest('button');
+        const media = button?.getAttribute('data-card-media') ?? undefined;
+        if (button && media === undefined) return;
         // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
         const overlay = (e.currentTarget as HTMLElement).closest('[data-notebook-overlay]');
         const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
@@ -182,6 +189,7 @@ export function useCardDrag({
           pendingX: node.x,
           pendingY: node.y,
           hasMoved: false,
+          media,
           connectedEdges,
         };
         try {
@@ -244,7 +252,9 @@ export function useCardDrag({
         } catch {
           // ignore
         }
-        if (!drag.hasMoved) {
+        if (!drag.hasMoved && drag.media !== undefined && onOpenMedia && !(e.currentTarget as HTMLElement).dataset?.linking) {
+          onOpenMedia(node.nodeId, drag.media || undefined);
+        } else if (!drag.hasMoved) {
           // Click / tap selects card and handles pairing
           onSelectCard?.(node.nodeId);
           onSelectNode(node.nodeId);

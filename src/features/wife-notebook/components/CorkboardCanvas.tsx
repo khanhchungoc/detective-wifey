@@ -2,7 +2,6 @@ import React, { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { AppDefinition } from '../../../shared/contracts/app-contracts';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../graphEngine';
 import { formatBoardTransform } from '../useCorkboardGestures';
-import chalkboardBoardUrl from '../assets/chalkboard-board.webp';
 import detectiveOfficeWallUrl from '../assets/detective-office-wall.webp';
 import detectiveOfficeWallDesktopUrl from '../assets/detective-office-wall-desktop.webp';
 import type { CorkboardViewport, PlacedNode, PairingState } from '../types';
@@ -64,7 +63,6 @@ interface CorkboardCanvasProps {
   onCutEdge?: (edgeId: string) => void;
   onRemoveNode?: (nodeId: string) => void;
   onDeleteCard?: (nodeId: string) => void;
-  onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
   onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
 }
@@ -102,7 +100,6 @@ const CorkboardContents = memo(function CorkboardContents({
   onCutEdge,
   onRemoveNode,
   onDeleteCard,
-  onDeleteMessage,
   onInspectNode,
   onNavigateToSource,
 }: CorkboardContentsProps) {
@@ -134,6 +131,7 @@ const CorkboardContents = memo(function CorkboardContents({
     onSelectNode,
     onSelectCard,
     onMoveNode,
+    onOpenMedia: onInspectNode,
   });
 
   const stackedNodes = [...placedNodes].sort((a, b) =>
@@ -152,6 +150,7 @@ const CorkboardContents = memo(function CorkboardContents({
             isSelected={selectedNodeId === node.nodeId || activePairing.sourceNodeId === node.nodeId}
             isDragging={activeDragId === node.nodeId}
             isUnmasked={unmaskedSuspectIds.includes(node.nodeId)}
+            isLinking={Boolean(activePairing.sourceNodeId) && activePairing.sourceNodeId !== node.nodeId}
             sourceApp={node.sourceAppId ? getSourceApp?.(node.sourceAppId) : undefined}
             rideRouteLookup={rideRouteLookup}
             dragHandlers={getDragHandlers(node, tiltDeg)}
@@ -165,7 +164,6 @@ const CorkboardContents = memo(function CorkboardContents({
               if (onDeleteCard) onDeleteCard(node.nodeId);
               else onRemoveNode?.(node.nodeId);
             }}
-            onDeleteMessage={onDeleteMessage}
           />
         );
       })}
@@ -249,7 +247,7 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       {/* Focus view: dims the office wall and overhead lamp behind the board (opacity fade only) */}
       <div aria-hidden="true" className="notebook-wall-veil pointer-events-none absolute inset-0 z-[5]" />
 
-      {/* Chalkboard surface + physical 4-rail mitered dark brown wooden frame: moves forward in front of the wall & lamp */}
+      {/* Plain dark board surface + physical 4-rail mitered dark brown wooden frame: moves forward in front of the wall & lamp */}
       <div ref={surfaceRef} aria-hidden="true" className="pointer-events-none absolute z-[10]" style={{ ...boardTransform, willChange: 'transform' }}>
         <div className="notebook-board-surface" style={boardSizeStyle}>
           <div className="notebook-board-frame">
@@ -258,17 +256,7 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
             <div className="notebook-board-rail-left" />
             <div className="notebook-board-rail-right" />
           </div>
-          <div className="notebook-board-recess">
-            <img
-              src={chalkboardBoardUrl}
-              width={CANVAS_WIDTH}
-              height={CANVAS_HEIGHT}
-              alt=""
-              draggable={false}
-              decoding="async"
-              className="block h-full w-full select-none"
-            />
-          </div>
+          <div className="notebook-board-recess" />
         </div>
       </div>
 
@@ -289,8 +277,8 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
         </div>
       </div>
 
-      {/* Subtle screen-fixed edge vignette */}
-      <div aria-hidden="true" className="notebook-board-shade pointer-events-none absolute inset-0 z-[15]" />
+      {/* Subtle screen-fixed edge vignette: on the board only, under the cards, so their text is never dimmed */}
+      <div aria-hidden="true" className="notebook-board-shade pointer-events-none absolute inset-0 z-[11]" />
 
     </div>
   );

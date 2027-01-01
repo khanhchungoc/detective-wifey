@@ -8,14 +8,6 @@
   }
 }
 
-/* One soft, light font for the whole notebook and interrogation. Only weights 400 and 500 are
-   loaded and synthesis is off, so no text on these screens can render heavier than 500. */
-.wife-notebook,
-.wife-notebook .font-sans {
-  font-family: theme('fontFamily.notebook');
-  font-synthesis: none;
-}
-
 .wife-notebook {
   color-scheme: dark;
   --notebook-bg: #080b0f;
@@ -57,7 +49,7 @@
   }
 }
 
-/* Cold War chalkboard surface: fixed 1800x1200 GPU-scaled layer (no CSS zoom)
+/* Plain dark board surface: fixed 1800x1200 GPU-scaled layer (no CSS zoom)
    wrapped in a physical 4-rail mitered dark walnut wooden frame. */
 .notebook-board-surface {
   position: relative;

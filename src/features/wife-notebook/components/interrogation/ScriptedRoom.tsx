@@ -218,7 +218,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
       aria-modal="true"
       aria-labelledby="confrontation-title"
       data-ui-click="off"
-      className="wife-notebook absolute inset-0 z-[80] flex select-none flex-col items-center overflow-hidden bg-game-backdrop font-sans text-game-text"
+      className="wife-notebook soft-type absolute inset-0 z-[80] flex select-none flex-col items-center overflow-hidden bg-game-backdrop font-sans text-game-text"
       {...swipeHandlers}
     >
       <div

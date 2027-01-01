@@ -24,7 +24,7 @@ timestamp: "2026-11-27"
 |---|---|
 | **Visual Persona** | **Cold War Darkroom Evidence Board & Detective Casefile** (satirical noir inspired by *COD: Black Ops Cold War* dossier rooms). |
 | **Atmosphere** | Deep midnight darkroom slate illuminated by a single overhead fluorescent spotlight, contrasted with tactile physical artifacts: aged manila/cream paper, cool-gray Polaroid prints, matte yellow Post-It sticky notes, yellow masking tape, steel/crimson pushpins, and red/yellow investigation yarn. |
-| **Visual Contrast Against Phone OS** | Clearly separates the **Wife's Detective World** (tactile paper, darkroom concrete/chalkboard, crimson dossier stamps, `Shantell Sans` handwriting accents) from the **Husband's Smartphone** (clean iOS frosted glass, squircles, bright parody app feeds). |
+| **Visual Contrast Against Phone OS** | Clearly separates the **Wife's Detective World** (tactile paper, darkroom concrete/chalkboard, crimson dossier stamps, `Pangolin` handwriting accents) from the **Husband's Smartphone** (clean iOS frosted glass, squircles, bright parody app feeds). |
 | **Iconography Invariant** | Strictly **Ionicons v5** (`react-icons/io5` `Io*` or standalone Ionicons SVGs). Raw Unicode emojis and third-party icon packs are prohibited. |
 
 ---
@@ -107,7 +107,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
   --color-game-emerald: #22C55E;
 
   /* Handwriting Accent Font */
-  --font-handwriting: 'Shantell Sans', cursive, sans-serif;
+  --font-handwriting: 'Pangolin', cursive, sans-serif;
 }
 ```
 
@@ -116,10 +116,10 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
 ## 3. Typography & Ergonomics Governance
 
 - **Universal Scale Inheritance**: All readable UI headings, buttons, level descriptions, and dialogue text strictly inherit the universal `font-sans` stack and 12-tier Apple HIG dynamic scale (`text-ios-*`) from [tokens.md](tokens.md#6-apple-hig-dynamic-typography-scale-tokens). `font-mono` and arbitrary pixel text classes are prohibited.
-- **Handwriting Accent (`font-handwriting`)**: Self-hosted **Shantell Sans** (`@fontsource/shantell-sans`, full Vietnamese diacritic support) is reserved strictly for:
+- **Handwriting Accent (`font-handwriting`)**: Self-hosted **Pangolin** (`@fontsource/pangolin`, full Vietnamese diacritic support) is reserved strictly for:
   - Sticky-note titles and `"Đề xuất"` / wife doodle tags (`.game-sticky-note`)
   - Handwritten Polaroid captions (e.g., husband nickname on Husband Carousel Polaroid)
-  - Corkboard chalk annotations
+  - Names and titles on paper: evidence card titles, suspect dossier names, confrontation brief names and evidence titles, verdict names and wife title (`PAPER_TEXT_NAME` in `paperText.ts`)
 - **Touch Targets & Gutters**: Inherits [accessibility-layout.md](accessibility-layout.md): minimum `44x44px` interactive targets (`.touch-target-min`), `16px` (`px-4`) standard horizontal gutter, `8px` spacing rhythm, and `375px-430px` mobile-first portrait layout (centered desktop frame).
 - **Minimal Text**: Players do not like to read. A label has 1 to 3 words. A toast has 4 words at most. A guide card has one short sentence, about 10 words. Story text (chats, dialogue, case files) is content, so this rule does not apply to it.
 
@@ -131,8 +131,8 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
    - Single overhead light source (`50% 0%`) casting a radial wash over the darkroom backdrop (`#080B0F` / `#0F151D`) with natural dark edge vignettes.
    - Brief ignition flicker (`0.85s`) on screen mount, followed by subtle ambient double-dip (`0.42s`, every `8.5s`) animating `opacity` only (`will-change-[opacity]`).
    - Collapses to static lighting under `prefers-reduced-motion: reduce`.
-2. **Darkroom Chalkboard Backdrop**:
-   - Pre-rasterized `chalkboard-map.png` texture over `#0F151D` with soft chalk-eraser wipes and muted wife-detective doodles.
+2. **Darkroom Board Backdrop**:
+   - Plain `#0F151D` surface with no chalk words or doodles.
 3. **Physical Polaroid Frame (`.game-polaroid-card`)**:
    - `#EEF2F6` / `#FBFAF7` matte border with wider bottom caption chin, subtle `-2deg` or `-3deg` tilt, optional `#D4B44C` masking tape strip or `#DC2626` pushpin at top center, and soft paper drop shadow.
 4. **Crimson-Spined Casefile Folder (`.game-dossier-card`)**:
@@ -140,10 +140,10 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
 5. **Aged Paper Briefing Sheet (`.game-paper-card`)**:
    - `#F5F1E8` lightly textured paper surface with `#C9BFAE` border and `#0F172A` / `#475569` dark ink for high-legibility case briefings, evidence cards, and roast printouts.
 6. **Sticky Note Badge (`.game-sticky-note`)**:
-   - `#F6E271` matte yellow paper tab with `-1.5deg` tilt, `#0F172A` `font-handwriting` text, used for card titles and `"Đề xuất"` first-play highlights.
+   - `#F6E271` matte yellow paper tab with `-1.5deg` tilt, `#0F172A` `font-handwriting` text, used for `"Đề xuất"` first-play highlights.
 7. **Embossed Verdict Stamp (`.game-stamp`)**:
    - Rotated (`-6deg` to `-10deg`) uppercase `#DC2626` or `#22C55E` bordered stamp (`BẮT QUẢ TANG`, `ĐÃ HOÀN THÀNH`, `SẮP RA MẮT`).
-* **Game Popups (`ConfirmDialog`, `ActionButton` in `src/shared/ui`)**: Every "are you sure" popup uses `ConfirmDialog`: one dossier card with a thin even border, the `font-notebook` font, a left-aligned title, one message and two buttons. The safe choice is red, first and focused. The choice that leaves or deletes is dark and second. Do not add a coloured side border, an icon or a different button colour. `CaughtGameOverModal` uses the same card and buttons.
+* **Game Popups (`ConfirmDialog`, `ActionButton` in `src/shared/ui`)**: Every "are you sure" popup uses `ConfirmDialog`: one dossier card with a thin even border, light `font-sans` type (`.soft-type` in `src/index.css`, weight 400 only), a left-aligned title, one message and two buttons. The safe choice is red, first and focused. The choice that leaves or deletes is dark and second. Do not add a coloured side border, an icon or a different button colour. `CaughtGameOverModal` uses the same card and buttons.
 * **Game Toast (`GameToast` in `src/shared/ui`)**: The only toast for game messages. A small `game-paper` slip with `game-ink` text on one line. No icon, tape or tilt. It sits in the center, above the dock, fades in with a small rise, and never takes a touch.
 
 ---
@@ -170,6 +170,6 @@ Promoted from `confrontationMotion.ts` to govern all Game App transitions:
 | **Startup (`US-035`)** | `--game-backdrop` (`#080B0F`) + overhead spotlight cone | Crimson progress bar (`--game-crimson`), embossed emblem/title, `"CHẠM ĐỂ BẮT ĐẦU"` crimson pill CTA |
 | **Level Selector Hub (`US-036`)** | `--game-canvas` (`#0F151D`) darkroom chalkboard | Swipeable **Polaroid Husband Carousel** (`.game-polaroid-card` + masking tape + handwritten caption), **Crimson-Spined Casefile Level Cards** (`.game-dossier-card`), yellow **Sticky Note** `"Đề xuất"` tag on Level 0, amber star ratings (`--game-amber`), lock/stamp states |
 | **Level Context & Intro Briefing (`US-037`)** | Spotlight stage (`#080B0F`) -> Casefile Briefing (`#0F151D`) | Spotlight Husband portrait + darkroom subtitle card (`--game-dossier`) for 2-3 tap intro dialogue; **Aged Paper Briefing Sheet** (`.game-paper-card`) + Husband Polaroid + `"BẮT ĐẦU ĐIỀU TRA"` crimson CTA |
-| **Wife's Detective Notebook (`US-015`)** | `--game-canvas` (`#0F151D`) + `chalkboard-map.png` + `FluorescentLampHighlight` | `.game-paper-card` evidence nodes, `.game-sticky-note` titles, `.game-film-frame` avatars, red/yellow yarn strings, `UnorganizedDrawer` (`.game-paper-slip`) |
+| **Wife's Detective Notebook (`US-015`)** | `--game-canvas` (`#0F151D`) + `FluorescentLampHighlight` | `.game-paper-card` evidence nodes (template in the evidence board app design), red/yellow yarn strings, `UnorganizedDrawer` (`.game-paper-slip`) |
 | **Confrontation Room (`US-016`)** | `--game-backdrop` (`#080B0F`) + volumetric spotlight | `ConfrontationConfirmModal` (`.game-dossier-card` + Polaroid face-off), `HusbandCharacterImage`, `- • -` progress rail, COD Cold War D-pad |
 | **Shareable Roast Card (`US-017`)** | Vertical 9:16 darkroom dossier printout | `.game-paper-card` + Polaroid husband mugshot + `.game-stamp` verdict + Wife Title + amber stars |

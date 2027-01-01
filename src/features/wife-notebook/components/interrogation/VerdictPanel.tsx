@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { IoLockOpenOutline, IoShareSocialOutline, IoStar } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
-import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME } from '../../paperText';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
@@ -31,7 +31,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
       {session.culprit && (
         <figure data-verdict-culprit className="mx-auto mt-3 w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
           <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={80} />
-          <figcaption className={`${PAPER_TEXT_STRONG} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
+          <figcaption className={`${PAPER_TEXT_NAME} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
         </figure>
       )}
       <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label="3 trên 3 sao">
@@ -40,7 +40,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
         ))}
       </div>
       {session.wifeTitle && (
-        <p className={`${PAPER_TEXT_STRONG} mt-2 text-ios-headline`}>{session.wifeTitle}</p>
+        <p className={`${PAPER_TEXT_NAME} mt-2 text-ios-headline`}>{session.wifeTitle}</p>
       )}
       {session.narrativeRoast && (
         <p className={`${PAPER_TEXT} mt-3 border-t border-game-ink/15 pt-3 text-left text-ios-footnote`}>

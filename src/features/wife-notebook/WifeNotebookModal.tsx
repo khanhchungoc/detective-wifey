@@ -376,10 +376,8 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
       enterFocusView({ x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 });
       return;
     }
-    const avgX = placedNodes.reduce((acc, n) => acc + n.x + 105, 0) / placedNodes.length;
-    const avgY = placedNodes.reduce((acc, n) => acc + n.y + 50, 0) / placedNodes.length;
-    enterFocusView({ x: avgX, y: avgY });
-  }, [placedNodes, enterFocusView]);
+    focusOnCards(placedNodes);
+  }, [placedNodes, enterFocusView, focusOnCards]);
 
   const handleSelectCard = useCallback((id: string | null) => {
     setSelectedCardId(id);
@@ -422,9 +420,15 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   useEffect(() => (showdown ? requestMusic('showdown') : undefined), [showdown]);
 
   return (
-    <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
+    <div className="wife-notebook soft-type font-sans relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
       {/* Full-bleed Corkboard Viewport */}
-      <div ref={boardRef} className="relative flex-1 w-full h-full overflow-hidden min-h-0" {...boardContainerProps} onFocus={handleBoardFocus}>
+      <div
+        ref={boardRef}
+        className="relative flex-1 w-full h-full overflow-hidden min-h-0"
+        {...boardContainerProps}
+        onFocus={handleBoardFocus}
+        inert={confrontation.isConfirmingConfrontation}
+      >
         {wifeHint && <WifeHintNote text={wifeHint} />}
         <CorkboardCanvas
           getSourceApp={getSourceApp}
@@ -451,7 +455,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           onCutEdge={handleSeverEdge}
           onRemoveNode={handleRemoveNode}
           onDeleteCard={handleDeleteCard}
-          onDeleteMessage={handleDeleteMessage}
           onInspectNode={handleInspectNode}
           onNavigateToSource={handleNavigateToSource}
         />
@@ -485,6 +488,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           isUnmasked={unmaskedSuspectIds.includes(inspectedNode.nodeId)}
           getSourceApp={getSourceApp}
           rideRouteLookup={rideRouteLookup}
+          onDeleteMessage={messageId => handleDeleteMessage(inspectedNode.nodeId, messageId)}
           onClose={() => setInspectedEvidence(null)}
         />
       )}

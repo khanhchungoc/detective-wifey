@@ -3,7 +3,7 @@ import { IoDocumentTextOutline } from 'react-icons/io5';
 import husbandPortrait from '../../../../shared/assets/husband-01-dossier-portrait.webp';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { CoffeeRing, PaperSurface, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
-import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME, PAPER_TEXT_SOFT } from '../../paperText';
 import type { AppDefinition } from '../../../../shared/contracts/app-contracts';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../../confrontationEngine';
 import { findSharedPhone } from '../../confrontationProof';
@@ -38,7 +38,7 @@ const EvidenceEnd: React.FC<{ appId?: string; title: string; snippet?: string; s
     <div className="flex min-w-0 items-start gap-3">
       <AppBadge appId={appId} getSourceApp={getSourceApp} />
       <div className="min-w-0 flex-1">
-        <p className={`${PAPER_TEXT_STRONG} text-ios-subheadline line-clamp-2 break-words`}>{title}</p>
+        <p className={`${PAPER_TEXT_NAME} text-ios-subheadline line-clamp-2 break-words`}>{title}</p>
         {detail && detail !== title && (
           <p className={`${PAPER_TEXT_SOFT} mt-0.5 text-ios-footnote line-clamp-2 break-words`}>{detail}</p>
         )}
@@ -52,7 +52,7 @@ const POLAROID_CLASS = 'relative z-10 w-[112px] sm:w-[130px] shrink-0 rounded-[2
 
 const PolaroidCaption: React.FC<{ name: string }> = ({ name }) => (
   <figcaption className="flex min-h-[32px] items-center justify-center px-1 py-1 text-center">
-    <span className="font-sans text-ios-footnote font-semibold leading-tight text-game-ink line-clamp-2 break-words">{name}</span>
+    <span className={`${PAPER_TEXT_NAME} text-ios-footnote leading-tight line-clamp-2 break-words`}>{name}</span>
   </figcaption>
 );
 

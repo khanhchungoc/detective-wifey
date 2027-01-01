@@ -46,7 +46,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClick={onStay}
       onKeyDown={handleKeyDown}
       {...swipeHandlers}
-      className={`${layerClassName} inset-0 flex animate-fadeIn select-none items-center justify-center bg-game-backdrop/90 px-4 font-notebook [font-synthesis:none] motion-reduce:animate-none`}
+      className={`${layerClassName} inset-0 flex animate-fadeIn select-none items-center justify-center bg-game-backdrop/90 px-4 soft-type font-sans motion-reduce:animate-none`}
     >
       <div
         onClick={event => event.stopPropagation()}
