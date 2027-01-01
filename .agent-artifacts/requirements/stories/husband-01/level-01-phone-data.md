@@ -228,7 +228,7 @@ Chỉ tên tài khoản pháp lý không dấu xuất hiện. Không có nhãn n
 | `order_001` | 14/10 / dự kiến 16/10 | Túi rác, cỡ vừa | 39.000đ | Nguyễn Huy Thịnh, nhà / Đang vận chuyển |
 
 Chat người bán:
-- `shopchat_004` (Lụa Satin), 12/10: 20:10 Thịnh: "Mẫu be còn S không shop?"; 20:12 Shop: "Còn anh nhé."; 20:15 Thịnh: "Gửi kèm thiệp ghi giúp mình: 15/09 - 15/10 ♡"; 20:17 Shop: "Dạ, shop để thiệp trong hộp, không in ngoài kiện." (`CLUE-POSH-05`)
+- `shopchat_004` (Lụa Satin), 12/10: 20:10 Thịnh: "Mẫu be còn S không shop?"; 20:12 Shop: "Còn anh nhé."; 20:15 Thịnh: "Gửi kèm thiệp ghi giúp mình: Tròn 1 tháng ♡ 15/09 - 15/10"; 20:17 Shop: "Dạ, shop để thiệp trong hộp, không in ngoài kiện." (`CLUE-POSH-05`)
 - `shopchat_002` (Hoa Sáp Xinh), 14/10: 15:18 Thịnh: "Thiệp ghi giúp: Chúc mừng sinh nhật! - Team Dev"; 15:22 Shop: "Dạ, giao sảnh Minh An sáng thứ 5 ạ." (giải oan Mai)
 - `shopchat_003` (Điện Máy Nhà Mình), 13/10: 09:28 Thịnh: "Shop giao về quê giúp mình, gọi số người nhận trước khi tới nhé."; 09:35 Shop: "Dạ, bên em gọi bác Hòa trước 30 phút ạ." (giải oan thợ điện)
 - `shopchat_005`, 09/10: 12:20 Thịnh: "Bản này ghép được hai máy không?"; 12:25 Shop: "Dạ được ạ."

@@ -218,7 +218,7 @@
       {
         "nodeId": "node_record_gift_card",
         "type": "record_clue",
-        "label": "Thiệp trong hộp váy: \"15/09 - 15/10 ♡\"",
+        "label": "Thiệp trong hộp váy: \"Tròn 1 tháng ♡ 15/09 - 15/10\"",
         "subtitle": "Chat với shop váy, 12/10 20:15",
         "sourceAppId": "ecommerce",
         "recordRefId": "chat:shopchat_004:message:shopmsg_004_0009",
