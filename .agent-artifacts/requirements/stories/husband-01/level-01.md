@@ -117,9 +117,9 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 
 | beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
 |---|---|---|---|
-| `beat_001` | `choice_013` / `down` | *"11 rưỡi đêm còn gọi Khoa BE, server nhà anh sập à?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
-| `beat_001` | `choice_014` / `left` | *"Con trai gì mà anh nhắn còn nhiều hơn nhắn em?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
-| `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, thì chung cái gì?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
+| `beat_001` | `choice_013` / `down` | *"11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
+| `beat_001` | `choice_014` / `left` | *"Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
+| `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
 | `beat_002` | `choice_016` / `up` | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
 | `beat_003` | `choice_017` / `left` | *"Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"* | *"Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."* |
 | `beat_003` | `choice_018` / `right` | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |

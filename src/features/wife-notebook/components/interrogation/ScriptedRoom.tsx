@@ -14,6 +14,7 @@ import { LeaveDialog } from './LeaveDialog';
 import { QuestionCard } from './QuestionCards';
 import { RoomHeader } from './RoomHeader';
 import { RoomLamp } from './RoomLamp';
+import { ScrollBox } from './ScrollBox';
 import { Transcript } from './Transcript';
 import { useFinale } from './useFinale';
 import { useRoomKeyboard } from './useRoomKeyboard';
@@ -75,8 +76,8 @@ const Deck: React.FC<
             animate={{ opacity: isDeckReady ? 1 : 0, transition: prefersReducedMotion ? REDUCED_FADE : SNAP }}
             exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
           >
-            <div
-              className={`flex max-h-[38dvh] flex-col gap-2 overflow-y-auto py-2 ${
+            <ScrollBox
+              className={`flex max-h-[38dvh] flex-col gap-2 py-2 ${
                 displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[34dvh]'
               }`}
             >
@@ -93,7 +94,7 @@ const Deck: React.FC<
                   onSelect={() => props.onSelect(choice)}
                 />
               ))}
-            </div>
+            </ScrollBox>
             {/* Always offered, so its presence never hints whether a card on screen can win. */}
             {displayPhase === 'beat' && (
               <button

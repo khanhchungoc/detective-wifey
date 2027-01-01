@@ -8,6 +8,7 @@ export const FAILURE_REASONS: Record<Exclude<ConfrontationFailureCause, 'unlinke
   wrong_suspect: 'Nhầm người rồi. Xem lại ai mới là nghi phạm.',
   red_herring: 'Chuyện này anh ấy giải thích được. Hỏi hướng khác.',
   missing_link: 'Hướng này đúng, nhưng chưa có dây nối làm bằng chứng. Quay lại bảng và nối thêm thẻ.',
+  no_proof: 'Chưa đủ bằng chứng. Đi tìm thêm rồi hỏi lại.',
 };
 
 /** False branch: no accusation actions, only the reason and the way out. */

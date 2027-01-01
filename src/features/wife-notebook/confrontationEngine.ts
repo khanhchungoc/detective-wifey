@@ -45,9 +45,9 @@ export type ConfrontationStepPhase =
 
 /**
  * Why a run failed. The failed panel explains it without giving the answer.
- * 'unlinked' (graded beats only) ends the run but costs no strike.
+ * Graded beats only: 'unlinked' ends the run but costs no strike, 'no_proof' is a lead asked with no proof at all.
  */
-export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link' | 'unlinked';
+export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link' | 'unlinked' | 'no_proof';
 
 export interface ActiveConfrontationChoice {
   choiceId: string;
@@ -476,9 +476,10 @@ export function advanceScriptedConfrontation(
         wifeAudioId: lastWifeAudioId,
         husbandAudioId: presentation.expectedHusbandAudioId,
         reply: presentation.reply,
-        failureCause: presentation.isFree
-          ? 'unlinked'
-          : resolveFailureCause(state.isWrongSuspect, choice, presentation.matched),
+        // isFree is set only by a graded lead.
+        failureCause: presentation.isFree === undefined
+          ? resolveFailureCause(state.isWrongSuspect, choice, presentation.matched)
+          : presentation.isFree ? 'unlinked' : 'no_proof',
       });
     }
 

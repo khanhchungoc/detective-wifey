@@ -58,7 +58,7 @@
           "choiceId": "choice_013",
           "isWeak": true,
           "slot": "down",
-          "wifeLine": "11 rưỡi đêm còn gọi Khoa BE, server nhà anh sập à?",
+          "wifeLine": "11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?",
           "onFalse": {
             "husbandLine": "Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi.",
             "husbandMood": "smug"
@@ -68,7 +68,7 @@
           "choiceId": "choice_014",
           "isWeak": true,
           "slot": "left",
-          "wifeLine": "Con trai gì mà anh nhắn còn nhiều hơn nhắn em?",
+          "wifeLine": "Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?",
           "onFalse": {
             "husbandLine": "Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep.",
             "husbandMood": "smug"
@@ -130,7 +130,7 @@
           "choiceId": "choice_015",
           "isWeak": true,
           "slot": "down",
-          "wifeLine": "Cô ấy bên Marketing, anh bên IT, thì chung cái gì?",
+          "wifeLine": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?",
           "onFalse": {
             "husbandLine": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?",
             "husbandMood": "smug"

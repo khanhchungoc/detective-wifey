@@ -110,7 +110,10 @@ export function hasProofCards(
 
 const MAX_GRADED_CARDS = 3;
 
-/** Graded beat: the lead always shows, then relevant red herrings, then weak questions in what is left. */
+/**
+ * Graded beat: the lead always shows, then relevant red herrings, then weak questions in what is left.
+ * While the lead is not won, at most one red herring shows and the longer weak question always stays.
+ */
 function getGradedChoices(
   beatId: string,
   beatChoices: ConfrontationBeatChoice[],
@@ -119,11 +122,15 @@ function getGradedChoices(
   const board = evaluateBoard(evidence.knowledgeGraph, evidence.activeEdges, evidence.placedNodes);
   const deniable = evidence.knowledgeGraph?.evidence.some(item =>
     item.beatId === beatId && item.strength === 'deniable' && board.provenIds.has(item.evidenceId));
-  const weakCount = board.wonBeats.has(beatId) ? 0 : deniable ? 1 : 2;
+  const won = board.wonBeats.has(beatId);
+  const weakCount = won ? 0 : deniable ? 1 : 2;
+  const herrings = beatChoices.filter(choice => !choice.isLead && !choice.isWeak && isChoiceRelevant(choice, evidence));
+  const longestWeakFirst = beatChoices.filter(choice => choice.isWeak)
+    .sort((a, b) => b.wifeLine.length - a.wifeLine.length);
   return [
     ...beatChoices.filter(isLeadChoice),
-    ...beatChoices.filter(choice => !choice.isLead && !choice.isWeak && isChoiceRelevant(choice, evidence)),
-    ...beatChoices.filter(choice => choice.isWeak).slice(0, weakCount),
+    ...herrings.slice(0, won ? herrings.length : 1),
+    ...longestWeakFirst.slice(0, weakCount),
   ].slice(0, MAX_GRADED_CARDS);
 }
 
