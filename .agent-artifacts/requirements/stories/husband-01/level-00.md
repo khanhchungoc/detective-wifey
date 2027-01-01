@@ -16,8 +16,8 @@ level: 0
 - **Hành vi Khả nghi Kích hoạt Cơn Ghen Ở Màn 0**: 22:09 thứ Bảy 12/09/2026 (tiền truyện ngắn, trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp", ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên thông báo tin nhắn ngắn từ **"Tùng Sửa Xe"** nhắc chuyện áo khoác để quên.
 
 ### 1.2. Chất liệu Trào phúng & Bản chất Vụ việc
-- **Nguồn cảm hứng**: Chiêu lưu tên người lạ thành thợ sửa xe ("Tùng Sửa Xe") với lời nhắn trung tính dễ gây lầm tưởng, kết hợp bài cớ kinh điển "ngồi công ty fix lỗi gấp" nhưng gửi vợ tấm ảnh laptop phản chiếu Vy.
-- **Bản chất Câu chuyện**: Tối thứ Bảy 12/09, Thịnh hẹn gặp Lê Ngọc Vy (24 tuổi, quản lý ca quán Góc Phố, 45 Nguyễn Khang) lúc 20:15. Anh lưu số Vy (`0933112244`) thành `"Tùng Sửa Xe"` và giữ lời thoại ngắn gọn như trao đổi với thợ sửa xe, nhưng quên xóa dòng ghi chú cũ `"Lê Ngọc Vy - 45 Nguyễn Khang"` trong thẻ danh bạ. Lúc 20:10, Thịnh nhắn nói dối vợ là đang ngồi công ty fix lỗi, nhưng chỉ 15 phút sau (20:25) anh lại chụp ảnh bàn 2 ly nước tại Góc Phố Coffee (45 Nguyễn Khang). Lúc 20:30, anh gửi "Vợ" ảnh laptop để làm bằng, mà mảng tối của màn hình phản chiếu Vy mặc tạp dề "Góc Phố".
+- **Nguồn cảm hứng**: Chiêu lưu tên người lạ thành thợ sửa xe ("Tùng Sửa Xe") với lời nhắn trung tính dễ gây lầm tưởng, kết hợp bài cớ kinh điển "ngồi công ty fix lỗi gấp" nhưng gửi vợ tấm ảnh laptop phản chiếu anh ôm một cô gái.
+- **Bản chất Câu chuyện**: Tối thứ Bảy 12/09, Thịnh hẹn gặp Lê Ngọc Vy (24 tuổi, quản lý ca quán Góc Phố, 45 Nguyễn Khang) lúc 20:15. Anh lưu số Vy (`0933112244`) thành `"Tùng Sửa Xe"` và giữ lời thoại ngắn gọn như trao đổi với thợ sửa xe, nhưng quên xóa dòng ghi chú cũ `"Lê Ngọc Vy - 45 Nguyễn Khang"` trong thẻ danh bạ. Lúc 20:10, Thịnh nhắn nói dối vợ là đang ngồi công ty fix lỗi, nhưng chỉ 15 phút sau (20:25) anh lại chụp ảnh bàn 2 ly nước tại Góc Phố Coffee (45 Nguyễn Khang). Lúc 20:30, anh gửi "Vợ" ảnh laptop để làm bằng, mà mảng tối của màn hình phản chiếu anh ôm một cô gái.
 - **Storyboard & Sơ đồ Dòng thời gian**: Xem chi tiết tại [level-00-storyboard.md](level-00-storyboard.md).
 
 ---
@@ -160,7 +160,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | `node_record_phone_contact` | `record_clue` | Danh bạ "Tùng Sửa Xe" (`0933112244`) ghi chú "Lê Ngọc Vy - 45 Nguyễn Khang" & cuộc gọi 20:12 | `phone` / `contact_l0_001`, `call_l0_001` | `CLUE-PHONE-02` | `false` |
 | `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `messages` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
 | `node_record_photo_cafe` | `record_clue` | Ảnh bàn 2 ly nước lúc 20:25 tại Góc Phố Coffee (45 Nguyễn Khang) | `photos` / `photo_l0_001` | `CLUE-PHOT-05` | `false` |
-| `node_record_photo_laptop` | `record_clue` | Ảnh laptop gửi Vợ 20:30, màn hình phản chiếu Vy mặc tạp dề "Góc Phố" | `messages` / `photo_l0_007` | `CLUE-PHOT-07` | `false` |
+| `node_record_photo_laptop` | `record_clue` | Ảnh laptop gửi Vợ 20:30, màn hình phản chiếu anh ôm một cô gái | `messages` / `photo_l0_007` | `CLUE-PHOT-07` | `false` |
 | `node_timeline_2010_2025` | `timeline_slot` | Khung giờ 20:10 - 20:25 tối 12/09 | - | - | `false` |
 
 #### Edges (chỉ dây đúng)
@@ -169,7 +169,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | `edge_l0_alias_identity` | `beat_l0_01` | `node_record_zola_tung` | `node_record_phone_contact` | `bridges_identity` | Tên hiển thị "Tùng Sửa Xe" và số `0933112244`; ghi chú danh bạ ghi "Lê Ngọc Vy - 45 Nguyễn Khang" (`msg_l0_001_03` hoặc `msg_l0_001_04` và `contact_l0_001`) | Đạt: ghim `msg_l0_001_04` và `contact_l0_001` rồi nối. Không đạt: nối với `contact_l0_002` hoặc chỉ ghim 1 thẻ | À... Vy là người quen gần công ty, anh lưu nhầm tên thôi! |
 | `edge_l0_alibi_photo` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_cafe` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:25 tại Góc Phố Coffee, 45 Nguyễn Khang (`msg_l0_002_05`, `photo_l0_001`) | Đạt: ghim đủ hai bản ghi rồi nối. Không đạt: nối `msg_l0_002_05` với `photo_l0_002` (ảnh chụp buổi sáng) | Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy. |
 | `edge_l0_address_cafe` | `beat_l0_02` | `node_record_phone_contact` | `node_record_photo_cafe` | `occurred_at` | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng địa điểm chụp ảnh (`contact_l0_001`, `photo_l0_001`) | Đạt: nối hai thẻ. Một mình dây này chưa đủ chứng cứ | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng khớp quán Góc Phố Coffee. |
-| `edge_l0_alibi_laptop` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_laptop` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:30 anh tự gửi phản chiếu Vy mặc tạp dề quán (`msg_l0_002_05`, `photo_l0_007`) | Đạt: ghim đủ hai bản ghi rồi nối | Anh bảo ngồi công ty, mà màn hình laptop lại soi ra Vy mặc tạp dề Góc Phố. |
+| `edge_l0_alibi_laptop` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_laptop` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:30 anh tự gửi phản chiếu anh ôm một cô gái (`msg_l0_002_05`, `photo_l0_007`) | Đạt: ghim đủ hai bản ghi rồi nối | Anh bảo ngồi công ty, mà màn hình laptop lại soi ra anh ôm một cô gái. |
 
 #### Evidence
 *Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
@@ -177,7 +177,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
 |---|---|---|---|---|---|
 | `evidence_l0_identity` | `beat_l0_01` | `undeniable` | `node_record_zola_tung + node_record_phone_contact` | `suspect_01` | "Tùng Sửa Xe" là Lê Ngọc Vy |
-| `evidence_l0_alibi` | `beat_l0_02` | `undeniable` | `node_record_zola_alibi + node_record_photo_laptop` | - | Anh không ở công ty, Vy đứng ngay sau anh |
+| `evidence_l0_alibi` | `beat_l0_02` | `undeniable` | `node_record_zola_alibi + node_record_photo_laptop` | - | Anh không ở công ty, anh đang ôm một cô gái |
 | `evidence_l0_alibi_cafe` | `beat_l0_02` | `deniable` | `node_record_zola_alibi + node_record_photo_cafe` | - | Hai ly nước không chứng minh được ai ngồi cùng: anh chối được |
 
 #### Ghép chứng cứ (`combinedEvidence`)

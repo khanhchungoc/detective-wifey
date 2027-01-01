@@ -141,13 +141,13 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       const suspect01 = suspectsOnBoard.find(s => s.id === 'suspect_01');
       expect(suspect01?.isUnmasked).toBe(true);
       expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
-      expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ index: 28 });
+      expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ kind: 'photo' });
       // Before the unmask the name stays. The face stays hidden until the laptop reflection is on the board.
       const masked = (nodes: typeof placedNodes) => getSuspectsOnBoard({ placedNodes: nodes, caseConfig: case00, knowledgeGraph: kg })
         .find(s => s.id === 'suspect_01')!;
       expect(masked(placedNodes).displayName).toBe('Tùng Sửa Xe');
       expect(masked(placedNodes).faceHidden).toBeUndefined();
-      expect(resolveContactAvatar(masked(placedNodes).avatarName!)).toMatchObject({ index: 28 });
+      expect(resolveContactAvatar(masked(placedNodes).avatarName!)).toMatchObject({ kind: 'photo' });
       expect(masked(placedNodes.filter(n => n !== photoNode))).toMatchObject({ displayName: 'Tùng Sửa Xe', faceHidden: true });
 
       const partialPreflight = calculateConfrontationPreflight({

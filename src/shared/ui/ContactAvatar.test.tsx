@@ -23,7 +23,7 @@ describe('ContactAvatar', () => {
   it('renders distinct sprite sheets for indices 0-15 and 16-27', () => {
     const first = renderToStaticMarkup(<ContactAvatar name="Nguyễn Cú Thành" avatarIndex={16} />);
     const second = renderToStaticMarkup(<ContactAvatar name="Ngọc Bích Hồng" avatarIndex={27} />);
-    const legacy = renderToStaticMarkup(<ContactAvatar name="Trần Minh Thư" avatarIndex={6} />);
+    const legacy = renderToStaticMarkup(<ContactAvatar name="Trần Minh Thư" avatarIndex={9} />);
 
     expect(first).toContain('contact-avatar-community-sheet.webp');
     expect(first).toContain('0% 0%');
@@ -59,28 +59,20 @@ describe('ContactAvatar', () => {
     expect(hasContactAvatarPhoto('Viettel CSKH')).toBe(false);
     expect(hasContactAvatarPhoto('Người chưa có ảnh')).toBe(false);
 
-    expect(resolveContactAvatar('Anh Tuấn', 6)).toMatchObject({
+    expect(resolveContactAvatar('Anh Tuấn', 9)).toMatchObject({
       kind: 'sprite',
-      index: 6,
-      column: 2,
-      row: 1,
+      index: 9,
+      column: 1,
+      row: 2,
     });
   });
 
-  it('crops the wife slot to her face, away from the man beside her', () => {
-    const wife = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={6} />);
-    const neighbour = renderToStaticMarkup(<ContactAvatar name="Vợ" avatarIndex={5} />);
-    expect(wife).toContain('background-size:836%');
-    expect(neighbour).toContain('background-size:400% 400%');
-    expect(renderToStaticMarkup(<ContactAvatarPhotoPreview name="Vợ" avatarIndex={6} />)).not.toContain('x="-600"');
-  });
-
   it('renders fullscreen aspect-preserving previews for persona, community, and standalone photo avatars', () => {
-    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={5} />);
+    const spriteHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Anh Tuấn" avatarIndex={9} />);
     expect(spriteHtml).toContain('viewBox="0 0 300 300"');
     expect(spriteHtml).toContain('preserveAspectRatio="xMidYMid meet"');
     expect(spriteHtml).toContain('x="-300"');
-    expect(spriteHtml).toContain('y="-300"');
+    expect(spriteHtml).toContain('y="-600"');
 
     const communityHtml = renderToStaticMarkup(<ContactAvatarPhotoPreview name="Ngọc Bích Hồng" avatarIndex={27} />);
     expect(communityHtml).toContain('contact-avatar-community-sheet.webp');

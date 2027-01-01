@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import type { SixthSenseState } from '../../shared/contracts/case-schema';
+import { CutIn } from '../../shared/ui/CutIn';
 import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 import { playSfx, preloadSfx } from '../../shared/audio/gameAudio';
 import wifeEyes from './assets/l0-wife-eyes-sketch.webp';
+import wifeEyesStill from './assets/l0-wife-eyes-still.webp';
 import { COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, pressSixthSense, type Hint, type HintCase, type PinnedTag } from './sixthSense';
 
-const CUT_IN_MS = 1000;
 const BUBBLE_MS = 7000;
 const RING_LENGTH = 2 * Math.PI * 14;
 
@@ -43,12 +43,6 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
   const filled = Math.max(0, 1 - msLeft / COOLDOWN_MS);
   const usesLeft = Math.max(0, MAX_USES - state.used);
 
-  useEffect(() => {
-    if (!cutIn) return undefined;
-    const timer = window.setTimeout(() => setCutIn(false), CUT_IN_MS);
-    return () => window.clearTimeout(timer);
-  }, [cutIn]);
-
   // The bubble closes by itself or on the first touch outside it. The time counts from when it is visible.
   useEffect(() => {
     if (!bubble || cutIn) return undefined;
@@ -73,7 +67,6 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
     setCutIn(true);
   };
 
-  const shell = typeof document === 'undefined' ? null : document.querySelector('.phone-shell');
   const line = !bubble ? '' : bubble.kind === 'clue' ? bubble.line : bubble.kind === 'done' ? DONE_LINE : MISSING_LINE;
 
   return (
@@ -83,7 +76,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
         data-sixth-sense
         disabled={state.solved}
         aria-label={`Giác quan thứ 6, còn ${usesLeft} lượt${seconds ? `, chờ ${seconds} giây` : ''}`}
-        onPointerEnter={() => preloadSfx('sense')}
+        onPointerEnter={() => { preloadSfx('sense'); new Image().src = wifeEyes; }}
         onClick={press}
         className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-bl-[12px] border border-r-0 border-t-white/30 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
       >
@@ -111,18 +104,8 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
         </div>
       )}
 
-      {cutIn && shell && createPortal(
-        <button
-          type="button"
-          data-sixth-sense-cut-in
-          aria-label="Bỏ qua cắt cảnh"
-          onPointerDown={event => event.stopPropagation()}
-          onClick={event => { event.stopPropagation(); setCutIn(false); }}
-          className="absolute inset-0 z-[90] flex items-center bg-black/60"
-        >
-          <img src={wifeEyes} alt="" draggable={false} className="sixth-sense-cut aspect-[21/9] w-full border-y-4 border-game-crimson object-cover" />
-        </button>,
-        shell,
+      {cutIn && (
+        <CutIn name="sixth-sense" src={wifeEyes} still={wifeEyesStill} aspectClass="aspect-[320/103]" onDone={() => setCutIn(false)} />
       )}
     </div>
   );

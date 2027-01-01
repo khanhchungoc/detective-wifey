@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { IoChevronBackOutline, IoCloseOutline, IoWarningOutline } from 'react-icons/io5';
+import { playSfx, preloadSfx } from '../../../shared/audio/gameAudio';
+import { CutIn } from '../../../shared/ui/CutIn';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { STRIKE_LABEL, strikesLeftText } from '../../../shared/strikes';
+import wifePoint from '../assets/wife-point-cut-in.webp';
+import wifePointStill from '../assets/wife-point-still.webp';
 import '../notebook.css';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../confrontationEngine';
 import { ActionButton } from '../../../shared/ui/ActionButton';
@@ -50,6 +54,15 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
     }
   }, [selectedSuspectId]);
 
+  const [cutIn, setCutIn] = useState(false);
+
+  // Fetched while the player reads the case file, so the cut-in starts without a wait.
+  useEffect(() => {
+    if (!isOpen) return;
+    new Image().src = reduced ? wifePointStill : wifePoint;
+    preloadSfx('sense');
+  }, [isOpen, reduced]);
+
   const hasSuspectList = suspectsOnBoard.length > 0;
   const currentSuspectId = selectedSuspectId !== undefined ? selectedSuspectId : internalSelectedId;
   const selectedSuspect = suspectsOnBoard.find(suspect => suspect.id === currentSuspectId);
@@ -86,8 +99,11 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
     onSelectSuspect?.(null);
   };
 
+  // The interrogation, with its sound and voice, starts only after the cut-in.
   const handleConfirm = () => {
-    if (selectedSuspect) onConfirmConfront(selectedSuspect.id);
+    if (!selectedSuspect || cutIn) return;
+    playSfx('sense');
+    setCutIn(true);
   };
 
   return (
@@ -184,6 +200,10 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
           )}
         </div>
       </div>
+
+      {cutIn && selectedSuspect && (
+        <CutIn name="confrontation" src={wifePoint} still={wifePointStill} aspectClass="aspect-[3/2]" onDone={() => onConfirmConfront(selectedSuspect.id)} />
+      )}
     </div>
   );
 };

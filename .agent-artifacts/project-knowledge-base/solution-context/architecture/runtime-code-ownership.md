@@ -19,7 +19,7 @@ This is the implementation map for the current code. Product scope and app desig
 | Investigation | Shared narrative evidence UI and existing suspect-tag rules | [investigation](../../../../src/features/investigation/index.ts) |
 | Wife notebook | Corkboard graph engine, preflight dossier, scripted beat-by-beat confrontation state machine, noir comic husband portrait, and vertical-choice interrogation room UI | [wife-notebook](../../../../src/features/wife-notebook/index.ts) |
 | Locks | Challenge lookup and shared PIN UI; nested unlocks retain the owning app | [locks](../../../../src/features/locks/index.ts) |
-| Sixth sense | Hint order, use and cooldown rules, button, cut-in | [sixth-sense](../../../../src/features/sixth-sense/index.ts) |
+| Sixth sense | Hint order, use and cooldown rules, button, cut-in (shared view: `src/shared/ui/CutIn.tsx`) | [sixth-sense](../../../../src/features/sixth-sense/index.ts) |
 | Suspicion | Remaining-strike transitions | [suspicion](../../../../src/features/suspicion/index.ts) |
 | Session | Repository contract, localStorage adapter, ordered snapshot writes/reset invalidation, resume UI | [session](../../../../src/features/session/index.ts) |
 | Shared | Small UI primitives, gestures, JSON readers, voice playback, [music and sound effects](../../../../src/shared/audio/gameAudio.ts), cross-owner contracts | `src/shared/` |

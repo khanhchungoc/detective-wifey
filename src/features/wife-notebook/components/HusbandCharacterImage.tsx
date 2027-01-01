@@ -2,19 +2,19 @@ import React from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { ConfrontationMood } from '../../../shared/contracts/case-schema';
 import { NARRATIVE_IN, NARRATIVE_OUT, POP, REDUCED_FADE } from '../confrontationMotion';
-import husbandConfidentSvg from '../assets/husband-01-comic-confident.svg';
-import husbandSmugSvg from '../assets/husband-01-comic-smug.svg';
-import husbandNervousSvg from '../assets/husband-01-comic-nervous.svg';
-import husbandBrokenSvg from '../assets/husband-01-comic-broken.svg';
+import husbandConfident from '../assets/husband-01-mood-confident.webp';
+import husbandSmug from '../assets/husband-01-mood-smug.webp';
+import husbandNervous from '../assets/husband-01-mood-nervous.webp';
+import husbandBroken from '../assets/husband-01-mood-broken.webp';
 import { OverheadLampHighlight } from './OverheadLampHighlight';
 
 export type HusbandMood = ConfrontationMood | 'surprised';
 
-export const HUSBAND_COMIC_ASSETS: Record<ConfrontationMood, string> = {
-  confident: husbandConfidentSvg,
-  smug: husbandSmugSvg,
-  nervous: husbandNervousSvg,
-  broken: husbandBrokenSvg,
+export const HUSBAND_MOOD_ASSETS: Record<ConfrontationMood, string> = {
+  confident: husbandConfident,
+  smug: husbandSmug,
+  nervous: husbandNervous,
+  broken: husbandBroken,
 };
 
 export interface HusbandCharacterImageProps {
@@ -42,13 +42,13 @@ const SPOTLIGHT_ACCENT: Record<HusbandMood, { beam: string; rim: string }> = {
   broken: { beam: 'rgba(253, 164, 175, 0.26)', rim: '#f43f5e' },
 };
 
-function resolveComicMood(mood: HusbandMood): ConfrontationMood {
+function resolvePictureMood(mood: HusbandMood): ConfrontationMood {
   if (mood === 'surprised') return 'nervous';
   return mood;
 }
 
 /**
- * Noir Comic Portrait of the husband in a dark interrogation room with overhead spotlight.
+ * Photo of the husband in a dark interrogation room with overhead spotlight.
  * Animates exclusively compositor-safe `transform` and `opacity`, honoring `useReducedMotion()`.
  */
 /** Memoized because the dialogue around it re-renders for every typed character. */
@@ -61,8 +61,8 @@ export const HusbandCharacterImage = React.memo<HusbandCharacterImageProps>(func
   className = '',
 }) {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const comicMood = resolveComicMood(mood);
-  const portraitSrc = HUSBAND_COMIC_ASSETS[comicMood];
+  const pictureMood = resolvePictureMood(mood);
+  const portraitSrc = HUSBAND_MOOD_ASSETS[pictureMood];
   const accent = SPOTLIGHT_ACCENT[mood];
   const isStage = variant === 'stage';
 
@@ -171,7 +171,7 @@ export const HusbandCharacterImage = React.memo<HusbandCharacterImageProps>(func
           animate={
             prefersReducedMotion
               ? { x: 0, y: 0, scale: 1 }
-              : comicMood === 'broken'
+              : pictureMood === 'broken'
                 ? {
                     x: [0, -1.2, 1.2, -0.8, 0.8, 0],
                     y: [0, 1, 0.4, 1.2, 0],
@@ -186,14 +186,14 @@ export const HusbandCharacterImage = React.memo<HusbandCharacterImageProps>(func
           transition={
             prefersReducedMotion
               ? REDUCED_FADE
-              : comicMood === 'broken'
+              : pictureMood === 'broken'
                 ? { duration: 1.5, repeat: Infinity, ease: 'easeInOut' }
                 : { duration: 3.4, repeat: Infinity, ease: 'easeInOut' }
           }
         >
           <AnimatePresence mode="sync" initial={false}>
             <motion.img
-              key={comicMood}
+              key={pictureMood}
               src={portraitSrc}
               alt=""
               draggable={false}

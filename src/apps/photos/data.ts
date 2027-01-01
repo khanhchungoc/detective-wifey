@@ -11,6 +11,8 @@ import type {
 import photosAnniversary from './assets/photos-anniversary.webp';
 import photosDinnerClaypot from './assets/photos-dinner-claypot.webp';
 import photosLevel0Cafe from './assets/photos-level0-cafe.webp';
+import photosLevel0Desk from './assets/photos-level0-desk.webp';
+import photosLevel0Lunch from './assets/photos-level0-lunch.webp';
 import photosLuxuryWatch from './assets/photos-level2-luxury-watch.webp';
 import photosEveryday01 from './assets/photos-everyday-01.webp';
 import photosEveryday02 from './assets/photos-everyday-02.webp';
@@ -63,8 +65,6 @@ const photoArtworkById: Readonly<Record<string, PhotoArtwork>> = {
   photo_014: everyday03.bottomRight,
   photo_013: everyday03.bottomLeft,
   photo_012: everyday04.topRight,
-  photo_l0_002: everyday04.bottomLeft,
-  photo_l0_003: everyday01.bottomLeft,
   photo_l0_004: everyday04.topLeft,
   photo_l0_005: everyday02.topRight,
   photo_l0_006: everyday01.bottomRight,
@@ -88,6 +88,8 @@ const photoArtworkByClue: Readonly<Record<string, PhotoArtwork>> = {
 const standalonePhotoUrlById: Readonly<Record<string, string>> = {
   photo_dinner_claypot: photosDinnerClaypot,
   photo_l0_001: photosLevel0Cafe,
+  photo_l0_002: photosLevel0Desk,
+  photo_l0_003: photosLevel0Lunch,
   photo_l3_watch_purchase: photosLuxuryWatch,
   photo_l2_cake: photosTeamLeadCake,
   photo_l2_mom_birthday: photosMomBirthday,

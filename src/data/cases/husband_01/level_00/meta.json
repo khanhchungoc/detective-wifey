@@ -186,7 +186,7 @@
       {
         "nodeId": "node_record_photo_laptop",
         "type": "record_clue",
-        "label": "Ảnh laptop gửi Vợ 20:30: màn hình phản chiếu Vy mặc tạp dề \"Góc Phố\"",
+        "label": "Ảnh laptop gửi Vợ 20:30: màn hình phản chiếu anh ôm một cô gái",
         "sourceAppId": "messages",
         "recordRefId": "photo_l0_007",
         "clueRefId": "CLUE-PHOT-07",
@@ -222,7 +222,7 @@
         "sourceNodeId": "node_record_zola_alibi",
         "targetNodeId": "node_record_photo_laptop",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Anh bảo ngồi công ty, mà màn hình laptop lại soi ra Vy mặc tạp dề Góc Phố."
+        "explanationRoastHint": "Anh bảo ngồi công ty, mà màn hình laptop lại soi ra anh ôm một cô gái."
       },
       {
         "edgeId": "edge_l0_address_cafe",

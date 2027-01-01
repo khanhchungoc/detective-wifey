@@ -9,8 +9,14 @@ import contactAvatarCommunitySheet from '../assets/contact-avatar-community-shee
 import contactAvatarSheet from '../assets/contact-avatar-persona-sheet.webp';
 import doThanhHangAvatar from '../assets/do-thanh-hang-avatar.webp';
 import kindergartenChildAvatar from '../assets/kindergarten-child-avatar.webp';
+import leNgocVyAvatar from '../assets/le-ngoc-vy-avatar.webp';
+import meAvatar from '../assets/me-avatar.webp';
+import namDevAvatar from '../assets/nam-dev-avatar.webp';
 import nguyenThiThuHuongAvatar from '../assets/nguyen-thi-thu-huong-avatar.webp';
 import tranKieuOanhAvatar from '../assets/tran-kieu-oanh-avatar.webp';
+import tuanChoAvatar from '../assets/tuan-cho-avatar.webp';
+import tungSuaXeAvatar from '../assets/tung-sua-xe-avatar.webp';
+import wifeAvatar from '../assets/wife-avatar.webp';
 import { avatarIndexForName, normalizeAvatarName as normalize } from './avatarDirectory';
 
 const groupNames = new Set([
@@ -55,17 +61,15 @@ for (const names of [groupNames, flowerShopNames, propertyOfficeNames, serviceNa
 }
 
 const standaloneAvatarByIndex: Record<number, string> = {
+  5: meAvatar,
+  6: wifeAvatar,
+  7: tuanChoAvatar,
+  8: namDevAvatar,
+  11: tungSuaXeAvatar,
   15: nguyenThiThuHuongAvatar,
   29: tranKieuOanhAvatar,
   30: doThanhHangAvatar,
-};
-
-/**
- * Slots whose cell shows more than the person. Square crop as fractions of the sheet.
- * Slot 6 is the wife's couple photo: cropped to her face, because the man beside her is not the husband art.
- */
-const spriteCropByIndex: Record<number, { x: number; y: number; size: number }> = {
-  6: { x: 770 / 1254, y: 378 / 1254, size: 150 / 1254 },
+  31: leNgocVyAvatar,
 };
 
 export type ResolvedContactAvatar =
@@ -206,16 +210,13 @@ export function ContactAvatar({ name, avatarIndex, isGroup = false, size = 44, s
     );
   }
 
-  const crop = spriteCropByIndex[resolved.index];
   const style: CSSProperties = {
     ...dimensions,
     backgroundColor: '#E5E5EA',
     backgroundImage: `url(${resolved.src})`,
     backgroundRepeat: 'no-repeat',
-    backgroundSize: crop ? `${100 / crop.size}% ${100 / crop.size}%` : '400% 400%',
-    backgroundPosition: crop
-      ? `${(crop.x / (1 - crop.size)) * 100}% ${(crop.y / (1 - crop.size)) * 100}%`
-      : `${(resolved.column / 3) * 100}% ${(resolved.row / 3) * 100}%`,
+    backgroundSize: '400% 400%',
+    backgroundPosition: `${(resolved.column / 3) * 100}% ${(resolved.row / 3) * 100}%`,
   };
 
   return <span aria-hidden="true" className={classes} style={style} />;
@@ -254,10 +255,7 @@ export function ContactAvatarPhotoPreview({
   if (resolved.kind === 'sprite') {
     const tileSize = 300;
     const sheetSize = tileSize * 4;
-    const crop = spriteCropByIndex[resolved.index];
-    const view = crop
-      ? { x: crop.x * sheetSize, y: crop.y * sheetSize, size: crop.size * sheetSize }
-      : { x: resolved.column * tileSize, y: resolved.row * tileSize, size: tileSize };
+    const view = { x: resolved.column * tileSize, y: resolved.row * tileSize, size: tileSize };
     return (
       <div className={`relative flex items-center justify-center overflow-hidden bg-transparent ${className}`}>
         <svg
