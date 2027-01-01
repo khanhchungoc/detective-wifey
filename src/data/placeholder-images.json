@@ -54,12 +54,5 @@
     "shownIn": "Contacts and chats for person_028 (all levels)",
     "size": "1024x1024",
     "prompt": "Square realistic portrait of a Vietnamese woman about 32, owner of a small printing business, shoulder-length hair with thin glasses, plain smart-casual blouse, friendly relaxed smile, standing in a bright print shop with blurred paper stacks. Head and shoulders, centred, natural light, same photographic look as the other contact avatars. Distinct from the other female contacts. No text."
-  },
-  {
-    "file": "src/features/sixth-sense/assets/l0-wife-eyes-sketch.webp",
-    "name": "Dải mắt vợ (cắt cảnh Giác quan thứ 6)",
-    "shownIn": "Sixth sense cut-in, all levels",
-    "size": "1680x720",
-    "prompt": "Wide 21:9 comic cut-in: close-up of the eyes of the wife character (same face as src/features/game-flow/assets/wife-minh-thu.webp), narrowed suspicious eyes, ink sketch style with speed lines and a crimson accent. No text, no watermark."
   }
 ]
