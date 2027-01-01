@@ -84,7 +84,7 @@ level: 3
 | `ending` | `l3_choice_013` / `right` (`forgive`) | *"Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh."* | `broken`: *"Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!"* |
 | `epilogue` | - | - | InkedLin: *"Bạn có 1 lời mời kết nối mới từ một tài khoản ẩn danh cùng công ty..."* |
 
-Thắng cả 4 câu là 3 sao với danh hiệu "Khắc tinh Sugar Baby", thiếu một câu thì không thắng.
+Thắng cả 4 câu thì được danh hiệu "Khắc tinh Sugar Baby", thiếu một câu thì không thắng. Sao theo số mạng đã mất trong màn (kể cả nhập sai PIN): 0 mạng là 3 sao, 1 mạng là 2 sao, từ 2 mạng là 1 sao.
 
 #### Lời thoại mới cần thu âm (6 câu)
 - `l3_choice_003`: `wife`, `wife_unverified`.

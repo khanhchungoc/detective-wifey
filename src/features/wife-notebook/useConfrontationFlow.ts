@@ -214,9 +214,9 @@ export function useConfrontationFlow({
         activeEdges: edges,
         placedNodes,
       });
-      if (next.phase === 'resolved' && !scriptedVictoryRecordedRef.current) {
+      if (next.phase === 'resolved' && next.stars && !scriptedVictoryRecordedRef.current) {
         scriptedVictoryRecordedRef.current = true;
-        onConfrontationVictory?.(3, next.wifeTitle);
+        onConfrontationVictory?.(next.stars, next.wifeTitle);
       }
       return next;
     });

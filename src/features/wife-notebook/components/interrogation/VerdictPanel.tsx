@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { IoLockOpenOutline, IoShareSocialOutline, IoStar } from 'react-icons/io5';
+import { IoLockOpenOutline, IoShareSocialOutline, IoStar, IoStarOutline } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
@@ -34,10 +34,11 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
           <figcaption className={`${PAPER_TEXT_STRONG} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
         </figure>
       )}
-      <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label="3 trên 3 sao">
-        {Array.from({ length: 3 }).map((_, idx) => (
-          <IoStar key={idx} className="h-5 w-5" aria-hidden="true" />
-        ))}
+      <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label={`${session.stars} trên 3 sao`}>
+        {Array.from({ length: 3 }).map((_, idx) => {
+          const Star = idx < session.stars ? IoStar : IoStarOutline;
+          return <Star key={idx} className="h-5 w-5" aria-hidden="true" />;
+        })}
       </div>
       {session.wifeTitle && (
         <p className={`${PAPER_TEXT_STRONG} mt-2 text-ios-headline`}>{session.wifeTitle}</p>
