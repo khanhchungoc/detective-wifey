@@ -52,7 +52,7 @@ Ngăn kéo rộng 80%, cao theo nội dung (tối đa 60% màn hình, danh sách
 | Chưa hỏi lần nào | Mắt sáng, `3/3` | Bấm nhận gợi ý đầu, trừ 1 lượt |
 | Đã có gợi ý | Danh sách gợi ý cũ | Chạm một câu để đọc lại miễn phí: mắt đứng yên, không âm thanh |
 | Hỏi thêm được | Nút `Hỏi thêm` | Gợi ý mới (cả khi câu trước chưa ghim), trừ 1 lượt |
-| Đang chờ | Mắt sáng dần; nút `Giác quan thứ 6 hồi trong mm:ss` | Nút khoá, đếm ngược từng giây |
+| Đang chờ | Mắt sáng dần; nút `Hồi sau mm:ss` | Nút khoá, đếm ngược từng giây |
 | Hết lượt | Mắt mờ, `0/3`; nút `Hết lượt hỏi` | Chỉ đọc lại |
 | Đã gợi ý hết | `Đã gợi ý hết. Ghim các manh mối đã chỉ ra trước đã.` | `Hỏi thêm` khoá |
 | Đủ manh mối | `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` | Miễn phí |

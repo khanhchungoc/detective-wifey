@@ -81,7 +81,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
     : undefined;
   const askLabel = note ? 'Hỏi thêm'
     : !usesLeft ? 'Hết lượt hỏi'
-    : seconds ? `Giác quan thứ 6 hồi trong ${clock(seconds)}`
+    : seconds ? `Hồi sau ${clock(seconds)}`
     : 'Hỏi thêm';
 
   const face = (

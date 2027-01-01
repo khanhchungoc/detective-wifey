@@ -146,7 +146,7 @@ export function SixthSenseList({
               {note && <p role="status">{note}</p>}
             </div>
             {/* The grey variant keeps the waiting label readable; a faded red button does not. */}
-            <div className="text-center tabular-nums">
+            <div className="mx-auto w-44 tabular-nums">
               <ActionButton variant={canAsk ? 'primary' : 'secondary'} disabled={!canAsk} onClick={onAsk}>{askLabel}</ActionButton>
             </div>
           </footer>
