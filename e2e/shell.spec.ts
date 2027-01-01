@@ -54,6 +54,18 @@ test.describe('Phone Shell @smoke', () => {
     expect(errors).toEqual([]);
   });
 
+  test('plays the opening dialogue again when the player restarts the level', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+
+    await swipeDownControlCenter(page);
+    await page.getByRole('dialog', { name: 'Trung tâm điều khiển' }).getByRole('button', { name: 'Chơi lại' }).click();
+
+    await expect(page.getByRole('button', { name: 'Bỏ qua' })).toBeVisible();
+    await expect(page.locator('[data-phone-lockscreen]')).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  });
+
   test('opens case file cleanly above NotebookTab and returns to start screen without errors', async ({ page }) => {
     const errors = await startCleanPhone(page);
 
