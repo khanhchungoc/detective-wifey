@@ -1,7 +1,7 @@
 import { case01 } from '../../../../data/cases';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describeLink, LINK_NOTICES, restoreEdge, restorePositions } from './useBoardActions';
+import { describeLink, LINK_NOTICES, restoreEdge, restorePositions, useBoardActions } from './useBoardActions';
 import { EvidenceCard } from '../board/EvidenceCard';
 import { StringLayer } from '../board/StringLayer';
 import { createEdgeBetweenNodes } from '../../evidenceEngine';
@@ -34,6 +34,38 @@ describe('undo for cut and arrange', () => {
   it('puts earlier positions back and leaves newer cards alone', () => {
     const restored = restorePositions([at('a', 500, 500), at('new', 7, 8)], [at('a', 1, 2)]);
     expect(restored).toEqual([at('a', 1, 2), at('new', 7, 8)]);
+  });
+});
+
+describe('tap to connect', () => {
+  function tap(sourceNodeId: string | null, nodeId: string) {
+    const setters = { setSelectedCardId: vi.fn(), setActivePairing: vi.fn(), setEdges: vi.fn() };
+    let select = (_: string) => {};
+    function Probe() {
+      select = useBoardActions({
+        caseId: 'case_01', knowledgeGraph: graph, allTaggedNodes: [], placedNodes: [at('a', 0, 0), at('b', 300, 0)], edges: [],
+        activePairing: { sourceNodeId }, setSelectedEdgeId: vi.fn(), setPlacedNodes: vi.fn(), saveCorkboard: vi.fn(),
+        pushUndo: vi.fn(), boardRef: { current: null }, boardModeRef: { current: 'focus' },
+        viewportRef: { current: { x: 0, y: 0, zoom: 1 } }, focusOnCards: vi.fn(), ...setters,
+      }).handleSelectNode;
+      return null;
+    }
+    renderToStaticMarkup(<Probe />);
+    select(nodeId);
+    return setters;
+  }
+
+  it('selects the card that starts a string', () => {
+    const setters = tap(null, 'a');
+    expect(setters.setSelectedCardId).toHaveBeenCalledWith('a');
+    expect(setters.setActivePairing).toHaveBeenCalledWith({ sourceNodeId: 'a' });
+  });
+
+  it('ties the string without selecting the second card', () => {
+    const setters = tap('a', 'b');
+    expect(setters.setSelectedCardId.mock.calls).toEqual([[null]]);
+    expect(setters.setEdges).toHaveBeenCalled();
+    expect(setters.setActivePairing).toHaveBeenCalledWith({ sourceNodeId: null });
   });
 });
 
