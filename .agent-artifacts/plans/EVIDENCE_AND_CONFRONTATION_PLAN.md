@@ -68,7 +68,7 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 | Câu hỏi | Chứng cứ không thể chối cãi |
 |---|---|
 | 1. Khoa BE là ai? | Đơn váy + số của Khoa BE (danh bạ hoặc cuộc gọi), **hoặc** chat Khoa BE + tin chào mừng Hương hoặc tin HR "Cảm ơn Hương nha" trong nhóm công ty |
-| 2. Chỉ là đồng nghiệp thôi à? | Thiệp "15/09 - 15/10 ♡" + tin "Ngày 15 này tròn 1 tháng rồi đó a" |
+| 2. Chỉ là đồng nghiệp thôi à? | Thiệp "Tròn 1 tháng ♡ 15/09 - 15/10" + tin "Ngày 15 này tròn 1 tháng rồi đó a" |
 | 3. Tối nay anh ở đâu? | Tin 20:46 "sếp Tuấn Anh đang chốt nốt" + thanh toán 20:48 ở Cơm Niêu Phố Cổ |
 
 ### Chứng cứ chối được

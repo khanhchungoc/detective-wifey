@@ -97,6 +97,8 @@ export interface ScriptedConfrontationState {
   isSafePractice?: boolean;
   isWrongSuspect: boolean;
   failureCause?: ConfrontationFailureCause;
+  /** Set on a `missing_link` fail when the beat says what is still to prove. */
+  missingProof?: string;
 }
 
 function resolveFailureCause(
@@ -257,6 +259,7 @@ function failRun(
     husbandAudioId: string;
     reply: ConfrontationReply<ConfrontationMood>;
     failureCause: ConfrontationFailureCause;
+    missingProof?: string;
   },
 ): ScriptedConfrontationState {
   const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
@@ -276,6 +279,7 @@ function failRun(
     isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
     isSafePractice,
     failureCause: turn.failureCause,
+    missingProof: turn.missingProof,
   };
 }
 
@@ -454,12 +458,14 @@ export function advanceScriptedConfrontation(
     const lastWifeAudioId = presentation.wifeAudioId;
 
     if (!presentation.matched) {
+      const failureCause = resolveFailureCause(state.isWrongSuspect, choice, presentation.matched);
       return failRun(state, caseConfig, {
         wifeLine: spokenWifeLine,
         wifeAudioId: lastWifeAudioId,
         husbandAudioId: presentation.expectedHusbandAudioId,
         reply: presentation.reply,
-        failureCause: resolveFailureCause(state.isWrongSuspect, choice, presentation.matched),
+        failureCause,
+        missingProof: failureCause === 'missing_link' ? script.beats[state.beatIndex].missingProof : undefined,
       });
     }
 

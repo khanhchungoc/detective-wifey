@@ -114,6 +114,7 @@ const Deck: React.FC<
             <FailedPanel
               isSafePractice={Boolean(session.isSafePractice)}
               cause={session.failureCause}
+              missingProof={session.missingProof}
               strikesLeft={props.strikesLeft}
               maxStrikes={props.maxStrikes}
               isDeckReady={isDeckReady}

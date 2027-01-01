@@ -141,6 +141,8 @@ export interface ConfrontationDeniedReply extends ConfrontationReply<'smug'> {
 export interface ConfrontationBeat {
   beatId: string;
   topic: string;
+  /** The fact still to prove, shown after a `missing_link` fail. Never names where to look or an answer not yet revealed. */
+  missingProof?: string;
   choices: ConfrontationBeatChoice[];
 }
 
