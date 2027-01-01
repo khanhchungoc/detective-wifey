@@ -15,8 +15,6 @@ export interface SuspectOnBoard {
   isCulprit?: boolean;
   isUnmasked?: boolean;
   unmaskedEvidenceHint?: string;
-  /** The level has not yet shown this person's face. */
-  faceHidden?: boolean;
 }
 
 /**
@@ -60,138 +58,61 @@ export function getSuspectsOnBoard({
       ...getCardNodeIds(knowledgeGraph, edge.targetNodeId, placedNodes),
     ].includes(phoneNode.nodeId))));
 
+  // Pin order lives on the play-session tag: moving a card keeps it, removing and pinning again renews it.
+  const pinnedAt = (node: PlacedNode) =>
+    taggedSuspects.find(tag => tag.suspectId === node.suspectId)?.timestamp ?? 0;
+  const kgNodeOf = (node: PlacedNode) => knowledgeGraph?.nodes.find(kn => kn.nodeId === node.nodeId);
+  // Cards that show a person. Evidence cards (orders, photos, phone bridge, alibi) never name a suspect.
+  const isPersonCard = (node: PlacedNode) => {
+    const kind = kgNodeOf(node)?.type;
+    if (kind === 'record_clue' || kind === 'bridge_id' || kind === 'timeline_slot') return false;
+    return Boolean(node.type === 'suspect' || node.type === 'alias' || node.conversationId ||
+      (node.visibleAlias && ['phone', 'messages', 'internet-messaging'].includes(node.sourceAppId || '')));
+  };
+  const stripMeta = (raw: string) => raw.split('·')[0].split('(')[0].trim();
+  const claimedCards = new Set<string>();
+
   // 1. From caseConfig suspectPool
   const suspectPool = caseConfig?.suspectPool ?? [];
   for (const poolItem of suspectPool) {
     if (isWifeNode(poolItem.displayName, poolItem.suspectId)) continue;
     const isCulprit = poolItem.suspectId === culpritId;
+    const pointsHere = (id?: string) => Boolean(id?.includes(poolItem.suspectId));
 
-    const boardNode = placedNodes.find(node => {
-      if (isWifeNode(node.label, node.nodeId)) return false;
-      if (node.subjectSuspectId === poolItem.suspectId) return true;
-      if (node.suspectId === poolItem.suspectId) return true;
-      if (node.nodeId.includes(poolItem.suspectId)) return true;
-      if (node.label === poolItem.displayName || poolItem.displayName.includes(node.label)) return true;
-      if (knowledgeGraph) {
-        const kgNode = knowledgeGraph.nodes.find(kn => kn.nodeId === node.nodeId);
-        if (
-          kgNode?.unmasksToSuspectId &&
-          (kgNode.unmasksToSuspectId === poolItem.suspectId ||
-            kgNode.unmasksToSuspectId.includes(poolItem.suspectId))
-        ) {
-          return true;
-        }
-      }
-      return false;
-    });
+    const realNode = knowledgeGraph?.nodes.find(
+      kn => kn.type === 'suspect' && (kn.nodeId === poolItem.suspectId || kn.nodeId.endsWith(`_${poolItem.suspectId}`)),
+    );
+    const aliasNode = knowledgeGraph?.nodes.find(kn => kn.type === 'alias' && pointsHere(kn.unmasksToSuspectId));
+    const poolName = stripMeta(poolItem.displayName);
+    const realName = realNode ? stripMeta(realNode.label) : poolName;
+    const coverName = aliasNode && stripMeta(aliasNode.label) !== realName ? aliasNode.label : undefined;
+    const names = [poolItem.displayName, poolName, realName, aliasNode?.label];
 
+    const cards = placedNodes.filter(node => !isWifeNode(node.label, node.nodeId) && (
+      node.subjectSuspectId === poolItem.suspectId ||
+      node.suspectId === poolItem.suspectId ||
+      node.nodeId.includes(poolItem.suspectId) ||
+      names.includes(node.label) ||
+      pointsHere(kgNodeOf(node)?.unmasksToSuspectId)
+    ));
     const tagged = taggedSuspects.find(tag => tag.suspectId === poolItem.suspectId);
 
-    if (boardNode || tagged) {
-      const stripMeta = (raw: string) => raw.split('·')[0].split('(')[0].trim();
-      const canonicalSuspectNode = knowledgeGraph?.nodes.find(
-        kn =>
-          kn.type === 'suspect' &&
-          (kn.nodeId === poolItem.suspectId ||
-            kn.nodeId === `node_${poolItem.suspectId}` ||
-            kn.nodeId.endsWith(`_${poolItem.suspectId}`)),
-      );
-      const canonicalAliasNode = knowledgeGraph?.nodes.find(
-        kn =>
-          kn.type === 'alias' &&
-          (kn.unmasksToSuspectId === poolItem.suspectId ||
-            kn.unmasksToSuspectId === `node_${poolItem.suspectId}` ||
-            kn.unmasksToSuspectId?.includes(poolItem.suspectId)),
-      );
-
-      let cleanRealName = stripMeta(poolItem.displayName);
-      if (
-        canonicalSuspectNode?.label &&
-        canonicalAliasNode?.label &&
-        stripMeta(poolItem.displayName).toLowerCase() === stripMeta(canonicalAliasNode.label).toLowerCase()
-      ) {
-        cleanRealName = stripMeta(canonicalSuspectNode.label);
-      }
-
-      const isSameAsRealName = (str?: string) => {
-        if (!str) return false;
-        const normA = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const normB = cleanRealName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-        return normA === normB || normA.includes(normB) || normB.includes(normA);
-      };
-
-      let alias: string | undefined;
-
-      // 1. Check knowledge graph for canonical disguise alias (e.g. node_alias_01 for suspect_01)
-      if (canonicalAliasNode?.label && !isSameAsRealName(canonicalAliasNode.label)) {
-        alias = canonicalAliasNode.label;
-      }
-
-      // 2. Check placedNodes for an alias node or disguise label differing from real name
-      if (!alias) {
-        const disguiseNode = placedNodes.find(n => {
-          const belongsToPoolItem =
-            n.subjectSuspectId === poolItem.suspectId ||
-            n.suspectId === poolItem.suspectId ||
-            n.nodeId.includes(poolItem.suspectId) ||
-            (knowledgeGraph && knowledgeGraph.nodes.some(kn =>
-              (kn.nodeId === n.nodeId || (kn.recordRefId && kn.recordRefId === n.recordRefId)) &&
-              kn.unmasksToSuspectId?.includes(poolItem.suspectId)
-            ));
-
-          if (!belongsToPoolItem) return false;
-
-          if (n.type === 'alias' && !isSameAsRealName(n.label)) return true;
-          if (n.visibleAlias && !isSameAsRealName(n.visibleAlias)) return true;
-          return false;
-        });
-
-        if (disguiseNode) {
-          if (!isSameAsRealName(disguiseNode.label)) {
-            alias = disguiseNode.label;
-          } else if (!isSameAsRealName(disguiseNode.visibleAlias)) {
-            alias = disguiseNode.visibleAlias;
-          }
-        }
-      }
-
-      // 3. Fallback for mock test fixtures (e.g. orderAttribution.test.ts where placed order visibleAlias is expected)
-      if (!alias) {
-        const fallbackNode = placedNodes.find(n => n.subjectSuspectId === poolItem.suspectId || n.suspectId === poolItem.suspectId);
-        alias = fallbackNode?.visibleAlias || tagged?.visibleAlias;
-      }
+    if (cards.length > 0 || tagged) {
+      cards.forEach(card => claimedCards.add(card.nodeId));
+      // The suspect looks like the person card pinned last; ties go to the later card on the board.
+      const face = cards.filter(isPersonCard).reduce<PlacedNode | undefined>(
+        (latest, card) => (latest && pinnedAt(latest) > pinnedAt(card) ? latest : card), undefined);
+      // No person card: a disguised suspect keeps the cover name (a case may file them under the real one),
+      // anyone else takes the label of their own pinned evidence.
+      const fallbackName = coverName
+        ? (poolName === realName ? coverName : poolItem.displayName)
+        : tagged?.displayName ?? cards[0]?.label ?? poolItem.displayName;
+      const displayName = face?.label ?? fallbackName;
+      const avatarName = face?.visibleAlias || displayName;
+      const alias = coverName ?? cards.find(card => card.visibleAlias)?.visibleAlias ?? tagged?.visibleAlias;
 
       // Check whether this suspect has been unmasked
-      const isUnmaskedByState = unmaskedSuspectIds.some(
-        id => id === poolItem.suspectId || id === `node_${poolItem.suspectId}` || id.includes(poolItem.suspectId)
-      );
-      const isUnmasked = isUnmaskedByState || unmaskedByEvidence.has(poolItem.suspectId);
-
-      // Has any identity card with the real suspect's name actually been placed or tagged?
-      // Evidence cards (orders, receipts, bridges) may print the real name but must not unmask the alias.
-      const hasRealNameOnBoard = Boolean(
-        tagged ||
-        placedNodes.some(n => {
-          if (isWifeNode(n.label, n.nodeId)) return false;
-          if (n.type === 'record_clue' || n.type === 'bridge_id' || n.type === 'timeline_slot') return false;
-          const cleanLabel = (n.label || '').toLowerCase();
-          return cleanLabel.includes(cleanRealName.toLowerCase()) || n.nodeId === `node_${poolItem.suspectId}`;
-        })
-      );
-
-      let displayName: string;
-      let avatarName: string;
-
-      if (isUnmasked) {
-        displayName = cleanRealName;
-        avatarName = cleanRealName;
-      } else if (!hasRealNameOnBoard && alias) {
-        displayName = alias;
-        avatarName = alias;
-      } else {
-        displayName = boardNode?.label || tagged?.displayName || poolItem.displayName;
-        avatarName = boardNode?.label || tagged?.displayName || poolItem.displayName;
-      }
+      const isUnmasked = unmaskedByEvidence.has(poolItem.suspectId) || unmaskedSuspectIds.some(pointsHere);
 
       let unmaskedEvidenceHint: string | undefined;
       if (isUnmasked) {
@@ -206,7 +127,7 @@ export function getSuspectsOnBoard({
         id: poolItem.suspectId,
         displayName,
         alias,
-        sourceApp: boardNode?.sourceAppId || tagged?.sourceApp || poolItem.initialDiscoveredApp,
+        sourceApp: (face ?? cards[0])?.sourceAppId || tagged?.sourceApp || poolItem.initialDiscoveredApp,
         avatarName,
         isCulprit,
         isUnmasked,
@@ -217,7 +138,7 @@ export function getSuspectsOnBoard({
 
   // 2. Include contacts on ordinary message and call cards, too, with deduplication across apps & excluding Wife
   for (const node of placedNodes) {
-    if (isWifeNode(node.label, node.nodeId)) continue;
+    if (isWifeNode(node.label, node.nodeId) || claimedCards.has(node.nodeId)) continue;
     if (node.subjectSuspectId || node.type === 'suspect' || node.type === 'alias' || node.conversationId ||
         (node.visibleAlias && (node.sourceAppId === 'phone' || node.sourceAppId === 'messages' || node.sourceAppId === 'internet-messaging'))) {
       const suspectId = node.subjectSuspectId || node.suspectId || node.nodeId.replace(/^node_suspect_/, '').replace(/^node_/, '');
@@ -273,13 +194,5 @@ export function getSuspectsOnBoard({
     }
   }
 
-  const pinned = new Set(placedNodes.flatMap(node => [node.recordRefId, ...(node.messages ?? []).map(m => m.recordId)]));
-  return Array.from(suspectsMap.values(), suspect => {
-    const revealId = suspectPool.find(item => item.suspectId === suspect.id)?.faceRevealRecordId;
-    if (!revealId) return suspect;
-    if (!pinned.has(revealId)) return { ...suspect, faceHidden: true };
-    // Once revealed, show the person's own face, not the photo saved under the disguise.
-    const person = knowledgeGraph?.nodes.find(node => node.nodeId === `node_${suspect.id}`)?.label;
-    return person ? { ...suspect, avatarName: person.split('(')[0].trim() } : suspect;
-  });
+  return Array.from(suspectsMap.values());
 }

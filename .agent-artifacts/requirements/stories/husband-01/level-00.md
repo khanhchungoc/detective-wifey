@@ -28,10 +28,10 @@ level: 0
 
 | Suspect ID | Tên Hiển thị | Thân phận Thật / Nghề nghiệp | App Phát hiện Đầu tiên | Vỏ bọc Danh bạ / Biệt danh | Vai trò |
 |---|---|---|---|---|---|
-| `suspect_01` | Tùng Sửa Xe (trước lột mặt nạ) / Lê Ngọc Vy (sau lột mặt nạ) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
+| `suspect_01` | Tùng Sửa Xe (trên bảng) / Lê Ngọc Vy (tên thật) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Chị Hằng In Ấn | Nữ, 32 tuổi, Đối tác in thẻ nhân viên Technosoft | `phone` | `"Chị Hằng In Ấn"` | Bẫy nghi ngờ (Red Herring - Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Sửa Xe"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Sửa Xe"`) sau khi người chơi chứng minh được `evidence_l0_identity`. Mặt của `suspect_01` bị che cho tới khi `photo_l0_007` được ghim (`faceRevealRecordId`).
+> **Ràng buộc hiển thị**: Tên và ảnh của nghi phạm trong đối chất luôn lấy từ thẻ người của họ trên bảng (nhiều thẻ thì thẻ ghim sau cùng). Chứng minh được danh tính chỉ thêm dấu lột mặt nạ và manh mối, không đổi tên hay ảnh. Thẻ bằng chứng (đơn hàng, ảnh, SĐT, ngoại phạm) không đặt tên cho nghi phạm. Ảnh và tên thật của thủ phạm chỉ hiện trên màn thắng (mọi màn).
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 

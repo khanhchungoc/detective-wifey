@@ -88,6 +88,7 @@ export interface ScriptedConfrontationState {
   stars: 0 | 3;
   wifeTitle?: string;
   narrativeRoast?: string;
+  culprit?: CaseConfig['culprit'];
   currentStrikes: number;
   newStrikesRemaining: number;
   isMaxStrikesReached: boolean;
@@ -343,6 +344,7 @@ export function createScriptedConfrontation({
     newStrikesRemaining: currentStrikes,
     isMaxStrikesReached: false,
     isSafePractice,
+    culprit: caseConfig.culprit,
     isWrongSuspect,
   };
 }

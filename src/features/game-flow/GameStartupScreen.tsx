@@ -9,6 +9,7 @@ import {
 } from 'react-icons/io5';
 import startupHeroUrl from './assets/startup-hero.webp';
 import gameLogoUrl from './assets/game-logo.webp';
+import { loadStartupFonts } from './startupFonts';
 import { CTA_PRIMARY, CTA_SECONDARY } from './case-files/ctaStyles';
 
 export interface GameStartupScreenProps {
@@ -33,6 +34,10 @@ export interface PreloadImageLike {
 export interface PreloadOptions {
   createImage?: () => PreloadImageLike;
   defaultDurationMs?: number;
+  /** Extra work that counts like one file each, when it succeeds or fails. */
+  tasks?: Array<() => Promise<unknown>>;
+  /** Stop waiting after this time. A late file still arrives when its screen asks for it. */
+  timeoutMs?: number;
 }
 
 interface AudioContextLike {
@@ -47,6 +52,8 @@ interface WindowWithAudio {
 
 const DEFAULT_PRELOAD_DURATION_MS = 300;
 const DEFAULT_PRELOAD_STEPS = 5;
+/** Longest wait on a slow network before the start button shows anyway. */
+const PRELOAD_TIMEOUT_MS = 8000;
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const PRELOADED_ASSET_CACHE = new Set<string>();
 
@@ -128,7 +135,8 @@ export function preloadImageAssets(
     };
   }
 
-  const total = assets.length;
+  const tasks = options?.tasks ?? [];
+  const total = assets.length + tasks.length;
   let settled = 0;
   const images: PreloadImageLike[] = [];
 
@@ -139,9 +147,23 @@ export function preloadImageAssets(
     const nextPercent = Math.min(100, Math.round((settled / total) * 100));
     onProgress(nextPercent);
     if (settled >= total) {
+      clearTimeout(timeoutId);
       onComplete();
     }
   };
+
+  const timeoutId = options?.timeoutMs === undefined ? undefined : setTimeout(() => {
+    if (cancelled || settled >= total) return;
+    cancelled = true;
+    onProgress(100);
+    onComplete();
+  }, options.timeoutMs);
+
+  for (const task of tasks) {
+    const doneRef = { settled: false };
+    const done = () => handleSettle(doneRef);
+    task().then(done, done);
+  }
 
   for (const src of assets) {
     const doneRef = { settled: false };
@@ -158,6 +180,7 @@ export function preloadImageAssets(
 
   return () => {
     cancelled = true;
+    clearTimeout(timeoutId);
     for (const img of images) {
       img.onload = null;
       img.onerror = null;
@@ -312,7 +335,7 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
   }
 
   useEffect(() => {
-    const assets = preloadAssets ?? [];
+    const assets = [startupHeroUrl, gameLogoUrl, ...(preloadAssets ?? [])];
     if (assets.length > 0 && assets.every((src) => PRELOADED_ASSET_CACHE.has(src))) {
       setProgress(100);
       setIsReady(true);
@@ -332,6 +355,7 @@ export const GameStartupScreen: React.FC<GameStartupScreenProps> = ({
         setProgress(100);
         setIsReady(true);
       },
+      { tasks: typeof document !== 'undefined' && document.fonts ? [() => loadStartupFonts()] : [], timeoutMs: PRELOAD_TIMEOUT_MS },
     );
   }, [preloadAssets]);
 

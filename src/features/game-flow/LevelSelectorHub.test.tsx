@@ -125,6 +125,7 @@ describe('LevelSelectorHub husband stage', () => {
     expect(html).toContain('aria-label="Mở hồ sơ Nguyễn Huy Thịnh"');
     expect(html).toMatch(/role="button"[^>]*tabindex="0"|tabindex="0"[^>]*role="button"/);
     expect(html).not.toContain('>Đổi hồ sơ<');
+    expect(html).not.toContain('aria-label="Xoá dữ liệu"');
     expect(html).toContain('data-husband-id="husband_01"');
     expect(html).not.toContain('data-husband-id="tuan"');
     expect(html).toContain('HỒ SƠ #01');

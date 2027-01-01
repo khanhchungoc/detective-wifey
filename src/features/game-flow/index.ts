@@ -1,4 +1,4 @@
-export { GameStartupScreen } from './GameStartupScreen';
+export { GameStartupScreen, preloadImageAssets } from './GameStartupScreen';
 export type { GameStartupScreenProps } from './GameStartupScreen';
 export { LevelSelectorHub } from './LevelSelectorHub';
 export type { LevelSelectorHubProps } from './LevelSelectorHub';

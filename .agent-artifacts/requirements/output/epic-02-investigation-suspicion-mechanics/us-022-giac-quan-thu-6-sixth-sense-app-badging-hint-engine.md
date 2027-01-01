@@ -23,10 +23,10 @@ As a Player, I want to ask for a hint at any place in the phone when I am stuck.
 2. The button shows an eye with light rays, the uses left (`3/3`) and a circular ring that fills during the cooldown. It has no countdown digits.
 3. A new hint targets the first clue in the level's authored order (`sixthSense` in `meta.json`) that is not pinned and whose question has no complete undeniable proof. `meta.json` is the only source of the hint lines.
 4. A new hint costs one of 3 uses per level and starts a 30-second real-time cooldown. The guided press of the Level 0 tutorial costs no use.
-5. A new hint plays a two-second animated cut-in of the wife's eyes with a drum sting (tap to skip; a still picture under reduced motion), then shows a speech bubble with the line. The app name is part of the sentence. The bubble has no button and closes after 7 seconds or on a touch outside it.
-6. While the last hinted clue is not pinned, a press shows the same line again for free, also during the cooldown or with no use left.
+5. A new hint plays a two-second animated cut-in of the wife's eyes with a drum sting (a still picture under reduced motion) over a dimmed, blurred screen. Then the eyes stay still and the line shows below them in large bright text. A tap during the animation skips to the line. The next tap or Escape closes the layer. It never closes by itself. The app name is part of the sentence.
+6. While the last hinted clue is not pinned, a press shows the same layer again for free, with still eyes and no sound, also during the cooldown or with no use left.
 7. The target app icon pulses at most two times, then keeps a static ring with a small eye badge. Pinning the clue removes the mark. The correct content inside the app is not marked.
-8. When no clue is left, the bubble says `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` at no cost. If the level has no valid hint data, it says `Chưa có gợi ý.` at no cost.
+8. When no clue is left, the layer says `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` at no cost. If the level has no valid hint data, it says `Chưa có gợi ý.` at no cost.
 9. Uses, cooldown and the open target persist through reload. Replay or a level change resets them. A confrontation verdict closes the button for that case.
 
 ### Out of Scope
@@ -37,7 +37,7 @@ Answer-revealing hints, paid hints, automatic evidence collection, and changes t
 
 | Requirement | Description |
 |---|---|
-| Accessible feedback | The button label says the uses left and the seconds to wait. The bubble is a status message. Reduced motion shows the cut-in and the mark without animation and moves the ring without a transition. |
+| Accessible feedback | The button label says the uses left and the seconds to wait. The hint line is a status message. Reduced motion shows the cut-in and the mark without animation and moves the ring without a transition. |
 | State isolation | Hint state belongs to the active case session. No server, account or analytics is introduced. |
 
 ### Dependencies

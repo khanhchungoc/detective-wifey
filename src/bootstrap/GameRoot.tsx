@@ -16,6 +16,7 @@ const WifeNotebookModal = lazy(() =>
 );
 import {
   GameStartupScreen,
+  preloadImageAssets,
   LevelSelectorHub,
   LevelContextBriefing,
   CaughtGameOverModal,
@@ -154,8 +155,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   // The start button waits only for the next screen's picture. The wallpaper loads while the player picks a case.
   const startupPreloadAssets = useMemo(() => [husbands[0].portraitUrl], [husbands]);
   useEffect(() => {
-    if (flowStage === 'level-selector') new Image().src = husbandWallpaperUrl;
-  }, [flowStage]);
+    if (flowStage !== 'level-selector') return undefined;
+    // Pictures of the next screens, so they are there when those screens open.
+    const next = husbands.flatMap(husband => [husband.portraitUrl, husband.wifeProfile?.portraitUrl]);
+    return preloadImageAssets([...new Set([husbandWallpaperUrl, ...next.filter(url => url !== undefined)])], () => {}, () => {});
+  }, [flowStage, husbands]);
   const lockscreenConfig = useMemo(
     () => buildLockscreenConfig(caseConfig, husbandWallpaperUrl, (appId) => {
       const def = APP_REGISTRY[appId];

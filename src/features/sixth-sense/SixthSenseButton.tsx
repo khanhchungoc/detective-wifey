@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { SixthSenseState } from '../../shared/contracts/case-schema';
 import { CutIn } from '../../shared/ui/CutIn';
 import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
@@ -7,7 +7,6 @@ import wifeEyes from './assets/l0-wife-eyes-sketch.webp';
 import wifeEyesStill from './assets/l0-wife-eyes-still.webp';
 import { COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, pressSixthSense, type Hint, type HintCase, type PinnedTag } from './sixthSense';
 
-const BUBBLE_MS = 7000;
 const RING_LENGTH = 2 * Math.PI * 14;
 
 interface SixthSenseButtonProps {
@@ -35,48 +34,32 @@ function useCooldownLeft(until: number): number {
 }
 
 export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }: SixthSenseButtonProps) {
-  const [bubble, setBubble] = useState<Hint | null>(null);
-  const [cutIn, setCutIn] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState<{ hint: Hint; isNew: boolean } | null>(null);
   const msLeft = useCooldownLeft(state.cooldownUntil);
   const seconds = Math.ceil(msLeft / 1000);
   const filled = Math.max(0, 1 - msLeft / COOLDOWN_MS);
   const usesLeft = Math.max(0, MAX_USES - state.used);
 
-  // The bubble closes by itself or on the first touch outside it. The time counts from when it is visible.
-  useEffect(() => {
-    if (!bubble || cutIn) return undefined;
-    const close = (event: Event) => {
-      if (!rootRef.current?.contains(event.target as Node)) setBubble(null);
-    };
-    const timer = window.setTimeout(() => setBubble(null), BUBBLE_MS);
-    document.addEventListener('pointerdown', close, true);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('pointerdown', close, true);
-    };
-  }, [bubble, cutIn]);
-
   const press = () => {
     const result = pressSixthSense(caseConfig, tags, state, Date.now(), freePress);
     if (result.kind === 'none') return;
-    setBubble(result.hint);
+    setShown({ hint: result.hint, isNew: Boolean(result.spend) });
     if (!result.spend) return;
     onSpend(result.spend, freePress);
     playSfx('sense');
-    setCutIn(true);
   };
 
-  const line = !bubble ? '' : bubble.kind === 'clue' ? bubble.line : bubble.kind === 'done' ? DONE_LINE : MISSING_LINE;
+  const hint = shown?.hint;
+  const line = !hint ? '' : hint.kind === 'clue' ? hint.line : hint.kind === 'done' ? DONE_LINE : MISSING_LINE;
 
   return (
-    <div ref={rootRef} className="relative h-full w-full">
+    <div className="relative h-full w-full">
       <button
         type="button"
         data-sixth-sense
         disabled={state.solved}
         aria-label={`Giác quan thứ 6, còn ${usesLeft} lượt${seconds ? `, chờ ${seconds} giây` : ''}`}
-        onPointerEnter={() => { preloadSfx('sense'); new Image().src = wifeEyes; }}
+        onPointerEnter={() => { preloadSfx('sense'); new Image().src = wifeEyes; new Image().src = wifeEyesStill; }}
         onClick={press}
         className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-bl-[12px] border border-r-0 border-t-white/30 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
       >
@@ -93,19 +76,20 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
         </span>
       </button>
 
-      {bubble && !cutIn && (
-        <div
-          data-sixth-sense-bubble
-          role="status"
-          className="absolute right-full top-0 mr-2 w-60 cursor-default rounded-2xl rounded-tr-[4px] bg-game-paper px-3.5 py-3 text-left text-game-ink shadow-2xl"
-          onPointerDown={event => event.stopPropagation()}
-        >
-          <p className="text-ios-subheadline">{line}</p>
-        </div>
-      )}
-
-      {cutIn && (
-        <CutIn name="sixth-sense" src={wifeEyes} still={wifeEyesStill} aspectClass="aspect-[320/103]" onDone={() => setCutIn(false)} />
+      {shown && (
+        <CutIn
+          name="sixth-sense"
+          src={wifeEyes}
+          still={wifeEyesStill}
+          aspectClass="aspect-[320/103]"
+          animate={shown.isNew}
+          onDone={() => setShown(null)}
+          caption={
+            <p data-sixth-sense-bubble className="text-ios-title-2 font-bold leading-snug text-game-paper [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
+              {line}
+            </p>
+          }
+        />
       )}
     </div>
   );
