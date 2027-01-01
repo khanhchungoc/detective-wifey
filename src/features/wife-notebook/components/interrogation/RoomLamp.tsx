@@ -22,24 +22,25 @@ export const RoomLamp: React.FC<{ mood: HusbandMood }> = ({ mood }) => (
                 <stop offset="100%" className="interrogation-beam-end" />
               </linearGradient>
             </defs>
-            <polygon points="44,0 56,0 96,100 4,100" fill="url(#confrontation-beam-cone)" />
+            <polygon points="35,4 65,4 96,100 4,100" fill="url(#confrontation-beam-cone)" />
           </svg>
         </div>
       }
       source={
-        <div className="relative h-[12px] w-[88px]">
-          <svg width="88" height="12" viewBox="0 0 88 12" fill="none" className="block">
-            <ellipse cx="44" cy="9.5" rx="18" ry="2" className="fill-game-paper" />
+        // As wide as the top of the beam (30% of the room).
+        <div className="relative w-[30%]">
+          <svg viewBox="0 0 88 22" fill="none" className="block w-full">
+            <ellipse cx="44" cy="19" rx="40" ry="2.5" className="fill-game-paper" />
           </svg>
-          <div className="interrogation-bulb absolute left-1/2 top-[9px] h-[2px] w-9 -translate-x-1/2 rounded-full bg-game-paper/85" />
+          <div className="interrogation-bulb absolute bottom-0.5 left-1/2 h-[3px] w-4/5 -translate-x-1/2 rounded-full bg-game-paper/85" />
         </div>
       }
     />
 
     <div aria-hidden="true" className="pointer-events-none relative z-[18] flex shrink-0 justify-center py-1">
-      <svg width="88" height="12" viewBox="0 0 88 12" fill="none">
-        <line x1="44" y1="0" x2="44" y2="4" className="stroke-game-ink-secondary" strokeWidth="2" />
-        <path d="M22 9 L31 3 L57 3 L66 9 Z" className="fill-game-elevated stroke-game-text-muted" strokeWidth="1" />
+      <svg viewBox="0 0 88 22" fill="none" className="w-[30%]">
+        <line x1="44" y1="0" x2="44" y2="6" className="stroke-game-ink-secondary" strokeWidth="2" />
+        <path d="M1 19 L22 5 L66 5 L87 19 Z" className="fill-game-elevated stroke-game-text-muted" strokeWidth="1" />
       </svg>
     </div>
   </>

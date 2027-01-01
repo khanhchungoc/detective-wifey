@@ -2,6 +2,7 @@ import { resolveContactAvatar } from '../shared/ui/ContactAvatar';
 import { confrontationAudioDirs, introAudioDirs } from '../shared/audio/voicePacks';
 import type { AppId } from '../shared/contracts/app-contracts';
 import type { CaseConfig } from '../shared/contracts/case-schema';
+import gatherMore from '../shared/content/gatherMore.json';
 import { createAppContext } from './appContext';
 import { getAppDefinition } from './appRegistry';
 
@@ -43,6 +44,7 @@ export async function levelMediaUrls(config: CaseConfig, appIds: Iterable<string
   const found = await Promise.all([
     voiceUrls(introAudioDirs[config.caseId], load),
     voiceUrls(confrontationAudioDirs[config.caseId], load),
+    voiceUrls(confrontationAudioDirs[gatherMore.audioKey], load),
     ...apps.map(({ app, data }) => app?.media?.(data).catch(() => []) ?? []),
     import('../features/wife-notebook').then(notebook => notebook.NOTEBOOK_MEDIA).catch(() => []),
   ]);

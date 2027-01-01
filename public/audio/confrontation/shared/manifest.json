@@ -1,0 +1,49 @@
+{
+  "caseId": "shared",
+  "levelNumber": 0,
+  "voices": {
+    "wife": {
+      "id": "dh0m9nWK0wtn3nKkk5Qr",
+      "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội"
+    },
+    "husband": {
+      "id": "K7ewtjKRNtwwt3lKQ6M0",
+      "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
+    }
+  },
+  "generatedAt": "2027-01-01T03:48:28.069Z",
+  "totalClips": 2,
+  "expectedClips": 2,
+  "items": [
+    {
+      "id": "gather_more_wife",
+      "file": "gather_more_wife.mp3",
+      "phase": "beat",
+      "choiceId": "gather_more",
+      "speaker": "wife",
+      "variant": "default",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.76,
+      "bytes": 30528,
+      "sourceText": "Anh cứ ngồi yên đấy. Em đi tìm thêm bằng chứng rồi nói chuyện tiếp.",
+      "spokenText": "[coldly] Anh cứ ngồi yên đấy. Em đi tìm thêm bằng chứng rồi nói chuyện tiếp."
+    },
+    {
+      "id": "gather_more_husband",
+      "file": "gather_more_husband.mp3",
+      "phase": "beat",
+      "choiceId": "gather_more",
+      "speaker": "husband",
+      "variant": "default",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.68,
+      "bytes": 29952,
+      "sourceText": "Em cứ tìm đi. Anh cây ngay không sợ chết đứng, chỉ sợ ngồi lâu.",
+      "spokenText": "[confident] Em cứ tìm đi. Anh cây ngay không sợ chết đứng, chỉ sợ ngồi lâu."
+    }
+  ]
+}
