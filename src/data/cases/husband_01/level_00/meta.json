@@ -271,9 +271,9 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_zola_tung", "line": "Linh tính mách bảo mở Tin nhắn, xem đêm hôm còn ai nhắn nhau nào." },
-    { "nodeId": "node_record_phone_contact", "line": "Linh tính mách bảo danh bạ của người này có gì đó." },
-    { "nodeId": "node_record_zola_alibi", "line": "Mở Tin nhắn, xem tối nay anh khai với vợ thế nào." },
-    { "nodeId": "node_record_photo_laptop", "line": "Mở Tin nhắn, ảnh anh gửi làm bằng thì phải soi cho kỹ." }
+    { "nodeId": "node_record_zola_tung", "line": "Đêm hôm rồi, không biết còn ai nhắn tin cho nhau nhỉ?" },
+    { "nodeId": "node_record_phone_contact", "line": "Linh tính mách bảo danh bạ của người này có gì đó..." },
+    { "nodeId": "node_record_zola_alibi", "line": "Tối nay anh ấy nhắn cho mình là đang ở đâu ấy nhỉ?" },
+    { "nodeId": "node_record_photo_laptop", "line": "Tự dưng gửi ảnh qua tin nhắn làm bằng... sao mình thấy ngờ ngợ." }
   ]
 }

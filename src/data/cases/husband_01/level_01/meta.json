@@ -467,13 +467,13 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_ecommerce_order", "line": "Vào Shopoo xem nào, có món anh mua mà em chưa thấy mặt." },
-    { "nodeId": "node_bridge_name", "line": "Mở Zola, xem công ty anh dạo này có ai mới." },
-    { "nodeId": "node_record_hr_thanks", "line": "Linh tính mách bảo nhóm công ty trên Zola còn chuyện để xem." },
-    { "nodeId": "node_alias_01", "line": "Mở Zola, xem đồng nghiệp nào nhắn cả chuyện ngoài việc." },
-    { "nodeId": "node_record_gift_card", "line": "Vào Shopoo, xem anh dặn dò gì người bán hàng." },
-    { "nodeId": "node_record_one_month", "line": "Mở Zola, xem có ai nhớ ngày kỷ niệm hộ em không." },
-    { "nodeId": "node_record_booking", "line": "Linh tính mách bảo tối nay có người hẹn anh đi ăn. Mở Zola xem." },
-    { "nodeId": "node_record_bank_receipt", "line": "Mở ngân hàng, xem tối nay cái thẻ của anh đi đâu." }
+    { "nodeId": "node_record_ecommerce_order", "line": "Dạo này Shopoo của anh ấy có món gì mà mình chưa thấy mặt nhỉ?" },
+    { "nodeId": "node_bridge_name", "line": "Công ty anh ấy dạo này có ai mới không ta? Zola chắc biết." },
+    { "nodeId": "node_record_hr_thanks", "line": "Cái nhóm công ty trên Zola... hình như mình xem sót gì đó." },
+    { "nodeId": "node_alias_01", "line": "Đồng nghiệp gì mà trên Zola nói mãi không hết chuyện nhỉ?" },
+    { "nodeId": "node_record_gift_card", "line": "Không biết anh ấy dặn dò gì người bán trên Shopoo." },
+    { "nodeId": "node_record_one_month", "line": "Có khi nào trên Zola có người nhớ ngày kỷ niệm hộ mình không?" },
+    { "nodeId": "node_record_booking", "line": "Tối nay ai rủ anh ấy đi ăn nhỉ? Chắc lại hẹn nhau trên Zola." },
+    { "nodeId": "node_record_bank_receipt", "line": "Không biết tối nay cái thẻ ngân hàng của anh ấy đi đâu chơi." }
   ]
 }
