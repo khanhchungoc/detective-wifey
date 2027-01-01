@@ -4051,7 +4051,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     },
   },
   "briefing": {
-    "hookQuestion": "Bạn có đủ tỉnh táo để tìm ra bằng chứng?",
+    "hookQuestion": "Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?",
     "introBeats": [
       {
         "beatId": "intro_l1_1",
@@ -4090,7 +4090,7 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       },
     ],
     "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
-    "suspicionHook": "23:45 đêm 15/10. Chồng vào phòng tắm, lần đầu tiên để điện thoại còn 8% pin cắm sạc bên ngoài. Màn hình khóa liên tục sáng lên hai thông báo mới.",
+    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc ngoài phòng tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
   },
   "caseId": "case_01",
   "confrontationScript": {

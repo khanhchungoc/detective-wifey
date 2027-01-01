@@ -20,6 +20,18 @@ describe('buildLockscreenConfig for Level 1', () => {
   });
 });
 
+describe('buildLockscreenConfig story text', () => {
+  it('shows lockscreenBody when set and masks the other notifications', () => {
+    const bodies = (caseId: string) =>
+      buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.maskedBody);
+    const masked = 'Bạn có 1 tin nhắn mới';
+    expect(bodies('case_00')).toEqual(['Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.']);
+    expect(bodies('case_01')).toEqual([masked, masked]);
+    expect(bodies('case_02')).toEqual(['Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa!', masked]);
+    expect(bodies('case_03')).toEqual([masked, '+3.500.000 đ']);
+  });
+});
+
 describe('buildLockscreenConfig narrative clock', () => {
   it('derives the story start and short date label from one source', () => {
     const config = buildLockscreenConfig(loadCase('case_01'));
@@ -60,7 +72,7 @@ describe('buildCaseBriefing', () => {
     const briefing = buildCaseBriefing(loadCase('case_01'), 'Điện thoại ngoài phòng tắm', husband);
     expect(briefing.personaTraits).toBe(husband.personaTraits);
     expect(briefing.wifeProfile).toBe(husband.wifeProfile);
-    expect(briefing.hookQuestion).toBe('Bạn có đủ tỉnh táo để tìm ra bằng chứng?');
+    expect(briefing.hookQuestion).toBe('Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?');
     expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife', 'husband', 'wife', 'wife']);
   });
 
@@ -89,7 +101,7 @@ describe('buildLevelCards summaries', () => {
   it('drops the difficulty prefix from case file summaries', () => {
     const cards = buildLevelCards(getAvailableLevels('husband_01'), 1, {});
     expect(cards.slice(1).every((c) => !c.summary.startsWith('Độ khó'))).toBe(true);
-    expect(cards[1].summary.startsWith('23:45')).toBe(true);
+    expect(cards[1].summary.startsWith('Anh đi tắm')).toBe(true);
   });
 });
 
@@ -99,6 +111,14 @@ describe('briefing mission block', () => {
     const briefing = buildCaseBriefing(loadCase(caseId), 'Màn', husband);
     return renderToStaticMarkup(createElement(LevelContextBriefing, { briefing, mode: 'recall' }));
   };
+
+  it('opens "Cách chơi" only on Level 0 and keeps the couple profiles closed', () => {
+    for (const caseId of ['case_00', 'case_01', 'case_02', 'case_03']) {
+      const html = render(caseId);
+      expect(/<details data-briefing-mission="true" open=""/.test(html)).toBe(caseId === 'case_00');
+      expect(html).toContain('<details data-briefing-profiles="true" class=');
+    }
+  });
 
   it('tells Level 0 players that a wrong confrontation is free', () => {
     const html = render('case_00');

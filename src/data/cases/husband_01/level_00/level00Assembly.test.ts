@@ -97,6 +97,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
       sourceAppId: 'messages',
       senderTitle: 'Tin nhắn • 22:10',
       snippetBody: 'Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.',
+      lockscreenBody: 'Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.',
       triggerDelaySeconds: 2,
     });
   });
