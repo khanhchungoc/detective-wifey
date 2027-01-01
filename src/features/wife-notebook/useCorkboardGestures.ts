@@ -74,14 +74,20 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   const wheelSettleTimerRef = useRef<number | null>(null);
   const pendingCommitRef = useRef(false);
 
-  /** `moving` holds the drawn text while it scales. At rest the hint is dropped, so the browser redraws it sharply. */
+  /**
+   * `moving` holds the drawn board while it scales. At rest the hint is dropped from both layers, so the browser
+   * redraws them sharply and does not keep large GPU layers that Android can leave partly unpainted.
+   */
   const applyBoardTransform = useCallback((next: CorkboardViewport, moving: boolean) => {
     const transform = formatBoardTransform(next);
     if (planeRef?.current) {
       planeRef.current.style.willChange = moving ? 'transform' : '';
       planeRef.current.style.transform = transform;
     }
-    if (surfaceRef?.current) surfaceRef.current.style.transform = transform;
+    if (surfaceRef?.current) {
+      surfaceRef.current.style.willChange = moving ? 'transform' : '';
+      surfaceRef.current.style.transform = transform;
+    }
   }, [planeRef, surfaceRef]);
 
   const flushViewportCommit = useCallback(() => {
