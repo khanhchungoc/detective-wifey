@@ -1,34 +1,33 @@
 ---
 type: Requirement Story
 epic: "Epic 02: Clue Inspection, Puzzle Unlocks, Hints & Suspicion Engine"
-status: draft
-description: "Free notebook hints with a 30-second cooldown, app-level direction and a spoiler-free notebook reminder."
-tags: [requirement, user-story, hint, sixth-sense, notebook]
-timestamp: "2026-10-21"
+status: implemented
+description: "A button under the notebook tab gives three hints per level, each as a wife's own musing, and marks the app to open."
+tags: [requirement, user-story, hint, sixth-sense]
+timestamp: "2027-01-01"
 ---
 
-# US-022 - Giác Quan Thứ 6 (Sixth Sense) App-Badging Hint Engine
+# US-022 - Giác Quan Thứ 6 (Sixth Sense) Hint
 
 ### Epic: [Investigation & Suspicion Mechanics](./epic.md)
 
-As a Player, I want to request an app-level hint from the notebook when stuck.
+As a Player, I want to ask for a hint at any place in the phone when I am stuck.
 
 ### Canonical Wireframe Reference
 
-- [Approved ASCII wireframe, revision 2](./wireframes/wireframe-sixth-sense.md).
-- HTML preview is not included in this delivery.
+- [As-built ASCII wireframe, revision 3](./wireframes/wireframe-sixth-sense.md).
 
 ### Acceptance Criteria
 
-1. “Giác quan thứ 6” is a free tool inside the notebook in Level 0 and normal cases. It adds no floating hint button to investigative apps or the launcher.
-2. With a required clue still uncollected, a valid request identifies its app from the active case's authored clue order. Show the app icon and “Xem [tên ứng dụng].” using its actual display name; never target an app outside that case.
-3. “Về màn hình chính” returns to the launcher without changing notebook findings or automatically opening the app. Only the hinted app icon is marked after the request; its contents and the correct notebook connection remain unmarked.
-4. The hint icon responds for at most two animation cycles, then retains a static marker. Collecting the target removes that marker without automatically issuing another hint. Changing cases removes the previous case's hint target and marker.
-5. Each valid app hint or collected-all reminder starts a 30-second cooldown, including in Level 0. Display remaining seconds with a progress ring; disable new requests while other investigation actions remain available.
-6. Repeated taps produce one result and never restart or queue the cooldown. Closing or reopening the notebook, changing screens or reloading preserves its real-time expiry; time spent in the background still counts.
-7. With all required clues collected and the case unsolved, show the notebook icon and “Xem lại các mối liên hệ.” Do not identify the missing pair, correct suspect or final connection. This valid reminder counts as a hint use in Level 0.
-8. Missing or invalid target data shows “Chưa có gợi ý.” with “Thử lại”. It neither starts a cooldown nor counts as successful hint use, and must not be treated as proof that all clues were collected.
-9. A finished case does not accept new hint requests; existing result, replay and progression actions remain available.
+1. The button sits directly under the notebook tab at the right edge. The two move as one block when dragged and keep separate taps. It is visible on the launcher and inside apps. A floating button is allowed (this replaces the 2026-10-21 decision).
+2. The button shows an eye with light rays, the uses left (`3/3`) and a circular ring that fills during the cooldown. It has no countdown digits.
+3. A new hint targets the first clue in the level's authored order (`sixthSense` in `meta.json`) that is not pinned and whose question has no complete undeniable proof. `meta.json` is the only source of the hint lines.
+4. A new hint costs one of 3 uses per level and starts a 30-second real-time cooldown. The guided press of the Level 0 tutorial costs no use.
+5. A new hint plays a one-second cut-in of the wife's eyes with a sound effect (tap to skip), then shows a speech bubble with the line. The app name is part of the sentence. The bubble has no button and closes after 7 seconds or on a touch outside it.
+6. While the last hinted clue is not pinned, a press shows the same line again for free, also during the cooldown or with no use left.
+7. The target app icon pulses at most two times, then keeps a static ring with a small eye badge. Pinning the clue removes the mark. The correct content inside the app is not marked.
+8. When no clue is left, the bubble says `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` at no cost. If the level has no valid hint data, it says `Chưa có gợi ý.` at no cost.
+9. Uses, cooldown and the open target persist through reload. Replay or a level change resets them. A confrontation verdict closes the button for that case.
 
 ### Out of Scope
 
@@ -38,8 +37,8 @@ Answer-revealing hints, paid hints, automatic evidence collection, and changes t
 
 | Requirement | Description |
 |---|---|
-| Accessible feedback | Use the approved SVG icons, labels and numeric countdown. Reduced motion uses static marking and numbers; assistive tools announce results without reading every second or moving focus unexpectedly. |
-| State isolation | Keep hint targets within the active case and preserve notebook state. No server, account or analytics is introduced. |
+| Accessible feedback | The button label says the uses left and the seconds to wait. The bubble is a status message. Reduced motion shows the cut-in and the mark without animation and moves the ring without a transition. |
+| State isolation | Hint state belongs to the active case session. No server, account or analytics is introduced. |
 
 ### Dependencies
 
@@ -47,8 +46,8 @@ Answer-revealing hints, paid hints, automatic evidence collection, and changes t
 
 ### Open Questions
 
-None for the approved hint behavior. Animation appearance still requires visual verification during implementation.
+The cut-in drawing is a placeholder (`src/data/placeholder-images.json`) and blocks publishing until the real art replaces it.
 
 ### Citations
 
-[Signed-off discovery and revision-2 approval](../elicitation/2026-10-21-level-0-tutorial-sixth-sense.md).
+[Discovery of 2026-10-21](../elicitation/2026-10-21-level-0-tutorial-sixth-sense.md), partly replaced by the user feedback on the build preview.

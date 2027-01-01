@@ -86,7 +86,7 @@ export interface AppDefinition {
   isEnabled: boolean; // Level-scoped enablement: disabled apps render dimmed on SpringBoard
   isLocked: boolean;
   lockChallengeId?: string;
-  hasSixthSenseHighlight?: boolean; // Set when Sixth Sense targets this app
+  hasSixthSenseHighlight?: boolean; // Concept only: the shell gets hintedAppId from the sixth-sense feature
   component: React.ComponentType<{ 
     caseData: any; 
     onReturnHome: () => void;

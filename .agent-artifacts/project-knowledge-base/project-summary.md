@@ -48,7 +48,7 @@ tags: [project, scope, system]
   - Universal `380ms` long-press evidence pinning ("Ghim Bằng Chứng") across all interactive narrative items with zero static pin buttons to prevent giveaway tells.
   - Active smoking-gun objective counter in the Wife's Detective Notebook.
   - Anytime confrontation ("Đối chất") & dynamic excuse engine (*"chối bay chối biến"* gaslighting dialogue on premature accusation).
-  - "Giác Quan Thứ 6" (Sixth Sense) app-badging hint engine (free/cooldown in MVP; paywall deferred to Phase 2).
+  - "Giác Quan Thứ 6" (Sixth Sense) hint button (free, 3 per level with cooldown in MVP; paywall deferred to Phase 2).
   - Unlock mechanics (4-digit PINs, security questions, cross-app clues).
   - Suspicion & lockout engine (L1: 5 strikes, L2: 4, L3: 3; skippable ~60s lockout; caught-snooping fail screen).
   - Scaled deduction evaluation (attached evidence cards determine 1–3 stars, Wife Title, and viral roast narrative).

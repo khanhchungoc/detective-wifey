@@ -36,13 +36,14 @@ As a Player, I want a short, easy introductory tutorial level with step-by-step 
    5. `pin_contact_note`: long-press the **Ghi chú** content.
    6. `open_notebook`: tap the small notebook icon at the right edge of the screen.
    7. `connect_alias`: tap the board to zoom, then tap both cards to connect them (both are Tùng Gara).
-   8. `find_contradiction`: gives one hint (compare the husband's night message to **Vợ** with the photos from that night, pin both, connect). It does not state the answer.
+   8. `find_contradiction`: gives one hint (read the husband's night message to **Vợ** again, look closely at the photo he sent, pin both, connect). It does not state the answer.
    9. `start_confrontation`: tap **Đối chất** in the notebook.
    - Card text follows the Minimal Text rule in [game-design-system.md](../../../project-knowledge-base/solution-context/design-system/game-design-system.md).
+   - Unnumbered card `sixth_sense` (after `open_control_center`, before `open_messages`): asks for one press of the eye button, which costs no use ([US-022](../epic-02-investigation-suspicion-mechanics/us-022-giac-quan-thu-6-sixth-sense-app-badging-hint-engine.md)). It closes when the press gives a hint.
    - Unnumbered cards: `open_control_center` (eyebrow `"Mẹo"`, on the home screen after `goal`, marks the arrow of the pull-down menu, shown once, skipped if the player opened that menu before), `wrong_clue` (eyebrow `"Gợi ý"`, shown once when an unrelated pin exists and an alias pin is still missing) and `confrontation_rules` (eyebrow `"Luật đối chất"`, says to choose lines that have evidence, and that Level 0 cannot be lost).
    - Cards sit at the top, except `open_control_center`, `connect_alias` and `find_contradiction` (bottom) and `goal`, `confrontation_rules`, completion (center).
 6. **Real Action Progression, Skip & Replay Hint**: The next popup triggers only after the real action succeeds (never auto-pin or auto-connect). Wrong pins do not advance. An early confrontation that closes without victory resumes the normal steps. `"Bỏ qua"` hides coaching popups for the current run. A `"Xem lại gợi ý"` button (>= 44px high) reopens the current hint at any time, also after skip.
-7. **Safe Tutorial Confrontation**: Confrontation uses the existing scripted beat-by-beat evaluation (`confrontation.json`) with 2 required edges (`edge_l0_alias_identity`, `edge_l0_alibi_photo`). Premature confrontation or accusing the innocent red herring (`"Chị Hằng In Ấn"`) displays contextual feedback (`"Chứng cứ chưa đủ."` or the roast line) and returns the player to investigate without causing case loss or deleting pinned cards/connections.
+7. **Safe Tutorial Confrontation**: Confrontation uses the existing scripted beat-by-beat evaluation (`confrontation.json`) with 2 required edges (`edge_l0_alias_identity`, `edge_l0_alibi_laptop`). The cafe photo (`edge_l0_alibi_photo`) is deniable. Premature confrontation or accusing the innocent red herring (`"Chị Hằng In Ấn"`) displays contextual feedback (`"Chứng cứ chưa đủ."` or the roast line) and returns the player to investigate without causing case loss or deleting pinned cards/connections.
 8. **Completion Popup**: Completing the confrontation with both required edges marks Level 0 complete locally and opens the completion popup `"XONG MÀN 0!"`, stating the life rule of normal levels (it promises no star grades) with two actions: `"Vào Màn 1"` and `"Chơi lại Màn 0"`.
 9. **Error Handling**: If Level 0 case data fails to load, display `"Chưa mở được."` with `"Thử lại"` and `"Vào Màn 1"`, preserving all normal-case progress and completion flags.
 
@@ -52,7 +53,7 @@ As a Player, I want a short, easy introductory tutorial level with step-by-step 
 
 | OOS ID | Description |
 |--------|-------------|
-| OOS01 | Sixth Sense hint engine (`US-022`), which is not yet implemented on `stg`. |
+| OOS01 | Sixth Sense rules (defined in `US-022`). |
 | OOS02 | Puzzle locks (`lockChallenges`), banking/ecommerce/SMS apps, and mid-tutorial session resume. |
 | OOS03 | Generating new photo artwork (`photo_l0_001`) before story approval (handled in level-designer Step 7). |
 

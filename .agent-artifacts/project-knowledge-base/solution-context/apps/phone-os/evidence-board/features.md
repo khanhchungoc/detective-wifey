@@ -23,6 +23,7 @@ timestamp: "2026-12-15"
 
 ### 2.1. Right-Edge-Docked Investigation Tab (`NotebookTab`)
 * Compact `46×52px` single-surface tab docked flush to the right edge of the phone shell (vertically draggable along the right edge), featuring the `IoJournalOutline` notebook icon and a dynamic circular top-left counter badge displaying pinned evidence count (case number exposed via `aria-label`). Tapping opens the detective corkboard overlay.
+* The "Giác Quan Thứ 6" button sits under the tab and moves with it. It gives 3 hints per level ([US-022](../../../../../requirements/output/epic-02-investigation-suspicion-mechanics/us-022-giac-quan-thu-6-sixth-sense-app-badging-hint-engine.md)). The notebook has no hint button.
 
 ### 2.2. Zero-Spoiler Universal Long-Press Pinning & Pinned Marker Sync
 * **No UI Visual Cues Before Pinning**: Parody apps contain zero spoiler giveaways on unpinned items (no glowing borders, no clue icons, no warning boxes, no static "+ Ghim" buttons).
@@ -31,7 +32,7 @@ timestamp: "2026-12-15"
 * **Quick Unpin at Source**: Long-pressing an already-pinned item opens the same contextual menu that says the item is pinned and offers `"Bỏ ghim"` and `"Đóng"`. Unpinning also removes the strings tied to that card.
 * **Universal Pinning & Decoys**: Any narrative element (true clue or innocent decoy) can be pinned into the Notebook's unplaced clue drawer. The system never warns or rejects decoys during investigation to preserve mystery.
 
-### 2.3. Detective Corkboard Node Canvas (`BangNoiDay`) & "Giác Quan Thứ 6" Hint Engine
+### 2.3. Detective Corkboard Node Canvas (`BangNoiDay`) 
 * **2D Tap-to-Connect Corkboard (`US-015`)**:
   - Players place pinned cards from the bottom drawer (`Khay Manh Mối Thu Thập`) onto the 2D corkboard and tap Node A then Node B to connect yarn strings. Red and thicker strings mark undeniable evidence, and all other strings are yellow (rules in US-015, section 5).
   - Each card includes a `[Loc]` (`IoNavigateOutline`) deep-link button to jump back to the source app and highlight the original record while minimizing the notebook into a top `[Quay lại Sổ tay]` pill.
@@ -39,11 +40,6 @@ timestamp: "2026-12-15"
 * **Full-Context Evidence Reader (`EvidenceContextModal`)**:
   - Tapping `... Xem thêm` on clamped long entries or inline media thumbnails opens `EvidenceContextModal` to read complete untruncated timeline details and inspect/play attached photos or videos without leaving the board.
   - Renders details directly on the plain aged-paper background without yellow entry highlights and omits footer action buttons (`Đi tới nguồn` / `Đóng`) with compact mobile padding to maximize readable space; closes via the header `×` button, backdrop tap, or `Escape`.
-* **"Giác Quan Thứ 6" (Sixth Sense) Hint Engine (`US-022`)**:
-  - Header button (`IoSparklesOutline`) inside the Wife's Notebook, free with a **30-second real-time cooldown** across all levels (including Level 0), persisted across notebook toggles and page reloads.
-  - When an uncollected required clue remains, displays `[AppIcon] Xem [Tên ứng dụng]. [Về màn hình chính]` and highlights the target app icon on the SpringBoard (max 2 pulses then static indicator; static indicator under `prefers-reduced-motion`). Clearing/pinning the target clue clears the highlight.
-  - When all required clues are already collected but the graph remains unsolved, displays a general reminder (`Xem lại các mối liên hệ.`) without revealing the answer pair, and starts the 30s cooldown.
-
 ### 2.4. Beat-by-Beat Interrogation & Dynamic Excuse Engine (`[ Đối chất ]` - `US-016`, `US-017`, `US-033`)
 * **Preflight & Automatic Graph Evaluation**: Tapping `[Đối chất]` opens the two-step Darkroom Dossier (`ConfrontationConfirmModal`) to pick a pinned suspect and review the proven links, then launches `ConfrontationModal` (`z-80`) without manual card slotting.
 * **Scripted Beat-by-Beat Interrogation (`caseConfig.confrontationScript`)**:

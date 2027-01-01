@@ -183,7 +183,7 @@ To ensure high-fidelity parity with contemporary iOS while remaining 100% compli
 | **App: Messages** | `chatbubble-outline` | Outline / Fill | `message.fill` | Native SMS & brand text threads icon |
 | **App: Husband Notes** | `document-text-outline` | Outline / Fill | `note.text` | Lined document note sheet |
 | **App: Wife Notebook** | `book-outline` | Outline / Fill | `book.closed.fill` | Dossier investigation notebook |
-| **Sixth Sense Hint** | `sparkles-outline` | Outline / Fill | `sparkles` | Notebook Sixth Sense hint trigger & app highlight |
+| **Sixth Sense Hint** | Custom eye with rays (`src/shared/ui/SixthSenseIcon.tsx`) | Outline | `eye` | Hint button under the notebook tab, app mark, tutorial card |
 | **PIN Lockpad** | `lock-closed-outline` | Outline / Fill | `lock.fill` | Security keypad lock indicator |
 | **Suspicion / Alert** | `warning-outline` | Outline / Fill | `exclamationmark.triangle.fill` | Strike warning and suspicion alert |
 | **Back Navigation** | `chevron-back-outline` | Outline | `chevron.left` | Standard iOS back navigation chevron |
