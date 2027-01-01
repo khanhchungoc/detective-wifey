@@ -204,6 +204,7 @@ export function NotebookTab({
     <button
       ref={ref}
       data-notebook-tab
+      data-ui-click
       data-edge="right"
       data-floating="false"
       type="button"

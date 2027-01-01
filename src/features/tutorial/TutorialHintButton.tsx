@@ -19,6 +19,7 @@ export const TutorialHintButton: React.FC<TutorialHintButtonProps> = ({ visible,
     <button
       type="button"
       data-tutorial-hint
+      data-ui-click
       onClick={onPress}
       onPointerDown={stopPropagation}
       onTouchStart={stopPropagation}

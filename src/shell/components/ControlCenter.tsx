@@ -159,7 +159,7 @@ export function ControlCenter({
   };
 
   return <>
-    <button data-control-center-trigger type="button" aria-label="Mở trung tâm điều khiển"
+    <button data-control-center-trigger data-ui-click type="button" aria-label="Mở trung tâm điều khiển"
       aria-haspopup="dialog" aria-expanded={open} disabled={disabled} tabIndex={open ? -1 : 0}
       className={`absolute top-0 z-40 flex h-[var(--phone-system-top,59px)] min-h-[44px] items-start justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 ${
         showStatusBar ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-28'
@@ -202,6 +202,7 @@ export function ControlCenter({
       aria-modal={open}
       aria-hidden={!open}
       aria-label="Trung tâm điều khiển"
+      data-ui-click
       className="absolute inset-0 z-50 overflow-hidden"
       style={{ pointerEvents: open ? 'auto' : 'none' }}
       onKeyDown={onKeyDown}

@@ -6,6 +6,7 @@ import { subscribeSpeechActivity } from './speechAudioPlayer';
 
 const SFX = {
   accusation: 0.8,
+  click: 0.5,
   folder: 0.8,
   keypad: 0.5,
   lose: 0.8,
@@ -29,13 +30,14 @@ const FADE_SEC = 0.4;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
 const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'win'];
-const WARM_SFX: readonly GameSfx[] = ['folder', 'keypad'];
+const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad'];
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let muted = false;
 let speaking = false;
+let sfxRequests = 0;
 let music: { track: MusicTrack; source: AudioBufferSourceNode; gain: GainNode } | null = null;
 let loadingTrack: MusicTrack | null = null;
 const musicRequests = new Set<{ track: MusicTrack }>();
@@ -132,6 +134,7 @@ function unlock() {
 
 /** Plays one effect. The returned function stops it, or cancels it if it has not started. */
 export function playSfx(name: GameSfx, delayMs = 0): () => void {
+  sfxRequests += 1;
   const ctx = context;
   if (!ctx || !master || muted || document.hidden) return () => {};
   const output = master;
@@ -194,14 +197,30 @@ export function setGameAudioMuted(next: boolean) {
   syncMusic();
 }
 
-/** Unlocks sound on the first tap and pauses it while the page is hidden. */
+/**
+ * Unlocks sound on the first tap, pauses it while the page is hidden, and plays the click for buttons
+ * inside a `data-ui-click` area (game menus, popups, notebook). A nearer `data-ui-click="off"` opts out.
+ * A button that plays its own effect gets no click.
+ */
 export function installGameAudio(): () => void {
+  const onClick = (event: Event) => {
+    unlock();
+    const button = event.target instanceof Element ? event.target.closest('button, [role="button"]') : null;
+    const area = button?.closest('[data-ui-click]');
+    if (!area || area.getAttribute('data-ui-click') === 'off') return;
+    const before = sfxRequests;
+    // Wait for the button's own handler: if it played an effect, stay silent.
+    window.setTimeout(() => {
+      if (sfxRequests === before) playSfx('click');
+    });
+  };
   const onVisibility = () => {
     if (!context) return;
     void (document.hidden ? context.suspend() : context.resume()).catch(() => {});
   };
   const unlockEvents = ['pointerup', 'touchend', 'keydown'] as const;
   unlockEvents.forEach(type => document.addEventListener(type, unlock, true));
+  document.addEventListener('click', onClick, true);
   document.addEventListener('visibilitychange', onVisibility);
   const unsubscribe = subscribeSpeechActivity(active => {
     speaking = active;
@@ -209,6 +228,7 @@ export function installGameAudio(): () => void {
   });
   return () => {
     unlockEvents.forEach(type => document.removeEventListener(type, unlock, true));
+    document.removeEventListener('click', onClick, true);
     document.removeEventListener('visibilitychange', onVisibility);
     unsubscribe();
   };

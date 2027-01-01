@@ -119,6 +119,7 @@ export function AnchoredOverlay({ open, anchorSelector, label, onClose, children
     <div
       ref={containerRef}
       data-notebook-container
+      data-ui-click
       data-open={open}
       inert={!open}
       role="dialog"
