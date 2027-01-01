@@ -87,9 +87,9 @@ level: 1
 
 *Câu hỏi chấm bậc (mục 3.4): mood `nervous`, không mất lượt. Màn khác: mood `smug`, mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
 
-| beatId | evidenceId | husbandLine |
-|---|---|---|
-| `beat_003` | `evidence_meeting_cancelled` | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
+| beatId | evidenceId | wifeLine (khi chưa ghim chứng cứ không chối được) | husbandLine |
+|---|---|---|---|
+| `beat_003` | `evidence_meeting_cancelled` | *"Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"* | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
@@ -139,11 +139,12 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 
 Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
-#### Lời thoại mới cần thu âm (27)
+#### Lời thoại mới cần thu âm (28)
 - `choice_003`: `wife`, `husband_true`.
 - `choice_006`: `wife`, `wife_unverified`, `husband_true`, `husband_false`.
 - `choice_009`: `wife`, `husband_false`, `husband_denied_evidence_meeting_cancelled`.
 - `choice_003`, `choice_006`, `choice_009`: `wife_unlinked`, `husband_unlinked`.
+- `choice_009`: `wife_denied_evidence_meeting_cancelled`.
 - `choice_013` đến `choice_018`: `wife`, `husband_false`.
 
 ---

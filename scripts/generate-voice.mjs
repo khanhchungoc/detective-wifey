@@ -60,6 +60,7 @@ export function deriveLines(root = repo) {
           talk(c.choiceId, beat.beatId, 'wife_bonus', 'wife', 'bonus', c.bonusReply?.wifeLine);
           talk(c.choiceId, beat.beatId, 'husband_bonus', 'husband', 'bonus', c.bonusReply?.husbandLine, c.bonusReply?.husbandMood);
           for (const d of c.deniedReplies ?? []) {
+            talk(c.choiceId, beat.beatId, `wife_denied_${d.evidenceId}`, 'wife', 'denied', d.wifeLine);
             talk(c.choiceId, beat.beatId, `husband_denied_${d.evidenceId}`, 'husband', 'denied', d.husbandLine, d.husbandMood);
           }
         }

@@ -13,7 +13,7 @@
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
   "totalClips": 16,
-  "expectedClips": 45,
+  "expectedClips": 46,
   "pendingClips": [
     {
       "id": "choice_003_wife",
@@ -159,6 +159,11 @@
       "id": "choice_018_husband_false",
       "speaker": "husband",
       "sourceText": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."
+    },
+    {
+      "id": "choice_009_wife_denied_evidence_meeting_cancelled",
+      "speaker": "wife",
+      "sourceText": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"
     }
   ],
   "items": [

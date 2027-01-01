@@ -143,6 +143,8 @@ export type ConfrontationBeatChoice =
 
 export interface ConfrontationDeniedReply extends ConfrontationReply<'smug'> {
   evidenceId: string;
+  /** Graded beats: asked when this is proven and no undeniable proof is pinned. */
+  wifeLine?: string;
 }
 
 export interface ConfrontationBeat {

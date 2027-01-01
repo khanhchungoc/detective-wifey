@@ -178,6 +178,7 @@
           "deniedReplies": [
             {
               "evidenceId": "evidence_meeting_cancelled",
+              "wifeLine": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?",
               "husbandLine": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!",
               "husbandMood": "smug"
             }

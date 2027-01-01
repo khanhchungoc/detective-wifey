@@ -206,9 +206,11 @@ export function resolveBeatChoicePresentation(
       item.beatId === beatId && item.strength === 'deniable' && board.provenIds.has(item.evidenceId)));
     const deflection = denied ?? choice.unlinkedReply ?? choice.onFalse;
     const unverified = choice.unverifiedWifeLine ?? choice.wifeLine;
+    const deniedQuestion = pinned ? undefined : denied?.wifeLine;
     return {
-      wifeLine: pinned ? choice.unlinkedWifeLine : unverified,
+      wifeLine: pinned ? choice.unlinkedWifeLine : deniedQuestion ?? unverified,
       wifeAudioId: pinned ? `${choiceId}_wife_unlinked`
+        : deniedQuestion ? `${choiceId}_wife_denied_${denied!.evidenceId}`
         : choice.unverifiedWifeLine ? `${choiceId}_wife_unverified` : `${choiceId}_wife`,
       expectedHusbandAudioId: !isFree ? denial.expectedHusbandAudioId
         : denied ? `${choiceId}_husband_denied_${denied.evidenceId}` : `${choiceId}_husband_unlinked`,
