@@ -25,9 +25,8 @@ interface SixthSenseListProps {
   tagClassName: string;
   tag: ReactNode;
   hints: readonly PastHint[];
-  usesLeft: number;
-  /** Why there is nothing new to ask for, if so. */
-  note?: string;
+  /** Left out when the button label already says why there is nothing to ask for. */
+  usesLeft?: number;
   askLabel: string;
   canAsk: boolean;
   onAsk: () => void;
@@ -37,7 +36,7 @@ interface SixthSenseListProps {
 
 /** The hints already given, in a drawer from the right with the button for one more. */
 export function SixthSenseList({
-  anchor, tagClassName, tag, hints, usesLeft, note, askLabel, canAsk, onAsk, onReplay, onClose,
+  anchor, tagClassName, tag, hints, usesLeft, askLabel, canAsk, onAsk, onReplay, onClose,
 }: SixthSenseListProps) {
   const titleId = useId();
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -83,7 +82,7 @@ export function SixthSenseList({
     const maxTop = host.offsetHeight - panel.offsetHeight - 34;
     panel.style.top = `${Math.max(minTop, Math.min(eyeTop, maxTop))}px`;
     tagRef.current!.style.top = `${eyeTop}px`;
-  }, [anchor, hints.length, note]);
+  }, [anchor, hints.length, usesLeft]);
 
   const onKeyDown = useDialogFocus(true, drawerRef, close);
   const swipe = useSwipeBack({ onBack: close });
@@ -140,11 +139,10 @@ export function SixthSenseList({
               </li>
             ))}
           </ul>
-          <footer className="shrink-0 px-3 pb-3">
-            <div className="py-2 text-center text-ios-footnote text-game-text-secondary">
-              <p>Còn {usesLeft} lượt giác quan</p>
-              {note && <p role="status">{note}</p>}
-            </div>
+          <footer className="shrink-0 px-3 pb-3 pt-2">
+            {usesLeft !== undefined && (
+              <p className="pb-2 text-center text-ios-footnote text-game-text-secondary">Còn {usesLeft} lượt</p>
+            )}
             {/* The grey variant keeps the waiting label readable; a faded red button does not. */}
             <div className="mx-auto w-44 tabular-nums">
               <ActionButton variant={canAsk ? 'primary' : 'secondary'} disabled={!canAsk} onClick={onAsk}>{askLabel}</ActionButton>

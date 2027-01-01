@@ -6,7 +6,6 @@ export const MAX_USES = 3;
 export const COOLDOWN_MS = 30_000;
 export const DONE_LINE = 'Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.';
 export const MISSING_LINE = 'Chưa có gợi ý.';
-export const ALL_HINTED_LINE = 'Đã gợi ý hết. Ghim các manh mối đã chỉ ra trước đã.';
 export const NEW_SIXTH_SENSE: SixthSenseState = { used: 0, cooldownUntil: 0 };
 
 export interface PinnedTag {

@@ -7,7 +7,7 @@ import wifeEyes from './assets/l0-wife-eyes-sketch.webp';
 import wifeEyesStill from './assets/l0-wife-eyes-still.webp';
 import { SixthSenseList } from './SixthSenseList';
 import {
-  ALL_HINTED_LINE, COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, hintHistory, moreHint, pressSixthSense,
+  COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, hintHistory, moreHint, pressSixthSense,
   type Hint, type HintCase, type PinnedTag,
 } from './sixthSense';
 
@@ -75,14 +75,13 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
   };
 
   const more = moreHint(caseConfig, tags, state, Date.now());
-  const note = more.hint.kind === 'done' ? DONE_LINE
-    : more.hint.kind === 'hinted' ? ALL_HINTED_LINE
-    : more.hint.kind === 'missing' ? MISSING_LINE
-    : undefined;
-  const askLabel = note ? 'Hỏi thêm'
+  /** Why there is nothing new to ask for, if so. It is the label of the disabled button. */
+  const nothingNew = more.hint.kind === 'done' ? 'Đủ manh mối rồi'
+    : more.hint.kind === 'missing' ? 'Chưa có gợi ý'
     : !usesLeft ? 'Hết lượt hỏi'
-    : seconds ? `Hồi sau ${clock(seconds)}`
-    : 'Hỏi thêm';
+    : more.hint.kind === 'hinted' ? 'Hết gợi ý mới'
+    : undefined;
+  const askLabel = nothingNew ?? (seconds ? `Hồi sau ${clock(seconds)}` : 'Hỏi thêm');
 
   const face = (
     <>
@@ -124,8 +123,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
           tagClassName={EYE_CLASS}
           tag={face}
           hints={hintHistory(caseConfig, tags, state)}
-          usesLeft={usesLeft}
-          note={note}
+          usesLeft={nothingNew ? undefined : usesLeft}
           askLabel={askLabel}
           canAsk={more.ready && !seconds}
           onAsk={() => { if (more.hint.kind === 'clue') showNew(more.hint, more.hint.nodeId, false); }}

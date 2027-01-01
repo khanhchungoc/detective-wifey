@@ -30,7 +30,7 @@ test.describe('Sixth sense hint list @smoke', () => {
     await expect(bubble).toHaveText(first);
     await page.getByRole('button', { name: 'Đóng gợi ý' }).click();
     await expect(cutIn).toHaveCount(0);
-    await expect(drawer).toContainText('Còn 2 lượt giác quan');
+    await expect(drawer).toContainText('Còn 2 lượt');
 
     await page.clock.fastForward(30_000);
     await drawer.getByRole('button', { name: 'Hỏi thêm' }).click();
