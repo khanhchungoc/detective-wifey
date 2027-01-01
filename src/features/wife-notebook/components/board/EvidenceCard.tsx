@@ -40,6 +40,9 @@ function TypeIcon({ type }: { type: string }) {
   return <IoReceiptOutline />;
 }
 
+/** The time line and the sender name of a group message. */
+const META_TEXT = 'text-ios-caption-3 font-normal text-game-ink-secondary';
+
 /** 32px picture with the source app on its bottom-right corner, or the app alone when no person is known. */
 function CardAvatar({ avatarName, sourceApp, type, isGroup }: { avatarName?: string; sourceApp?: SourceApp; type: string; isGroup?: boolean }) {
   const appIcon = sourceApp && (
@@ -191,7 +194,7 @@ export function EvidenceCard({
         <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} isGroup={node.messages?.some(message => message.senderName)} />
         <div className="min-w-0 flex-1">
           <h4 className="break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
-          {sender && <p data-testid="card-sender" className="truncate text-ios-caption-1 text-game-ink-secondary">{sender}</p>}
+          {sender && <p data-testid="card-sender" className={`truncate ${META_TEXT}`}>{sender}</p>}
         </div>
       </div>
 
@@ -203,7 +206,7 @@ export function EvidenceCard({
             {...(isPhoto ? { 'data-pinned-photo-meta': node.nodeId } : {})}
           >
             {(block.time || block.direction) && (
-              <div className="flex items-center gap-1 text-ios-caption-3 font-normal text-game-ink-secondary">
+              <div className={`flex items-center gap-1 ${META_TEXT}`}>
                 {block.time && <span>{block.time}</span>}
                 {block.time && block.direction && (
                   <>
@@ -218,7 +221,7 @@ export function EvidenceCard({
               </div>
             )}
             {block.sender && (
-              <p data-testid="card-sender" className="truncate text-ios-caption-1 text-game-ink-secondary">{block.sender}</p>
+              <p data-testid="card-sender" className={`truncate ${META_TEXT}`}>{block.sender}</p>
             )}
             {block.media && (
               <div className="my-0.5 flex min-h-9 items-center gap-2">
