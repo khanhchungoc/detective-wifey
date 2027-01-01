@@ -17,6 +17,8 @@ export interface TimelineEntryItem {
   media?: EvidenceMediaFields;
   rideRoute?: ResolvedRideRouteCardData;
   sender?: string;
+  /** Group chats only. */
+  senderName?: string;
 }
 
 /**
@@ -105,6 +107,7 @@ export function parsePinnedMessageToTimelineEntry(
     direction,
     content: msg.text,
     ...(msg.sender ? { sender: msg.sender } : {}),
+    ...(msg.senderName ? { senderName: msg.senderName } : {}),
     fieldIconsEnabled: sourceAppId === 'ecommerce',
     ...(media ? { media } : {}),
     ...(rideRoute ? { rideRoute } : {}),

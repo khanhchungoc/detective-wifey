@@ -7,11 +7,11 @@
     "snippet": "Độ khó: Trung bình (3 lượt nghi ngờ • khóa PIN bảo mật). Chồng OT một mình, gửi clip làm bằng. Về nhà lại đeo đồng hồ mới."
   },
   "voicePack": "level_03",
-  "narrativeDate": "2026-10-30",
+  "narrativeDate": "2027-10-30",
   "briefing": {
     "hookQuestion": "Đồng hồ 'fake 300k' mà đẹp thế. Chồng bạn đang giấu khoản tiền nào?",
     "statedAlibi": "Anh ngồi OT server một mình tại công ty tới 11h, đã quay video gửi cho em kiểm tra rồi.",
-    "suspicionHook": "23:10 thứ Sáu 30/10, mười ngày sau vụ bó hoa. Chồng tháo đồng hồ đặt lên bàn rồi đi rửa mặt. Màn hình khóa còn một tin Zola ẩn nội dung và +3.500.000đ.",
+    "suspicionHook": "23:10 thứ Bảy 30/10, gần tám tháng sau vụ bó hoa. Chồng tháo đồng hồ đặt lên bàn rồi đi rửa mặt. Màn hình khóa còn một tin Zola ẩn nội dung và +3.500.000đ.",
     "introBeats": [
       {
         "beatId": "intro_l3_1",
@@ -215,7 +215,7 @@
       {
         "nodeId": "node_l3_email_contract",
         "type": "bridge_id",
-        "label": "HĐ-AP-2026-8386 · STK 1903 8866 5522",
+        "label": "HĐ-AP-2027-8386 · STK 1903 8866 5522",
         "subtitle": "GeeMail Bên A: Trần Kiều Oanh (0909 888 999 · 30/10/1983) · 3.000.000đ/tháng",
         "sourceAppId": "email",
         "recordRefId": "email_l3_01",
@@ -225,7 +225,7 @@
       {
         "nodeId": "node_l3_shopoo_gift",
         "type": "record_clue",
-        "label": "Shopoo: Quà 20/10 gửi Chị Oanh (0909 888 999)",
+        "label": "Shopoo: Quà 8/3 gửi Chị Oanh (0909 888 999)",
         "subtitle": "Địa chỉ: Indochina Plaza 241 Xuân Thủy · SĐT 0909 888 999",
         "sourceAppId": "ecommerce",
         "recordRefId": "order_l2_01",
@@ -318,7 +318,7 @@
         "sourceNodeId": "node_l3_zola_oanh",
         "targetNodeId": "node_l3_email_contract",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Số lạ 0909 888 999 giấu tin nhắn tự xóa trên Zola chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong Bên A hợp đồng HĐ-AP-2026-8386."
+        "explanationRoastHint": "Số lạ 0909 888 999 giấu tin nhắn tự xóa trên Zola chính là Phó TGĐ Trần Kiều Oanh (sinh 30/10/1983) trong Bên A hợp đồng HĐ-AP-2027-8386."
       },
       {
         "edgeId": "edge_l3_sg1_mask_shopoo",
@@ -326,7 +326,7 @@
         "sourceNodeId": "node_l3_zola_oanh",
         "targetNodeId": "node_l3_shopoo_gift",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Số lạ 0909 888 999 trên Zola trùng khớp hoàn toàn với người nhận 'Chị Oanh' trên đơn quà 20/10 Shopoo gửi Indochina Plaza."
+        "explanationRoastHint": "Số lạ 0909 888 999 trên Zola trùng khớp hoàn toàn với người nhận 'Chị Oanh' trên đơn quà 8/3 Shopoo gửi Indochina Plaza."
       },
       {
         "edgeId": "edge_l3_sg1_mask_phone",
@@ -334,7 +334,7 @@
         "sourceNodeId": "node_l3_phone_unknown",
         "targetNodeId": "node_l3_email_contract",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh trong hợp đồng HĐ-AP-2026-8386."
+        "explanationRoastHint": "Số lạ 0909 888 999 không lưu danh bạ chính là Phó TGĐ Trần Kiều Oanh trong hợp đồng HĐ-AP-2027-8386."
       },
       {
         "edgeId": "edge_l3_sg1_mask_phone_shopoo",
@@ -342,7 +342,7 @@
         "sourceNodeId": "node_l3_phone_unknown",
         "targetNodeId": "node_l3_shopoo_gift",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Số lạ 0909 888 999 trên nhật ký cuộc gọi trùng khớp với SĐT nhận đơn quà 20/10 của Chị Oanh trên Shopoo."
+        "explanationRoastHint": "Số lạ 0909 888 999 trên nhật ký cuộc gọi trùng khớp với SĐT nhận đơn quà 8/3 của Chị Oanh trên Shopoo."
       },
       {
         "edgeId": "edge_l3_sg2_subaccount",
@@ -350,7 +350,7 @@
         "sourceNodeId": "node_l3_email_contract",
         "targetNodeId": "node_l3_sub_account",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Hợp đồng HĐ-AP-2026-8386 ghi nhận phí bảo trì chỉ 3.000.000đ/tháng qua STK 1903 8866 5522, nhưng Thẻ phụ đúng STK 1903 8866 5522 lại nhận tới 42.000.000đ từ TRAN KIEU OANH. Hợp đồng chỉ là bình phong!"
+        "explanationRoastHint": "Hợp đồng HĐ-AP-2027-8386 ghi nhận phí bảo trì chỉ 3.000.000đ/tháng qua STK 1903 8866 5522, nhưng Thẻ phụ đúng STK 1903 8866 5522 lại nhận tới 42.000.000đ từ TRAN KIEU OANH. Hợp đồng chỉ là bình phong!"
       },
       {
         "edgeId": "edge_l3_sg3_gift",
@@ -398,7 +398,7 @@
         "sourceNodeId": "node_l3_shopoo_gift",
         "targetNodeId": "node_l3_email_contract",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "Đơn quà 20/10 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 và địa chỉ của bà Oanh trong hợp đồng."
+        "explanationRoastHint": "Đơn quà 8/3 gửi Indochina Plaza 241 Xuân Thủy dùng đúng số 0909 888 999 và địa chỉ của bà Oanh trong hợp đồng."
       },
       {
         "edgeId": "edge_l3_video_time",

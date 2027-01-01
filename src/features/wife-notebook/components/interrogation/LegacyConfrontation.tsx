@@ -9,7 +9,7 @@ import {
   IoTrophyOutline,
 } from 'react-icons/io5';
 import { PaperSurface, Staple } from '../../../../shared/ui/DossierFolderParts';
-import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME, PAPER_TEXT_SOFT } from '../../paperText';
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import type { ConfrontationEvaluationResult } from '../../confrontationEngine';
 import { HusbandCharacterImage, type HusbandMood } from '../HusbandCharacterImage';
@@ -53,7 +53,7 @@ const LegacyVerdict: React.FC<{ evaluation: ConfrontationEvaluationResult }> = (
           )}
         </div>
         {stars === 3 && wifeTitle && (
-          <p className={`${PAPER_TEXT_STRONG} flex items-center justify-center gap-1.5 text-ios-callout uppercase`}>
+          <p className={`${PAPER_TEXT_NAME} flex items-center justify-center gap-1.5 text-ios-callout uppercase`}>
             <IoTrophyOutline className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{wifeTitle}</span>
           </p>

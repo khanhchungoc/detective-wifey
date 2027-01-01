@@ -67,8 +67,8 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 
 | Câu hỏi | Chứng cứ không thể chối cãi |
 |---|---|
-| 1. Khoa BE là ai? | Đơn váy + số của Khoa BE (danh bạ hoặc cuộc gọi), **hoặc** chat Khoa BE + tin chào mừng Hương + tin HR "Cảm ơn Hương nha" trong nhóm công ty |
-| 2. Chỉ là đồng nghiệp thôi à? | Thiệp "15/09 - 15/10 ♡" + tin "Thứ 5 tròn 1 tháng rồi đó a" |
+| 1. Khoa BE là ai? | Đơn váy + số của Khoa BE (danh bạ hoặc cuộc gọi), **hoặc** chat Khoa BE + tin chào mừng Hương hoặc tin HR "Cảm ơn Hương nha" trong nhóm công ty |
+| 2. Chỉ là đồng nghiệp thôi à? | Thiệp "15/09 - 15/10 ♡" + tin "Ngày 15 này tròn 1 tháng rồi đó a" |
 | 3. Tối nay anh ở đâu? | Tin 20:46 "sếp Tuấn Anh đang chốt nốt" + thanh toán 20:48 ở Cơm Niêu Phố Cổ |
 
 ### Chứng cứ chối được
@@ -89,7 +89,7 @@ Game tính theo **chứng cứ**, không tính theo số dây.
 **Câu 2**
 - Vợ, thiếu chứng cứ: "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"
 - Chồng chối: "Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"
-- Vợ, đủ chứng cứ: "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Thứ 5 tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
+- Vợ, đủ chứng cứ: "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
 - Chồng: "Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"
 
 **Câu 3**

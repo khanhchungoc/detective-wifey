@@ -104,7 +104,8 @@ export function useBoardActions({
 
   // Tap-to-connect: the first card starts the string, the second ties it.
   const handleSelectNode = useCallback((nodeId: string) => {
-    setSelectedCardId(nodeId);
+    // Only the card that starts a string is selected: tying or cancelling must not flash a second ring.
+    setSelectedCardId(activePairing.sourceNodeId ? null : nodeId);
     setSelectedEdgeId(null); // Mutually exclusive: deselect string when selecting card
     setNotice(null);
     if (!activePairing.sourceNodeId) {

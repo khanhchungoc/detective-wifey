@@ -80,6 +80,7 @@ export function normalizeTaggedSuspects(
             clueRefId: s.evidence.clueRefId,
             direction: s.evidence.direction,
             sender: s.evidence.sender,
+            senderName: s.evidence.senderName,
             ...pickEvidenceMedia(s.evidence),
           });
         }
@@ -264,6 +265,7 @@ export function tagSuspect(
       clueRefId: evidence?.clueRefId,
       direction: evidence?.direction,
       sender: evidence?.sender,
+      ...(evidence?.senderName ? { senderName: evidence.senderName } : {}),
       ...pickEvidenceMedia(evidence),
     };
 

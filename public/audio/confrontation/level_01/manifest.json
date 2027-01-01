@@ -13,7 +13,7 @@
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
   "totalClips": 16,
-  "expectedClips": 29,
+  "expectedClips": 27,
   "pendingClips": [
     {
       "id": "choice_003_wife",
@@ -28,7 +28,7 @@
     {
       "id": "choice_006_wife",
       "speaker": "wife",
-      "sourceText": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Thứ 5 tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
+      "sourceText": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
     },
     {
       "id": "choice_006_wife_unverified",
@@ -59,16 +59,6 @@
       "id": "choice_009_husband_denied_evidence_meeting_cancelled",
       "speaker": "husband",
       "sourceText": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
-    },
-    {
-      "id": "choice_011_wife",
-      "speaker": "wife",
-      "sourceText": "Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi."
-    },
-    {
-      "id": "choice_011_husband",
-      "speaker": "husband",
-      "sourceText": "Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!"
     },
     {
       "id": "choice_012_wife",

@@ -81,7 +81,7 @@ async function enterConfrontation(page: Page): Promise<Locator> {
   const picker = page.getByRole('dialog', { name: 'Chọn nghi phạm' });
   await expect(picker).toBeVisible();
   await picker.locator('[data-suspect-polaroid="suspect_01"]').click();
-  const confirm = page.getByRole('dialog', { name: 'Xác nhận đối chất' });
+  const confirm = page.getByRole('alertdialog', { name: /^Đối chất / });
   await expect(confirm).toBeVisible();
   await confirm.getByRole('button', { name: /!/ }).click();
   const interrogation = page.getByRole('dialog', { name: /Đối chất · / });
@@ -141,7 +141,11 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
     await expect(wifeLine).toHaveAttribute('data-typing', 'true');
     await expect(interrogation.getByTestId('confrontation-husband-line')).toHaveCount(0);
 
-    // After Wife's 2.4s audio ends naturally, Husband's audio & text start, then Beat 1 choices unlock.
+    // After Wife's 2.4s audio ends, a pause of 1.2 s comes before Husband's audio & text start.
+    await expect(wifeLine).toHaveAttribute('data-typing', 'false');
+    const wifeDoneAt = Date.now();
+    await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
+    expect(Date.now() - wifeDoneAt).toBeGreaterThan(900);
     await expect(interrogation.getByTestId('confrontation-husband-line')).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-wife-line')).toHaveCount(0);
 
@@ -207,6 +211,8 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
   });
 
   test('plays newly added real WAVs l3_choice_010_husband_false and l3_choice_011_husband_false with zero console errors', async ({ page }) => {
+    // Nine answers across two runs: longer than the default budget.
+    test.setTimeout(60_000);
     const errors = collectErrors(page);
     const pendingClipIds = readPendingClipIds('level_03');
     await page.addInitScript(() => {
@@ -238,7 +244,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
             displayName: 'Hợp đồng An Phát',
             sourceApp: 'email',
             timestamp: 2,
-            evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
+            evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2027-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
           },
           {
             suspectId: 'tag_sub_account',
@@ -284,7 +290,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
           JSON.stringify({
             placedNodes: [
               { nodeId: 'node_l3_zola_oanh', type: 'alias', label: '0909 888 999', x: 100, y: 100, sourceAppId: 'internet-messaging', clueRefId: 'CLUE-ZOLA-12' },
-              { nodeId: 'node_l3_email_contract', type: 'bridge_id', label: 'HĐ-AP-2026-8386', x: 400, y: 100, sourceAppId: 'email', clueRefId: 'CLUE-MAIL-01' },
+              { nodeId: 'node_l3_email_contract', type: 'bridge_id', label: 'HĐ-AP-2027-8386', x: 400, y: 100, sourceAppId: 'email', clueRefId: 'CLUE-MAIL-01' },
               { nodeId: 'node_l3_sub_account', type: 'record_clue', label: 'Thẻ phụ', x: 700, y: 100, sourceAppId: 'banking', clueRefId: 'CLUE-BANK-08' },
               { nodeId: 'node_l3_photo_watch', type: 'record_clue', label: 'Ảnh đồng hồ', x: 100, y: 400, sourceAppId: 'photos', clueRefId: 'CLUE-PHOT-WATCH-L3' },
             ],

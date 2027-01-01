@@ -97,8 +97,7 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   onReplayBeat?: () => void;
 }
 
-function briefingRules({ levelNumber, allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
-  if (levelNumber === 0) return 'Màn hướng dẫn: đối chất sai không bị trừ lượt.';
+function briefingRules({ allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
   if (allowedStrikes === undefined) return null;
   return `Sai ${allowedStrikes} lần là bị lộ${hasPinLocks ? ', tính cả nhập sai mã PIN' : ''}.`;
 }
@@ -106,12 +105,10 @@ function briefingRules({ levelNumber, allowedStrikes, hasPinLocks }: CaseBriefin
 const BriefingDisclosure: React.FC<{
   title: string;
   dataAttr: string;
-  defaultOpen?: boolean;
   children: React.ReactNode;
-}> = ({ title, dataAttr, defaultOpen = false, children }) => (
+}> = ({ title, dataAttr, children }) => (
   <details
     {...{ [`data-briefing-${dataAttr}`]: 'true' }}
-    open={defaultOpen}
     className="group rounded-md border border-game-ink/40"
   >
     <summary
@@ -246,19 +243,24 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         </p>
       </section>
 
-      {rules && (
-        <p data-briefing-rules="true" className={`text-ios-footnote leading-snug ${INK_TEXT}`}>
-          {rules}
-        </p>
-      )}
+      {/* Level 0 teaches these in its tutorial. */}
+      {briefing.levelNumber !== 0 && (
+        <>
+          {rules && (
+            <p data-briefing-rules="true" className={`text-ios-footnote leading-snug ${INK_TEXT}`}>
+              {rules}
+            </p>
+          )}
 
-      <BriefingDisclosure title="Cách chơi" dataAttr="mission" defaultOpen={briefing.levelNumber === 0}>
-        <ol className={`list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
-          <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
-          <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
-          <li>Đối chất</li>
-        </ol>
-      </BriefingDisclosure>
+          <BriefingDisclosure title="Cách chơi" dataAttr="mission">
+            <ol className={`list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
+              <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
+              <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
+              <li>Đối chất</li>
+            </ol>
+          </BriefingDisclosure>
+        </>
+      )}
 
       {(personaTraits.length > 0 || wifeProfile) && (
         <BriefingDisclosure title="Hồ sơ hai vợ chồng" dataAttr="profiles">

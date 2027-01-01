@@ -29,10 +29,10 @@ tags: [requirement, wireframe, confrontation, excuse-engine, verdict, epic-03]
 |---|---|---|
 | M0-A | Chọn nghi phạm: Chưa lột mặt nạ | Khay Polaroid, vỏ bọc "Anh Tuấn Thợ Điện", ảnh túi đồ nghề, con dấu "NGHI PHẠM" |
 | M0-B | Chọn nghi phạm: ĐÃ LỘT MẶT NẠ | Thẻ Polaroid chuyển hóa: tên thật "Nguyễn Thị Thu Hương", ảnh chân dung nữ (`avatarIndex: 15` -> `nguyen-thi-thu-huong-avatar.webp`), nhãn `Vỏ bọc: "Khoa BE"` (`IoGlassesOutline`), manh mối `Trùng SĐT 0988886677` (`IoCallOutline`), dấu "ĐÃ LỘT MẶT NẠ" |
-| M0-C | Xác nhận đối chất (Darkroom Casefile Dossier) | Tập hồ sơ niêm phong tối (viền `#2A3544` đồng nhất), 2 thẻ Polaroid giấy lạnh dập ghim nối chỉ đỏ đối đầu, thước đo tỉ lệ thành công, carousel thẻ **Bằng chứng liên kết** dark mode vuốt ngang, nút CTA căn giữa "VÀO VIỆC!" |
+| M0-C | Xác nhận đối chất (hộp xác nhận ngắn) | Tiêu đề "Đối chất {nghi phạm}?", một dòng cảnh báo mất lượt, nút "Điều tra thêm" và "Vào việc!". Không hiện chứng cứ |
 | M1 | Phòng thẩm vấn: Nhịp 1 Mở màn & Nhịp 2..N Chất vấn (Danh sách chọn dọc đánh số) | Sân khấu tối `#080b0f` + spotlight chiếu đỉnh + Comic Thịnh cỡ lớn (`confident` -> `nervous`), thanh tiến độ `- • -`, phụ đề 13px dịu màu chạy chữ, danh sách lựa chọn dọc đánh số (`1`, `2`, `3`) mở khóa sau khi chạy xong chữ |
 | M2 | Nhánh False: Thiếu chứng cứ / Bẫy nghi ngờ (`smug` & Khóa kết tội) | Comic Thịnh cười cợt (`smug`), khóa hoàn toàn lựa chọn kết tội (`canAccuse = false`), cảnh báo trừ 1 lượt nghi ngờ khi rút lui, chỉ hiện nút "Quay lại điều tra" |
-| M3 | Nhánh True Cuối -> Bước `End` (`broken` -> Phán quyết & Roast 3 sao) | Comic Thịnh suy sụp khóc xin tha (`broken`), mở khóa lựa chọn kết cục (`Ly hôn` / `Tha thứ`), đóng dấu phán quyết theo `groundTruth.verdict`, 3 sao, danh hiệu Vợ, Roast Card và qua màn |
+| M3 | Nhánh True Cuối -> Bước `End` (`broken` -> Phán quyết & Roast 3 sao) | Comic Thịnh suy sụp khóc xin tha (`broken`), mở khóa một thẻ kết cục duy nhất (ly hôn hoặc tha thứ) sau cut-in vợ chỉ tay và tiếng trống dồn, đóng dấu phán quyết theo `groundTruth.verdict`, 3 sao, danh hiệu Vợ, Roast Card và qua màn |
 
 ---
 
@@ -230,7 +230,7 @@ tags: [requirement, wireframe, confrontation, excuse-engine, verdict, epic-03]
 +------------------------------------------------+
 ```
 
-- Khi vượt qua nhịp chứng cứ then chốt cuối cùng, Thịnh sụp đổ (`broken`), mở khóa bước `ending` (`canAccuse = true`) trong danh sách lựa chọn dọc (ví dụ: `[1] choice_011`, `[2] choice_012`) sau khi lời thú tội chạy chữ xong.
+- Khi vượt qua nhịp chứng cứ then chốt cuối cùng, Thịnh sụp đổ (`broken`), mở khóa bước `ending` (`canAccuse = true`) với một thẻ kết cục duy nhất (ví dụ: `choice_012`), hiện sau khi lời thú tội chạy chữ xong, cut-in vợ chỉ tay và tiếng trống dồn.
 - Sau khi chọn phán quyết, hệ thống đóng dấu kết quả bằng spring `POP` phù hợp `groundTruth.verdict` (`BẮT QUẢ TANG NGOẠI TÌNH` / `VẠCH TRẦN SUGAR MOMMY` / `MINH OAN CHỒNG VÔ TỘI`), trao 3 sao (`★★★`), danh hiệu Vợ, lời Roast tổng kết, nút `[ TẠO THẺ ROAST KHOE MXH ]` (US-017) và nút qua màn (US-018).
 - *(Lưu ý tương thích ngược: Các màn chưa khai báo `confrontationScript` như Màn 2 và Màn 3 tự động hiển thị giao diện đánh giá bậc thang dự phòng 0 / 1-2 / 3 sao).*
 

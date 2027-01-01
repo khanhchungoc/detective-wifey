@@ -149,6 +149,10 @@ export function buildCaseBriefing(
         },
       ];
 
+  // Profile ages are for the husband's first story year; later levels play in later years.
+  const firstYear = caseConfig.husband?.storyYear;
+  const yearsLater = firstYear && caseConfig.narrativeDate ? Number(caseConfig.narrativeDate.slice(0, 4)) - firstYear : 0;
+
   return {
     caseId: caseConfig.caseId,
     levelNumber: caseConfig.levelNumber,
@@ -156,11 +160,11 @@ export function buildCaseBriefing(
     husbandId: caseConfig.husbandId,
     husbandName: husbandSpeaker,
     husbandFullName: husband.fullName ?? husband.displayName,
-    husbandAge: husband.age,
+    husbandAge: husband.age && husband.age + yearsLater,
     husbandOccupation: husband.occupation,
     husbandPortraitUrl: husband.portraitUrl,
     personaTraits: husband.personaTraits,
-    wifeProfile: husband.wifeProfile,
+    wifeProfile: husband.wifeProfile && { ...husband.wifeProfile, age: husband.wifeProfile.age + yearsLater },
     hookQuestion: storyBriefing?.hookQuestion || BRIEFING_HOOK_QUESTION,
     statedAlibi: storyBriefing?.statedAlibi || 'Anh giải quyết công việc tới tối muộn mới về.',
     suspicionHook:

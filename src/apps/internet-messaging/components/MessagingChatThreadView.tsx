@@ -12,6 +12,7 @@ import { StoryEvidenceTarget } from '../../../features/investigation';
 import { UniversalEvidenceItem } from '../../../features/investigation';
 import { type EvidenceSource, formatDisplayTime } from '../../../shared/contracts/evidence';
 import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
+import { DateDivider } from '../../../shared/ui/DateDivider';
 
 interface MessagingChatThreadViewProps {
   thread: MessagingThread;
@@ -53,6 +54,12 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
   const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
   const isGroup = Boolean(thread.isGroup);
   const labelOf = (msg: MessagingMessage) => (msg.sender === 'me' ? '' : groupSenderLabel(msg, contacts));
+  /** Group chats only: the name a pinned message carries on the evidence board. */
+  const senderNameOf = (msg: MessagingMessage) => {
+    if (!isGroup) return undefined;
+    if (msg.sender === 'me') return husbandFullName ? `Chồng (${husbandFullName})` : 'Chồng';
+    return labelOf(msg) || undefined;
+  };
   const pinnedMessage = isGroup && thread.pinnedMessageId
     ? thread.messages.find(msg => msg.id === thread.pinnedMessageId)
     : undefined;
@@ -234,13 +241,15 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
           const isVideo = msg.type === 'video' || Boolean(videoSrc);
           const videoDuration = isVideo ? (msg.videoDuration || '0:12') : undefined;
 
+          const before = thread.messages[index - 1];
+          const divider = <DateDivider time={msg.timestamp || msg.time} previous={before?.timestamp || before?.time} />;
+
           // Interactive Location Pin Card (CLUE-ZOLA-04)
           if (msg.type === 'location' && msg.locationData) {
             return (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
-              >
+              <React.Fragment key={msg.id}>
+              {divider}
+              <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                 <StoryEvidenceTarget
                   item={{
                     title: thread.contactName,
@@ -261,6 +270,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                       eventTime: msg.time,
                       title: thread.contactName,
                       snippet: `${msg.locationData.venueName} - ${msg.locationData.address}`,
+                      senderName: senderNameOf(msg),
                     } : undefined,
                   }}
                   onTriggerEvidence={setEvidenceSheetItem}
@@ -297,6 +307,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                   </div>
                 </StoryEvidenceTarget>
               </div>
+              </React.Fragment>
             );
           }
 
@@ -310,8 +321,9 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
 
           // Standard Message Bubble
           return (
+            <React.Fragment key={msg.id}>
+            {divider}
             <div
-              key={msg.id}
               data-message-id={msg.id}
               className={`flex ${isMe ? 'justify-end' : 'justify-start'} gap-1.5 rounded-xl transition-shadow ${highlightedId === msg.id ? 'ring-2 ring-[#0088FF]/60' : ''}`}
             >
@@ -356,9 +368,10 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                     clueRefId: msg.clueRefId || undefined,
                     kind: image || videoSrc ? 'photo' : 'message',
                     conversationId: thread.threadId,
-                    visibleAlias: evidenceName,
+                    visibleAlias: thread.contactName,
                     eventTime: msgTime,
-                    title: evidenceName,
+                    title: thread.contactName,
+                    senderName: senderNameOf(msg),
                     snippet: msg.text,
                     direction: isMe ? 'outgoing' : 'incoming',
                     sender: isMe ? 'me' : 'them',
@@ -445,6 +458,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
               </StoryEvidenceTarget>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
         <div aria-hidden="true" className="h-0 w-full" />
@@ -490,7 +504,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
       </footer>
 
       {/* Modals */}
-      {selectedImage && <MessagingImageViewer message={selectedImage} contactName={thread.contactName} conversationId={thread.threadId} caseId={caseId}
+      {selectedImage && <MessagingImageViewer message={selectedImage} contactName={thread.contactName} conversationId={thread.threadId} caseId={caseId} senderName={senderNameOf(selectedImage)}
         onClose={() => setSelectedImage(null)} onEvidence={setEvidenceSheetItem} suspended={Boolean(evidenceSheetItem)} />}
       {selectedVideo && chatVideo(selectedVideo.videoAsset) && (
         <div

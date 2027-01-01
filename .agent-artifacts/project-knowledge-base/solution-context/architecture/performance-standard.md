@@ -60,7 +60,7 @@ To compare two builds, copy the old `dist` folder, then run `npm run perf:measur
 
 ### 3.3 Loading
 
-- **The first screen loads only what it shows.** Do not add to the startup preload list. Load the next screen's media while the player is on the current screen.
+- **The first screen loads only what it shows.** Do not add to the startup preload list. Load the next screen's media while the player is on the current screen. One exception: the startup bar also waits, for at most 8 seconds, for the fonts of the screens before the phone ([startupFonts.ts](../../../../src/features/game-flow/startupFonts.ts)), because a late font visibly changes the text.
 - **Each virtual app stays a separate download** through `lazy` and `preload` in its `index.ts`. Export no app view from `index.ts`.
 - **Open a downloaded app through `getAppComponent`.** A lazy component always shows its placeholder first, and the opening animation captures it.
 - **Do not add a dependency to the first screen** without a size comparison in the pull request.

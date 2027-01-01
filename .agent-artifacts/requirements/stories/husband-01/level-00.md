@@ -28,10 +28,10 @@ level: 0
 
 | Suspect ID | Tên Hiển thị | Thân phận Thật / Nghề nghiệp | App Phát hiện Đầu tiên | Vỏ bọc Danh bạ / Biệt danh | Vai trò |
 |---|---|---|---|---|---|
-| `suspect_01` | Tùng Sửa Xe (trước lột mặt nạ) / Lê Ngọc Vy (sau lột mặt nạ) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
+| `suspect_01` | Tùng Sửa Xe (trên bảng) / Lê Ngọc Vy (tên thật) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Chị Hằng In Ấn | Nữ, 32 tuổi, Đối tác in thẻ nhân viên Technosoft | `phone` | `"Chị Hằng In Ấn"` | Bẫy nghi ngờ (Red Herring - Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Sửa Xe"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Sửa Xe"`) sau khi người chơi chứng minh được `evidence_l0_identity`. Mặt của `suspect_01` bị che cho tới khi `photo_l0_007` được ghim (`faceRevealRecordId`).
+> **Ràng buộc hiển thị**: Tên và ảnh của nghi phạm trong đối chất luôn lấy từ thẻ người của họ trên bảng (nhiều thẻ thì thẻ ghim sau cùng). Chứng minh được danh tính chỉ thêm dấu lột mặt nạ và manh mối, không đổi tên hay ảnh. Thẻ bằng chứng (đơn hàng, ảnh, SĐT, ngoại phạm) không đặt tên cho nghi phạm. Ảnh và tên thật của thủ phạm chỉ hiện trên màn thắng (mọi màn).
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 
@@ -81,7 +81,7 @@ Thẻ cuối trong mỗi câu hỏi là lời xin đi tìm thêm bằng chứng.
 | beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
 |---|---|---|---|---|---|---|---|---|
 | `beat_l0_01` | Tùng Sửa Xe là ai? | `choice_l0_03` / `up` | *"Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"* | *"Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?"* | - | `nervous`: *"...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà."* | `smug`: *"Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê thì anh chịu."* | `smug`: *"Thì sao? Em lục máy anh cả tối mà chỉ được có thế thôi à?"* |
-| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? | `choice_l0_05` / `up` | *"Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?"* | *"8 giờ 10 anh bảo ở công ty, 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?"* | - | `confident`: *"...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em."* | `smug`: *"Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ."* | `smug`: *"Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang."* |
+| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? | `choice_l0_05` / `up` | *"Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?"* | *"Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?"* | - | `broken`: *"...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty."* | `smug`: *"Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ."* | `smug`: *"Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang."* |
 
 `unlinkedReply`: chưa thắng câu hỏi, nhưng bảng đã có đủ thẻ của một proof (dây bất kỳ). Thiếu thẻ thì dùng `onFalse`.
 
@@ -91,7 +91,7 @@ Thắng `beat_l0_02` và bảng có thêm dây `edge_l0_address_cafe` thì hai l
 
 | choiceId | wifeLine | Phản ứng của chồng |
 |---|---|---|
-| `choice_l0_05` | *"Quán đấy ở đúng địa chỉ "thợ sửa xe" của anh. Trùng hợp ghê nhỉ?"* | `broken`: *"...Thôi, anh khai. Lỗi này hết fix được rồi."* |
+| `choice_l0_05` | *"Cô trong màn hình, cộng với quán đúng địa chỉ "thợ sửa xe". Trùng hợp ghê nhỉ?"* | `broken`: *"...Thôi, anh khai. Lỗi này hết fix được rồi."* |
 
 #### Mở màn, bẫy nghi ngờ, nhầm người và kết thúc
 
@@ -101,7 +101,6 @@ Thắng `beat_l0_02` và bảng có thêm dây `edge_l0_address_cafe` thì hai l
 | `beat_l0_01` bẫy | `choice_l0_04` / `left` | *"Chị Hằng chiều nay vừa gọi vừa nhắn "Em ơi" là sao?"* | `smug`: *"Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in thì anh chịu thật."* |
 | nhầm người (`wrongSuspect`) | `choice_l0_08` / `up` | *"Anh giải thích em nghe, anh với người này là thế nào?"* | `smug`: *"Nhầm người rồi. Em hỏi hết danh bạ thì sáng mai mình hỏi đến bác tổ trưởng."* |
 | `ending` | `choice_l0_06` / `left` (`forgive`) | *"Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy."* | `broken`: *"Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."* |
-| `ending` | `choice_l0_07` / `right` (`forgive`) | *"Lần sau còn fix lỗi kiểu này thì ôm laptop ra sofa mà ngủ."* | `broken`: *"Anh là chủ cái nhà này. Anh thích ngủ sofa thì kệ anh."* |
 
 Cáo buộc nhầm người thì mở màn chỉ có một thẻ: câu bẫy có `aboutSuspectId` là người bị cáo buộc, nếu không có thì thẻ `wrongSuspect`. Chọn thẻ đó là thất bại (`wrong_suspect`).
 

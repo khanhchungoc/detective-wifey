@@ -19,8 +19,6 @@ export interface Suspect {
   displayName: string;
   avatarUrl?: string;
   initialDiscoveredApp: string;
-  /** The face stays hidden on suspect cards until this record is pinned. */
-  faceRevealRecordId?: string;
 }
 
 /** One required clue, in hint order. Which app holds it comes from its graph node. */
@@ -33,7 +31,10 @@ export interface SixthSenseClue {
 export interface SixthSenseState {
   used: number;
   cooldownUntil: number;
+  /** The last clue hinted as new: it marks the app icon. */
   targetNodeId?: string;
+  /** Every clue hinted so far, oldest first. Saves older than this have only `targetNodeId`. */
+  history?: string[];
   solved?: boolean;
 }
 
@@ -273,6 +274,8 @@ export interface CaseConfig {
   allowedStrikes: number;
   groundTruth: GroundTruth;
   suspectPool: Suspect[];
+  /** The culprit's real name and photo slot, shown only on the winning screen. */
+  culprit?: { name: string; avatarIndex?: number };
   lockChallenges: LockChallenge[];
   deviceMetadata: DeviceMetadata;
   activeAppIds: string[];

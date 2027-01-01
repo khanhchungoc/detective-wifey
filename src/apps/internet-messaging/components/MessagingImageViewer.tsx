@@ -14,9 +14,11 @@ interface Props {
   suspended?: boolean;
   caseId?: string;
   conversationId?: string;
+  /** Group chats only. */
+  senderName?: string;
 }
 
-export function MessagingImageViewer({ message, contactName, onClose, onEvidence, suspended = false, caseId, conversationId }: Props) {
+export function MessagingImageViewer({ message, contactName, onClose, onEvidence, suspended = false, caseId, conversationId, senderName }: Props) {
   const [view, setView] = useState(fitImage);
   const [manipulating, setManipulating] = useState(false);
   const viewRef = useRef(view);
@@ -175,6 +177,7 @@ export function MessagingImageViewer({ message, contactName, onClose, onEvidence
             visibleAlias: contactName,
             eventTime: message.time,
             title: contactName,
+            senderName,
             snippet: message.imageAlt || message.text,
             imageSrc: chatImage(message.imageAsset),
           } : undefined,

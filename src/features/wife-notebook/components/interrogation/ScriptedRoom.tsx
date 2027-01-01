@@ -8,12 +8,14 @@ import { STAR_AFTER_WIN_MS } from '../../useConfrontationFlow';
 import { playSfx } from '../../../../shared/audio/gameAudio';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
+import { WifePointCutIn } from '../WifePointCutIn';
 import { FailedPanel } from './FailedPanel';
 import { LeaveDialog } from './LeaveDialog';
 import { QuestionCard } from './QuestionCards';
 import { RoomHeader } from './RoomHeader';
 import { RoomLamp } from './RoomLamp';
 import { Transcript } from './Transcript';
+import { useFinale } from './useFinale';
 import { useRoomKeyboard } from './useRoomKeyboard';
 import { useShuffledChoices } from './useShuffledChoices';
 import { useStampLanded } from './useStampLanded';
@@ -85,7 +87,7 @@ const Deck: React.FC<
                   choiceId={choice.choiceId}
                   slot={choice.slot}
                   index={index}
-                  isEnding={displayPhase === 'ending'}
+                  outcome={choice.outcome}
                   isDeckReady={isDeckReady}
                   prefersReducedMotion={prefersReducedMotion}
                   onSelect={() => props.onSelect(choice)}
@@ -97,7 +99,6 @@ const Deck: React.FC<
                   testId="confrontation-gather-more"
                   label={gatherMore.wifeLine}
                   index={props.choices.length}
-                  isEnding={false}
                   isDeckReady={isDeckReady}
                   prefersReducedMotion={prefersReducedMotion}
                   onSelect={() => turn.handleGatherMore(props.onBack)}
@@ -176,12 +177,13 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     else props.onBack();
   };
 
+  const finale = useFinale(turn, isLeaveAsked);
   const { dialogRef } = useRoomKeyboard({
-    turn,
+    turn: finale.turn,
     choices,
     beatIndex: session.beatIndex,
-    isEnabled: Boolean(props.onSelectChoice) && !isLeaveAsked,
-    onSelect: turn.handleChoiceSelect,
+    isEnabled: Boolean(props.onSelectChoice) && !isLeaveAsked && !finale.isCutIn,
+    onSelect: finale.turn.handleChoiceSelect,
     onGatherMore: () => turn.handleGatherMore(props.onBack),
     onBack: requestBack,
   });
@@ -218,7 +220,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
       aria-modal="true"
       aria-labelledby="confrontation-title"
       data-ui-click="off"
-      className="wife-notebook absolute inset-0 z-[80] flex select-none flex-col items-center overflow-hidden bg-game-backdrop font-sans text-game-text"
+      className="wife-notebook soft-type absolute inset-0 z-[80] flex select-none flex-col items-center overflow-hidden bg-game-backdrop font-sans text-game-text"
       {...swipeHandlers}
     >
       <div
@@ -295,16 +297,17 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             )}
             <Deck
               {...props}
-              turn={turn}
+              turn={finale.turn}
               choices={choices}
               strikesLeft={strikesLeft}
               stampLanded={stampLanded}
               prefersReducedMotion={prefersReducedMotion}
-              onSelect={turn.handleChoiceSelect}
+              onSelect={finale.turn.handleChoiceSelect}
             />
           </div>
         </footer>
       </div>
+      {finale.isCutIn && <WifePointCutIn name="finale" onDone={finale.finishCutIn} />}
       <LeaveDialog
         isOpen={isLeaveAsked}
         onStay={() => setIsLeaveAsked(false)}

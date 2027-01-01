@@ -5,17 +5,19 @@ level: 3
 
 # Storyboard & Sơ đồ Pháp y - Màn 3: Chiếc đồng hồ 300k
 
+> **Mốc thời gian**: Màn 3 diễn ra năm 2027. Ngày không ghi năm trong khoảng 19/10-30/10 là năm 2027; chuyện 15/10, 17/10 của Hương là năm 2026. Đơn quà Shopoo cho chị Oanh trong game là đơn 8/3/2027 mang từ Màn 2. Dữ liệu trong game thắng khi khác tài liệu.
+
 > **Thẩm quyền Tác giả**: Kế thừa hồ sơ gốc tại [husband-profile.md](husband-profile.md) và [friend-aliases.md](../friend-aliases.md). Tài liệu này định nghĩa nhân khẩu học của các nghi phạm, kịch bản tương tác theo dòng thời gian (Storyboard), sơ đồ Timeline và sơ đồ mạng lưới Manh mối - Nghi phạm cho **Màn 3 (`case_03`)**, đồng bộ cùng [level-03.md](level-03.md) và [level-03-phone-data.md](level-03-phone-data.md).
 
 ---
 
 ## 0. Ý tưởng Màn chơi (Design Pitch)
 
-- **Tiếp nối hậu kết Màn 1**: Sau Màn 2 (đêm 20/10/2026). Tin chuyển khoản `+1.000 đ` của Nguyễn Thị Thu Hương ở hậu kết Màn 1 trở thành bẫy người cũ: thực tế Thịnh đã chuyển trả `1.000 đ` dứt khoát từ 17/10 và Hương đã chuyển chi nhánh từ 25/10.
-- **Cú lật chủ đề ("Sugar Baby của Phú bà")**: Thịnh nộp 90% lương cho vợ, lại thua lỗ `18.000.000đ` tiền riêng khi theo bạn bè (`Vượng Coin`, `Phòng Chứng Khoán`) lướt sóng. Khi nhận hợp đồng freelance bảo trì server `3.000.000đ/tháng` cho **Bà Trần Kiều Oanh (43 tuổi, sinh `30/10/1983`, Phó TGĐ An Phát Holdings)**, thấy bà Oanh vung tiền thưởng và cho tiền mua đồ hiệu quá dễ, Thịnh giấu vợ làm "Sugar Baby" nhận chu cấp vào Thẻ phụ Techcornbank.
+- **Tiếp nối hậu kết Màn 1**: Sau Màn 2 (đêm 20/10/2027). Tin chuyển khoản `+1.000 đ` của Nguyễn Thị Thu Hương ở hậu kết Màn 1 trở thành bẫy người cũ: thực tế Thịnh đã chuyển trả `1.000 đ` dứt khoát từ 17/10 và Hương đã chuyển vào TP.HCM từ 15/03/2027 (Màn 2).
+- **Cú lật chủ đề ("Sugar Baby của Phú bà")**: Thịnh nộp 90% lương cho vợ, lại thua lỗ `18.000.000đ` tiền riêng khi theo bạn bè (`Vượng Coin`, `Phòng Chứng Khoán`) lướt sóng. Khi nhận hợp đồng freelance bảo trì server `3.000.000đ/tháng` cho **Bà Trần Kiều Oanh (44 tuổi, sinh `30/10/1983`, Phó TGĐ An Phát Holdings)**, thấy bà Oanh vung tiền thưởng và cho tiền mua đồ hiệu quá dễ, Thịnh giấu vợ làm "Sugar Baby" nhận chu cấp vào Thẻ phụ Techcornbank.
 - **Chiêu trò nâng cấp (10/12 app, 3 chỗ khóa chung PIN `3010`)**:
   1. **Không lưu danh bạ (`Zola` tab `Khác` + `Điện thoại`)**: Rút kinh nghiệm Màn 1, Thịnh không lưu tên giả trong danh bạ nữa. Cuộc chat tự xóa 24h nằm trong tab **`Khác`** (`otherThreads`) của `Zola` dưới dạng số lạ **`0909 888 999`**, còn `Điện thoại` chỉ có lịch sử gọi đi/đến số trần `0909 888 999` (không có trong danh bạ).
-  2. **Hợp đồng Văn bản & một PIN cho ba chỗ khóa**: `Ghi chú` viết "đổi hết sang BD chị (4 số)". Hợp đồng `HĐ-AP-2026-8386` trên `GeeMail` ghi Bên A bà **Trần Kiều Oanh**, sinh **`30/10/1983`** (PIN **`3010`** và lý do tối `30/10` đi mừng sinh nhật), SĐT `0909 888 999`, `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, STK Bên B `1903 8866 5522`. PIN mở Album Ẩn, chat ẩn Zola và Thẻ phụ.
+  2. **Hợp đồng Văn bản & một PIN cho ba chỗ khóa**: `Ghi chú` viết "đổi hết sang BD chị (4 số)". Hợp đồng `HĐ-AP-2027-8386` trên `GeeMail` ghi Bên A bà **Trần Kiều Oanh**, sinh **`30/10/1983`** (PIN **`3010`** và lý do tối `30/10` đi mừng sinh nhật), SĐT `0909 888 999`, `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, STK Bên B `1903 8866 5522`. PIN mở Album Ẩn, chat ẩn Zola và Thẻ phụ.
   3. **Thẻ phụ (`Techcornbank`) và ảnh đồng hồ (`Photos`)**: Thẻ phụ STK `1903 8866 5522` nhận tổng `42.000.000đ` từ `TRAN KIEU OANH`, chi `18.500.000đ` tại Hải Triều. Album Ẩn có ảnh đồng hồ kèm tem giá; `Safali` có lịch sử so đồng hồ Thụy Sĩ với "hàng fake 300k".
   4. **Video OT giả và bản đồ Grap**: Thịnh quay sẵn clip văn phòng lúc **`18:12`**, `19:00` đi `GrapCar` từ `28 Duy Tân` sang `Indochina Plaza · 241 Xuân Thủy`. Vợ đợi lâu nên lúc `21:18` ép quay video; `21:25` Thịnh gửi lại clip 18:12. `22:55` về, tới nhà `23:10`.
 
@@ -25,9 +27,9 @@ level: 3
 
 | ID Nhân vật / Nghi phạm | Họ tên Thật | Tuổi & Giới tính | Nghề nghiệp & Nhân khẩu học | Xưng hô với Thịnh | Hiển thị ban đầu | Vai trò |
 |---|---|---|---|---|---|---|
-| `suspect_01` | Trần Kiều Oanh | 43 tuổi (sinh `30/10/1983`), Nữ | Phó TGĐ An Phát Holdings, ở Indochina Plaza (IPH), 241 Xuân Thủy, Cầu Giấy | Thịnh `em`, gọi `chị` | `Số lạ 0909 888 999` (không lưu danh bạ) | **Kẻ chủ mưu (Culprit - Sugar Mommy)** |
+| `suspect_01` | Trần Kiều Oanh | 44 tuổi (sinh `30/10/1983`), Nữ | Phó TGĐ An Phát Holdings, ở Indochina Plaza (IPH), 241 Xuân Thủy, Cầu Giấy | Thịnh `em`, gọi `chị` | `Số lạ 0909 888 999` (không lưu danh bạ) | **Kẻ chủ mưu (Culprit - Sugar Mommy)** |
 | `suspect_02` | Ngọc Bích Hồng | 34 tuổi, Nữ | Chủ chuỗi Cafe & Spa, nhà siêu giàu | Thịnh `em`, gọi `chị` | `Hồng Emerald` | Bẫy Sugar Mommy #1 (Vô tội) |
-| `suspect_03` | Nguyễn Thị Thu Hương | 25 tuổi, Nữ | Marketing Executive (chuyển chi nhánh TP.HCM từ 25/10) | `anh` - `em` | `Nguyễn Thị Thu Hương` | Bẫy người cũ Màn 1 (Vô tội) |
+| `suspect_03` | Nguyễn Thị Thu Hương | 26 tuổi, Nữ | Marketing Executive (ở chi nhánh TP.HCM từ 15/03/2027) | `anh` - `em` | `Nguyễn Thị Thu Hương` | Bẫy người cũ Màn 1 (Vô tội) |
 | `suspect_04` | Hồng Trang | 27 tuổi, Nữ | Nhà giàu, quê Vinh, độc thân | Thịnh `anh`, gọi `em` | `Trang Bịp` | Bẫy nghi ngờ (Vô tội) |
 | `suspect_05` | Linh | 31 tuổi, Nữ | Kế toán, bạn cùng tuổi nhóm 95 | `bà` - `tôi` | `Linh Yoyo` | Bẫy chuyển khoản (Vô tội) |
 | `suspect_06` | Lương Ngọc Vượng | 34 tuổi, Nam | IT, "Coin thủ" | Thịnh `em`, gọi `anh` | `Vượng Coin` | Bẫy dòng tiền `18tr` & Động cơ túng tiền (Vô tội) |
@@ -38,18 +40,18 @@ level: 3
 
 ## 2. Kịch bản Tương tác Theo Dòng thời gian (Chronological Storyboard)
 
-*D-Day = Thứ Sáu 30/10/2026 (đúng sinh nhật bà Trần Kiều Oanh), kiểm tra máy lúc `23:10`.*
+*D-Day = Thứ Bảy 30/10/2027 (đúng sinh nhật bà Trần Kiều Oanh), kiểm tra máy lúc `23:10`.*
 
 | ID | Thời điểm | Chồng tương tác với ai | Diễn biến chính | App (`appId`) | Bản ghi / Manh mối |
 |---|---|---|---|---|---|
 | `ACT-01` | 15/10 23:55 | Thu Hương | Nhận `+1.000đ` từ `NGUYEN THI THU HUONG`: `"Anh chan so em that a?"` (hậu kết Màn 1) | `banking` | `tx_l3_huong_in` |
 | `ACT-02` | 17/10 08:15 | Thu Hương | Thịnh chuyển trả `-1.000đ` ghi `"Dung lam phien gia dinh toi nua"` | `banking` | `tx_l3_huong_out` |
 | `ACT-03` | 18/10 14:20 | Vượng Coin & Phòng CK | Thịnh chuyển `10tr` vào coin và `8tr` nạp chứng khoán; cả hai đều thua lỗ nặng | `banking`, `internet-messaging` | `tx_l3_vuong`, `tx_l3_phong` |
-| `EVT-01` | 19/10 10:00 | Trần Kiều Oanh | Nhận email kèm hợp đồng `HĐ-AP-2026-8386`: Bên A **Trần Kiều Oanh**, sinh **`30/10/1983`**, SĐT **`0909 888 999`**, địa chỉ **`Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`**, `3.000.000đ/tháng` qua STK `1903 8866 5522` | `email` | `email_l3_01` (`CLUE-MAIL-01`) |
+| `EVT-01` | 19/10 10:00 | Trần Kiều Oanh | Nhận email kèm hợp đồng `HĐ-AP-2027-8386`: Bên A **Trần Kiều Oanh**, sinh **`30/10/1983`**, SĐT **`0909 888 999`**, địa chỉ **`Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`**, `3.000.000đ/tháng` qua STK `1903 8866 5522` | `email` | `email_l3_01` (`CLUE-MAIL-01`) |
 | `EVT-02` | Trước D-Day | Tự ghi chú | Ghi chú nhanh: đổi mã các chỗ giấu sang "BD chị (4 số)" | `personal-notes` | `note_l3_01` (`CLUE-NOTE-01`) |
 | `EVT-03` | 20/10 11:20 | Shopoo | Đặt set quà 20/10 gửi tới `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy`, SĐT `0909 888 999` | `ecommerce` | `order_l3_01` (`CLUE-POSH-07`) |
 | `EVT-04` | 20/10 - 25/10 | Trần Kiều Oanh | Thẻ phụ nhận `+12.000.000đ` (`"Cam on em 20/10 vui ve"`) và `+10.000.000đ` (`"Mua do mac di tiec cung chi"`); chi `6.800.000đ` mua vest | `banking` | `sub_account_02` (`CLUE-BANK-08`) |
-| `ACT-04` | 25/10 | Thu Hương | Danh bạ ghi Hương đã chuyển chi nhánh TP.HCM | `phone` | `contact_l3_003` |
+| `ACT-04` | 26/10 10:00 | Thu Hương | Hương chuyển `+1.000đ`: "Tron mot nam bi anh chan. Em o SG van on"; danh bạ ghi đã chuyển chi nhánh | `banking`, `phone` | `tx_l3_huong_sg`, `contact_011` |
 | `ACT-05` | 29/10 - 30/10 | Hồng Emerald, Linh Yoyo, Trang Bịp | Các bẫy vô tội giải oan hoàn toàn (cài POS + voucher gội đầu; trả tiền nhậu nhóm 95; tư vấn laptop cùng Bách Chut) | `banking`, `internet-messaging`, `email` | `tx_l3_hong`, `tx_l3_linh`, `thread_l3_laptop` |
 | `EVT-05` | D 15:40 - 15:45 | Trần Kiều Oanh | Chuyển `+20.000.000đ` (`"Gui em chuan bi toi sinh nhat chi"`, tổng `42.000.000đ`); nhắn Zola tab `Khác` bảo lấy món để tối đeo | `banking`, `internet-messaging` | `sub_account_02`, `thread_l3_oanh` |
 | `EVT-06` | D 16:25 - 16:32 | Tiệm đồng hồ | Quẹt Thẻ phụ `18.500.000đ` tại Hải Triều, chụp ảnh đồng hồ kèm tem giá vào **Album Ẩn**; nhắn bà Oanh đã lấy xong | `banking`, `photos`, `internet-messaging` | `tx_l3_sub_watch`, `photo_l3_watch_purchase` (`CLUE-PHOT-WATCH-L2`), `msg_l3_oanh_02` |
@@ -66,7 +68,7 @@ level: 3
 ```mermaid
 flowchart TD
   T1["15/10 - 18/10<br/>Hương nhắn 1.000đ, Thịnh trả lại; thua coin và chứng khoán<br/>banking"]
-  T2["19/10<br/>Hợp đồng HĐ-AP-2026-8386<br/>email"]
+  T2["19/10<br/>Hợp đồng HĐ-AP-2027-8386<br/>email"]
   T3["20/10 - 25/10<br/>Quà Shopoo; Thẻ phụ nhận tiền, mua vest<br/>ecommerce, banking"]
   T4["D 15:40 - 16:32<br/>Nhận 20tr, mua đồng hồ, chụp ảnh<br/>banking, photos, internet-messaging"]
   T5["D 16:50 - 18:12<br/>So đồng hồ thật và fake; quay sẵn video<br/>web-browser, photos"]

@@ -9,20 +9,20 @@
   "levelNumber": 2,
   "catalog": {
     "title": "MÀN 2: Bó hoa thứ hai",
-    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). Tối 20/10, chồng về muộn, tay ôm bó hoa hơi héo."
+    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). Tối 8/3, chồng về muộn, tay ôm bó hoa hơi héo."
   },
-  "narrativeDate": "2026-10-20",
+  "narrativeDate": "2027-03-08",
   "briefing": {
     "hookQuestion": "Anh đặt hai bó hoa. Bó còn lại đang ở đâu?",
     "statedAlibi": "Anh kẹt xe ở Mai Dịch từ lúc tan làm.",
-    "suspicionHook": "21:50 thứ Ba 20/10. Shopoo cảm ơn anh đã đặt 2 bó hoa. Trên tay anh chỉ có một.",
+    "suspicionHook": "21:50 thứ Hai 8/3. Shopoo cảm ơn anh đã đặt 2 bó hoa. Trên tay anh chỉ có một.",
     "introBeats": [
       {
         "beatId": "intro_l2_1",
         "speakerRole": "husband",
         "locationTime": "21:47 - Phòng khách",
         "mood": "confident",
-        "line": "\"20/10 vui vẻ nhé vợ yêu! Kẹt xe hơn hai tiếng, anh vẫn ôm khư khư bó hoa cho em đây này.\""
+        "line": "\"8/3 vui vẻ nhé vợ yêu! Kẹt xe hơn hai tiếng, anh vẫn ôm khư khư bó hoa cho em đây này.\""
       },
       {
         "beatId": "intro_l2_2",
@@ -58,22 +58,22 @@
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
-    "wifeTitle": "Thánh soi hoa 20/10",
-    "narrativeRoast": "Lưu bồ là 'Lừa Đảo - Đừng Nghe' mà vẫn gọi hẳn 14 phút! Chuyển trả 1.000đ cho vợ xem, 20 bông hồng đỏ cho người ta ngắm. Anh kẹt xe hay kẹt trong nồi lẩu nấm thế?",
-    "overJealousRoast": "Vy gửi trả áo kèm thiệp cưới đấy! Người ta sắp lấy chồng, em định ghen ở đám cưới luôn à?"
+    "wifeTitle": "Thánh soi hoa 8/3",
+    "narrativeRoast": "Lưu bồ là 'Lừa Đảo - Đừng Nghe' mà vẫn gọi hẳn 14 phút! Dặn người ta nhắn đuổi cho vợ đọc, xong tặng luôn 20 bông hồng đỏ. Anh kẹt xe hay kẹt trong nồi lẩu nấm thế?",
+    "overJealousRoast": "HR báo cả công ty là Hương đổi số rồi vào Sài Gòn! Số mới của cô ấy là số khác, em ghen nhầm người rồi."
   },
   "suspectPool": [
     {
       "suspectId": "suspect_01",
-      "personId": "person_003",
+      "personId": "person_027",
       "contactId": "contact_l2_001",
       "initialDiscoveredApp": "internet-messaging"
     },
     {
       "suspectId": "suspect_02",
-      "personId": "person_027",
-      "contactId": "contact_l0_001",
-      "initialDiscoveredApp": "messages"
+      "personId": "person_003",
+      "contactId": "contact_011",
+      "initialDiscoveredApp": "internet-messaging"
     },
     {
       "suspectId": "suspect_03",
@@ -92,9 +92,9 @@
     {
       "challengeId": "lock_zola_chat",
       "targetType": "chat",
-      "targetId": "thread_l2_huong",
+      "targetId": "thread_l2_lua",
       "lockType": "numeric_pin",
-      "expectedAnswer": "1509",
+      "expectedAnswer": "1209",
       "clueSourceApp": "ecommerce",
       "promptQuestion": "Nhập mã PIN 4 số mở Trò chuyện ẩn"
     }
@@ -152,8 +152,8 @@
       {
         "nodeId": "node_suspect_01",
         "type": "suspect",
-        "label": "Nguyễn Thị Thu Hương",
-        "subtitle": "Marketing · Technosoft",
+        "label": "Lê Ngọc Vy",
+        "subtitle": "Quản lý ca · quán Góc Phố",
         "isInitialDisguise": false
       },
       {
@@ -162,7 +162,7 @@
         "label": "\"Lừa Đảo - Đừng Nghe\" (Zola)",
         "subtitle": "Trò chuyện ẩn · 0377 482 916",
         "sourceAppId": "internet-messaging",
-        "recordRefId": "thread_l2_huong",
+        "recordRefId": "thread_l2_lua",
         "isInitialDisguise": true,
         "unmasksToSuspectId": "node_suspect_01"
       },
@@ -182,13 +182,13 @@
         "unmasksToSuspectId": "node_suspect_01"
       },
       {
-        "nodeId": "node_l2_hr_number",
+        "nodeId": "node_l2_wedding_card",
         "type": "bridge_id",
-        "label": "HR: Hương đổi số",
-        "subtitle": "0377 482 916",
+        "label": "Thiệp cưới kẹp trong áo",
+        "subtitle": "Cô dâu Lê Ngọc Vy · 0377 482 916",
         "sourceAppId": "internet-messaging",
-        "recordRefId": "msg_l2_company_02",
-        "clueRefId": "CLUE-L2-ZOLA-HR",
+        "recordRefId": "msg_l2_mai_04",
+        "clueRefId": "CLUE-L2-ZOLA-CARD",
         "isInitialDisguise": false
       },
       {
@@ -202,22 +202,22 @@
         "isInitialDisguise": false
       },
       {
-        "nodeId": "node_l2_tx_1k",
+        "nodeId": "node_l2_sms_cover",
         "type": "record_clue",
-        "label": "Chuyển trả 1.000đ (17/10)",
-        "subtitle": "Dung lam phien gia dinh toi nua",
-        "sourceAppId": "banking",
-        "recordRefId": "tx_l2_huong_out",
+        "label": "SMS \"Đừng nhắn cho em nữa\"",
+        "subtitle": "8/3 17:06 · số cũ của Vy",
+        "sourceAppId": "messages",
+        "recordRefId": "msg_l2_sms_vy_02",
         "isInitialDisguise": false
       },
       {
-        "nodeId": "node_l2_msg_1k",
+        "nodeId": "node_l2_msg_cover",
         "type": "record_clue",
-        "label": "\"Lát a ck trả 1k...\"",
-        "subtitle": "17/10 08:12",
+        "label": "\"Lát em nhắn cho chị nhà xem\"",
+        "subtitle": "8/3 16:45",
         "sourceAppId": "internet-messaging",
-        "recordRefId": "msg_l2_huong_04",
-        "clueRefId": "CLUE-L2-ZOLA-1K",
+        "recordRefId": "msg_l2_lua_07",
+        "clueRefId": "CLUE-L2-ZOLA-COVER",
         "isInitialDisguise": false
       },
       {
@@ -234,9 +234,9 @@
         "nodeId": "node_l2_msg_roses",
         "type": "record_clue",
         "label": "\"20 bông hồng đỏ luôn\"",
-        "subtitle": "20/10 16:12",
+        "subtitle": "8/3 16:12",
         "sourceAppId": "internet-messaging",
-        "recordRefId": "msg_l2_huong_08",
+        "recordRefId": "msg_l2_lua_06",
         "clueRefId": "CLUE-L2-ZOLA-ROSES",
         "isInitialDisguise": false
       },
@@ -244,7 +244,7 @@
         "nodeId": "node_l2_order_wife",
         "type": "record_clue",
         "label": "Đơn bó cúc họa mi",
-        "subtitle": "Cùng Tiệm Hoa Ban Mai, sáng 20/10",
+        "subtitle": "Cùng Tiệm Hoa Ban Mai, sáng 8/3",
         "sourceAppId": "ecommerce",
         "recordRefId": "order_l2_flower_wife",
         "isInitialDisguise": false
@@ -265,10 +265,10 @@
       {
         "nodeId": "node_l2_msg_hotpot",
         "type": "record_clue",
-        "label": "Hương khoe lẩu ở Lẩu Nấm Ngõ Nhỏ",
-        "subtitle": "20/10 19:40",
+        "label": "Vy khoe lẩu ở Lẩu Nấm Ngõ Nhỏ",
+        "subtitle": "8/3 19:40",
         "sourceAppId": "internet-messaging",
-        "recordRefId": "msg_l2_company_05",
+        "recordRefId": "msg_l2_gocpho_03",
         "clueRefId": "CLUE-L2-ZOLA-HOTPOT",
         "isInitialDisguise": false
       },
@@ -276,7 +276,7 @@
         "nodeId": "node_l2_tx_hotpot",
         "type": "record_clue",
         "label": "LAU NAM NGO NHO -520.000đ",
-        "subtitle": "20/10 19:58",
+        "subtitle": "8/3 19:58",
         "sourceAppId": "banking",
         "recordRefId": "tx_l2_hotpot",
         "isInitialDisguise": false
@@ -285,7 +285,7 @@
         "nodeId": "node_l2_msg_jam",
         "type": "record_clue",
         "label": "\"Kẹt cứng ở Mai Dịch\"",
-        "subtitle": "20/10 19:25",
+        "subtitle": "8/3 19:25",
         "sourceAppId": "internet-messaging",
         "recordRefId": "msg_l2_wife_08",
         "clueRefId": "CLUE-L2-ZOLA-JAM",
@@ -312,17 +312,17 @@
         "edgeId": "edge_l2_identity_1",
         "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_lua_chat",
-        "targetNodeId": "node_l2_hr_number",
+        "targetNodeId": "node_l2_wedding_card",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "\"Lừa Đảo\" dùng đúng số 0377 482 916 mà HR báo là số mới của Hương."
+        "explanationRoastHint": "Thiệp cưới của Vy ghi đúng số 0377 482 916 của \"Lừa Đảo\"."
       },
       {
         "edgeId": "edge_l2_identity_2",
         "beatId": "l2_beat_001",
         "sourceNodeId": "node_l2_lua_phone",
-        "targetNodeId": "node_l2_hr_number",
+        "targetNodeId": "node_l2_wedding_card",
         "relationship": "bridges_identity",
-        "explanationRoastHint": "\"Lừa Đảo\" dùng đúng số 0377 482 916 mà HR báo là số mới của Hương."
+        "explanationRoastHint": "Thiệp cưới của Vy ghi đúng số 0377 482 916 của \"Lừa Đảo\"."
       },
       {
         "edgeId": "edge_l2_identity_shop_1",
@@ -341,12 +341,12 @@
         "explanationRoastHint": "Shop hoa được dặn gọi đúng số của \"Lừa Đảo\"."
       },
       {
-        "edgeId": "edge_l2_refund_1",
+        "edgeId": "edge_l2_cover_1",
         "beatId": "l2_beat_002",
-        "sourceNodeId": "node_l2_tx_1k",
-        "targetNodeId": "node_l2_msg_1k",
+        "sourceNodeId": "node_l2_sms_cover",
+        "targetNodeId": "node_l2_msg_cover",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Khoản trả 1.000đ chỉ là màn diễn cho vợ xem."
+        "explanationRoastHint": "Tin đuổi anh đi là hai người hẹn nhau trước cho vợ đọc."
       },
       {
         "edgeId": "edge_l2_roses_1",
@@ -365,20 +365,12 @@
         "explanationRoastHint": "Cùng tiệm, cùng sáng: hai bó hoa."
       },
       {
-        "edgeId": "edge_l2_huong_number_1",
-        "beatId": "l2_beat_002",
-        "sourceNodeId": "node_l2_hr_number",
-        "targetNodeId": "node_l2_shop_call",
-        "relationship": "bridges_identity",
-        "explanationRoastHint": "Số dặn shop gọi là số mới của Hương."
-      },
-      {
         "edgeId": "edge_l2_trip_1",
         "beatId": "l2_beat_003",
         "sourceNodeId": "node_l2_trip_hotpot",
         "targetNodeId": "node_l2_msg_hotpot",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Anh đi Grap tới đúng quán lẩu Hương khoe trong nhóm công ty."
+        "explanationRoastHint": "Anh đi Grap tới đúng quán lẩu Vy khoe trong nhóm quán Góc Phố."
       },
       {
         "edgeId": "edge_l2_bill_1",
@@ -386,7 +378,7 @@
         "sourceNodeId": "node_l2_tx_hotpot",
         "targetNodeId": "node_l2_msg_hotpot",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Anh trả tiền ở đúng quán lẩu Hương khoe trong nhóm công ty."
+        "explanationRoastHint": "Anh trả tiền ở đúng quán lẩu Vy khoe trong nhóm quán Góc Phố."
       },
       {
         "edgeId": "edge_l2_still_jam_1",
@@ -429,11 +421,11 @@
         "proofs": [
           [
             "node_l2_lua_chat",
-            "node_l2_hr_number"
+            "node_l2_wedding_card"
           ],
           [
             "node_l2_lua_phone",
-            "node_l2_hr_number"
+            "node_l2_wedding_card"
           ]
         ],
         "unmasksSuspectId": "suspect_01"
@@ -454,13 +446,13 @@
         ]
       },
       {
-        "evidenceId": "evidence_l2_refund",
+        "evidenceId": "evidence_l2_cover",
         "beatId": "l2_beat_002",
         "strength": "undeniable",
         "proofs": [
           [
-            "node_l2_tx_1k",
-            "node_l2_msg_1k"
+            "node_l2_sms_cover",
+            "node_l2_msg_cover"
           ]
         ]
       },
@@ -483,17 +475,6 @@
           [
             "node_l2_order_wife",
             "node_l2_order_roses"
-          ]
-        ]
-      },
-      {
-        "evidenceId": "evidence_l2_huong_number",
-        "beatId": "l2_beat_002",
-        "strength": "deniable",
-        "proofs": [
-          [
-            "node_l2_hr_number",
-            "node_l2_shop_call"
           ]
         ]
       },
@@ -552,11 +533,29 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_l2_lua_chat", "line": "Trên Zola hình như có đoạn chat anh ấy giấu kỹ lắm..." },
-    { "nodeId": "node_l2_hr_number", "line": "Nghe đâu công ty anh ấy có người đổi số. Zola chắc có báo." },
-    { "nodeId": "node_l2_tx_1k", "line": "Chuyển có mấy đồng lẻ trong ngân hàng mà cũng bày đặt lời nhắn?" },
-    { "nodeId": "node_l2_msg_1k", "line": "Mấy đồng lẻ ấy, không biết trên Zola anh ấy dặn dò gì." },
-    { "nodeId": "node_l2_trip_hotpot", "line": "Tan làm rồi mà chưa về, Grap chở anh ấy đi đâu nhỉ?" },
-    { "nodeId": "node_l2_msg_hotpot", "line": "Tối nay nhóm công ty trên Zola ăn uống gì mà rôm rả thế?" }
+    {
+      "nodeId": "node_l2_lua_chat",
+      "line": "Trên Zola hình như có đoạn chat anh ấy giấu kỹ lắm..."
+    },
+    {
+      "nodeId": "node_l2_wedding_card",
+      "line": "Lễ tân nhận đồ gửi cho anh ấy. Không biết có kẹp theo gì không?"
+    },
+    {
+      "nodeId": "node_l2_sms_cover",
+      "line": "Cô Vy tự dưng nhắn đuổi anh ấy. Ngoan đột xuất thế?"
+    },
+    {
+      "nodeId": "node_l2_msg_cover",
+      "line": "Chắc trên Zola có chỗ hai người bàn nhau trước."
+    },
+    {
+      "nodeId": "node_l2_trip_hotpot",
+      "line": "Tan làm rồi mà chưa về, Grap chở anh ấy đi đâu nhỉ?"
+    },
+    {
+      "nodeId": "node_l2_msg_hotpot",
+      "line": "Tối nay nhóm quán Góc Phố trên Zola khoe ăn uống gì nhỉ?"
+    }
   ]
 }

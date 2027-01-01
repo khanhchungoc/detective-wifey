@@ -1,7 +1,7 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
-import { useEffect, useState, useRef, useLayoutEffect } from 'react';
-import { IoAdd, IoArrowUp, IoChatbubble, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
-import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
+import { Fragment, useEffect, useState, useRef, useLayoutEffect } from 'react';
+import { IoAdd, IoArrowUp, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
+import type { VirtualAppProps } from '../../shared/contracts/app-contracts';
 import { StoryEvidenceTarget } from '../../features/investigation';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
 import { BottomSheet } from '../../shared/ui/BottomSheet';
@@ -10,6 +10,8 @@ import { CommunicationHeader, EmptyState, useCommunicationEvidence } from './com
 import { ContactAvatar } from '../../shared/ui/ContactAvatar';
 import { FullscreenImageViewer } from '../../shared/ui/FullscreenImageViewer';
 import { attachmentImage } from './attachments';
+import { DateDivider } from '../../shared/ui/DateDivider';
+import { formatDisplayTime } from '../../shared/contracts/evidence';
 import './communications.css';
 
 const PHOTO_CARD_NAME = 'Ảnh anh gửi';
@@ -155,9 +157,11 @@ export function MessagesApp(props: VirtualAppProps) {
               <>
                 <main ref={messagesContainerRef} className="communication-scroll messages-conversation">
                   {!thread.messages.length && <EmptyState>Chưa có tin nhắn</EmptyState>}
-                  {thread.messages.filter(m => !m.canceled).map(message => {
+                  {thread.messages.filter(m => !m.canceled).map((message, index, sent) => {
                     const Reaction = reactions[message.reaction?.type as keyof typeof reactions] ?? IoHeart;
-                    return <article key={message.id} className={`messages-message ${message.outgoing ? 'is-outgoing' : ''}`}>
+                    return <Fragment key={message.id}>
+                      <DateDivider time={message.time} previous={sent[index - 1]?.time} />
+                      <article className={`messages-message ${message.outgoing ? 'is-outgoing' : ''}`}>
                       {message.attachment
                         // A picture is its own card, so the board can link it to a message of the same thread.
                         ? evidence.wrap(
@@ -185,11 +189,12 @@ export function MessagesApp(props: VirtualAppProps) {
                             eventTime: message.time,
                           }
                         )}
-                      {message.time && <time>{message.time}</time>}
+                      {message.time && <time>{formatDisplayTime(message.time, 'timeOnly')}</time>}
                       {message.reaction && <div className="messages-reaction">{evidence.wrap({ ...message, id: `${message.id}:reaction` }, thread.name,
                         `${reactionLabels[message.reaction.type] || 'Phản ứng'} · ${message.reaction.time}`,
                         <button type="button" aria-label={`Xem thời gian phản ứng ${reactionLabels[message.reaction.type] || ''}`} onClick={() => setReactionTime(message.reaction?.time || 'Không có thời gian phản ứng')}><Reaction aria-hidden="true" /><span>{reactionLabels[message.reaction.type] || 'Phản ứng'}</span></button>)}</div>}
-                    </article>;
+                      </article>
+                    </Fragment>;
                   })}
                   {reactionTime && <p className="communication-feedback" role="status">{reactionTime}</p>}
                   {thread.messages.filter(m => m.canceled).map(message => <button type="button" className="messages-draft-link" key={message.id} onClick={() => setDraft(message)}><IoTimeOutline />Xem bản nháp hẹn giờ đã hủy<IoChevronForward /></button>)}
@@ -228,9 +233,3 @@ export function MessagesApp(props: VirtualAppProps) {
     </div>
   );
 }
-export const messagesDefinition: AppDefinition = {
-  appId: 'messages', dataKeys: ['comms', 'phone', 'messages'], displayName: 'Tin nhắn', icon: IoChatbubble,
-  themeGradient: 'from-green-400 to-green-600', themeColor: '#FFFFFF', bottomBarColor: '#FFFFFF', isLocked: false, component: MessagesApp,
-  media: async caseData => readCommunicationData(caseData).threads
-    .flatMap(thread => thread.messages.map(message => attachmentImage(message.attachment?.asset))),
-};

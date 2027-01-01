@@ -457,7 +457,7 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
     });
 
     it('places new clues under a cluster the player moved, without moving saved cards', async () => {
-      const { placeNewNodesBelow, CARD_WIDTH } = await import('./graphEngine');
+      const { placeNewNodesBelow } = await import('./graphEngine');
       const existing: PlacedNode[] = [
         { nodeId: 'cluster_1', type: 'record_clue', label: 'Card 1', x: 360, y: 200 },
         { nodeId: 'cluster_2', type: 'record_clue', label: 'Card 2', x: 564, y: 350 },
@@ -465,7 +465,10 @@ describe('US-015: Wife Detective Corkboard & Graph Engine Suite', () => {
       const before = structuredClone(existing);
       const placed = placeNewNodesBelow(existing, mockNodes.slice(0, 2));
       expect(existing).toEqual(before);
-      expect((Math.min(...placed.map(n => n.x)) + Math.max(...placed.map(n => n.x)) + CARD_WIDTH) / 2).toBe((360 + 564 + CARD_WIDTH) / 2);
+      for (const node of placed) {
+        expect([360, 564]).toContain(node.x);
+        expect(node.y).toBeGreaterThan(existing.find(n => n.x === node.x)!.y);
+      }
       expect(await overlaps([...existing, ...placed])).toEqual([]);
     });
   });

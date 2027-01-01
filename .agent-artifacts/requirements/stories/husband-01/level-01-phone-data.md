@@ -25,7 +25,7 @@ Liên hệ `contact_011`, SĐT `0988886677`. Danh tính tác giả: `suspect_01`
 - 12/10 14:35 - Khoa: "Chạy ok rồi a, cảm ơn a."
 - 13/10 12:10 - Khoa: "Trưa nay a ăn gì? E order cơm bên dưới luôn nha"
 - 13/10 12:12 - Thịnh: "Cho a 1 suất như hôm trc."
-- 14/10 21:12 - Khoa: "Thứ 5 tròn 1 tháng rồi đó a. A nhớ vụ khao nhé"
+- 14/10 21:12 - Khoa: "Ngày 15 này tròn 1 tháng rồi đó a. A nhớ vụ khao nhé"
 - 14/10 21:15 - Thịnh: "Tối đó a vướng họp sprint rồi e."
 - 14/10 21:16 - Khoa: "Vâng, để hôm khác ạ."
 - D 09:30 - Khoa: "Bản build sáng nay lên staging chưa a? Bên e cần chụp màn hình làm bài đăng"

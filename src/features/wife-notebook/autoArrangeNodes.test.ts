@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoArrangeNodes, calculateClueCardsCenter, calculateYarnStringCurve, CANVAS_HEIGHT, CANVAS_WIDTH, clampCardPosition } from './graphEngine';
+import { autoArrangeNodes, calculateClueCardsCenter, calculateYarnStringCurve, CANVAS_HEIGHT, CANVAS_WIDTH, clampCardPosition, getEstimatedCardHeight } from './graphEngine';
 import type { PlacedNode } from './types';
 import type { BoardString } from '../../shared/contracts/knowledge-graph';
 
@@ -80,7 +80,7 @@ describe('notebook auto layout', () => {
     const arranged = autoArrangeNodes(nodes, edges);
     const center = calculateClueCardsCenter(arranged);
     const hub = arranged[8];
-    const distance = (node: PlacedNode) => Math.hypot(node.x + 88 - center.x, node.y + 60 - center.y);
+    const distance = (node: PlacedNode) => Math.hypot(node.x + 88 - center.x, node.y + getEstimatedCardHeight(node) / 2 - center.y);
     expect(distance(hub)).toBeLessThan(1);
     for (const leaf of arranged.slice(0, 8)) expect(distance(leaf)).toBeGreaterThan(distance(hub));
     expect(countCrossings(grid, edges)).toBeGreaterThan(0);

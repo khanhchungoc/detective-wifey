@@ -6,10 +6,9 @@ import {
   IoGlassesOutline,
 } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
-import { HiddenFace } from './HiddenFace';
 import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
-import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME, PAPER_TEXT_SOFT } from '../../paperText';
 import {
   clampPageIndex,
   coverFlowCardOpacity,
@@ -101,7 +100,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
           <CoffeeRing className="absolute -bottom-3 -right-3 h-24 w-24 rotate-12" />
 
           <LabelStrip className="-rotate-1">
-            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${PAPER_TEXT_STRONG}`}>
+            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${PAPER_TEXT_NAME}`}>
               {suspect.displayName}
             </h4>
           </LabelStrip>
@@ -109,7 +108,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
           <div className="relative flex min-h-0 flex-1 items-center justify-center py-1">
             <figure className="relative -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md h-full max-h-[220px] sm:max-h-[260px] aspect-square">
               <div className="relative h-full w-full overflow-hidden bg-game-backdrop">
-                {suspect.faceHidden ? <HiddenFace /> : <ContactAvatar name={photoName} shape="square" fluid />}
+                <ContactAvatar name={photoName} shape="square" fluid />
               </div>
               <Paperclip className="absolute -top-5 right-3 z-10 h-11 w-5" />
             </figure>

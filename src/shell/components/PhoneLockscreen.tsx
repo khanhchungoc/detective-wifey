@@ -393,7 +393,7 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
 
         <div
           aria-hidden="true"
-          className="mt-2 w-32 h-1 rounded-full bg-white/60"
+          className="mt-2 w-[115px] h-1 rounded-full bg-white/60"
         />
       </div>
     </motion.div>

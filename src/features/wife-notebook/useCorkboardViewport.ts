@@ -13,7 +13,6 @@ import {
 } from './corkboardState';
 import { useCorkboardGestures } from './useCorkboardGestures';
 import { frameClueCluster, watchOpeningBeat, OPENING_BEAT_MS } from './components/controls/openingBeat';
-import chalkboardBoardUrl from './assets/chalkboard-board.webp';
 import detectiveOfficeWallUrl from './assets/detective-office-wall.webp';
 import type { PlacedNode, CorkboardViewport } from './types';
 
@@ -59,20 +58,16 @@ export function useCorkboardViewport({
   const planeRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
 
-  // Warm chalkboard + office wall textures and handwriting font on idle so the first slide-out never stalls on decode.
+  // Warm the office wall texture and handwriting font on idle so the first slide-out never stalls on decode.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const warmAssets = () => {
       if (typeof Image !== 'undefined') {
-        for (const src of [chalkboardBoardUrl, detectiveOfficeWallUrl]) {
-          const img = new Image();
-          img.src = src;
-          void img.decode?.().catch(() => {});
-        }
+        const img = new Image();
+        img.src = detectiveOfficeWallUrl;
+        void img.decode?.().catch(() => {});
       }
-      void document.fonts?.load('400 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
-      void document.fonts?.load('500 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
-      void document.fonts?.load('600 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
+      void document.fonts?.load('400 14px "Pangolin"', 'Tiếng Việt ăâđêôơư').catch(() => {});
     };
     const idleApi = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;

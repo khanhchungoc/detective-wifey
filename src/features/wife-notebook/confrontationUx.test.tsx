@@ -60,7 +60,7 @@ describe('why a run failed', () => {
 
 describe('confirm step', () => {
   const confirm = (strikesLeft: number, levelNumber = 1, needsStrings = false) => renderToStaticMarkup(
-    <ConfrontationConfirmModal isOpen husbandName="Thịnh" levelNumber={levelNumber}
+    <ConfrontationConfirmModal isOpen levelNumber={levelNumber}
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Pinned contact' }]} selectedSuspectId="suspect_01"
       preflight={{ ...calculateConfrontationPreflight({ activeEdges: [] }), strikesLeft, maxStrikes: 5, needsStrings }}
       onConfirmConfront={vi.fn()} onCancel={vi.fn()} />,
