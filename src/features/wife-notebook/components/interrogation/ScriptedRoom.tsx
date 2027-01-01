@@ -241,12 +241,9 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
           <RoomLamp mood={turn.displayMood} />
           <RoomHeader
             husbandName={session.husbandName}
-            totalSteps={session.totalSteps}
-            currentStep={session.currentStepIndex}
-            displayStep={turn.displayStepIndex}
-            phase={turn.displayPhase}
             strikesLeft={strikesLeft}
             maxStrikes={maxStrikes}
+            isSafePractice={Boolean(session.isSafePractice)}
             isMuted={props.isMuted}
             onToggleMute={props.onToggleMute}
             onBack={requestBack}
