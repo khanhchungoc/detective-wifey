@@ -106,20 +106,29 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
       <header className="w-full shrink-0 border-b border-white/10 bg-game-backdrop">
         <div className="mx-auto grid w-full max-w-4xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3 md:px-8">
           {stage === 'levels' ? (
-            <button type="button" onClick={closeFolder} className={`${CTA_SECONDARY} justify-self-start whitespace-nowrap !pl-2 !pr-3`}>
+            <button type="button" onClick={closeFolder} className={`${CTA_SECONDARY} justify-self-start whitespace-nowrap !pl-2 !pr-3 [@media(max-width:374px)]:!pr-2`}>
               <IoChevronBackOutline aria-hidden="true" className="h-5 w-5" />
-              Đổi hồ sơ
+              {/* Arrow only on narrow phones, so the title stays clear of the two buttons on the right. */}
+              <span className="[@media(max-width:374px)]:sr-only">Đổi hồ sơ</span>
             </button>
           ) : (
             <span aria-hidden="true" />
           )}
           <h1 className="text-ios-headline font-semibold leading-tight text-game-text">Hồ sơ vụ án</h1>
 
-          {onToggleMute && (
-            <span className="justify-self-end">
-              <MuteToggle isMuted={isMuted} onToggle={onToggleMute} />
-            </span>
-          )}
+          <div className="col-start-3 flex items-center gap-2 justify-self-end">
+            {stage === 'levels' && (
+              <button
+                type="button"
+                onClick={() => setClearConfirmOpen(true)}
+                aria-label="Xoá dữ liệu"
+                className="touch-target-min inline-flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-game-dossier text-game-text-secondary transition-[transform,color,background-color] hover:bg-game-elevated hover:text-game-crimson active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
+              >
+                <IoTrashOutline aria-hidden="true" className="h-5 w-5" />
+              </button>
+            )}
+            {onToggleMute && <MuteToggle isMuted={isMuted} onToggle={onToggleMute} />}
+          </div>
         </div>
       </header>
 
@@ -153,20 +162,11 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
             onSelectLevel={onSelectLevel}
           />
         )}
-        {/* Pulled up into the bottom padding of the stage, so the folders lose little height. */}
-        <button
-          type="button"
-          onClick={() => setClearConfirmOpen(true)}
-          className="touch-target-min relative -mt-4 mb-[env(safe-area-inset-bottom,0px)] inline-flex shrink-0 items-center justify-center gap-1.5 self-center rounded-lg px-4 text-ios-footnote font-medium text-game-text-secondary hover:text-game-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
-        >
-          <IoTrashOutline aria-hidden="true" className="h-4 w-4" />
-          Xoá dữ liệu
-        </button>
       </div>
       <ConfirmDialog
         isOpen={clearConfirmOpen}
         title="Xoá dữ liệu?"
-        message="Xoá toàn bộ tiến trình? Không khôi phục được."
+        message="Xoá tiến trình của tất cả hồ sơ? Không khôi phục được."
         stayLabel="Huỷ"
         confirmLabel="Xoá"
         onStay={() => setClearConfirmOpen(false)}
