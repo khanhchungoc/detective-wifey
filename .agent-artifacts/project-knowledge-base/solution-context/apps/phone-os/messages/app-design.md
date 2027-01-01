@@ -25,7 +25,7 @@ timestamp: "2026-10-14T13:00:00+07:00"
 | **App Name** | **Messages** (Native iOS Messages Parody) |
 | **Slogan / Tagline** | *"Nhắn một câu - Lộ cả đời"* |
 | **Real-World Parody** | Native iOS Messages (iOS 26/27 Architecture) |
-| **Trademark Defense** | Uses classic cellular green (`#34C759`) and parody iMessage blue (`#007AFF`) with Ionicons `chatbubble-ellipses-outline` vector icon. |
+| **Trademark Defense** | Uses cellular green (`#34C759`, soft `#B8EDC4` for sent bubbles) and parody iMessage blue (`#007AFF`) with Ionicons `chatbubble-ellipses-outline` vector icon. |
 | **Visual Persona** | Clean system messaging inbox with brand sender verified badges, animated bubble tapbacks, and scheduled message draft inspectors. |
 
 ---
@@ -38,7 +38,7 @@ timestamp: "2026-10-14T13:00:00+07:00"
 ├────────────────────────────────────────────────────────┤
 │ Background Canvas:    Pure White      #FFFFFF          │
 │ iMessage Blue Bubble: Apple Royal Blue #007AFF         │
-│ SMS Green Bubble:     Cellular Green  #34C759          │
+│ SMS Green Bubble:     Soft Green      #B8EDC4          │
 │ Incoming Bubble:      Neutral Gray    #E9E9EB          │
 │ Unread Indicator Dot: Royal Blue Dot  #007AFF          │
 │ Tapback Badge Bg:     Frosted Slate   rgba(0,0,0,0.65) │

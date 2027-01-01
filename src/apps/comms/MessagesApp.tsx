@@ -1,7 +1,7 @@
 import { useMotionState } from '../../shared/motion/useMotionState';
 import { Fragment, useEffect, useState, useRef, useLayoutEffect } from 'react';
-import { IoAdd, IoArrowUp, IoChatbubble, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
-import type { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
+import { IoAdd, IoArrowUp, IoSearch, IoHeart, IoThumbsUp, IoHappy, IoAlert, IoChevronForward, IoClose, IoTimeOutline } from 'react-icons/io5';
+import type { VirtualAppProps } from '../../shared/contracts/app-contracts';
 import { StoryEvidenceTarget } from '../../features/investigation';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
 import { BottomSheet } from '../../shared/ui/BottomSheet';
@@ -233,9 +233,3 @@ export function MessagesApp(props: VirtualAppProps) {
     </div>
   );
 }
-export const messagesDefinition: AppDefinition = {
-  appId: 'messages', dataKeys: ['comms', 'phone', 'messages'], displayName: 'Tin nhắn', icon: IoChatbubble,
-  themeGradient: 'from-green-400 to-green-600', themeColor: '#FFFFFF', bottomBarColor: '#FFFFFF', isLocked: false, component: MessagesApp,
-  media: async caseData => readCommunicationData(caseData).threads
-    .flatMap(thread => thread.messages.map(message => attachmentImage(message.attachment?.asset))),
-};
