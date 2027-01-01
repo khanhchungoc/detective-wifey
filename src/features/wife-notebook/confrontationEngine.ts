@@ -13,8 +13,10 @@ import type { PlacedNode } from './types';
 import {
   hasConfrontationScript,
 } from './confrontationScoring';
-import { evaluateBoard, getCardNodeIds } from './evidenceEngine';
-import { getVisibleBeatChoices, isChoiceRelevant, isLeadChoice, type BoardEvidence } from './confrontationRelevance';
+import { evaluateBoard } from './evidenceEngine';
+import {
+  getVisibleBeatChoices, hasProofCards, isChoiceRelevant, isLeadChoice, type BoardEvidence,
+} from './confrontationRelevance';
 
 export { getSuspectsOnBoard } from './confrontationSuspects';
 export type { SuspectOnBoard } from './confrontationSuspects';
@@ -50,8 +52,11 @@ export type ConfrontationStepPhase =
   | 'ending'
   | 'resolved';
 
-/** Why a run failed. The failed panel explains it without giving the answer. */
-export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link';
+/**
+ * Why a run failed. The failed panel explains it without giving the answer.
+ * Graded beats only: 'unlinked' ends the run but costs no strike, 'no_proof' is a lead asked with no proof at all.
+ */
+export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link' | 'unlinked' | 'no_proof';
 
 export interface ActiveConfrontationChoice {
   choiceId: string;
@@ -166,6 +171,8 @@ export function resolveBeatChoicePresentation(
   expectedHusbandAudioId: string;
   reply: ConfrontationReply<ConfrontationMood>;
   matched: boolean;
+  /** A miss that costs no strike. */
+  isFree?: boolean;
 } {
   const { choiceId } = choice;
   const denial = {
@@ -204,6 +211,25 @@ export function resolveBeatChoicePresentation(
   }
 
   const denied = choice.deniedReplies?.find(reply => board?.provenIds.has(reply.evidenceId));
+  if (board && choice.unlinkedWifeLine) {
+    const pinned = hasProofCards(beatId, context, 'undeniable');
+    const isFree = pinned || Boolean(context.knowledgeGraph?.evidence.some(item =>
+      item.beatId === beatId && item.strength === 'deniable' && board.provenIds.has(item.evidenceId)));
+    const deflection = denied ?? choice.unlinkedReply ?? choice.onFalse;
+    const unverified = choice.unverifiedWifeLine ?? choice.wifeLine;
+    const deniedQuestion = pinned ? undefined : denied?.wifeLine;
+    return {
+      wifeLine: pinned ? choice.unlinkedWifeLine : deniedQuestion ?? unverified,
+      wifeAudioId: pinned ? `${choiceId}_wife_unlinked`
+        : deniedQuestion ? `${choiceId}_wife_denied_${denied!.evidenceId}`
+        : choice.unverifiedWifeLine ? `${choiceId}_wife_unverified` : `${choiceId}_wife`,
+      expectedHusbandAudioId: !isFree ? denial.expectedHusbandAudioId
+        : denied ? `${choiceId}_husband_denied_${denied.evidenceId}` : `${choiceId}_husband_unlinked`,
+      reply: isFree ? { husbandLine: deflection.husbandLine, husbandMood: 'nervous' } : choice.onFalse,
+      matched: false,
+      isFree,
+    };
+  }
   const weak = {
     ...denial,
     wifeLine: choice.unverifiedWifeLine ?? choice.wifeLine,
@@ -214,14 +240,6 @@ export function resolveBeatChoicePresentation(
     return { ...weak, reply: choice.unlinkedReply, expectedHusbandAudioId: `${choiceId}_husband_unlinked` };
   }
   return weak;
-}
-
-/** True when the pinned cards already hold every node of one proof of this beat, strings or not. */
-function hasProofCards(beatId: string, { knowledgeGraph, placedNodes = [] }: BeatChoiceDisplayContext): boolean {
-  if (!knowledgeGraph) return false;
-  const nodeIds = new Set(placedNodes.flatMap(card => getCardNodeIds(knowledgeGraph, card.nodeId, placedNodes)));
-  return knowledgeGraph.evidence.some(evidence => evidence.beatId === beatId &&
-    evidence.proofs.some(proof => proof.every(nodeId => nodeIds.has(nodeId))));
 }
 
 function toActiveChoices(
@@ -258,7 +276,7 @@ function toActiveChoices(
 const findHerring = (script: ConfrontationScript, matches: (choice: ConfrontationBeatChoice) => boolean) =>
   script.beats.flatMap(beat => beat.choices).find(choice => !choice.isLead && matches(choice));
 
-/** The run is over: the husband got away. Level 0 is safe practice and costs no strike. */
+/** The run is over: the husband got away. Level 0 is safe practice and costs no strike, like an 'unlinked' miss. */
 function failRun(
   state: ScriptedConfrontationState,
   caseConfig: CaseConfig,
@@ -272,7 +290,8 @@ function failRun(
   },
 ): ScriptedConfrontationState {
   const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
-  const newStrikesRemaining = isSafePractice ? state.currentStrikes : Math.max(0, state.currentStrikes - 1);
+  const isFree = isSafePractice || turn.failureCause === 'unlinked';
+  const newStrikesRemaining = isFree ? state.currentStrikes : Math.max(0, state.currentStrikes - 1);
   return {
     ...state,
     phase: 'failed',
@@ -285,7 +304,7 @@ function failRun(
     canAccuse: false,
     stars: 0,
     newStrikesRemaining,
-    isMaxStrikesReached: isSafePractice ? false : newStrikesRemaining === 0,
+    isMaxStrikesReached: isFree ? false : newStrikesRemaining === 0,
     isSafePractice,
     failureCause: turn.failureCause,
     missingProof: turn.missingProof,
@@ -467,7 +486,10 @@ export function advanceScriptedConfrontation(
     const lastWifeAudioId = presentation.wifeAudioId;
 
     if (!presentation.matched) {
-      const failureCause = resolveFailureCause(state.isWrongSuspect, choice, presentation.matched);
+      // isFree is set only by a graded lead.
+      const failureCause: ConfrontationFailureCause = presentation.isFree === undefined
+        ? resolveFailureCause(state.isWrongSuspect, choice, presentation.matched)
+        : presentation.isFree ? 'unlinked' : 'no_proof';
       return failRun(state, caseConfig, {
         wifeLine: spokenWifeLine,
         wifeAudioId: lastWifeAudioId,

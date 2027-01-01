@@ -85,23 +85,44 @@ level: 1
 
 ### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-*Mood luôn `smug`, vẫn mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+*Câu hỏi chấm bậc (mục 3.4): mood `nervous`, không mất lượt. Màn khác: mood `smug`, mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
 
-| beatId | evidenceId | husbandLine |
-|---|---|---|
-| `beat_003` | `evidence_meeting_cancelled` | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
+| beatId | evidenceId | wifeLine (khi chưa ghim chứng cứ không chối được) | husbandLine |
+|---|---|---|---|
+| `beat_003` | `evidence_meeting_cancelled` | *"Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"* | *"Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
 *Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md). Vợ chuyển xưng hô từ `em` sang `tôi` khi đối chất.*
 
+Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện tại (không dùng `cardLabel`).
+
 #### Câu hỏi chính (`isLead: true`)
 
 | beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
 |---|---|---|---|---|---|---|---|
-| `beat_001` | Khoa BE là ai? (thẻ: "Khoa BE thật ra là ai?") | `choice_003` / `up` | *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | *"'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"* | - | `nervous`: *"Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"* | `smug`: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"* |
-| `beat_002` | Chỉ là đồng nghiệp thôi à? (thẻ: "Đồng nghiệp kiểu gì?") | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
-| `beat_003` | Tối nay anh thật sự ở đâu? (thẻ: "Anh họp với sếp Tuấn Anh thật à?") | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
+| `beat_001` | Khoa BE là ai? | `choice_003` / `up` | *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | *"'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"* | - | `nervous`: *"Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"* | `smug`: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"* |
+| `beat_002` | Chỉ là đồng nghiệp thôi à? | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
+| `beat_003` | Tối nay anh thật sự ở đâu? | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
+
+#### Câu hỏi chấm bậc (`unlinkedWifeLine`, câu yếu `isWeak`)
+
+*`unlinkedWifeLine` nêu manh mối vợ tìm ra nhưng chưa nối được. `unlinkedReply` có mood `nervous`, không mất lượt. Câu yếu chọn là mất 1 lượt, chồng `smug`.*
+
+| beatId | unlinkedWifeLine (`wife`) | unlinkedReply (`nervous`) |
+|---|---|---|
+| `beat_001` | *"Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."* | *"Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã."* |
+| `beat_002` | *"Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"* | *"Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã."* |
+| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"* | *"Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?"* |
+
+| beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
+|---|---|---|---|
+| `beat_001` | `choice_013` / `left` | *"11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
+| `beat_001` | `choice_014` / `down` | *"Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
+| `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
+| `beat_002` | `choice_016` / `left` | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
+| `beat_003` | `choice_017` / `left` | *"Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"* | *"Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."* |
+| `beat_003` | `choice_018` / `right` | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
 
 #### Mở màn, bẫy nghi ngờ và kết thúc
 
@@ -118,10 +139,13 @@ level: 1
 
 Phải thắng cả 3 câu, thiếu một câu thì không thắng. Sao theo số mạng đã mất trong màn (kể cả nhập sai PIN): 0 mạng là 3 sao, 1 mạng là 2 sao, từ 2 mạng là 1 sao. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
-#### Lời thoại mới cần thu âm (9)
+#### Lời thoại mới cần thu âm (28)
 - `choice_003`: `wife`, `husband_true`.
 - `choice_006`: `wife`, `wife_unverified`, `husband_true`, `husband_false`.
 - `choice_009`: `wife`, `husband_false`, `husband_denied_evidence_meeting_cancelled`.
+- `choice_003`, `choice_006`, `choice_009`: `wife_unlinked`, `husband_unlinked`.
+- `choice_009`: `wife_denied_evidence_meeting_cancelled`.
+- `choice_013` đến `choice_018`: `wife`, `husband_false`.
 
 ---
 

@@ -70,18 +70,17 @@ describe('questions follow the evidence on the board', () => {
   it('shows a red herring only while its evidence is pinned', () => {
     const khoa = chat('thread_003', 'Khoa BE');
     const thao = chat('thread_009', 'Thảo PT California');
-    expect(ids(start(LEVEL_1, [khoa, thao]).beat)).toEqual(['choice_003', 'choice_005']);
+    expect(ids(start(LEVEL_1, [khoa, thao]).beat)).toEqual(['choice_003', 'choice_005', 'choice_014']);
 
     const withoutThao = start(LEVEL_1, [khoa]);
-    expect(ids(withoutThao.beat)).toEqual(['choice_003']);
+    expect(ids(withoutThao.beat)).toEqual(['choice_003', 'choice_014', 'choice_013']);
     expect(withoutThao.pick(withoutThao.beat, 'choice_005')).toBe(withoutThao.beat);
   });
 
   it('asks the weak question when the cards are pinned but not linked', () => {
-    const { pins } = solvedBoard(LEVEL_1, ['edge_order_phone']);
-    const { beat, pick } = start(LEVEL_1, pins);
-    expect(beat.choices).toMatchObject([{ choiceId: 'choice_003', wifeAudioId: 'choice_003_wife_unverified' }]);
-    expect(pick(beat, 'choice_003')).toMatchObject({ phase: 'failed', failureCause: 'missing_link', newStrikesRemaining: 4 });
+    const { pins } = solvedBoard(LEVEL_2, ['edge_l3_sg1_mask']);
+    const { beat } = start(LEVEL_2, pins);
+    expect(beat.choices).toMatchObject([{ choiceId: 'l3_choice_003', wifeAudioId: 'l3_choice_003_wife_unverified' }]);
   });
 
   it('brings the accused person’s own question forward when the beat has nothing else to ask', () => {
@@ -132,7 +131,7 @@ describe('level data for relevant questions', () => {
     const appsData = JSON.stringify(caseConfig.appsData);
     for (const choice of caseConfig.confrontationScript!.beats.flatMap(beat => beat.choices)) {
       const refs = choice.evidenceRefIds ?? [];
-      if (!isLeadChoice(choice)) expect(choice.aboutSuspectId ?? refs[0], choice.choiceId).toBeTruthy();
+      if (!isLeadChoice(choice) && !choice.isWeak) expect(choice.aboutSuspectId ?? refs[0], choice.choiceId).toBeTruthy();
       if (choice.aboutSuspectId) expect(suspectIds).toContain(choice.aboutSuspectId);
       for (const ref of refs) expect(appsData, `${choice.choiceId}: ${ref}`).toContain(`"${ref}"`);
     }

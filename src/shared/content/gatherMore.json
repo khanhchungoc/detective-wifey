@@ -1,6 +1,7 @@
 {
   "audioKey": "shared",
   "choiceId": "gather_more",
+  "buttonLabel": "Điều tra thêm",
   "wifeLine": "Anh cứ ngồi yên đấy. Em đi tìm thêm bằng chứng rồi nói chuyện tiếp.",
   "husbandLine": "Em cứ tìm đi. Anh cây ngay không sợ chết đứng, chỉ sợ ngồi lâu.",
   "husbandMood": "confident"
