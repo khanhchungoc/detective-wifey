@@ -149,7 +149,7 @@ Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `endi
 | `ride-hailing` | Khóa xám (app chưa hoàn thiện) | - | - | - |
 | `photos`, `personal-notes`, `email`, `professional-network`, `team-collaboration` | Chỉ sinh hoạt | - | Sinh hoạt theo [level-01-phone-data.md](level-01-phone-data.md) | Bỏ manh mối ảnh cơm niêu của bản cũ; không còn phụ thuộc ghim ảnh |
 
-**Điện thoại nối tiếp Màn 0:** Màn 1 giữ toàn bộ nội dung Màn 0 (xem [level-00-phone-data.md](level-00-phone-data.md)): SMS nối vào chat cùng liên hệ, cuộc gọi, danh bạ và ảnh 10/09 - 12/09. App `photos` mở. Vì vợ đã bắt được ở Màn 0, liên hệ "Tùng Gara" (`contact_l0_001`) đổi thành "Vy Góc Phố - Đừng Nghe" (chồng đổi tên để khỏi nghe máy), khai báo trong `changes.json`. Nội dung cũ tính là đã đọc và không tính cho câu hỏi Màn 1.
+**Điện thoại nối tiếp Màn 0:** Màn 1 giữ toàn bộ nội dung Màn 0 (xem [level-00-phone-data.md](level-00-phone-data.md)): SMS nối vào chat cùng liên hệ, cuộc gọi, danh bạ và ảnh 10/09 - 12/09. App `photos` mở. Vì vợ đã bắt được ở Màn 0, liên hệ "Tùng Sửa Xe" (`contact_l0_001`) đổi thành "Vy Góc Phố - Đừng Nghe" (chồng đổi tên để khỏi nghe máy), khai báo trong `changes.json`. Nội dung cũ tính là đã đọc và không tính cho câu hỏi Màn 1.
 
 ### 4.3. Thông số Thiết bị & Thông báo Mồi nhử (Zero-Spoiler Hook)
 - **Đồng hồ Cốt truyện (`narrativeTime`)**: `23:45` (ngày hư cấu 15/10/2026)

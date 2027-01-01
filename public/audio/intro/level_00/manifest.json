@@ -11,7 +11,7 @@
       "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2026-12-31T17:58:38.685Z",
+  "generatedAt": "2027-01-01T06:49:06.437Z",
   "totalClips": 4,
   "expectedClips": 4,
   "items": [
@@ -70,10 +70,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.72,
-      "bytes": 38208,
-      "sourceText": "\"Tùng Gara là ai mà giờ này nhắn trả áo khoác?\"",
-      "spokenText": "[quietly] Tùng Gara... là ai... mà giờ này nhắn trả áo khoác?"
+      "durationSec": 4.56,
+      "bytes": 36864,
+      "sourceText": "\"Tùng Sửa Xe là ai mà giờ này nhắn trả áo khoác?\"",
+      "spokenText": "[quietly] Tùng Sửa Xe... là ai... mà giờ này nhắn trả áo khoác?"
     }
   ]
 }
