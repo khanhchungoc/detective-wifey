@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SixthSenseState } from '../../shared/contracts/case-schema';
 import { CutIn } from '../../shared/ui/CutIn';
 import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
@@ -19,6 +19,9 @@ interface SixthSenseButtonProps {
   freePress: boolean;
   onSpend: (nodeId: string, free: boolean) => void;
 }
+
+/** Shared by the eye button and by the tag of the open drawer. */
+const EYE_CLASS = 'flex flex-col items-center justify-center gap-0.5 rounded-l-[12px] border border-r-0 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber';
 
 const clock = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map(part => String(part).padStart(2, '0')).join(':');
@@ -41,6 +44,12 @@ function useCooldownLeft(until: number): number {
 export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }: SixthSenseButtonProps) {
   const [shown, setShown] = useState<{ hint: Hint; isNew: boolean } | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const eyeRef = useRef<HTMLButtonElement>(null);
+  // The eye keeps the focus while it is hidden under the drawer, so closing returns to it.
+  const closeList = useCallback(() => {
+    setListOpen(false);
+    eyeRef.current?.focus({ preventScroll: true });
+  }, []);
   const msLeft = useCooldownLeft(state.cooldownUntil);
   const seconds = Math.ceil(msLeft / 1000);
   const usesLeft = Math.max(0, MAX_USES - state.used);
@@ -54,7 +63,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
   }, []);
 
   const showNew = (hint: Hint, spend: string | undefined, free: boolean) => {
-    setListOpen(false);
+    if (listOpen) closeList();
     setShown({ hint, isNew: Boolean(spend) });
     if (spend) onSpend(spend, free);
   };
@@ -75,35 +84,45 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
     : seconds ? `Giác quan thứ 6 hồi trong ${clock(seconds)}`
     : 'Hỏi thêm';
 
+  const face = (
+    <>
+      {/* A dim eye with a lit copy on top. Two opposite slides uncover the copy from the bottom up. */}
+      <span aria-hidden="true" data-cooldown-fill={filled.toFixed(2)} className="relative block h-7 w-7">
+        <SixthSenseIcon className="absolute inset-0 h-full w-full opacity-30" />
+        <span className="absolute inset-0 overflow-hidden motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(${lift}%)` }}>
+          <span className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(-${lift}%)` }}>
+            <SixthSenseIcon className="h-full w-full" />
+          </span>
+        </span>
+      </span>
+      <span aria-hidden="true" className="text-ios-caption-2 font-semibold leading-none tabular-nums text-game-text">
+        {usesLeft}/{MAX_USES}
+      </span>
+    </>
+  );
+
   const hint = shown?.hint;
   const line = !hint ? '' : hint.kind === 'clue' ? hint.line : hint.kind === 'done' ? DONE_LINE : MISSING_LINE;
 
   return (
     <div className="relative h-full w-full">
       <button
+        ref={eyeRef}
         type="button"
         data-sixth-sense
         disabled={state.solved}
         aria-label={`Giác quan thứ 6, còn ${usesLeft} lượt${seconds ? `, chờ ${seconds} giây` : ''}`}
         onClick={press}
-        className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-l-[12px] border border-r-0 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
+        className={`h-full w-full ${EYE_CLASS} ${listOpen ? 'opacity-0' : ''}`}
       >
-        {/* A dim eye with a lit copy on top. Two opposite slides uncover the copy from the bottom up. */}
-        <span aria-hidden="true" data-cooldown-fill={filled.toFixed(2)} className="relative block h-7 w-7">
-          <SixthSenseIcon className="absolute inset-0 h-full w-full opacity-30" />
-          <span className="absolute inset-0 overflow-hidden motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(${lift}%)` }}>
-            <span className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(-${lift}%)` }}>
-              <SixthSenseIcon className="h-full w-full" />
-            </span>
-          </span>
-        </span>
-        <span aria-hidden="true" className="text-ios-caption-2 font-semibold leading-none tabular-nums text-game-text">
-          {usesLeft}/{MAX_USES}
-        </span>
+        {face}
       </button>
 
-      {listOpen && !state.solved && (
+      {listOpen && !state.solved && eyeRef.current && (
         <SixthSenseList
+          anchor={eyeRef.current.parentElement!}
+          tagClassName={EYE_CLASS}
+          tag={face}
           hints={hintHistory(caseConfig, tags, state)}
           usesLeft={usesLeft}
           note={note}
@@ -111,7 +130,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
           canAsk={more.ready && !seconds}
           onAsk={() => { if (more.hint.kind === 'clue') showNew(more.hint, more.hint.nodeId, false); }}
           onReplay={replayed => setShown({ hint: replayed, isNew: false })}
-          onClose={() => setListOpen(false)}
+          onClose={closeList}
         />
       )}
 

@@ -2,7 +2,7 @@
 type: Wireframe
 status: as-built
 revision: 4
-description: "Giác quan thứ 6: nút dưới tab sổ tay, cắt cảnh, lớp mờ có chữ gợi ý, danh sách gợi ý cũ."
+description: "Giác quan thứ 6: nút dưới tab sổ tay, cắt cảnh, lớp mờ có chữ gợi ý, ngăn kéo gợi ý cũ."
 tags: [wireframe, hint, sixth-sense, us-022]
 ---
 
@@ -22,21 +22,25 @@ Nút nằm dưới tab sổ tay ở mép phải, cách 16px để không bấm n
 
     Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> lớp mờ: mắt đứng yên, chữ lớn bên dưới, chạm để đóng
 
-    Đã có gợi ý: bấm mắt -> bảng trượt từ dưới lên
+    Đã có gợi ý: bấm mắt -> ngăn kéo trượt từ bên phải
 
     +----------------------------------+
-    | Giác quan thứ 6              [x] |
-    | [Câu gợi ý 1          đã ghim]   |
-    | [Câu gợi ý 2]                    |
-    |     Còn 2 lượt giác quan         |
-    | [           Hỏi thêm           ] |
+    |                          [Sổ tay]|  (dưới lớp mờ)
+    |      [Mắt]| Giác quan thứ 6  [x] |
+    |      [3/3]| [Câu gợi ý 1 đã ghim]|
+    |           | [Câu gợi ý 2]        |
+    |           | Còn 2 lượt giác quan |
+    |           | [     Hỏi thêm     ] |
+    |                                  |
     +----------------------------------+
+
+Ngăn kéo rộng 80%, cao theo nội dung (tối đa 60% màn hình, danh sách cuộn), ngang tầm con mắt và không ra khỏi màn hình. Thẻ mắt dính mép trái ngăn kéo. Đóng: chạm ra ngoài, vuốt sang phải, nút x, chạm thẻ mắt, nút Back, Escape. Giảm chuyển động: không trượt.
 
 ## Biểu tượng và chuyển động
 
 - Biểu tượng: mắt phát tia sáng (`src/shared/ui/SixthSenseIcon.tsx`), dùng cho nút, dấu trên icon ứng dụng và thẻ hướng dẫn.
 - Trong 30 giây chờ, mắt mờ và sáng dần từ dưới lên. Sáng hết là sẵn sàng. Trên mắt không có số đếm ngược.
-- Bảng danh sách nền tối như popup của game, luôn hiện `Còn n lượt giác quan`.
+- Ngăn kéo nền tối như popup của game, luôn hiện `Còn n lượt giác quan`.
 - Số lượt còn lại luôn hiện.
 - Icon ứng dụng của gợi ý mới nhất nhịp tối đa 2 lần rồi giữ dấu tĩnh.
 - Giảm chuyển động: không trượt, không nhịp; mắt sáng theo nấc.
@@ -55,7 +59,7 @@ Nút nằm dưới tab sổ tay ở mép phải, cách 16px để không bấm n
 | Không có dữ liệu | `Chưa có gợi ý.` | Miễn phí |
 | Đã đối chất xong | Nút mờ, khoá | Không nhận bấm |
 
-Lớp gợi ý và bảng danh sách không tự đóng. Chạm bất kỳ đâu (hoặc Escape) để đóng. Lúc mắt đang động, chạm để tới chữ. Không có nút về màn hình chính. Câu gợi ý (đã gồm tên ứng dụng) nằm trong `meta.json` của từng màn.
+Lớp gợi ý và ngăn kéo không tự đóng. Chạm bất kỳ đâu (hoặc Escape) để đóng. Lúc mắt đang động, chạm để tới chữ. Không có nút về màn hình chính. Câu gợi ý (đã gồm tên ứng dụng) nằm trong `meta.json` của từng màn.
 
 ## Truy vết
 
