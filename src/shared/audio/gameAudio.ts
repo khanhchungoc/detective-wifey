@@ -25,7 +25,7 @@ const MUSIC_LOOP_PAD = 0.25;
 const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, showdown: 28 };
 const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3 };
 /** Share of the music volume that stays while a voice or a stinger plays. */
-const DUCK_RATIO = 0.3;
+const DUCK_RATIO = 0.15;
 /** Share of the menu theme volume that stays on the phone. The showdown theme is not softened. */
 const SOFT_RATIO = 0.4;
 const FADE_SEC = 0.4;
