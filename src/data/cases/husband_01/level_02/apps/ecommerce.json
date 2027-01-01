@@ -72,8 +72,8 @@
       "shopId": "shopchat_l2_flower",
       "shopOrgId": "org_033",
       "date": "08/03/2027",
-      "timestamp": "08/03/2027 08:47",
-      "lastMessage": "Dạ vâng ạ, shop giao trước 16h.",
+      "timestamp": "08/03/2027 21:48",
+      "lastMessage": "Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.",
       "unreadCount": 0,
       "messages": [
         {
@@ -111,6 +111,13 @@
           "sender": "shop",
           "text": "Dạ vâng ạ, shop giao trước 16h.",
           "time": "08:47",
+          "date": "08/03/2027"
+        },
+        {
+          "id": "shopmsg_l2_006",
+          "sender": "shop",
+          "text": "Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.",
+          "time": "21:48",
           "date": "08/03/2027"
         }
       ]
