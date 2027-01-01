@@ -20,6 +20,9 @@ interface SixthSenseButtonProps {
   onSpend: (nodeId: string, free: boolean) => void;
 }
 
+const clock = (seconds: number) =>
+  [Math.floor(seconds / 60), seconds % 60].map(part => String(part).padStart(2, '0')).join(':');
+
 /** Milliseconds left of the cooldown, by the real clock. */
 function useCooldownLeft(until: number): number {
   const [now, setNow] = useState(() => Date.now());
@@ -66,9 +69,11 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
   const note = more.hint.kind === 'done' ? DONE_LINE
     : more.hint.kind === 'hinted' ? ALL_HINTED_LINE
     : more.hint.kind === 'missing' ? MISSING_LINE
-    : !usesLeft ? 'Hết lượt hỏi.'
-    : msLeft ? 'Linh cảm đang hồi, chờ một chút.'
-    : `Còn ${usesLeft} lượt hỏi.`;
+    : undefined;
+  const askLabel = note ? 'Hỏi thêm'
+    : !usesLeft ? 'Hết lượt hỏi'
+    : seconds ? `Giác quan thứ 6 hồi trong ${clock(seconds)}`
+    : 'Hỏi thêm';
 
   const hint = shown?.hint;
   const line = !hint ? '' : hint.kind === 'clue' ? hint.line : hint.kind === 'done' ? DONE_LINE : MISSING_LINE;
@@ -100,8 +105,10 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
       {listOpen && !state.solved && (
         <SixthSenseList
           hints={hintHistory(caseConfig, tags, state)}
+          usesLeft={usesLeft}
           note={note}
-          canAsk={more.ready}
+          askLabel={askLabel}
+          canAsk={more.ready && !seconds}
           onAsk={() => { if (more.hint.kind === 'clue') showNew(more.hint, more.hint.nodeId, false); }}
           onReplay={replayed => setShown({ hint: replayed, isNew: false })}
           onClose={() => setListOpen(false)}

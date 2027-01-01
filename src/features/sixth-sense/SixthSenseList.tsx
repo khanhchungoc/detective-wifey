@@ -9,8 +9,10 @@ type PastHint = ReturnType<typeof hintHistory>[number];
 
 interface SixthSenseListProps {
   hints: readonly PastHint[];
-  /** Why a new hint can or cannot be asked for. */
-  note: string;
+  usesLeft: number;
+  /** Why there is nothing new to ask for, if so. */
+  note?: string;
+  askLabel: string;
   canAsk: boolean;
   onAsk: () => void;
   onReplay: (hint: PastHint) => void;
@@ -18,7 +20,7 @@ interface SixthSenseListProps {
 }
 
 /** The hints already given, with the button for one more. */
-export function SixthSenseList({ hints, note, canAsk, onAsk, onReplay, onClose }: SixthSenseListProps) {
+export function SixthSenseList({ hints, usesLeft, note, askLabel, canAsk, onAsk, onReplay, onClose }: SixthSenseListProps) {
   useBackLayer(true, onClose);
   const shell = typeof document === 'undefined' ? null : document.querySelector('.phone-shell');
   if (!shell) return null;
@@ -32,18 +34,18 @@ export function SixthSenseList({ hints, note, canAsk, onAsk, onReplay, onClose }
       onClick={event => event.stopPropagation()}
       onKeyDown={event => event.stopPropagation()}
     >
-      <BottomSheet title="Giác quan thứ 6" onClose={onClose}>
+      <BottomSheet tone="dark" title="Giác quan thứ 6" onClose={onClose}>
         <ul className="space-y-2">
           {hints.map(hint => (
             <li key={hint.nodeId}>
               <button
                 type="button"
                 onClick={() => onReplay(hint)}
-                className="flex min-h-[56px] w-full flex-col items-start gap-1 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-crimson"
+                className="flex min-h-[56px] w-full flex-col items-start gap-1 rounded-2xl border border-white/15 bg-game-elevated px-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
               >
                 <span className="text-ios-subheadline">{hint.line}</span>
                 {hint.pinned && (
-                  <span className="flex items-center gap-1 text-ios-caption-1 text-[#007A37]">
+                  <span className="flex items-center gap-1 text-ios-caption-1 text-game-emerald">
                     <IoCheckmarkCircle aria-hidden="true" className="h-4 w-4" />
                     đã ghim
                   </span>
@@ -52,9 +54,13 @@ export function SixthSenseList({ hints, note, canAsk, onAsk, onReplay, onClose }
             </li>
           ))}
         </ul>
-        <p role="status" className="py-3 text-center text-ios-footnote text-ios-label-secondary">{note}</p>
-        <div className={canAsk ? '' : 'opacity-50'}>
-          <ActionButton disabled={!canAsk} onClick={onAsk}>Hỏi thêm</ActionButton>
+        <div className="py-3 text-center text-ios-footnote text-game-text-secondary">
+          <p>Còn {usesLeft} lượt giác quan</p>
+          {note && <p role="status">{note}</p>}
+        </div>
+        {/* The grey variant keeps the waiting label readable; a faded red button does not. */}
+        <div className="tabular-nums">
+          <ActionButton variant={canAsk ? 'primary' : 'secondary'} disabled={!canAsk} onClick={onAsk}>{askLabel}</ActionButton>
         </div>
       </BottomSheet>
     </div>,

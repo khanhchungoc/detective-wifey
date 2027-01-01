@@ -14,7 +14,14 @@ interface BottomSheetProps {
   onClose: () => void;
   children: ReactNode;
   suspended?: boolean;
+  /** `dark` matches the game popups; apps keep the light sheet. */
+  tone?: keyof typeof TONES;
 }
+
+const TONES = {
+  light: { panel: 'bg-white text-[#111827]', handle: 'bg-[#E5E7EB]' },
+  dark: { panel: 'border-t border-white/15 bg-game-dossier text-game-text', handle: 'bg-white/25' },
+} as const;
 
 const DISMISS_DISTANCE = 80;
 
@@ -22,7 +29,7 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /** Shared accessible drawer: compositor-thread WAAPI slide open/close, independent scroll from drag handle. */
-export function BottomSheet({ title, onClose, children, suspended = false }: BottomSheetProps) {
+export function BottomSheet({ title, onClose, children, suspended = false, tone = 'light' }: BottomSheetProps) {
   const titleId = useId();
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -129,7 +136,7 @@ export function BottomSheet({ title, onClose, children, suspended = false }: Bot
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
         style={{ backfaceVisibility: 'hidden', contain: 'layout paint' }}
-        className="ios-sheet flex max-h-[90%] min-h-0 flex-col rounded-t-[24px] bg-white text-[#111827] shadow-2xl transform-gpu will-change-transform"
+        className={`ios-sheet flex max-h-[90%] min-h-0 flex-col rounded-t-[24px] ${TONES[tone].panel} shadow-2xl transform-gpu will-change-transform`}
       >
         <header
           className="shrink-0 px-4 pb-2 pt-3"
@@ -151,7 +158,7 @@ export function BottomSheet({ title, onClose, children, suspended = false }: Bot
             }
           }}
         >
-          <div aria-hidden="true" className="mx-auto mb-2 h-[5px] w-9 rounded-full bg-[#E5E7EB]" />
+          <div aria-hidden="true" className={`mx-auto mb-2 h-[5px] w-9 rounded-full ${TONES[tone].handle}`} />
           <div className="flex items-center justify-between gap-2">
             <h2 id={titleId} className="min-w-0 break-words text-xl font-semibold">{title}</h2>
             <button ref={closeRef} type="button" onClick={requestClose} aria-label={`Đóng ${title.toLocaleLowerCase('vi')}`} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[14px]">
