@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { IoLockOpenOutline, IoShareSocialOutline, IoStar } from 'react-icons/io5';
+import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
@@ -27,6 +28,12 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
       >
         {VERDICT_STAMP_LABELS[session.verdict]}
       </motion.p>
+      {session.culprit && (
+        <figure data-verdict-culprit className="mx-auto mt-3 w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
+          <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={80} />
+          <figcaption className={`${PAPER_TEXT_STRONG} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
+        </figure>
+      )}
       <div className="mt-3 flex items-center justify-center gap-1.5 text-game-crimson-deep" role="img" aria-label="3 trên 3 sao">
         {Array.from({ length: 3 }).map((_, idx) => (
           <IoStar key={idx} className="h-5 w-5" aria-hidden="true" />

@@ -171,7 +171,7 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     relationship: 'bridges_identity' };
   const board = (tags: TaggedEvidenceItem[], edges: BoardString[] = []) => getSuspectsOnBoard({
     placedNodes: deriveNodesFromTaggedEvidence(GRAPH, tags).map(node => ({ ...node, x: 0, y: 0 })),
-    caseConfig: case01, knowledgeGraph: GRAPH, edges,
+    caseConfig: case01, knowledgeGraph: GRAPH, edges, taggedSuspects: tags,
   });
 
   it('shows "Khoa BE" (no real name, no Marketing) before the phone bridge is verified', () => {
@@ -186,14 +186,32 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     }
   });
 
-  it('reveals the real name after the order and phone, or both HR messages', () => {
+  it('unmasks after the order and phone, or both HR messages, but keeps the name on the board', () => {
     const huong = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeOrderPhone]).find(suspect => suspect.id === 'suspect_01')!;
-    expect(huong).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
+    expect(huong).toMatchObject({ displayName: 'Khoa BE', avatarName: 'Khoa BE', isUnmasked: true });
     expect(huong.unmaskedEvidenceHint).toBe('Trùng SĐT: 0988886677');
 
     const tags = [thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001', 'msg_012_0005')];
     const huongViaChats = board(tags, [link(tags[0], tags[1])]).find(suspect => suspect.id === 'suspect_01')!;
-    expect(huongViaChats).toMatchObject({ displayName: 'Nguyễn Thị Thu Hương', alias: 'Khoa BE', isUnmasked: true });
+    expect(huongViaChats).toMatchObject({ displayName: 'Khoa BE', alias: 'Khoa BE', isUnmasked: true });
+  });
+
+  it('takes name and picture from the person card pinned last, linked or not', () => {
+    const cover = (timestamp: number) => ({ ...thread('thread_003', 'Khoa BE', 'msg_003_0014'), timestamp });
+    const real = (timestamp: number) => ({ ...thread('thread_099', 'Nguyễn Thị Thu Hương', 'msg_099_0001'), timestamp });
+    for (const [tags, name] of [
+      [[cover(1), real(2)], 'Nguyễn Thị Thu Hương'],
+      [[real(2), cover(1)], 'Nguyễn Thị Thu Hương'],
+      [[real(1), cover(2)], 'Khoa BE'],
+    ] as const) {
+      for (const edges of [[], [edgeOrderPhone]]) {
+        const huong = board([...tags], edges).find(suspect => suspect.id === 'suspect_01')!;
+        expect(huong).toMatchObject({ displayName: name, avatarName: name, isUnmasked: edges.length > 0 });
+      }
+    }
+    // A later evidence card never renames the suspect.
+    const withOrder = board([cover(1), { ...record('ecommerce', 'order_005', 'Nguyễn Thị Thu Hương', 'suspect_01'), timestamp: 9 }]);
+    expect(withOrder.map(suspect => suspect.displayName)).toEqual(['Khoa BE']);
   });
 
   it('treats Anh Tuấn Thợ Điện as a normal innocent suspect, separate from Khoa BE', () => {

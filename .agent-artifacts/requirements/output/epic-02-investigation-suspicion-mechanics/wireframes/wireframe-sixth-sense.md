@@ -2,7 +2,7 @@
 type: Wireframe
 status: as-built
 revision: 3
-description: "Giác quan thứ 6: nút dưới tab sổ tay, cắt cảnh, bong bóng gợi ý."
+description: "Giác quan thứ 6: nút dưới tab sổ tay, cắt cảnh, lớp mờ có chữ gợi ý."
 tags: [wireframe, hint, sixth-sense, us-022]
 ---
 
@@ -14,12 +14,12 @@ Nút nằm ngay dưới tab sổ tay ở mép phải. Hai phần kéo dọc thà
 
     +----------------------------------+
     |                          [Sổ tay]|
-    |  (bong bóng lời vợ nghĩ) [Mắt   ]|
+    |  (chữ gợi ý trên lớp mờ) [Mắt   ]|
     |                          [ 3/3  ]|
     |   [Ứng dụng có vòng + mắt nhỏ]   |
     +----------------------------------+
 
-    Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> bong bóng (7 giây)
+    Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> lớp mờ: mắt đứng yên, chữ lớn bên dưới, chạm để đóng
 
 ## Biểu tượng và chuyển động
 
@@ -34,14 +34,14 @@ Nút nằm ngay dưới tab sổ tay ở mép phải. Hai phần kéo dọc thà
 | Trạng thái | Nội dung | Hành vi |
 |---|---|---|
 | Sẵn sàng | Vòng đầy, `n/3` | Bấm nhận gợi ý mới, trừ 1 lượt |
-| Gợi ý đang mở | Cùng câu cũ | Đọc lại miễn phí, không cắt cảnh |
+| Gợi ý đang mở | Cùng câu cũ | Đọc lại miễn phí: cùng lớp mờ, mắt đứng yên, không âm thanh |
 | Đang chờ | Vòng đang đầy dần | Không có gợi ý mới |
 | Hết lượt | Mắt mờ, `0/3` | Chỉ đọc lại gợi ý đang mở |
 | Đủ manh mối | `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` | Miễn phí |
 | Không có dữ liệu | `Chưa có gợi ý.` | Miễn phí |
 | Đã đối chất xong | Nút mờ, khoá | Không nhận bấm |
 
-Bong bóng không có nút. Không có nút về màn hình chính. Câu gợi ý (đã gồm tên ứng dụng) nằm trong `meta.json` của từng màn.
+Lớp gợi ý không tự đóng. Chạm bất kỳ đâu (hoặc Escape) để đóng. Lúc mắt đang động, chạm để tới chữ. Không có nút về màn hình chính. Câu gợi ý (đã gồm tên ứng dụng) nằm trong `meta.json` của từng màn.
 
 ## Truy vết
 

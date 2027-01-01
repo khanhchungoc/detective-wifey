@@ -132,6 +132,7 @@ test.describe('Level 0 tutorial popup motion', () => {
     await expect(page.locator('[data-sixth-sense-bubble]')).toBeVisible();
     await expect(sense).toHaveAttribute('aria-label', /còn 3 lượt/);
     await expect(page.locator('[data-launch-app="messages"] [data-sixth-sense-mark]')).toBeVisible();
+    await page.getByRole('button', { name: 'Đóng gợi ý' }).click();
 
     // Wait for Step 2 coach card (triggers ~1.5s after the menu closes) and verify open + close motion.
     await installPopupProbe(page, 'open_messages');

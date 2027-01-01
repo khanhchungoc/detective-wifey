@@ -38,7 +38,7 @@ level: 1
 | `suspect_05` | Thảo PT California | Nữ, 24 tuổi, huấn luyện viên cá nhân | `internet-messaging` | "Thảo PT California" | Bẫy nghi ngờ (Vô tội) |
 | `suspect_06` | Mai Lễ Tân | Nữ, 24 tuổi, lễ tân tòa Minh An | `internet-messaging` | "Mai Lễ Tân" | Bẫy nghi ngờ (Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn là `"Khoa BE"`. Không đưa tên thật hoặc chữ "Marketing" vào bộ chọn trước khi `evidence_identity` được chứng minh.
+> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn là `"Khoa BE"`. Tên và ảnh của nghi phạm trong đối chất luôn lấy từ thẻ người của họ trên bảng (nhiều thẻ thì thẻ ghim sau cùng). Chứng minh được danh tính chỉ thêm dấu lột mặt nạ và manh mối, không đổi tên hay ảnh. Thẻ bằng chứng (đơn hàng, ảnh, SĐT, ngoại phạm) không đặt tên cho nghi phạm. Ảnh và tên thật của thủ phạm chỉ hiện trên màn thắng (mọi màn).
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 

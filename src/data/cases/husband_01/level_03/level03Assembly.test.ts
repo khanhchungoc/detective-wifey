@@ -277,7 +277,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
       edges: [],
     });
     expect(suspectsBeforeSg1.find((s) => s.id === 'suspect_01')?.isUnmasked).toBe(false);
-    expect(suspectsBeforeSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('Số lạ 0909 888 999 (Zola · Khác)');
+    expect(suspectsBeforeSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('0909 888 999');
 
     const allNodes = deriveNodesFromTaggedEvidence(kg, extraTags);
     const { placedNodes } = restoreCorkboardState(null, allNodes);
@@ -321,7 +321,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
       edges: [sg1ViaShopoo],
     });
     expect(suspectsAfterSg1.find((s) => s.id === 'suspect_01')?.isUnmasked).toBe(true);
-    expect(suspectsAfterSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('Trần Kiều Oanh');
+    expect(suspectsAfterSg1.find((s) => s.id === 'suspect_01')?.displayName).toBe('0909 888 999');
 
     // Minimum 4 smoking guns via GeeMail path
     const smokingGunEdges = [

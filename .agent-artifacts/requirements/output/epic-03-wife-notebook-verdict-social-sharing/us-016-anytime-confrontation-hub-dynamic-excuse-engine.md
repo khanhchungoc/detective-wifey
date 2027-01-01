@@ -27,10 +27,10 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
    - When launching confrontation, Step 1 presents the suspect selection tray (`"Chọn nghi phạm"`) displaying Polaroid cards for candidates present on the active corkboard.
    - **Initial Disguise State (Trước khi lột mặt nạ)**: If the player has pinned an alias contact (e.g., "Anh Tuấn Thợ Điện") but has not yet proven an evidence item with `unmasksSuspectId`, the Polaroid card displays the alias name, the disguise avatar (electrician toolbag), and the default stamp `"NGHI PHẠM"`.
    - **Unmasked Disguise State (Đã lột mặt nạ)**: When the player has proven an evidence item with `unmasksSuspectId` (for example, the late-night electrician call and the Shopee silk dress order with the matching phone number `0988886677`), the candidate card dynamically evolves:
-     - The primary header displays the suspect's true identity (e.g., `"Nguyễn Thị Thu Hương"`).
-     - The card visibly links the two identities with a subtitle: `Vỏ bọc: "Anh Tuấn Thợ Điện"` (paired with `IoGlassesOutline`).
+     - The name and photo do not change. They are those of the suspect's person card on the board (the last one pinned if several). Evidence-only cards never name a suspect.
+     - If that card shows the real name, a subtitle links the cover name: `Vỏ bọc: "Anh Tuấn Thợ Điện"` (paired with `IoGlassesOutline`).
      - The card displays the identity anchor: `Trùng SĐT: 0988886677` (paired with `IoCallOutline`).
-     - The photo switches to the suspect's real persona portrait.
+     - The real photo and name of the culprit show only on the winning screen.
      - The stamp updates to `"ĐÃ LỘT MẶT NẠ"`.
    - In Step 2 ("Xác nhận đối chất"):
      - The modal uses a **Darkroom Casefile Dossier** visual style consistent with the Cold War evidence board: dark vignette backdrop, sealed darkroom folder sheet (`#141A22`) with uniform `#2A3544` border (`overflow-x-hidden`), crimson header case stamp (`#01`), `font-sans` uppercase metadata headers, and tilted cool-gray Polaroid portraits (`#EEF2F6`) of the husband and suspect pinned with red pushpins and linked by a horizontal red string.
