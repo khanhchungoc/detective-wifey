@@ -422,7 +422,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   useEffect(() => (showdown ? requestMusic('showdown') : undefined), [showdown]);
 
   return (
-    <div className="wife-notebook relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
+    <div className="wife-notebook soft-type font-sans relative w-full h-full flex flex-col overflow-hidden bg-[#090C10] text-[#F1F5F9]">
       {/* Full-bleed Corkboard Viewport */}
       <div ref={boardRef} className="relative flex-1 w-full h-full overflow-hidden min-h-0" {...boardContainerProps} onFocus={handleBoardFocus}>
         {wifeHint && <WifeHintNote text={wifeHint} />}

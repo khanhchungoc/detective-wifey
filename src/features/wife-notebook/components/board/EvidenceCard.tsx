@@ -15,6 +15,7 @@ import type { PlacedNode } from '../../types';
 import { ClueTimelineRail, parseNodeToTimelineEntries } from '../ClueTimelineRail';
 import { EvidenceMediaFrame, extractPhotoMeta } from '../EvidenceMediaFrame';
 import { CardActions } from './CardActions';
+import { PAPER_TEXT_NAME } from '../../paperText';
 
 type SourceApp = Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'>;
 
@@ -155,7 +156,7 @@ export function EvidenceCard({
           {node.conversationId && (
             <div className="relative mb-1.5 -ml-2.5 flex min-w-0 items-center justify-between gap-1.5 w-[calc(100%+10px)]">
               <div className="corkboard-sticky-note relative flex min-w-0 items-center gap-1 py-0.5 pl-2 pr-2 -rotate-[1.5deg]">
-                <h4 className="font-sans text-ios-footnote font-semibold text-game-ink break-words">{title}</h4>
+                <h4 className={`${PAPER_TEXT_NAME} text-ios-footnote break-words`}>{title}</h4>
               </div>
               <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
             </div>
@@ -200,7 +201,7 @@ export function EvidenceCard({
                 <TypeIcon type={node.type} isAlias={isAlias} isUnmasked={isUnmasked} />
               </span>
             )}
-            <h4 className="min-w-0 font-sans text-ios-footnote font-semibold text-game-ink break-words">{title}</h4>
+            <h4 className={`${PAPER_TEXT_NAME} min-w-0 text-ios-footnote break-words`}>{title}</h4>
           </div>
           <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
         </div>

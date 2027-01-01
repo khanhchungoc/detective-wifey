@@ -90,7 +90,7 @@ export const CaughtGameOverModal: React.FC<CaughtGameOverModalProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          className="absolute inset-0 z-[110] flex items-center justify-center bg-game-backdrop/80 px-4 backdrop-blur-md select-none font-notebook [font-synthesis:none]"
+          className="absolute inset-0 z-[110] flex items-center justify-center bg-game-backdrop/80 px-4 backdrop-blur-md select-none soft-type font-sans"
         >
           <motion.div
             variants={cardVariants}
