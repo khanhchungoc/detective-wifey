@@ -139,8 +139,8 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       });
       const suspect01 = suspectsOnBoard.find(s => s.id === 'suspect_01');
       expect(suspect01?.isUnmasked).toBe(true);
-      expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
-      // The guide level keeps the saved contact picture on the board person, also after the unmask.
+      // The link unmasks, but name and picture stay those of the card on the board.
+      expect(suspect01?.displayName).toBe('Tùng Sửa Xe');
       expect(suspect01?.avatarName).toBe('Tùng Sửa Xe');
 
       const partialPreflight = calculateConfrontationPreflight({
