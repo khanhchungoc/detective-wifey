@@ -89,16 +89,16 @@ describe('Level 1 knowledge graph (level-01.md 5.2)', () => {
       expect(link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0004', 'msg_012_0001')).links)
         .toEqual(expect.arrayContaining(['edge_alias_name', 'edge_alias_group']));
     });
-    it('identifies Khoa BE from the chats only when both the welcome and the "Cảm ơn Hương nha" reply are pinned', () => {
+    it('identifies Khoa BE from the chats with the welcome, the "Cảm ơn Hương nha" reply, or both', () => {
       const viaChats = (...messageIds: string[]) => {
         const edge = link(thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', ...messageIds));
         return evaluateBoard(GRAPH, [edge], edge.cards);
       };
-      expect(viaChats('msg_012_0001').provenIds.size).toBe(0);
-      expect(viaChats('msg_012_0005').provenIds.size).toBe(0);
-      const both = viaChats('msg_012_0001', 'msg_012_0005');
-      expect(both.wonBeats.get('beat_001')).toBe('undeniable');
-      expect(both.redStringIds).toHaveLength(1);
+      for (const ids of [['msg_012_0001'], ['msg_012_0005'], ['msg_012_0001', 'msg_012_0005']]) {
+        const board = viaChats(...ids);
+        expect(board.wonBeats.get('beat_001')).toBe('undeniable');
+        expect(board.redStringIds).toHaveLength(1);
+      }
     });
     it('keeps the dress order with the HR welcome deniable: it names the recipient, not Khoa BE', () => {
       const edge = link(order('order_005'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'));
@@ -186,14 +186,16 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     }
   });
 
-  it('unmasks after the order and phone, or both HR messages, but keeps the name on the board', () => {
+  it('unmasks after the order and phone, or either HR message, but keeps the name on the board', () => {
     const huong = board([thread('thread_003', 'Khoa BE', 'msg_003_0014')], [edgeOrderPhone]).find(suspect => suspect.id === 'suspect_01')!;
     expect(huong).toMatchObject({ displayName: 'Khoa BE', avatarName: 'Khoa BE', isUnmasked: true });
     expect(huong.unmaskedEvidenceHint).toBe('Trùng SĐT: 0988886677');
 
-    const tags = [thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001', 'msg_012_0005')];
-    const huongViaChats = board(tags, [link(tags[0], tags[1])]).find(suspect => suspect.id === 'suspect_01')!;
-    expect(huongViaChats).toMatchObject({ displayName: 'Khoa BE', alias: 'Khoa BE', isUnmasked: true });
+    for (const messageId of ['msg_012_0001', 'msg_012_0005']) {
+      const tags = [thread('thread_003', 'Khoa BE'), thread('thread_012', 'Technosoft - Toàn công ty', messageId)];
+      const huongViaChats = board(tags, [link(tags[0], tags[1])]).find(suspect => suspect.id === 'suspect_01')!;
+      expect(huongViaChats).toMatchObject({ displayName: 'Khoa BE', alias: 'Khoa BE', isUnmasked: true });
+    }
   });
 
   it('takes name and picture from the person card pinned last, linked or not', () => {
