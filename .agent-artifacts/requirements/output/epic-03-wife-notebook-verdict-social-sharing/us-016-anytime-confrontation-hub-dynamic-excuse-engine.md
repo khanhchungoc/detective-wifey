@@ -44,7 +44,7 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
      - **Relevant questions only**: A question shows only when a card about it is on the board (`confrontationRelevance.ts`). A lead (`isLead: true`) matches the cards of the true links of its beat, its `aboutSuspectId`, or its `evidenceRefIds`. A red herring matches its `aboutSuspectId` or its `evidenceRefIds`. If the beat has no match and the accused person is innocent, matching red herrings from the other beats show instead. In every other case with no match, the lead shows as its weak question. The beat heading hides when the lead has no card on the board.
      - **Wife lines**: If undeniable evidence wins the beat, the wife asks `wifeLine`. If only the combined pair wins it, she asks `combinedWifeLine`. If the beat is not won, she asks `unverifiedWifeLine` and the False Branch applies. A line states only facts inside every proof that can trigger it. `unverifiedWifeLine` never reveals an unlinked fact or a real name.
      - **Pinned but not linked**: The lead shows, with the weak question. A card prints `cardLabel` when the level data has one, else the exact line the wife will say in this board state. Level 1 question cards have no `cardLabel`, so a correct string shows the strong question on the card.
-     - **Graded questions** (built, Level 1 data only): A beat is graded when its lead has `unlinkedWifeLine`. It shows at most 3 cards and overrides the card, strike and mood rules of the other bullets here. A wrong accusation keeps the rules above.
+     - **Graded questions** (built, Level 0 and Level 1 data): A beat is graded when its lead has `unlinkedWifeLine`. It shows at most 3 cards and overrides the card, strike and mood rules of the other bullets here. A wrong accusation keeps the rules above.
 
        | Board for the beat | Cards shown | Pick the lead |
        |---|---|---|
@@ -80,7 +80,7 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
 | Requirement | Description |
 |---|---|
 | Platform | Follow existing [global NFRs](../vision-scope.md#4-key-constraints--non-functional-requirements-global); no new backend service. |
-| UI & Accessibility | WCAG AA contrast ($\ge 4.5:1$), interrogation subtitle font size $13\text{px}$ (`text-ios-footnote`, subdued contrast `#78889C` / `#94A3B8`) paired with $16\text{px}$ (`text-ios-callout`) interactive choice options (on short screens her previous line hides while the choice cards show), minimum $44\text{px} \times 44\text{px}$ touch targets, instant typewriter bypass under `prefers-reduced-motion`, canonical Ionicons/vector SVGs (no raw emojis). |
+| UI & Accessibility | WCAG AA contrast ($\ge 4.5:1$), interrogation subtitle font size $13\text{px}$ (`text-ios-footnote`, subdued contrast `#78889C` / `#94A3B8`) paired with $16\text{px}$ (`text-ios-callout`) interactive choice options (her previous line hides while the choice cards show, on every screen height), minimum $44\text{px} \times 44\text{px}$ touch targets, instant typewriter bypass under `prefers-reduced-motion`, canonical Ionicons/vector SVGs (no raw emojis). |
 | Performance | Graph evaluation and dialogue resolution complete in under 50ms upon tapping "Đối chất". |
 | Data Consistency | Star rating and completion status persist strictly to local storage (`PlaySession.stars`). |
 

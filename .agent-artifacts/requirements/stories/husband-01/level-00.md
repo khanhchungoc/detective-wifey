@@ -63,16 +63,17 @@ level: 0
 
 ### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-*Mood luôn `smug`, vẫn mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+*Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Câu hỏi chấm bậc nên chồng `nervous` và không mất lượt. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
 
-| beatId | evidenceId | husbandLine |
-|---|---|---|
+| beatId | evidenceId | wifeLine (khi chưa ghim đủ thẻ của proof chắc) | husbandLine |
+|---|---|---|---|
+| `beat_l0_02` | `evidence_l0_alibi_cafe` | *"Ảnh hai ly nước ở Góc Phố em thấy rồi. Công ty anh dọn ra đấy từ bao giờ?"* | *"Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang."* |
 
 ### 3.4. Kịch bản Đối chất Theo Nhịp (`confrontationScript`)
 
 *Mỗi `beatId` là một câu hỏi. Cách game chấm: [US-016](../../output/epic-03-wife-notebook-verdict-social-sharing/us-016-anytime-confrontation-hub-dynamic-excuse-engine.md).*
 
-Màn 0 không dùng `cardLabel`: thẻ câu hỏi in đúng lời vợ sẽ nói (`unverifiedWifeLine` khi chưa nối dây, `wifeLine` khi đã nối).
+Màn 0 không dùng `cardLabel`: thẻ câu hỏi in đúng lời vợ sẽ nói (`unverifiedWifeLine` khi chưa đủ thẻ, `unlinkedWifeLine` khi đủ thẻ chưa nối, `wifeLine` khi đã nối).
 
 Thẻ cuối trong mỗi câu hỏi là lời xin đi tìm thêm bằng chứng. Lời của thẻ dùng chung mọi màn, nguồn: `src/shared/content/gatherMore.json`.
 
@@ -80,10 +81,26 @@ Thẻ cuối trong mỗi câu hỏi là lời xin đi tìm thêm bằng chứng.
 
 | beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse (thiếu thẻ) | unlinkedReply (đủ thẻ, chưa nối) |
 |---|---|---|---|---|---|---|---|---|
-| `beat_l0_01` | Tùng Sửa Xe là ai? | `choice_l0_03` / `up` | *"Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"* | *"Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?"* | - | `nervous`: *"...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà."* | `smug`: *"Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê thì anh chịu."* | `smug`: *"Thì sao? Em lục máy anh cả tối mà chỉ được có thế thôi à?"* |
-| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? | `choice_l0_05` / `up` | *"Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?"* | *"Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?"* | - | `broken`: *"...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty."* | `smug`: *"Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ."* | `smug`: *"Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang."* |
+| `beat_l0_01` | Tùng Sửa Xe là ai? | `choice_l0_03` / `up` | *"Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"* | *"Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?"* | - | `nervous`: *"...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà."* | `smug`: *"Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê thì anh chịu."* | `nervous`: *"Em đọc kỹ thế... Anh buồn ngủ quá, mai nói được không?"* |
+| `beat_l0_02` | Anh ở công ty đến 9 rưỡi thật không? | `choice_l0_05` / `up` | *"Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?"* | *"Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?"* | - | `broken`: *"...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty."* | `smug`: *"Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ."* | `nervous`: *"Em phóng to thật à... Để anh đi đổ rác đã."* |
 
-`unlinkedReply`: chưa thắng câu hỏi, nhưng bảng đã có đủ thẻ của một proof (dây bất kỳ). Thiếu thẻ thì dùng `onFalse`.
+`unlinkedReply`: chưa thắng câu hỏi, nhưng bảng đã có đủ thẻ của một proof chắc (dây bất kỳ). Thiếu thẻ thì dùng `onFalse`.
+
+#### Câu hỏi chấm bậc (`unlinkedWifeLine`, câu yếu `isWeak`)
+
+*Khi đủ thẻ mà chưa nối, thẻ câu hỏi chính là `unlinkedWifeLine`. Mỗi câu hỏi có tối đa 3 thẻ. Màn 0 không bao giờ trừ lượt.*
+
+| beatId | unlinkedWifeLine |
+|---|---|
+| `beat_l0_01` | *"Tin nhắn giữ áo khoác em đọc rồi, danh bạ 'anh Tùng' em cũng xem rồi. Sửa xe kiểu gì thế?"* |
+| `beat_l0_02` | *"Anh bảo ngồi công ty. Cái ảnh laptop anh gửi, em phóng to xem rồi."* |
+
+| beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
+|---|---|---|---|
+| `beat_l0_01` | `choice_l0_09` / `right` | *"Anh có mỗi cái xe máy, em chưa thấy hỏng bao giờ, thế sửa cái gì?"* | *"Anh sửa trước khi nó hỏng, cho em đỡ phải lo."* |
+| `beat_l0_01` | `choice_l0_10` / `down` | *"Từ bao giờ anh biết tự đi sửa xe thế, hôm thủng lốp anh còn gọi em ra dắt hộ, đứng nhìn em đổ mồ hôi cơ mà?"* | *"Chính vì thế anh mới phải kiếm thợ ruột, để em đỡ phải dắt."* |
+| `beat_l0_02` | `choice_l0_11` / `left` | *"Fix lỗi gì mà cả tối không nghe anh kêu câu nào, hay lỗi nó tự sửa rồi anh ngồi chơi?"* | *"Kêu chứ. Anh kêu trong lòng, sợ em nghe thấy lại xót."* |
+| `beat_l0_02` | `choice_l0_12` / `right` | *"Tối thứ Bảy công ty anh còn ai làm cùng? Kể tên đây, em gọi hỏi thăm từng người một xem sao."* | *"Gọi đi. Giờ này họ ngủ hết rồi, mai anh bị đuổi thì em nuôi."* |
 
 #### Lời thưởng (`bonusReply`)
 

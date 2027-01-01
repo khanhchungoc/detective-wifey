@@ -83,22 +83,22 @@
     {
       "id": "choice_013_wife",
       "speaker": "wife",
-      "sourceText": "11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"
+      "sourceText": "Khoa BE là cậu nào? Đám cưới mình em đếm đủ bạn anh rồi, sao không thấy cậu này đi phong bì?"
     },
     {
       "id": "choice_013_husband_false",
       "speaker": "husband",
-      "sourceText": "Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."
+      "sourceText": "Người ta mới vào công ty. Em muốn thì anh bảo cậu ấy mừng bù."
     },
     {
       "id": "choice_014_wife",
       "speaker": "wife",
-      "sourceText": "Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"
+      "sourceText": "Danh bạ anh ai cũng 'anh', 'chị' đàng hoàng, riêng cậu Khoa này cộc lốc mỗi chữ BE. Cậu ấy không có họ à?"
     },
     {
       "id": "choice_014_husband_false",
       "speaker": "husband",
-      "sourceText": "Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."
+      "sourceText": "Có chứ. Họ Back, đệm End. Em tra sổ hộ khẩu không ra đâu."
     },
     {
       "id": "choice_006_wife_unlinked",
@@ -113,7 +113,7 @@
     {
       "id": "choice_015_wife",
       "speaker": "wife",
-      "sourceText": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?"
+      "sourceText": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?"
     },
     {
       "id": "choice_015_husband_false",
@@ -123,12 +123,12 @@
     {
       "id": "choice_016_wife",
       "speaker": "wife",
-      "sourceText": "Lưu con gái thành con trai được, thế em lưu anh là 'Chị Thịnh' nhé?"
+      "sourceText": "Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?"
     },
     {
       "id": "choice_016_husband_false",
       "speaker": "husband",
-      "sourceText": "Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."
+      "sourceText": "Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."
     },
     {
       "id": "choice_009_wife_unlinked",
@@ -143,12 +143,12 @@
     {
       "id": "choice_017_wife",
       "speaker": "wife",
-      "sourceText": "Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"
+      "sourceText": "Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?"
     },
     {
       "id": "choice_017_husband_false",
       "speaker": "husband",
-      "sourceText": "Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."
+      "sourceText": "Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy."
     },
     {
       "id": "choice_018_wife",
