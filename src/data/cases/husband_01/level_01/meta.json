@@ -467,13 +467,13 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_ecommerce_order", "line": "Tháng này anh mua gì mà em chẳng thấy hàng về nhà?" },
-    { "nodeId": "node_bridge_name", "line": "Công ty anh đông vui nhỉ. Xem dạo này có ai mới vào." },
-    { "nodeId": "node_record_hr_thanks", "line": "Nhóm công ty anh lịch sự ghê. Xem ai cảm ơn ai." },
-    { "nodeId": "node_alias_01", "line": "Đồng nghiệp thì nhắn việc. Em muốn xem ai nhắn cả ngoài việc." },
-    { "nodeId": "node_record_gift_card", "line": "Mua quà hay kèm thiệp. Chồng em biết viết thiệp từ bao giờ đấy?" },
-    { "nodeId": "node_record_one_month", "line": "Ngày cưới thì anh quên. Xem có ngày nào người khác nhớ hộ." },
-    { "nodeId": "node_record_booking", "line": "Họp thì cũng phải ăn. Xem chiều nay ai hẹn anh quán quen." },
-    { "nodeId": "node_record_bank_receipt", "line": "Anh bảo họp tới khuya. Cái thẻ chắc không biết nói đỡ cho anh." }
+    { "nodeId": "node_record_ecommerce_order", "line": "Xem đơn đồ nữ anh đặt mà em chưa từng thấy: gửi cho ai, giao đến đâu." },
+    { "nodeId": "node_bridge_name", "line": "Vào nhóm toàn công ty, tìm tin chào người mới, có ghi đủ họ tên." },
+    { "nodeId": "node_record_hr_thanks", "line": "Vẫn nhóm công ty, tìm tin HR cảm ơn. Xem HR trả lời ai, gọi tên gì." },
+    { "nodeId": "node_alias_01", "line": "Tìm đoạn chat với đồng nghiệp có hẹn ăn riêng buổi tối." },
+    { "nodeId": "node_record_gift_card", "line": "Xem đoạn anh chat với shop bán váy, chỗ dặn ghi thiệp." },
+    { "nodeId": "node_record_one_month", "line": "Trong đoạn chat hẹn ăn, tìm tin nhắc một ngày kỷ niệm." },
+    { "nodeId": "node_record_booking", "line": "Xem tin chiều nay ai chốt với anh quán ăn tối." },
+    { "nodeId": "node_record_bank_receipt", "line": "Xem giao dịch tối nay, lúc anh bảo đang họp: tiền trả cho quán nào." }
   ]
 }

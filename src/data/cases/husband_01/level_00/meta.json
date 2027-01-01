@@ -271,9 +271,9 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_zola_tung", "line": "Mười giờ đêm còn có người nhắn. Chăm thế, xem nhắn gì nào." },
-    { "nodeId": "node_record_phone_contact", "line": "Tên thì lưu được rồi. Xem anh còn ghi gì kèm theo." },
-    { "nodeId": "node_record_zola_alibi", "line": "Tối nay anh bảo em anh ở đâu nhỉ? Lời anh nói, em xin giữ lại." },
-    { "nodeId": "node_record_photo_laptop", "line": "Cày thì cày, còn gửi ảnh cho em. Chu đáo thế phải ngắm cho kỹ." }
+    { "nodeId": "node_record_zola_tung", "line": "Đọc tin nhắn của 'Tùng Gara', xem đêm nay người này nhắn anh chuyện gì." },
+    { "nodeId": "node_record_phone_contact", "line": "Mở danh bạ, xem phần ghi chú anh lưu cho 'Tùng Gara'." },
+    { "nodeId": "node_record_zola_alibi", "line": "Xem tin anh nhắn cho em tối nay, đoạn anh báo đang ở đâu." },
+    { "nodeId": "node_record_photo_laptop", "line": "Anh có gửi ảnh cho em tối nay. Soi kỹ tấm ảnh đó." }
   ]
 }

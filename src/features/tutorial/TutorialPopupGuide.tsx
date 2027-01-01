@@ -10,11 +10,11 @@ import {
   IoGitNetworkOutline,
   IoJournalOutline,
   IoSearchOutline,
-  IoSparklesOutline,
   IoPinOutline,
   IoTrophyOutline,
 } from 'react-icons/io5';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
+import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 import { CompleteCard } from './CompleteCard';
 import { targetOutlineCss } from './stepTargets';
 import type { TutorialPopupGuideProps, TutorialStepId } from './types';
@@ -79,7 +79,7 @@ function renderStepIcon(step: TutorialStepId): React.ReactElement {
     case 'open_control_center':
       return <IoChevronDownOutline aria-hidden="true" className={iconClass} />;
     case 'sixth_sense':
-      return <IoSparklesOutline aria-hidden="true" className={iconClass} />;
+      return <SixthSenseIcon className={iconClass} />;
     case 'open_messages':
       return <IoChatbubbleEllipsesOutline aria-hidden="true" className={iconClass} />;
     case 'pin_message':
@@ -315,7 +315,7 @@ const StepHeader: React.FC<StepHeaderProps> = ({ step, titleId }) => {
 const STEP_TEXT: Record<CoachStepId, string> = {
   goal: 'Chồng vừa đặt máy xuống đã có tin lạ. Mình thử soi xem sao.',
   open_control_center: 'Cần menu game thì vuốt từ trên xuống.',
-  sixth_sense: 'Bí quá thì hỏi linh cảm. Bấm nút *lấp lánh* ở mép phải, lần này không mất lượt.',
+  sixth_sense: 'Bí quá thì hỏi linh cảm. Bấm nút *con mắt* ở mép phải, lần này không mất lượt.',
   open_messages: 'Tin từ *"Tùng Gara"* à? Mở *Tin nhắn* đọc hết xem họ nói gì.',
   pin_message: 'Thợ sửa xe mà giữ bàn, cất áo? *Nhấn giữ* tin đáng nghi, chọn *Ghim* để giữ làm bằng chứng.',
   find_contact: 'Có tin nhắn như này thì mình thử xem bên app *Điện thoại* xem sao. Tìm tên đó trong Danh bạ.',

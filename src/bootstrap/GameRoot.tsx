@@ -446,11 +446,9 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 caseConfig={caseConfig}
                 tags={state.taggedSuspects}
                 state={state.sixthSense}
-                inApp={activeAppId !== 'home'}
                 freePress={nextTutorialStep === 'sixth_sense' && !tutorialState.guideSkipped}
                 getAppName={appId => getAppDefinition(appId as AppId)?.displayName}
                 onSpend={game.useSixthSense}
-                onReturnHome={returnHome}
               />}
               systemAlertToast={state.systemAlertToast}
               onLaunchApp={launch} onReturnHome={returnHome}

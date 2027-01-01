@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, type CSSProperties } from 'react';
-import { IoLockClosed, IoSparkles } from 'react-icons/io5';
+import { IoLockClosed } from 'react-icons/io5';
 import { AppDefinition } from '../../shared/contracts/app-contracts';
+import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 
 interface AppIconSquircleProps {
   app: Pick<AppDefinition, 'icon' | 'displayName' | 'iconAsset' | 'themeGradient'> & Partial<Pick<AppDefinition, 'appId'>>;
@@ -180,7 +181,7 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
           <>
             <span data-sixth-sense-mark aria-hidden="true" className="sixth-sense-mark pointer-events-none absolute -inset-1 rounded-[26%] border-2 border-game-amber" />
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-1 -left-1 z-10 flex h-[20px] w-[20px] items-center justify-center rounded-full bg-game-amber text-game-ink">
-              <IoSparkles className="h-3 w-3" />
+              <SixthSenseIcon className="h-3.5 w-3.5" />
             </span>
           </>
         )}

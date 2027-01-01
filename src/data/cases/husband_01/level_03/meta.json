@@ -509,11 +509,11 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_l3_zola_oanh", "line": "Anh khôn rồi, không lưu danh bạ nữa. Nhưng tin nhắn thì vẫn nằm đâu đó." },
-    { "nodeId": "node_l3_email_contract", "line": "Làm thêm thì phải có hợp đồng. Chồng chăm thế, xem thù lao ra sao." },
-    { "nodeId": "node_l3_sub_account", "line": "Lương đưa vợ rồi mà anh vẫn rủng rỉnh. Đếm xem anh có mấy cái ví." },
-    { "nodeId": "node_l3_photo_watch", "line": "Đồng hồ ba trăm nghìn mà anh nâng như trứng. Xem anh có chụp lại không." },
-    { "nodeId": "node_l3_zola_wife_video", "line": "Anh đã mất công quay video cho em, em phải xem lại cho bõ." },
-    { "nodeId": "node_l3_grap_trip", "line": "Anh bảo tối nay ngồi yên một chỗ. Hỏi thử cái app đặt xe xem." }
+    { "nodeId": "node_l3_zola_oanh", "line": "Vào Zola, mục Khác, đọc đoạn chat với số lạ không lưu tên." },
+    { "nodeId": "node_l3_email_contract", "line": "Mở email, tìm hợp đồng làm thêm: xem phí mỗi tháng và số tài khoản." },
+    { "nodeId": "node_l3_sub_account", "line": "Ngân hàng còn một thẻ phụ. Xem ai chuyển tiền vào và anh tiêu gì." },
+    { "nodeId": "node_l3_photo_watch", "line": "Album ẩn trong Ảnh có tấm chụp đồng hồ mới. Xem giá thật." },
+    { "nodeId": "node_l3_zola_wife_video", "line": "Xem lại video anh gửi em tối nay lúc báo đang tăng ca." },
+    { "nodeId": "node_l3_grap_trip", "line": "Mở Grap, xem tối nay anh rời công ty đi đâu, lúc mấy giờ." }
   ]
 }
