@@ -5,13 +5,13 @@
   "voicePack": "level_00",
   "catalog": {
     "title": "MÀN 0 (HƯỚNG DẪN): Tăng ca tối thứ Bảy",
-    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:10, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Sửa Xe\"..."
+    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). Thứ Bảy đi làm về, đã có người đòi trả áo khoác."
   },
   "narrativeDate": "2026-09-12",
   "briefing": {
-    "hookQuestion": "Đằng sau tin nhắn \"Tùng Sửa Xe\" tối muộn là sự thật gì?",
+    "hookQuestion": "Tùng Sửa Xe sao lại giữ áo khoác của chồng bạn?",
     "statedAlibi": "Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về.",
-    "suspicionHook": "22:10 tối thứ Bảy 12/09. Chồng vừa về nhà, ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên tin nhắn lạ từ \"Tùng Sửa Xe\" nhắc chuyện áo khoác để quên.",
+    "suspicionHook": "22:10 thứ Bảy 12/09. Chồng ra bếp uống nước, để điện thoại trên bàn. Tin nhắn mới: 'Áo khoác anh để quên em cất rồi.'",
     "introBeats": [
       {
         "beatId": "intro_l0_1",
@@ -102,6 +102,7 @@
       "sourceAppId": "messages",
       "senderTitle": "Tin nhắn • 22:10",
       "snippetBody": "Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.",
+      "lockscreenBody": "Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.",
       "triggerDelaySeconds": 2
     }
   ],

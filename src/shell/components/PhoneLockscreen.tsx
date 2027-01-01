@@ -837,7 +837,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                                 {notif.timeLabel}
                               </span>
                             </span>
-                            <span className="mt-0.5 block text-ios-footnote text-white/90 truncate leading-snug">
+                            <span className="mt-0.5 line-clamp-2 text-ios-footnote text-white/90 leading-snug">
                               {notif.maskedBody}
                             </span>
                           </span>
