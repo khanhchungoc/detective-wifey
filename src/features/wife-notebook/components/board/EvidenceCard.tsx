@@ -1,4 +1,4 @@
-import type { HTMLAttributes, MouseEvent } from 'react';
+import { useEffect, useState, type HTMLAttributes, type MouseEvent } from 'react';
 import {
   IoCallOutline,
   IoGlassesOutline,
@@ -13,7 +13,7 @@ import { CARD_WIDTH, PIN_OFFSET_Y } from '../../graphEngine';
 import type { PlacedNode } from '../../types';
 import { EvidenceMediaFrame } from '../EvidenceMediaFrame';
 import { CardActions } from './CardActions';
-import { planCardContent, type CardLine } from './cardContent';
+import { CARD_FONT, CARD_FONT_SAMPLE, isCardFontReady, planCardContent, type CardLine } from './cardContent';
 
 type SourceApp = Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'>;
 
@@ -100,6 +100,16 @@ export interface EvidenceCardProps {
   onDelete: () => void;
 }
 
+/** Lines are measured with the card font: plan again once it has loaded. */
+function useCardFont() {
+  const [ready, setReady] = useState(isCardFontReady);
+  useEffect(() => {
+    // load() also resolves for a font that arrived between the render and this effect.
+    if (ready || typeof document === 'undefined') return;
+    void document.fonts?.load(CARD_FONT, CARD_FONT_SAMPLE).then(() => setReady(true), () => {});
+  }, [ready]);
+}
+
 /** One pinned piece of evidence: the same paper, header and five-line body for every source app. */
 export function EvidenceCard({
   node,
@@ -117,6 +127,7 @@ export function EvidenceCard({
   onDelete,
 }: EvidenceCardProps) {
   const isAlias = node.type === 'alias';
+  useCardFont();
   const { isPhoto, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
   const navigate = node.sourceAppId
     ? () => onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId)

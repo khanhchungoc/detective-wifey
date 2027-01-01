@@ -7,9 +7,15 @@ import { parseNodeToTimelineEntries, type ClueDirection, type TimelineEntryItem 
 /** One content budget for every card: a time line counts one, the media row counts two. */
 const MAX_LINES = 7;
 const MEDIA_ROWS = 2;
-/** Characters per line of 13px text across the card and beside the 48px thumbnail (kept conservative). */
-const LINE_CHARS = 22;
-const CAPTION_CHARS = 14;
+/** Text widths in px: across the card, and beside the 48px thumbnail. */
+const LINE_PX = 154;
+const CAPTION_PX = 98;
+/** The card's 13px text (`text-ios-footnote`) and its letter spacing. */
+export const CARD_FONT = '13px "Pangolin"';
+export const CARD_FONT_SAMPLE = 'Tiếng Việt ăâđêôơư';
+const LETTER_SPACING_PX = -0.065;
+/** Width of one character when no canvas or font is there to measure (tests, before the font loads). */
+const FALLBACK_CHAR_PX = 7;
 /** Phone numbers and account numbers: the details that match cards with each other. */
 const MATCH_KEY = /\d(?:[ .]?\d){8,}/;
 
@@ -41,21 +47,40 @@ export interface CardContent {
   hiddenEntryId?: string;
 }
 
-const charWidth = (text: string) => text.length + (text.match(/[A-ZÀ-Ỹ0-9]/g)?.length ?? 0) * 0.15;
+let context: CanvasRenderingContext2D | null = null;
 
-/** Lines that a text needs when it wraps at word ends. */
+export function isCardFontReady(): boolean {
+  return typeof document !== 'undefined' && Boolean(document.fonts?.check(CARD_FONT, CARD_FONT_SAMPLE));
+}
+
+/** Rendered width of a text in px, measured with the card font when possible. */
+function textWidth(text: string): number {
+  if (isCardFontReady()) {
+    context ??= document.createElement('canvas').getContext('2d');
+    if (context) {
+      context.font = CARD_FONT;
+      return context.measureText(text).width + text.length * LETTER_SPACING_PX;
+    }
+  }
+  return (text.length + (text.match(/[A-ZÀ-Ỹ0-9]/g)?.length ?? 0) * 0.15) * FALLBACK_CHAR_PX;
+}
+
+/** Lines that a text needs when it wraps at word ends and after hyphens. */
 function countRows(text: string, width: number): number {
   let rows = 1;
   let used = 0;
+  const space = textWidth(' ');
   for (const word of text.split(/\s+/)) {
-    const size = charWidth(word);
-    const next = used ? used + 1 + size : size;
-    if (next <= width) used = next;
-    else {
-      if (used) rows++;
-      rows += Math.max(0, Math.ceil(size / width) - 1);
-      used = size % width || width;
-    }
+    word.split(/(?<=-)(?=\p{L})/u).forEach((part, i) => {
+      const size = textWidth(part);
+      const next = used ? used + (i ? 0 : space) + size : size;
+      if (next <= width) used = next;
+      else {
+        if (used) rows++;
+        rows += Math.max(0, Math.ceil(size / width) - 1);
+        used = size % width || width;
+      }
+    });
   }
   return rows;
 }
@@ -104,7 +129,7 @@ function photoContent(node: CaseGraphNode): CardContent {
   const time = meta ? formatEventDateTime(undefined, meta.dateTimeText) : '';
   // A description that is neither the time nor the place still belongs on the card.
   const note = meta?.locationText || (/^[\d\s/:·]+$/.test(subtitle) ? '' : subtitle);
-  const rows = note ? countRows(note, LINE_CHARS) : 0;
+  const rows = note ? countRows(note, LINE_PX) : 0;
   return {
     isPhoto: true,
     blocks: [{ id: 'photo', time, lines: note ? [{ text: note, rows: Math.min(2, rows) }] : [] }],
@@ -154,7 +179,7 @@ export function planCardContent(
       if (need > rows) hidden++;
       return { label: source.label, rows, text: need > rows ? keepKeyVisible(source.text, rows, width) : source.text };
     };
-    const caption = first && fit(first, MEDIA_ROWS, CAPTION_CHARS);
+    const caption = first && fit(first, MEDIA_ROWS, CAPTION_PX);
     const perLine = sources.length > 1 ? (entry.rideRoute ? 2 : 1) : entries.length > 1 ? 2 : MAX_LINES;
     const shown = new Map<Source, CardLine>();
     for (const source of [...sources].sort((a, b) => Number(MATCH_KEY.test(b.text)) - Number(MATCH_KEY.test(a.text)))) {
@@ -164,7 +189,7 @@ export function planCardContent(
       }
       // The first field of an order is the product: two lines, so its size is not cut off.
       const max = entry.fieldIconsEnabled && !media && source === sources[0] ? 2 : perLine;
-      const line = fit(source, Math.min(max, left), LINE_CHARS);
+      const line = fit(source, Math.min(max, left), LINE_PX);
       left -= line.rows;
       shown.set(source, line);
     }

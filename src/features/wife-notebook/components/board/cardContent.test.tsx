@@ -36,6 +36,23 @@ describe('planCardContent', () => {
   });
 });
 
+describe('measured line width', () => {
+  it('does not count a line as hidden when the card font shows it whole', () => {
+    const call = { ...node([]), sourceAppId: 'phone', messages: undefined, conversationId: undefined,
+      subtitle: '0988886677\nCuộc gọi đi · 1 phút 36 giây' };
+    // Without a canvas the cautious guess cuts the second line.
+    expect(planCardContent(call).hidden).toBe(1);
+    // Pangolin 13px is narrower than the guess.
+    const context = { font: '', measureText: (text: string) => ({ width: text.length * 5.5 }) };
+    vi.stubGlobal('document', { fonts: { check: () => true }, createElement: () => ({ getContext: () => context }) });
+    try {
+      expect(planCardContent(call).hidden).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('full view', () => {
   const deleteButtons = (onDeleteMessage?: (id: string) => void) => renderToStaticMarkup(
     <EvidenceContextModal node={node(['một', 'hai'])} onClose={vi.fn()} onDeleteMessage={onDeleteMessage} />,
