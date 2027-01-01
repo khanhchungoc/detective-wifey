@@ -38,9 +38,10 @@ function board(...refs: string[]) {
   return { cards, strings, result: evaluateBoard(graph, strings, cards) };
 }
 
-const chat = (message: string) => `internet-messaging|thread_l2_huong|${message}`;
-const HR = 'internet-messaging|thread_012|msg_l2_company_02';
-const GROUP = 'internet-messaging|thread_012|msg_l2_company_05';
+const chat = (message: string) => `internet-messaging|thread_l2_lua|${message}`;
+const CARD = 'internet-messaging|thread_l2_mai|msg_l2_mai_04';
+const GROUP = 'internet-messaging|thread_l2_gocpho|msg_l2_gocpho_03';
+const SMS = 'messages|thread_l0_001|msg_l2_sms_vy_02';
 const SHOP = 'ecommerce|chat:shopchat_l2_flower:message:shopmsg_l2_004';
 const JAM = 'internet-messaging|thread_005|msg_l2_wife_08';
 const STILL_JAM = 'internet-messaging|thread_005|msg_l2_wife_10';
@@ -49,11 +50,11 @@ const TRIP_HOME = 'ride-hailing|trip_l2_04';
 const BILL = 'banking|tx_l2_hotpot';
 
 const UNDENIABLE: Array<[string, string[]]> = [
-  ['l2_beat_001', [chat('msg_l2_huong_01'), HR]],
-  ['l2_beat_001', ['phone|contact_l2_001', HR]],
-  ['l2_beat_001', ['phone|call_l2_02', HR]],
-  ['l2_beat_002', ['banking|tx_l2_huong_out', chat('msg_l2_huong_04')]],
-  ['l2_beat_002', ['ecommerce|order_l2_flower_roses', chat('msg_l2_huong_08')]],
+  ['l2_beat_001', [chat('msg_l2_lua_01'), CARD]],
+  ['l2_beat_001', ['phone|contact_l2_001', CARD]],
+  ['l2_beat_001', ['phone|call_l2_02', CARD]],
+  ['l2_beat_002', [SMS, chat('msg_l2_lua_07')]],
+  ['l2_beat_002', ['ecommerce|order_l2_flower_roses', chat('msg_l2_lua_06')]],
   ['l2_beat_003', [TRIP, GROUP]],
   ['l2_beat_003', [BILL, GROUP]],
   ['l2_beat_003', [STILL_JAM, TRIP_HOME]],
@@ -62,10 +63,9 @@ const UNDENIABLE: Array<[string, string[]]> = [
 ];
 
 const DENIABLE: Array<[string, string, string[]]> = [
-  ['l2_beat_001', 'evidence_l2_identity_shop', [chat('msg_l2_huong_01'), SHOP]],
+  ['l2_beat_001', 'evidence_l2_identity_shop', [chat('msg_l2_lua_01'), SHOP]],
   ['l2_beat_001', 'evidence_l2_identity_shop', ['phone|contact_l2_001', SHOP]],
   ['l2_beat_002', 'evidence_l2_two_orders', ['ecommerce|order_l2_flower_wife', 'ecommerce|order_l2_flower_roses']],
-  ['l2_beat_002', 'evidence_l2_huong_number', [HR, SHOP]],
   ['l2_beat_003', 'evidence_l2_jam', [JAM, TRIP]],
   ['l2_beat_003', 'evidence_l2_jam', [JAM, BILL]],
   ['l2_beat_003', 'evidence_l2_jam', [STILL_JAM, BILL]],
@@ -98,15 +98,23 @@ describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
   });
 
   it('needs the hidden chat for question 2 only', () => {
-    const open = new Set(UNDENIABLE.filter(([, refs]) => !refs.some((ref) => ref.includes('thread_l2_huong'))).map(([beatId]) => beatId));
+    const open = new Set(UNDENIABLE.filter(([, refs]) => !refs.some((ref) => ref.includes('thread_l2_lua'))).map(([beatId]) => beatId));
     expect([...open].sort()).toEqual(['l2_beat_001', 'l2_beat_003']);
   });
 
   it('never names the disguised number in the open group chat', () => {
     const zola = level.appsData['internet-messaging'] as { threads: Array<{ messages: Array<{ id: string; senderName?: string; senderContactId?: string }> }>; contacts: Array<{ id: string; name: string }> };
-    const boast = zola.threads.flatMap((thread) => thread.messages).find((message) => message.id === 'msg_l2_company_05');
-    expect(zola.contacts.find((contact) => contact.id === boast?.senderContactId)?.name).toBe('Thu Hương MKT (đã chặn)');
+    const boast = zola.threads.flatMap((thread) => thread.messages).find((message) => message.id === 'msg_l2_gocpho_03');
+    expect(zola.contacts.find((contact) => contact.id === boast?.senderContactId)?.name).toBe('Vy Góc Phố - Đừng Nghe');
     expect(JSON.stringify([zola.threads, zola.contacts])).not.toContain('Lừa Đảo - Đừng Nghe');
+  });
+
+  it('names Vy as the culprit and keeps Hương as a decoy only', () => {
+    expect(level.culprit?.name).toBe('Lê Ngọc Vy');
+    expect(level.narrativeDate).toBe('2027-03-08');
+    const decoy = script.beats[2].choices.find((choice) => choice.choiceId === 'l2_choice_008')!;
+    expect(decoy).toMatchObject({ aboutSuspectId: 'suspect_02' });
+    expect(decoy.isLead).toBeUndefined();
   });
 
   it('wins nothing with evidence carried from earlier levels', () => {
@@ -119,8 +127,8 @@ describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
 
   it('keeps the PIN clue in the flower shop chat and the search tip in the browser history', () => {
     const shop = level.appsData.ecommerce as { chats: Array<{ messages: Array<{ text: string }> }> };
-    expect(shop.chats.flatMap((item) => item.messages).some((message) => message.text.includes('15/09'))).toBe(true);
-    expect(level.lockChallenges[0]).toMatchObject({ expectedAnswer: '1509', clueSourceApp: 'ecommerce' });
+    expect(shop.chats.flatMap((item) => item.messages).some((message) => message.text.includes('12/09'))).toBe(true);
+    expect(level.lockChallenges[0]).toMatchObject({ expectedAnswer: '1209', clueSourceApp: 'ecommerce' });
     expect(JSON.stringify(level.appsData['web-browser'])).toContain('vào ô tìm kiếm để mở lại trò chuyện đã ẩn');
     expect(level.wifeHint).toMatchObject({ text: "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?", afterStrikesLost: 2, lockChallengeId: level.lockChallenges[0].challengeId });
   });
