@@ -507,5 +507,13 @@
         ]
       }
     ]
-  }
+  },
+  "sixthSense": [
+    { "nodeId": "node_l3_zola_oanh", "line": "Anh khôn rồi, không lưu danh bạ nữa. Nhưng tin nhắn thì vẫn nằm đâu đó." },
+    { "nodeId": "node_l3_email_contract", "line": "Làm thêm thì phải có hợp đồng. Chồng chăm thế, xem thù lao ra sao." },
+    { "nodeId": "node_l3_sub_account", "line": "Lương đưa vợ rồi mà anh vẫn rủng rỉnh. Đếm xem anh có mấy cái ví." },
+    { "nodeId": "node_l3_photo_watch", "line": "Đồng hồ ba trăm nghìn mà anh nâng như trứng. Xem anh có chụp lại không." },
+    { "nodeId": "node_l3_zola_wife_video", "line": "Anh đã mất công quay video cho em, em phải xem lại cho bõ." },
+    { "nodeId": "node_l3_grap_trip", "line": "Anh bảo tối nay ngồi yên một chỗ. Hỏi thử cái app đặt xe xem." }
+  ]
 }

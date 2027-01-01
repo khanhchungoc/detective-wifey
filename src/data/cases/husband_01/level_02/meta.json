@@ -549,5 +549,13 @@
         ]
       }
     ]
-  }
+  },
+  "sixthSense": [
+    { "nodeId": "node_l2_lua_chat", "line": "Lừa đảo thì người ta chặn. Anh lại cất kỹ thế, tìm xem." },
+    { "nodeId": "node_l2_hr_number", "line": "Có người đổi số là cả công ty được báo. Em cũng nên biết chứ." },
+    { "nodeId": "node_l2_tx_1k", "line": "Chuyển có một nghìn mà cũng viết lời nhắn. Xem anh tiêu kiểu gì." },
+    { "nodeId": "node_l2_msg_1k", "line": "Chuyển tiền xong hay có lời dặn. Xem anh dặn gì, dặn ai." },
+    { "nodeId": "node_l2_trip_hotpot", "line": "Tan làm thì về nhà. Xem cái xe chở anh đi đâu." },
+    { "nodeId": "node_l2_msg_hotpot", "line": "Tối nay nhóm công ty có người khoe đồ ăn. Xem cho đỡ đói." }
+  ]
 }

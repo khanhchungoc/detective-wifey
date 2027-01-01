@@ -1,6 +1,7 @@
 export type TutorialStepId =
   | 'goal'
   | 'open_control_center'
+  | 'sixth_sense'
   | 'open_messages'
   | 'pin_message'
   | 'find_contact'

@@ -15,6 +15,8 @@ export interface SuspectOnBoard {
   isCulprit?: boolean;
   isUnmasked?: boolean;
   unmaskedEvidenceHint?: string;
+  /** The level has not yet shown this person's face. */
+  faceHidden?: boolean;
 }
 
 /**
@@ -271,5 +273,13 @@ export function getSuspectsOnBoard({
     }
   }
 
-  return Array.from(suspectsMap.values());
+  const pinned = new Set(placedNodes.flatMap(node => [node.recordRefId, ...(node.messages ?? []).map(m => m.recordId)]));
+  return Array.from(suspectsMap.values(), suspect => {
+    const revealId = suspectPool.find(item => item.suspectId === suspect.id)?.faceRevealRecordId;
+    if (!revealId) return suspect;
+    if (!pinned.has(revealId)) return { ...suspect, faceHidden: true };
+    // Once revealed, show the person's own face, not the photo saved under the disguise.
+    const person = knowledgeGraph?.nodes.find(node => node.nodeId === `node_${suspect.id}`)?.label;
+    return person ? { ...suspect, avatarName: person.split('(')[0].trim() } : suspect;
+  });
 }

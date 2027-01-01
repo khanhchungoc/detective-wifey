@@ -55,7 +55,8 @@
       "suspectId": "suspect_01",
       "personId": "person_027",
       "contactId": "contact_l0_001",
-      "initialDiscoveredApp": "messages"
+      "initialDiscoveredApp": "messages",
+      "faceRevealRecordId": "photo_l0_007"
     },
     {
       "suspectId": "suspect_02",
@@ -183,6 +184,15 @@
         "isInitialDisguise": false
       },
       {
+        "nodeId": "node_record_photo_laptop",
+        "type": "record_clue",
+        "label": "Ảnh laptop gửi Vợ 20:30: màn hình phản chiếu Vy mặc tạp dề \"Góc Phố\"",
+        "sourceAppId": "messages",
+        "recordRefId": "photo_l0_007",
+        "clueRefId": "CLUE-PHOT-07",
+        "isInitialDisguise": false
+      },
+      {
         "nodeId": "node_timeline_2010_2025",
         "type": "timeline_slot",
         "label": "Khung giờ 20:10 - 20:25 tối 12/09",
@@ -205,6 +215,14 @@
         "targetNodeId": "node_record_photo_cafe",
         "relationship": "contradicts_alibi",
         "explanationRoastHint": "Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy."
+      },
+      {
+        "edgeId": "edge_l0_alibi_laptop",
+        "beatId": "beat_l0_02",
+        "sourceNodeId": "node_record_zola_alibi",
+        "targetNodeId": "node_record_photo_laptop",
+        "relationship": "contradicts_alibi",
+        "explanationRoastHint": "Anh bảo ngồi công ty, mà màn hình laptop lại soi ra Vy mặc tạp dề Góc Phố."
       },
       {
         "edgeId": "edge_l0_address_cafe",
@@ -235,10 +253,27 @@
         "proofs": [
           [
             "node_record_zola_alibi",
+            "node_record_photo_laptop"
+          ]
+        ]
+      },
+      {
+        "evidenceId": "evidence_l0_alibi_cafe",
+        "beatId": "beat_l0_02",
+        "strength": "deniable",
+        "proofs": [
+          [
+            "node_record_zola_alibi",
             "node_record_photo_cafe"
           ]
         ]
       }
     ]
-  }
+  },
+  "sixthSense": [
+    { "nodeId": "node_record_zola_tung", "line": "Mười giờ đêm còn có người nhắn. Chăm thế, xem nhắn gì nào." },
+    { "nodeId": "node_record_phone_contact", "line": "Tên thì lưu được rồi. Xem anh còn ghi gì kèm theo." },
+    { "nodeId": "node_record_zola_alibi", "line": "Tối nay anh bảo em anh ở đâu nhỉ? Lời anh nói, em xin giữ lại." },
+    { "nodeId": "node_record_photo_laptop", "line": "Cày thì cày, còn gửi ảnh cho em. Chu đáo thế phải ngắm cho kỹ." }
+  ]
 }

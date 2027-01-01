@@ -34,6 +34,7 @@ function baseTutorialContext(overrides: Partial<Level0TutorialContext> = {}): Le
     levelCompleted: false,
     goalDismissed: true,
     controlCenterLearned: true,
+    sixthSenseTried: true,
     ...overrides,
   };
 }

@@ -7,6 +7,7 @@ export interface Call extends NarrativeRecord { name: string; phone: string; con
 export interface Message extends NarrativeRecord {
   body: string; time: string; outgoing: boolean; canceled: boolean; scheduledTime: string; canceledTime: string;
   reaction?: { type: string; time: string };
+  attachment?: { id: string; asset: string; alt: string; clueRefId: string };
 }
 export interface Thread { id: string; name: string; contactId: string; phone: string; pinned: boolean; unread: boolean; time: string; messages: Message[]; avatarIndex?: number }
 const value = (row: Record<string, unknown>, ...keys: string[]) => keys.map(key => text(row[key])).find(Boolean) ?? '';
@@ -57,6 +58,10 @@ export function readAppData(input: unknown) {
       ...identity(message, value(message, 'messageId', 'id') || `message-${i}-${j}`), body: value(message, 'bodyText', 'text'),
       time: value(message, 'timestamp', 'time'), outgoing: message.sender === 'outgoing', canceled: message.isCanceledDraft === true,
       scheduledTime: text(message.scheduledSendTimestamp), canceledTime: text(message.canceledAt),
+      attachment: message.attachment && typeof message.attachment === 'object' ? {
+        id: text(record(message.attachment).photoId), asset: text(record(message.attachment).asset),
+        alt: text(record(message.attachment).alt), clueRefId: text(record(message.attachment).clueRefId),
+      } : undefined,
       reaction: message.tapback && typeof message.tapback === 'object' ? { type: text(record(message.tapback).type), time: text(record(message.tapback).timestamp) } : undefined,
     }));
     const lastMsg = messages[messages.length - 1];

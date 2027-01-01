@@ -19,6 +19,22 @@ export interface Suspect {
   displayName: string;
   avatarUrl?: string;
   initialDiscoveredApp: string;
+  /** The face stays hidden on suspect cards until this record is pinned. */
+  faceRevealRecordId?: string;
+}
+
+/** One required clue, in hint order. Which app holds it comes from its graph node. */
+export interface SixthSenseClue {
+  nodeId: string;
+  line: string;
+}
+
+/** Hint use of one level, saved with the play session. */
+export interface SixthSenseState {
+  used: number;
+  cooldownUntil: number;
+  targetNodeId?: string;
+  solved?: boolean;
 }
 
 export interface LockChallenge {
@@ -265,6 +281,7 @@ export interface CaseConfig {
   epilogueNotification?: EpilogueNotification;
   /** A note from the wife on the board once mistakes pile up and this lock is still closed. */
   wifeHint?: { lockChallengeId: string; afterStrikesLost: number; text: string };
+  sixthSense?: SixthSenseClue[];
   knowledgeGraph?: import('./knowledge-graph').CaseKnowledgeGraph;
   confrontationScript?: ConfrontationScript;
 }

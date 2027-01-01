@@ -9,12 +9,13 @@ const boardCard = (nodeId: string) => `[data-node-id="${nodeId}"]`;
  */
 export const STEP_TARGETS: Partial<Record<TutorialStepId, readonly string[]>> = {
   open_control_center: ['[data-notification-swipe-hint]'],
+  sixth_sense: ['[data-sixth-sense]'],
   open_messages: [launcher('messages')],
   find_contact: [launcher('phone')],
   pin_contact_note: ['.phone-notes-interactive'],
   open_notebook: ['[data-notebook-tab]'],
   connect_alias: [boardCard('node_alias_tung'), boardCard('node_bridge_phone_vy')],
-  find_contradiction: [launcher('messages'), launcher('photos')],
+  find_contradiction: [launcher('messages')],
   start_confrontation: ['.corkboard-control-dock button[aria-label^="Đối chất"]', '[data-notebook-tab]'],
 };
 
