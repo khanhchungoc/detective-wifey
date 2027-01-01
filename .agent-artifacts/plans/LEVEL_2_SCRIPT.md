@@ -38,7 +38,7 @@ Sinh hoạt mới để lời khai không toàn manh mối: tin mẹ gửi rau (
 | 2. Cắt đứt chưa? | SMS "đừng nhắn" + chat "nhắn cho chị nhà xem"; đơn 20 hồng + "20 bông hồng đỏ luôn" | Hai đơn hoa cùng tiệm | Bé Ngọc, chị Oanh |
 | 3. Tối nay ở đâu? | Grap hoặc khoản trả quán lẩu + Vy khoe lẩu; tin kẹt xe + Grap rời quán | Hai trong ba: tin kẹt xe, Grap 18:20, khoản trả | Hương |
 
-Kết: ly hôn hoặc tha thứ. Danh hiệu: "Thánh soi hoa 8/3".
+Kết: ly hôn hoặc tha thứ. Danh hiệu: "Cảnh sát giao hoa".
 
 ## 4. Nối sang Màn 3
 

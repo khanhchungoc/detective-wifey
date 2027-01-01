@@ -47,6 +47,7 @@
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
+    "wifeTitle": "Thám tử tập sự",
     "narrativeRoast": "Tùng Sửa Xe nào mà tên là Lê Ngọc Vy ở 45 Nguyễn Khang, 20:25 còn ngồi Góc Phố uống nước trong khi anh bảo đang ngồi công ty fix lỗi? Lần sau sửa xe nhớ xóa luôn ghi chú danh bạ nhé!",
     "overJealousRoast": "Chị Hằng lớn hơn anh một tuổi, làm in thẻ nhân viên cho công ty. Em đọc lại tin nhắn xin file PDF đi, oan cho người ta quá!"
   },

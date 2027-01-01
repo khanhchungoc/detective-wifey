@@ -10,7 +10,7 @@ export interface GroundTruth {
   culpritSuspectId: string;
   narrativeRoast: string;
   overJealousRoast?: string;
-  /** Optional custom detective title shown on victory (e.g. "Khắc tinh Sugar Baby"). */
+  /** Optional custom detective title shown on victory (e.g. "Cục Thuế tại gia"). */
   wifeTitle?: string;
 }
 

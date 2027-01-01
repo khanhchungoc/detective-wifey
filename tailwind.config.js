@@ -77,6 +77,9 @@ export default {
           crimson: '#E11D48',
           'crimson-deep': '#DC2626',
           amber: '#FBBF24',
+          // Bevel and outline of the win stars; the gold body is amber.
+          'gold-light': '#FDE68A',
+          'gold-edge': '#92400E',
           emerald: '#22C55E',
         },
       },
