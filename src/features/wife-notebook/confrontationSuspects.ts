@@ -85,8 +85,7 @@ export function getSuspectsOnBoard({
     const aliasNode = knowledgeGraph?.nodes.find(kn => kn.type === 'alias' && pointsHere(kn.unmasksToSuspectId));
     const poolName = stripMeta(poolItem.displayName);
     const realName = realNode ? stripMeta(realNode.label) : poolName;
-    // A case may file the suspect under the real name; the cover name then comes from the graph.
-    const coverName = aliasNode && stripMeta(aliasNode.label) !== poolName ? aliasNode.label : undefined;
+    const coverName = aliasNode && stripMeta(aliasNode.label) !== realName ? aliasNode.label : undefined;
     const names = [poolItem.displayName, poolName, realName, aliasNode?.label];
 
     const cards = placedNodes.filter(node => !isWifeNode(node.label, node.nodeId) && (
@@ -103,12 +102,14 @@ export function getSuspectsOnBoard({
       // The suspect looks like the person card pinned last; ties go to the later card on the board.
       const face = cards.filter(isPersonCard).reduce<PlacedNode | undefined>(
         (latest, card) => (latest && pinnedAt(latest) > pinnedAt(card) ? latest : card), undefined);
-      const fallbackName = (poolName === realName && coverName) || tagged?.displayName || poolItem.displayName;
+      // No person card: a disguised suspect keeps the cover name (a case may file them under the real one),
+      // anyone else takes the label of their own pinned evidence.
+      const fallbackName = coverName
+        ? (poolName === realName ? coverName : poolItem.displayName)
+        : tagged?.displayName ?? cards[0]?.label ?? poolItem.displayName;
       const displayName = face?.label ?? fallbackName;
       const avatarName = face?.visibleAlias || displayName;
-      const alias = aliasNode && stripMeta(aliasNode.label) !== realName
-        ? aliasNode.label
-        : cards.find(card => card.visibleAlias && card.visibleAlias !== realName)?.visibleAlias ?? tagged?.visibleAlias;
+      const alias = coverName ?? cards.find(card => card.visibleAlias)?.visibleAlias ?? tagged?.visibleAlias;
 
       // Check whether this suspect has been unmasked
       const isUnmasked = unmaskedByEvidence.has(poolItem.suspectId) || unmaskedSuspectIds.some(pointsHere);

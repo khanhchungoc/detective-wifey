@@ -206,7 +206,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
 
       expect(suspects).toHaveLength(2);
       expect(suspects.find(s => s.id === 'suspect_01')).toMatchObject({
-        sourceApp: 'phone', avatarName: 'Nguyễn Thị Thu Hương',
+        // Both cards are the same person: the one pinned later gives name and picture.
+        displayName: 'Khoa BE', avatarName: 'Thợ điện',
       });
       expect(suspects.find(s => s.id === 'suspect_04')).toMatchObject({
         sourceApp: 'internet-messaging', avatarName: 'Lan Anh Kế Toán',
