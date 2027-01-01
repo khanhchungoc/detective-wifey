@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import type { SixthSenseState } from '../../shared/contracts/case-schema';
 import { CutIn } from '../../shared/ui/CutIn';
 import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
-import { playSfx, preloadSfx } from '../../shared/audio/gameAudio';
+import { playSfx } from '../../shared/audio/gameAudio';
 import wifeEyes from './assets/l0-wife-eyes-sketch.webp';
 import wifeEyesStill from './assets/l0-wife-eyes-still.webp';
-import { COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, pressSixthSense, type Hint, type HintCase, type PinnedTag } from './sixthSense';
-
-const RING_LENGTH = 2 * Math.PI * 14;
+import { SixthSenseList } from './SixthSenseList';
+import {
+  ALL_HINTED_LINE, COOLDOWN_MS, DONE_LINE, MAX_USES, MISSING_LINE, hintHistory, moreHint, pressSixthSense,
+  type Hint, type HintCase, type PinnedTag,
+} from './sixthSense';
 
 interface SixthSenseButtonProps {
   caseConfig: HintCase;
@@ -35,19 +37,38 @@ function useCooldownLeft(until: number): number {
 
 export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }: SixthSenseButtonProps) {
   const [shown, setShown] = useState<{ hint: Hint; isNew: boolean } | null>(null);
+  const [listOpen, setListOpen] = useState(false);
   const msLeft = useCooldownLeft(state.cooldownUntil);
   const seconds = Math.ceil(msLeft / 1000);
-  const filled = Math.max(0, 1 - msLeft / COOLDOWN_MS);
   const usesLeft = Math.max(0, MAX_USES - state.used);
+  /** Share of the eye that is lit, from the bottom up. */
+  const filled = usesLeft ? Math.max(0, 1 - msLeft / COOLDOWN_MS) : 0;
+  const lift = (1 - filled) * 100;
+
+  useEffect(() => {
+    new Image().src = wifeEyes;
+    new Image().src = wifeEyesStill;
+  }, []);
+
+  const showNew = (hint: Hint, spend: string | undefined, free: boolean) => {
+    setListOpen(false);
+    setShown({ hint, isNew: Boolean(spend) });
+    if (spend) onSpend(spend, free);
+  };
 
   const press = () => {
     const result = pressSixthSense(caseConfig, tags, state, Date.now(), freePress);
-    if (result.kind === 'none') return;
-    setShown({ hint: result.hint, isNew: Boolean(result.spend) });
-    if (!result.spend) return;
-    onSpend(result.spend, freePress);
-    playSfx('sense');
+    if (result.kind === 'list') setListOpen(true);
+    else if (result.kind === 'show') showNew(result.hint, result.spend, freePress);
   };
+
+  const more = moreHint(caseConfig, tags, state, Date.now());
+  const note = more.hint.kind === 'done' ? DONE_LINE
+    : more.hint.kind === 'hinted' ? ALL_HINTED_LINE
+    : more.hint.kind === 'missing' ? MISSING_LINE
+    : !usesLeft ? 'Hết lượt hỏi.'
+    : msLeft ? 'Linh cảm đang hồi, chờ một chút.'
+    : `Còn ${usesLeft} lượt hỏi.`;
 
   const hint = shown?.hint;
   const line = !hint ? '' : hint.kind === 'clue' ? hint.line : hint.kind === 'done' ? DONE_LINE : MISSING_LINE;
@@ -59,22 +80,33 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
         data-sixth-sense
         disabled={state.solved}
         aria-label={`Giác quan thứ 6, còn ${usesLeft} lượt${seconds ? `, chờ ${seconds} giây` : ''}`}
-        onPointerEnter={() => { preloadSfx('sense'); new Image().src = wifeEyes; new Image().src = wifeEyesStill; }}
         onClick={press}
-        className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-bl-[12px] border border-r-0 border-t-white/30 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
+        className="flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-l-[12px] border border-r-0 border-white/15 bg-game-backdrop/95 text-game-amber shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 active:scale-95 disabled:text-game-text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
       >
-        <span aria-hidden="true" className={`relative flex h-8 w-8 items-center justify-center ${usesLeft ? '' : 'opacity-50'}`}>
-          <svg viewBox="0 0 32 32" fill="none" strokeWidth="2.5" className="absolute inset-0 -rotate-90">
-            <circle cx="16" cy="16" r="14" stroke="currentColor" className="opacity-25" />
-            <circle data-cooldown-ring cx="16" cy="16" r="14" stroke="currentColor" strokeDasharray={RING_LENGTH}
-              strokeDashoffset={RING_LENGTH * (1 - filled)} className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-linear" />
-          </svg>
-          <SixthSenseIcon className="h-5 w-5" />
+        {/* A dim eye with a lit copy on top. Two opposite slides uncover the copy from the bottom up. */}
+        <span aria-hidden="true" data-cooldown-fill={filled.toFixed(2)} className="relative block h-7 w-7">
+          <SixthSenseIcon className="absolute inset-0 h-full w-full opacity-30" />
+          <span className="absolute inset-0 overflow-hidden motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(${lift}%)` }}>
+            <span className="absolute inset-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-linear" style={{ transform: `translateY(-${lift}%)` }}>
+              <SixthSenseIcon className="h-full w-full" />
+            </span>
+          </span>
         </span>
         <span aria-hidden="true" className="text-ios-caption-2 font-semibold leading-none tabular-nums text-game-text">
           {usesLeft}/{MAX_USES}
         </span>
       </button>
+
+      {listOpen && !state.solved && (
+        <SixthSenseList
+          hints={hintHistory(caseConfig, tags, state)}
+          note={note}
+          canAsk={more.ready}
+          onAsk={() => { if (more.hint.kind === 'clue') showNew(more.hint, more.hint.nodeId, false); }}
+          onReplay={replayed => setShown({ hint: replayed, isNew: false })}
+          onClose={() => setListOpen(false)}
+        />
+      )}
 
       {shown && (
         <CutIn
@@ -83,6 +115,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
           still={wifeEyesStill}
           aspectClass="aspect-[320/103]"
           animate={shown.isNew}
+          onShown={() => { if (shown.isNew) playSfx('sense'); }}
           onDone={() => setShown(null)}
           caption={
             <p data-sixth-sense-bubble className="text-ios-title-2 font-bold leading-snug text-game-paper [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
