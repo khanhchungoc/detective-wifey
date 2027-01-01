@@ -23,7 +23,7 @@ As a Player, I want to ask for a hint at any place in the phone when I am stuck.
 2. The button shows an eye with light rays, the uses left (`3/3`) and a circular ring that fills during the cooldown. It has no countdown digits.
 3. A new hint targets the first clue in the level's authored order (`sixthSense` in `meta.json`) that is not pinned and whose question has no complete undeniable proof. `meta.json` is the only source of the hint lines.
 4. A new hint costs one of 3 uses per level and starts a 30-second real-time cooldown. The guided press of the Level 0 tutorial costs no use.
-5. A new hint plays a one-second cut-in of the wife's eyes with a sound effect (tap to skip), then shows a speech bubble with the line. The app name is part of the sentence. The bubble has no button and closes after 7 seconds or on a touch outside it.
+5. A new hint plays a two-second animated cut-in of the wife's eyes with a drum sting (tap to skip; a still picture under reduced motion), then shows a speech bubble with the line. The app name is part of the sentence. The bubble has no button and closes after 7 seconds or on a touch outside it.
 6. While the last hinted clue is not pinned, a press shows the same line again for free, also during the cooldown or with no use left.
 7. The target app icon pulses at most two times, then keeps a static ring with a small eye badge. Pinning the clue removes the mark. The correct content inside the app is not marked.
 8. When no clue is left, the bubble says `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` at no cost. If the level has no valid hint data, it says `Chưa có gợi ý.` at no cost.
@@ -46,7 +46,7 @@ Answer-revealing hints, paid hints, automatic evidence collection, and changes t
 
 ### Open Questions
 
-The cut-in drawing is a placeholder (`src/data/placeholder-images.json`) and blocks publishing until the real art replaces it.
+None.
 
 ### Citations
 

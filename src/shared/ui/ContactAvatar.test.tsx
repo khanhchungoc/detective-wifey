@@ -23,7 +23,7 @@ describe('ContactAvatar', () => {
   it('renders distinct sprite sheets for indices 0-15 and 16-27', () => {
     const first = renderToStaticMarkup(<ContactAvatar name="Nguyễn Cú Thành" avatarIndex={16} />);
     const second = renderToStaticMarkup(<ContactAvatar name="Ngọc Bích Hồng" avatarIndex={27} />);
-    const legacy = renderToStaticMarkup(<ContactAvatar name="Trần Minh Thư" avatarIndex={6} />);
+    const legacy = renderToStaticMarkup(<ContactAvatar name="Trần Minh Thư" avatarIndex={9} />);
 
     expect(first).toContain('contact-avatar-community-sheet.webp');
     expect(first).toContain('0% 0%');

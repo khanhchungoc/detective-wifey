@@ -19,7 +19,7 @@ Nút nằm ngay dưới tab sổ tay ở mép phải. Hai phần kéo dọc thà
     |   [Ứng dụng có vòng + mắt nhỏ]   |
     +----------------------------------+
 
-    Bấm -> cắt cảnh mắt vợ 1 giây + tiếng -> bong bóng (7 giây)
+    Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> bong bóng (7 giây)
 
 ## Biểu tượng và chuyển động
 
