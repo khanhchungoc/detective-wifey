@@ -230,10 +230,10 @@ describe('corkboard mobile gesture ownership', () => {
     expect(surface.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
 
     handlers.onPointerUp(pointer(1, 250, 330));
-    expect(plane.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
+    expect(plane.style.transform).toBe('translate(-950px, -970px) scale(1)');
     // The hint is held only while moving, so the browser redraws sharp text at rest.
     expect(plane.style.willChange).toBe('');
-    expect(surface.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
+    expect(surface.style.transform).toBe('translate(-950px, -970px) scale(1)');
   });
 
   it('reports single background taps in board coordinates so the notebook can tell board from wall', () => {
@@ -379,8 +379,8 @@ describe('corkboard mobile gesture ownership', () => {
 
     flushFrame(1400);
     expect(updates).toEqual([{ x: 400, y: 500, zoom: 1 }]);
-    expect(surface.style.transform).toBe('translate3d(-400px, -500px, 0) scale(1)');
-    expect(plane.style.transform).toBe('translate3d(-400px, -500px, 0) scale(1)');
+    expect(surface.style.transform).toBe('translate(-400px, -500px) scale(1)');
+    expect(plane.style.transform).toBe('translate(-400px, -500px) scale(1)');
     expect(plane.style.willChange).toBe('');
   });
 

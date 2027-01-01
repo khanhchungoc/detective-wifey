@@ -252,7 +252,7 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
       <div aria-hidden="true" className="notebook-wall-veil pointer-events-none absolute inset-0 z-[5]" />
 
       {/* Plain dark board surface + physical 4-rail mitered dark brown wooden frame: moves forward in front of the wall & lamp */}
-      <div ref={surfaceRef} aria-hidden="true" className="pointer-events-none absolute z-[10]" style={{ ...boardTransform, willChange: 'transform' }}>
+      <div ref={surfaceRef} aria-hidden="true" className="pointer-events-none absolute z-[10]" style={boardTransform}>
         <div className="notebook-board-surface" style={boardSizeStyle}>
           <div className="notebook-board-frame">
             <div className="notebook-board-rail-top" />

@@ -86,6 +86,8 @@ interface DragState {
 /** Pure affine 3D cover-flow transform for a card at `offset = cardIndex - pagerPos` (parent holds perspective). */
 export function coverFlowCardTransform(offset: number, reduced: boolean): string {
   if (reduced) return 'translate3d(0%, 0px, 0px)';
+  // The card at rest stays flat: a 3D layer of its own can be left half unpainted on Android Chrome.
+  if (offset === 0) return 'none';
   const xPct = offset * SLOT_PCT;
   const rotY = Math.max(-MAX_ROTATE_Y_DEG, Math.min(MAX_ROTATE_Y_DEG, -offset * ROTATE_Y_PER_SLOT));
   const scale = 1 - Math.min(Math.abs(offset), 1.4) * SCALE_DROP_PER_SLOT;

@@ -47,7 +47,7 @@ interface CardDrag {
   }>;
 }
 
-/** Card dragging: GPU transform plus connected SVG paths written directly, with 0 React re-renders per move. */
+/** Card dragging: a 2D transform plus connected SVG paths written directly, with 0 React re-renders per move. */
 export function useCardDrag({
   edges,
   nodeMap,
@@ -75,7 +75,7 @@ export function useCardDrag({
   const applyLiveCardDrag = (drag: CardDrag) => {
     const deltaX = drag.pendingX - drag.origX;
     const deltaY = drag.pendingY - drag.origY;
-    drag.element.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1.04)`;
+    drag.element.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.04)`;
 
     for (const conn of drag.connectedEdges) {
       const x1 = (conn.isSource ? drag.pendingX : conn.otherX) + PIN_OFFSET_X;

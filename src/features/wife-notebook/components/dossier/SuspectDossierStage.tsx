@@ -69,7 +69,6 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
         transform: coverFlowCardTransform(offset, reduced),
         opacity: coverFlowCardOpacity(offset, reduced),
         zIndex: coverFlowCardZIndex(offset),
-        backfaceVisibility: 'hidden',
       }}
       className={`absolute inset-y-0 left-0 right-0 mx-auto flex w-[88%] max-w-[23.5rem] flex-col select-none rounded-[4px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson ${
         isActive ? 'cursor-pointer' : ''
