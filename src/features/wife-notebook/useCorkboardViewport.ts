@@ -67,9 +67,7 @@ export function useCorkboardViewport({
         img.src = detectiveOfficeWallUrl;
         void img.decode?.().catch(() => {});
       }
-      void document.fonts?.load('400 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
-      void document.fonts?.load('500 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
-      void document.fonts?.load('600 14px "Shantell Sans"', 'Tiếng Việt ăâđêôơư').catch(() => {});
+      void document.fonts?.load('400 14px "Patrick Hand"', 'Tiếng Việt ăâđêôơư').catch(() => {});
     };
     const idleApi = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;

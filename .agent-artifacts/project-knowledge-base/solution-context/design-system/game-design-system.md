@@ -24,7 +24,7 @@ timestamp: "2026-11-27"
 |---|---|
 | **Visual Persona** | **Cold War Darkroom Evidence Board & Detective Casefile** (satirical noir inspired by *COD: Black Ops Cold War* dossier rooms). |
 | **Atmosphere** | Deep midnight darkroom slate illuminated by a single overhead fluorescent spotlight, contrasted with tactile physical artifacts: aged manila/cream paper, cool-gray Polaroid prints, matte yellow Post-It sticky notes, yellow masking tape, steel/crimson pushpins, and red/yellow investigation yarn. |
-| **Visual Contrast Against Phone OS** | Clearly separates the **Wife's Detective World** (tactile paper, darkroom concrete/chalkboard, crimson dossier stamps, `Shantell Sans` handwriting accents) from the **Husband's Smartphone** (clean iOS frosted glass, squircles, bright parody app feeds). |
+| **Visual Contrast Against Phone OS** | Clearly separates the **Wife's Detective World** (tactile paper, darkroom concrete/chalkboard, crimson dossier stamps, `Patrick Hand` handwriting accents) from the **Husband's Smartphone** (clean iOS frosted glass, squircles, bright parody app feeds). |
 | **Iconography Invariant** | Strictly **Ionicons v5** (`react-icons/io5` `Io*` or standalone Ionicons SVGs). Raw Unicode emojis and third-party icon packs are prohibited. |
 
 ---
@@ -107,7 +107,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
   --color-game-emerald: #22C55E;
 
   /* Handwriting Accent Font */
-  --font-handwriting: 'Shantell Sans', cursive, sans-serif;
+  --font-handwriting: 'Patrick Hand', cursive, sans-serif;
 }
 ```
 
@@ -116,7 +116,7 @@ Feature code MUST consume these CSS variables or Tailwind `@theme` utilities. Ha
 ## 3. Typography & Ergonomics Governance
 
 - **Universal Scale Inheritance**: All readable UI headings, buttons, level descriptions, and dialogue text strictly inherit the universal `font-sans` stack and 12-tier Apple HIG dynamic scale (`text-ios-*`) from [tokens.md](tokens.md#6-apple-hig-dynamic-typography-scale-tokens). `font-mono` and arbitrary pixel text classes are prohibited.
-- **Handwriting Accent (`font-handwriting`)**: Self-hosted **Shantell Sans** (`@fontsource/shantell-sans`, full Vietnamese diacritic support) is reserved strictly for:
+- **Handwriting Accent (`font-handwriting`)**: Self-hosted **Patrick Hand** (`@fontsource/patrick-hand`, full Vietnamese diacritic support) is reserved strictly for:
   - Sticky-note titles and `"Đề xuất"` / wife doodle tags (`.game-sticky-note`)
   - Handwritten Polaroid captions (e.g., husband nickname on Husband Carousel Polaroid)
   - Names and titles on paper: evidence card titles, suspect dossier names, confrontation brief names and evidence titles, verdict names and wife title (`PAPER_TEXT_NAME` in `paperText.ts`)

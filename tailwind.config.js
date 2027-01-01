@@ -112,7 +112,7 @@ export default {
           'Roboto',
           'sans-serif',
         ],
-        handwriting: ['"Shantell Sans"', 'cursive', 'sans-serif'],
+        handwriting: ['"Patrick Hand"', 'cursive', 'sans-serif'],
         // Printed case-file labels (pre-level dossier only). Slab serif with full Vietnamese coverage.
         dossier: ['Bitter', 'Georgia', 'serif'],
         // Typewritten text on paper case files only (pre-level screens). Full Vietnamese coverage.

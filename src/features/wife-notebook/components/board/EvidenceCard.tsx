@@ -174,7 +174,7 @@ export function EvidenceCard({
 
       <div className="flex min-h-8 min-w-0 items-center gap-2.5">
         <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} />
-        <h4 className="min-w-0 flex-1 break-words font-sans text-ios-footnote font-medium text-game-ink line-clamp-2">{node.label}</h4>
+        <h4 className="min-w-0 flex-1 break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
       </div>
 
       <div className="mt-2 font-sans text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
