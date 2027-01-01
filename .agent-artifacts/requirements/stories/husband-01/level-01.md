@@ -116,7 +116,7 @@ level: 1
 | `ending` | `choice_012` / `right` (`forgive`) | *"Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em, không có lần sau."* |
 | `epilogue` | - | - | Thông báo ngân hàng: `+1.000 đ` từ `NGUYEN THI THU HUONG`, lời nhắn *"Anh chan so em that a?"* |
 
-Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
+Phải thắng cả 3 câu, thiếu một câu thì không thắng. Sao theo số mạng đã mất trong màn (kể cả nhập sai PIN): 0 mạng là 3 sao, 1 mạng là 2 sao, từ 2 mạng là 1 sao. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
 #### Lời thoại mới cần thu âm (9)
 - `choice_003`: `wife`, `husband_true`.

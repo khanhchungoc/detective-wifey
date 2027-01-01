@@ -142,7 +142,7 @@ Individual visual identity, view hierarchies, and clue integrations are document
 ### 3.4. Verdict Evaluation & Beat-by-Beat Interrogation Engine
 * **Architectural Role**: Pure functional rules evaluator and beat-by-beat interrogation state machine (`src/features/wife-notebook/confrontationEngine.ts`) executed from the Wife's Notebook.
 * **Evaluation Pipeline**:
-  1. When `caseConfig.confrontationScript` is defined, drives a multi-beat interrogation state machine (`createScriptedConfrontation` -> `advanceScriptedConfrontation`): Beat 1 (`opening`) -> Beats 2..N (`beat` choices checked against canonical corkboard edges `requiredEdgeIds` and `accusedSuspectId`) -> False branch (`smug`, `canAccuse = false`, +1 strike on exit) or True chain (`nervous` -> `broken` -> `ending` -> `resolved` 3-star verdict).
+  1. When `caseConfig.confrontationScript` is defined, drives a multi-beat interrogation state machine (`createScriptedConfrontation` -> `advanceScriptedConfrontation`): Beat 1 (`opening`) -> Beats 2..N (`beat` choices checked against canonical corkboard edges `requiredEdgeIds` and `accusedSuspectId`) -> False branch (`smug`, `canAccuse = false`, +1 strike on exit) or True chain (`nervous` -> `broken` -> `ending` -> `resolved` 3-star verdict). A won run gets 3 stars with no life lost in the level run, 2 with one lost, 1 with two or more lost (wrong PINs count too; Level 0 is always 3).
   2. When `confrontationScript` is omitted (legacy/fallback levels), `evaluateConfrontation` evaluates active smoking-gun edges and `accusedSuspectId` against `caseConfig.groundTruth` to yield 0-3 stars.
   3. Formulates the comedic roast narrative and custom Wife Title aligned with `groundTruth.verdict`.
 

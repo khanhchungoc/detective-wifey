@@ -1,8 +1,8 @@
 import type { VerdictType } from '../../../../shared/contracts/case-schema';
 
 export const VERDICT_STAMP_LABELS: Record<VerdictType, string> = {
-  cheating: 'BẮT QUẢ TANG NGOẠI TÌNH',
-  sugar_relationship: 'VẠCH TRẦN SUGAR MOMMY',
+  cheating: 'BẮT QUẢ TANG',
+  sugar_relationship: 'BẮT QUẢ TANG',
   innocent: 'MINH OAN CHỒNG VÔ TỘI',
 };
 

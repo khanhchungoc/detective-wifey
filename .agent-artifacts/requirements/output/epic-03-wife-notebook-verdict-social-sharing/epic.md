@@ -30,7 +30,7 @@ The Wife's Detective Notebook, Anytime Confrontation & Social Sharing establishe
   - No verified notebook connections: Husband triggers humorous gaslighting excuses ("chối bay chối biến") and normal-case premature accusation penalties. Level 0 instead explains and allows safe retries.
   - One verified connection: Defensive excuse and a 1-star normal-case result. Level 0 still checks its separate learning and final-deduction conditions.
   - Substantial Evidence (2 cards): Partial confession earning 2 stars.
-  - Watertight Smoking-Gun Evidence (3 cards): Complete breakdown confession earning 3 stars, custom Wife Title, and case victory narrative.
+  - Watertight Smoking-Gun Evidence (3 cards): Complete breakdown confession with stars by lives lost (US-016 AC 8), custom Wife Title, and case victory narrative.
 - Shareable Comedic Roast Card Generator capturing a 9:16 vertical image (client-side HTML5 Canvas / DOM capture) showing level verdict, star rating, wife title, and roast quote for instant mobile download/sharing.
 - Level Progression Gating enforcing completion of Level $N$ before accessing Level $N+1$, unlocked via a prominent comedic "Tha thứ" (Forgive & proceed) action.
 - 100% Client-Side State Persistence via `localStorage` storing unlocked levels, best star scores, earned titles, and active case dossiers.
@@ -44,7 +44,7 @@ Players experience the full emotional arc of snooping, building a dossier, confr
 ## Business Rules
 
 - **Anytime Confrontation Allowed**: Players may confront the husband at any time without collecting all clues; outcome and star rating scale dynamically with evidence validity.
-- **Scoring & Star Matrix**: 1 card = 1 star (Weak conviction); 2 cards = 2 stars (Strong conviction); 3 cards = 3 stars (Watertight conviction + custom Wife Title).
+- **Scoring & Star Matrix**: Scripted levels give 3 stars with no life lost in the level run, 2 with one lost, 1 with two or more lost (wrong PINs count too; Level 0 is always 3). See US-016 AC 8.
 - **"Tha thứ" Progression Requirement**: Players must pass the current normal level (minimum 1 star) to unlock the "Tha thứ" button and proceed to the next case. Optional Level 0 can be skipped to enter Level 1; a skip does not count as tutorial completion.
 - **Level 0 Safe Practice**: Explain mistakes and allow continued investigation without losing the tutorial case. Tutorial completion uses its lesson and final-deduction conditions, not just a normal-case star threshold.
 - **Zero Server State**: All game progress, star ratings, and dossier links persist strictly in browser `localStorage`.

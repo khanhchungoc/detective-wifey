@@ -226,6 +226,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     >
       <div
         ref={dialogRef}
+        data-room-frame
         tabIndex={-1}
         onClick={
           isBusy
