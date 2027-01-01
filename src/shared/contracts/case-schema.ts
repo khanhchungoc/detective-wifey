@@ -114,18 +114,27 @@ export type ConfrontationBeatChoice =
       combinedWifeLine?: string;
       /** Weaker question asked while the beat is not won, avoiding spoilers. */
       unverifiedWifeLine?: string;
+      /**
+       * Names the clues found but not how they connect. Its presence makes the beat "graded": up to 3 cards with
+       * weak questions, and no strike while the board already holds a proof.
+       */
+      unlinkedWifeLine?: string;
       onTrue: ConfrontationReply<'nervous' | 'broken'>;
       /** The first entry whose deniable evidence is proven replaces onFalse. */
       deniedReplies?: ConfrontationDeniedReply[];
       /** Replaces onFalse when the cards of a proof are pinned but no string proves them. */
-      unlinkedReply?: ConfrontationReply<'smug'>;
+      unlinkedReply?: ConfrontationReply<'smug' | 'nervous'>;
       /** Replaces the question and confession of a won beat when the board also carries this link. */
       bonusReply?: ConfrontationReply<'nervous' | 'broken'> & { edgeId: string; wifeLine: string };
+      isWeak?: never;
     })
   | (ConfrontationChoiceBase & {
       isLead?: never;
+      /** Filler question of a graded beat. Never relevant by itself and never borrowed into another beat. */
+      isWeak?: boolean;
       combinedWifeLine?: never;
       unverifiedWifeLine?: never;
+      unlinkedWifeLine?: never;
       onTrue?: never;
       deniedReplies?: never;
       unlinkedReply?: never;

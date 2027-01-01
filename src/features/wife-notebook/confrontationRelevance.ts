@@ -4,7 +4,7 @@ import type {
   ConfrontationScript,
 } from '../../shared/contracts/case-schema';
 import type { BoardString, CaseKnowledgeGraph } from '../../shared/contracts/knowledge-graph';
-import { evaluateBoard } from './evidenceEngine';
+import { evaluateBoard, getCardNodeIds, getStringId } from './evidenceEngine';
 import { getSuspectsOnBoard } from './confrontationSuspects';
 import type { PlacedNode } from './types';
 
@@ -83,9 +83,55 @@ export function isChoiceRelevant(choice: ConfrontationBeatChoice, evidence: Boar
 }
 
 /**
+ * True when the pinned cards already hold every node of one proof of this beat, strings or not.
+ * With `strength`, asks instead whether stringing the pinned cards would prove evidence of that strength, so a
+ * proof that only a string completes (an order and a call with the same number) counts too.
+ */
+export function hasProofCards(
+  beatId: string,
+  { knowledgeGraph, placedNodes = [] }: Pick<BoardEvidence, 'knowledgeGraph' | 'placedNodes'>,
+  strength?: 'undeniable',
+): boolean {
+  if (!knowledgeGraph) return false;
+  const inBeat = knowledgeGraph.evidence.filter(evidence => evidence.beatId === beatId);
+  if (strength) {
+    const everyString = placedNodes.flatMap((a, index) => placedNodes.slice(index + 1).map(b => ({
+      edgeId: getStringId(a.nodeId, b.nodeId),
+      sourceNodeId: a.nodeId,
+      targetNodeId: b.nodeId,
+      relationship: 'bridges_identity' as const,
+    })));
+    const { provenIds } = evaluateBoard(knowledgeGraph, everyString, placedNodes);
+    return inBeat.some(evidence => evidence.strength === strength && provenIds.has(evidence.evidenceId));
+  }
+  const nodeIds = new Set(placedNodes.flatMap(card => getCardNodeIds(knowledgeGraph, card.nodeId, placedNodes)));
+  return inBeat.some(evidence => evidence.proofs.some(proof => proof.every(nodeId => nodeIds.has(nodeId))));
+}
+
+const MAX_GRADED_CARDS = 3;
+
+/** Graded beat: the lead always shows, then relevant red herrings, then weak questions in what is left. */
+function getGradedChoices(
+  beatId: string,
+  beatChoices: ConfrontationBeatChoice[],
+  evidence: BoardEvidence,
+): ConfrontationBeatChoice[] {
+  const board = evaluateBoard(evidence.knowledgeGraph, evidence.activeEdges, evidence.placedNodes);
+  const deniable = evidence.knowledgeGraph?.evidence.some(item =>
+    item.beatId === beatId && item.strength === 'deniable' && board.provenIds.has(item.evidenceId));
+  const weakCount = board.wonBeats.has(beatId) ? 0 : deniable ? 1 : 2;
+  return [
+    ...beatChoices.filter(isLeadChoice),
+    ...beatChoices.filter(choice => !choice.isLead && !choice.isWeak && isChoiceRelevant(choice, evidence)),
+    ...beatChoices.filter(choice => choice.isWeak).slice(0, weakCount),
+  ].slice(0, MAX_GRADED_CARDS);
+}
+
+/**
  * The questions the player can ask in one beat: only those about evidence on the board.
  * With no match, a wrong accusation borrows red herrings from the other beats, so the wife asks about the person
  * she accused. Otherwise the lead stays as a weak question: a run on the right track never loses its thread.
+ * A graded beat (its lead has unlinkedWifeLine) follows getGradedChoices instead.
  */
 export function getVisibleBeatChoices(
   script: ConfrontationScript,
@@ -93,12 +139,15 @@ export function getVisibleBeatChoices(
   evidence: BoardEvidence,
 ): ConfrontationBeatChoice[] {
   const beatChoices = script.beats[beatIndex]?.choices ?? [];
-  const relevant = beatChoices.filter(choice => isChoiceRelevant(choice, evidence));
+  if (!evidence.isWrongSuspect && beatChoices.some(choice => choice.unlinkedWifeLine)) {
+    return getGradedChoices(script.beats[beatIndex].beatId, beatChoices, evidence);
+  }
+  const relevant = beatChoices.filter(choice => !choice.isWeak && isChoiceRelevant(choice, evidence));
   if (relevant.length > 0) return relevant;
 
   const borrowed = !evidence.isWrongSuspect ? [] : script.beats
     .filter((_, index) => index !== beatIndex)
     .flatMap(beat => beat.choices)
-    .filter(choice => !isLeadChoice(choice) && isChoiceRelevant(choice, evidence));
+    .filter(choice => !isLeadChoice(choice) && !choice.isWeak && isChoiceRelevant(choice, evidence));
   return borrowed.length > 0 ? borrowed : beatChoices.filter(isLeadChoice);
 }

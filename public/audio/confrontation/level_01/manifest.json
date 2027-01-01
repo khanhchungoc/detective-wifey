@@ -13,7 +13,7 @@
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
   "totalClips": 16,
-  "expectedClips": 27,
+  "expectedClips": 45,
   "pendingClips": [
     {
       "id": "choice_003_wife",
@@ -69,6 +69,96 @@
       "id": "choice_012_husband",
       "speaker": "husband",
       "sourceText": "Anh chặn ngay. Anh thề với em, không có lần sau."
+    },
+    {
+      "id": "choice_003_wife_unlinked",
+      "speaker": "wife",
+      "sourceText": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."
+    },
+    {
+      "id": "choice_003_husband_unlinked",
+      "speaker": "husband",
+      "sourceText": "Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã."
+    },
+    {
+      "id": "choice_013_wife",
+      "speaker": "wife",
+      "sourceText": "11 rưỡi đêm còn gọi Khoa BE, server nhà anh sập à?"
+    },
+    {
+      "id": "choice_013_husband_false",
+      "speaker": "husband",
+      "sourceText": "Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."
+    },
+    {
+      "id": "choice_014_wife",
+      "speaker": "wife",
+      "sourceText": "Con trai gì mà anh nhắn còn nhiều hơn nhắn em?"
+    },
+    {
+      "id": "choice_014_husband_false",
+      "speaker": "husband",
+      "sourceText": "Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."
+    },
+    {
+      "id": "choice_006_wife_unlinked",
+      "speaker": "wife",
+      "sourceText": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"
+    },
+    {
+      "id": "choice_006_husband_unlinked",
+      "speaker": "husband",
+      "sourceText": "Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã."
+    },
+    {
+      "id": "choice_015_wife",
+      "speaker": "wife",
+      "sourceText": "Cô ấy bên Marketing, anh bên IT, thì chung cái gì?"
+    },
+    {
+      "id": "choice_015_husband_false",
+      "speaker": "husband",
+      "sourceText": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"
+    },
+    {
+      "id": "choice_016_wife",
+      "speaker": "wife",
+      "sourceText": "Lưu con gái thành con trai được, thế em lưu anh là 'Chị Thịnh' nhé?"
+    },
+    {
+      "id": "choice_016_husband_false",
+      "speaker": "husband",
+      "sourceText": "Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."
+    },
+    {
+      "id": "choice_009_wife_unlinked",
+      "speaker": "wife",
+      "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"
+    },
+    {
+      "id": "choice_009_husband_unlinked",
+      "speaker": "husband",
+      "sourceText": "Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?"
+    },
+    {
+      "id": "choice_017_wife",
+      "speaker": "wife",
+      "sourceText": "Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"
+    },
+    {
+      "id": "choice_017_husband_false",
+      "speaker": "husband",
+      "sourceText": "Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."
+    },
+    {
+      "id": "choice_018_wife",
+      "speaker": "wife",
+      "sourceText": "Họp với sếp mà về không than sếp câu nào. Bất thường."
+    },
+    {
+      "id": "choice_018_husband_false",
+      "speaker": "husband",
+      "sourceText": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."
     }
   ],
   "items": [

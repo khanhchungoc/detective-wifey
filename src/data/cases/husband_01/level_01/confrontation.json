@@ -20,6 +20,11 @@
           "cardLabel": "Khoa BE thật ra là ai?",
           "wifeLine": "'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?",
           "unverifiedWifeLine": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
+          "unlinkedWifeLine": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy.",
+          "unlinkedReply": {
+            "husbandLine": "Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã.",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!",
@@ -51,6 +56,28 @@
             "husbandLine": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình.",
             "husbandMood": "smug"
           }
+        },
+        {
+          "choiceId": "choice_013",
+          "isWeak": true,
+          "slot": "down",
+          "cardLabel": "Server nhà anh sập à?",
+          "wifeLine": "11 rưỡi đêm còn gọi Khoa BE, server nhà anh sập à?",
+          "onFalse": {
+            "husbandLine": "Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_014",
+          "isWeak": true,
+          "slot": "left",
+          "cardLabel": "Nhắn nó còn nhiều hơn nhắn em?",
+          "wifeLine": "Con trai gì mà anh nhắn còn nhiều hơn nhắn em?",
+          "onFalse": {
+            "husbandLine": "Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep.",
+            "husbandMood": "smug"
+          }
         }
       ]
     },
@@ -64,6 +91,11 @@
           "cardLabel": "Đồng nghiệp kiểu gì?",
           "wifeLine": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
           "unverifiedWifeLine": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?",
+          "unlinkedWifeLine": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?",
+          "unlinkedReply": {
+            "husbandLine": "Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã.",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!",
@@ -101,6 +133,28 @@
             "husbandLine": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?",
             "husbandMood": "smug"
           }
+        },
+        {
+          "choiceId": "choice_015",
+          "isWeak": true,
+          "slot": "down",
+          "cardLabel": "Hai người thì chung cái gì?",
+          "wifeLine": "Cô ấy bên Marketing, anh bên IT, thì chung cái gì?",
+          "onFalse": {
+            "husbandLine": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_016",
+          "isWeak": true,
+          "slot": "up",
+          "cardLabel": "Em lưu anh là gì đây?",
+          "wifeLine": "Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?",
+          "onFalse": {
+            "husbandLine": "Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm.",
+            "husbandMood": "smug"
+          }
         }
       ]
     },
@@ -118,6 +172,11 @@
           "cardLabel": "Anh họp với sếp Tuấn Anh thật à?",
           "wifeLine": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
           "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
+          "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?",
+          "unlinkedReply": {
+            "husbandLine": "Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
@@ -146,6 +205,28 @@
           "wifeLine": "8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?",
           "onFalse": {
             "husbandLine": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_017",
+          "isWeak": true,
+          "slot": "left",
+          "cardLabel": "Công ty anh bầu tổng thống à?",
+          "wifeLine": "Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?",
+          "onFalse": {
+            "husbandLine": "Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_018",
+          "isWeak": true,
+          "slot": "right",
+          "cardLabel": "Sao không than sếp câu nào?",
+          "wifeLine": "Họp với sếp mà về không than sếp câu nào. Bất thường.",
+          "onFalse": {
+            "husbandLine": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng.",
             "husbandMood": "smug"
           }
         }

@@ -66,6 +66,7 @@ export function useConfrontationFlow({
   // The life is saved as soon as the run fails, so a reload cannot refund it. The ref charges once.
   useEffect(() => {
     if (scriptedConfrontation?.phase !== 'failed' || scriptedConfrontation.isSafePractice) return;
+    if (scriptedConfrontation.failureCause === 'unlinked') return;
     if (scriptedPenaltyAppliedRef.current) return;
     scriptedPenaltyAppliedRef.current = true;
     onApplyConfrontationStrike?.();

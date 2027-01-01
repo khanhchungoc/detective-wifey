@@ -8,10 +8,8 @@ import { DivorcePapersArt } from './EndingIllustrations';
 
 interface QuestionCardProps {
   label: string;
-  /** Absent on the gather-more card, which answers no question. */
-  choiceId?: string;
-  slot?: ConfrontationSlot;
-  testId?: string;
+  choiceId: string;
+  slot: ConfrontationSlot;
   index: number;
   /** Set on a closing card. Only a divorce has a picture. */
   outcome?: 'divorce' | 'forgive';
@@ -24,7 +22,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   label,
   choiceId,
   slot,
-  testId,
   index,
   outcome,
   isDeckReady,
@@ -38,7 +35,6 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       type="button"
       data-choice-id={choiceId}
       data-choice-slot={slot}
-      data-testid={testId}
       aria-label={`${index + 1}. ${label}`}
       disabled={!isDeckReady}
       onClick={(event) => {

@@ -85,7 +85,7 @@ level: 1
 
 ### 3.3. Lời chối khi đã có chứng cứ chối được (`deniedReplies`)
 
-*Mood luôn `smug`, vẫn mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
+*Câu hỏi chấm bậc (mục 3.4): mood `nervous`, không mất lượt. Màn khác: mood `smug`, mất 1 lượt (Màn 0 không trừ). Game dùng dòng đầu tiên có chứng cứ đã được chứng minh. Quy tắc: `level-designer`, mục 3.3 quy tắc thiết kế.*
 
 | beatId | evidenceId | husbandLine |
 |---|---|---|
@@ -103,6 +103,25 @@ level: 1
 | `beat_002` | Chỉ là đồng nghiệp thôi à? (thẻ: "Đồng nghiệp kiểu gì?") | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
 | `beat_003` | Tối nay anh thật sự ở đâu? (thẻ: "Anh họp với sếp Tuấn Anh thật à?") | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
 
+#### Câu hỏi chấm bậc (`unlinkedWifeLine`, câu yếu `isWeak`)
+
+*`unlinkedWifeLine` nêu manh mối vợ tìm ra nhưng chưa nối được. `unlinkedReply` có mood `nervous`, không mất lượt. Câu yếu chọn là mất 1 lượt, chồng `smug`.*
+
+| beatId | unlinkedWifeLine (`wife`) | unlinkedReply (`nervous`) |
+|---|---|---|
+| `beat_001` | *"Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."* | *"Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã."* |
+| `beat_002` | *"Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"* | *"Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã."* |
+| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"* | *"Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?"* |
+
+| beatId | choiceId / slot | cardLabel | wifeLine (câu yếu) | onFalse (`smug`) |
+|---|---|---|---|---|
+| `beat_001` | `choice_013` / `down` | *"Server nhà anh sập à?"* | *"11 rưỡi đêm còn gọi Khoa BE, server nhà anh sập à?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
+| `beat_001` | `choice_014` / `left` | *"Nhắn nó còn nhiều hơn nhắn em?"* | *"Con trai gì mà anh nhắn còn nhiều hơn nhắn em?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
+| `beat_002` | `choice_015` / `down` | *"Hai người thì chung cái gì?"* | *"Cô ấy bên Marketing, anh bên IT, thì chung cái gì?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
+| `beat_002` | `choice_016` / `up` | *"Em lưu anh là gì đây?"* | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
+| `beat_003` | `choice_017` / `left` | *"Công ty anh bầu tổng thống à?"* | *"Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"* | *"Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."* |
+| `beat_003` | `choice_018` / `right` | *"Sao không than sếp câu nào?"* | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
+
 #### Mở màn, bẫy nghi ngờ và kết thúc
 
 | Bước | choiceId / slot | wifeLine | Phản ứng của chồng |
@@ -118,10 +137,12 @@ level: 1
 
 Thắng cả 3 câu là 3 sao, thiếu một câu thì không thắng. Sau `ending`: dấu `BẮT QUẢ TANG NGOẠI TÌNH`, Roast Card.
 
-#### Lời thoại mới cần thu âm (9)
+#### Lời thoại mới cần thu âm (27)
 - `choice_003`: `wife`, `husband_true`.
 - `choice_006`: `wife`, `wife_unverified`, `husband_true`, `husband_false`.
 - `choice_009`: `wife`, `husband_false`, `husband_denied_evidence_meeting_cancelled`.
+- `choice_003`, `choice_006`, `choice_009`: `wife_unlinked`, `husband_unlinked`.
+- `choice_013` đến `choice_018`: `wife`, `husband_false`.
 
 ---
 

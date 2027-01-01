@@ -77,7 +77,7 @@ const Deck: React.FC<
           >
             <div
               className={`flex max-h-[38dvh] flex-col gap-2 overflow-y-auto py-2 ${
-                displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[28dvh]'
+                displayPhase === 'ending' ? 'short:max-h-[32dvh]' : 'short:max-h-[34dvh]'
               }`}
             >
               {props.choices.map((choice, index) => (
@@ -93,18 +93,22 @@ const Deck: React.FC<
                   onSelect={() => props.onSelect(choice)}
                 />
               ))}
-              {/* Always offered, so its presence never hints whether a card on screen can win. */}
-              {displayPhase === 'beat' && (
-                <QuestionCard
-                  testId="confrontation-gather-more"
-                  label={gatherMore.wifeLine}
-                  index={props.choices.length}
-                  isDeckReady={isDeckReady}
-                  prefersReducedMotion={prefersReducedMotion}
-                  onSelect={() => turn.handleGatherMore(props.onBack)}
-                />
-              )}
             </div>
+            {/* Always offered, so its presence never hints whether a card on screen can win. */}
+            {displayPhase === 'beat' && (
+              <button
+                type="button"
+                data-testid="confrontation-gather-more"
+                disabled={!isDeckReady}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  turn.handleGatherMore(props.onBack);
+                }}
+                className="confrontation-choice mx-auto flex min-h-[44px] cursor-pointer items-center rounded-md px-4 font-sans text-ios-footnote text-game-text-secondary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-game-amber"
+              >
+                {gatherMore.buttonLabel}
+              </button>
+            )}
           </motion.div>
         )}
 
@@ -250,7 +254,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
             onToggleMute={props.onToggleMute}
             onBack={requestBack}
           />
-          <div className="relative flex min-h-[96px] flex-1 items-end justify-center">
+          <div className="relative flex min-h-[96px] flex-1 items-end justify-center short:min-h-[64px]">
             <div className="absolute inset-0 flex items-end justify-center overflow-hidden">
               <HusbandCharacterImage
                 variant="stage"

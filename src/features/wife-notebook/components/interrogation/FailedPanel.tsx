@@ -4,7 +4,7 @@ import type { ConfrontationFailureCause } from '../../confrontationEngine';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { StrikeSlip } from './StrikeSlip';
 
-export const FAILURE_REASONS: Record<ConfrontationFailureCause, string> = {
+export const FAILURE_REASONS: Record<Exclude<ConfrontationFailureCause, 'unlinked'>, string> = {
   wrong_suspect: 'Nhầm người rồi. Xem lại ai mới là nghi phạm.',
   red_herring: 'Chuyện này anh ấy giải thích được. Hỏi hướng khác.',
   missing_link: 'Hướng này đúng, nhưng chưa có dây nối làm bằng chứng. Quay lại bảng và nối thêm thẻ.',
@@ -26,13 +26,16 @@ export const FailedPanel: React.FC<{
 
   return (
     <div className="space-y-3 pt-2">
-      <StrikeSlip
-        reason={cause && FAILURE_REASONS[cause]}
-        message={cost}
-        strikesLeft={strikesLeft}
-        maxStrikes={maxStrikes}
-        showBoxes={!isSafePractice}
-      />
+      {/* An unlinked miss costs nothing, so there is no slip: only the way back. */}
+      {cause !== 'unlinked' && (
+        <StrikeSlip
+          reason={cause && FAILURE_REASONS[cause]}
+          message={cost}
+          strikesLeft={strikesLeft}
+          maxStrikes={maxStrikes}
+          showBoxes={!isSafePractice}
+        />
+      )}
       <ActionButton
         data-testid="confrontation-return-investigate"
         icon={IoSearchOutline}
