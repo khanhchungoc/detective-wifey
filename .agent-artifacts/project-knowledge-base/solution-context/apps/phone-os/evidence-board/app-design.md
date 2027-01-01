@@ -76,7 +76,7 @@ timestamp: "2026-12-15"
 
 * **Typography (handwriting + system sans)**: All text on board cards, and names on the dossier and the verdict, use Pangolin (`font-handwriting`). All other text uses `font-sans`. `.soft-type` in `src/index.css` renders all of it at weight 400. The red rubber stamp (`font-dossier`) keeps its own font and weight.
   * Notebook Header: `text-ios-footnote` / `font-sans` uppercase (`#F1F5F9` on darkroom header `#090C10` - `#111722`).
-  * Card name: `text-ios-subheadline` `font-handwriting`; body: `text-ios-footnote` `font-handwriting` (`#0F172A`); time line: `text-ios-caption-2`; `+N chi tiết`: `text-ios-caption-1`.
+  * Card name: `text-ios-subheadline` `font-handwriting`; body: `text-ios-footnote` `font-handwriting` (`#0F172A`); time line: `text-ios-caption-3` (10px); `+N chi tiết`: `text-ios-caption-1`.
   * Suspect Polaroid / Dossier Title: `text-ios-callout` ($16\text{px}$ Regular, `#0F172A`).
   * Node Snippet & Metadata: `text-ios-footnote` ($13\text{px}$ Regular, `#475569`, contrast $\ge 4.5:1$).
   * Confrontation CTA: `text-ios-headline` ($17\text{px}$ Regular).
