@@ -16,7 +16,6 @@ interface SixthSenseButtonProps {
   state: SixthSenseState;
   /** The guided tutorial press costs no use. */
   freePress: boolean;
-  getAppName: (appId: string) => string | undefined;
   onSpend: (nodeId: string, free: boolean) => void;
 }
 
@@ -35,7 +34,7 @@ function useCooldownLeft(until: number): number {
   return Math.max(0, until - now);
 }
 
-export function SixthSenseButton({ caseConfig, tags, state, freePress, getAppName, onSpend }: SixthSenseButtonProps) {
+export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }: SixthSenseButtonProps) {
   const [bubble, setBubble] = useState<Hint | null>(null);
   const [cutIn, setCutIn] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -75,7 +74,6 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, getAppNam
   };
 
   const shell = typeof document === 'undefined' ? null : document.querySelector('.phone-shell');
-  const appName = bubble?.kind === 'clue' ? getAppName(bubble.appId) : undefined;
   const line = !bubble ? '' : bubble.kind === 'clue' ? bubble.line : bubble.kind === 'done' ? DONE_LINE : MISSING_LINE;
 
   return (
@@ -110,7 +108,6 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, getAppNam
           onPointerDown={event => event.stopPropagation()}
         >
           <p className="text-ios-subheadline">{line}</p>
-          {appName && <p className="mt-1 text-ios-caption-1 font-semibold">Mở {appName}</p>}
         </div>
       )}
 

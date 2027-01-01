@@ -467,13 +467,13 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_ecommerce_order", "line": "Xem đơn đồ nữ anh đặt mà em chưa từng thấy: gửi cho ai, giao đến đâu." },
-    { "nodeId": "node_bridge_name", "line": "Vào nhóm toàn công ty, tìm tin chào người mới, có ghi đủ họ tên." },
-    { "nodeId": "node_record_hr_thanks", "line": "Vẫn nhóm công ty, tìm tin HR cảm ơn. Xem HR trả lời ai, gọi tên gì." },
-    { "nodeId": "node_alias_01", "line": "Tìm đoạn chat với đồng nghiệp có hẹn ăn riêng buổi tối." },
-    { "nodeId": "node_record_gift_card", "line": "Xem đoạn anh chat với shop bán váy, chỗ dặn ghi thiệp." },
-    { "nodeId": "node_record_one_month", "line": "Trong đoạn chat hẹn ăn, tìm tin nhắc một ngày kỷ niệm." },
-    { "nodeId": "node_record_booking", "line": "Xem tin chiều nay ai chốt với anh quán ăn tối." },
-    { "nodeId": "node_record_bank_receipt", "line": "Xem giao dịch tối nay, lúc anh bảo đang họp: tiền trả cho quán nào." }
+    { "nodeId": "node_record_ecommerce_order", "line": "Vào Shopoo xem nào, có món anh mua mà em chưa thấy mặt." },
+    { "nodeId": "node_bridge_name", "line": "Mở Zola, xem công ty anh dạo này có ai mới." },
+    { "nodeId": "node_record_hr_thanks", "line": "Linh tính mách bảo nhóm công ty trên Zola còn chuyện để xem." },
+    { "nodeId": "node_alias_01", "line": "Mở Zola, xem đồng nghiệp nào nhắn cả chuyện ngoài việc." },
+    { "nodeId": "node_record_gift_card", "line": "Vào Shopoo, xem anh dặn dò gì người bán hàng." },
+    { "nodeId": "node_record_one_month", "line": "Mở Zola, xem có ai nhớ ngày kỷ niệm hộ em không." },
+    { "nodeId": "node_record_booking", "line": "Linh tính mách bảo tối nay có người hẹn anh đi ăn. Mở Zola xem." },
+    { "nodeId": "node_record_bank_receipt", "line": "Mở ngân hàng, xem tối nay cái thẻ của anh đi đâu." }
   ]
 }

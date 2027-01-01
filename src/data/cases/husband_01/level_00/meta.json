@@ -271,9 +271,9 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_record_zola_tung", "line": "Đọc tin nhắn của 'Tùng Gara', xem đêm nay người này nhắn anh chuyện gì." },
-    { "nodeId": "node_record_phone_contact", "line": "Mở danh bạ, xem phần ghi chú anh lưu cho 'Tùng Gara'." },
-    { "nodeId": "node_record_zola_alibi", "line": "Xem tin anh nhắn cho em tối nay, đoạn anh báo đang ở đâu." },
-    { "nodeId": "node_record_photo_laptop", "line": "Anh có gửi ảnh cho em tối nay. Soi kỹ tấm ảnh đó." }
+    { "nodeId": "node_record_zola_tung", "line": "Linh tính mách bảo mở Tin nhắn, xem đêm hôm còn ai nhắn nhau nào." },
+    { "nodeId": "node_record_phone_contact", "line": "Linh tính mách bảo danh bạ của người này có gì đó." },
+    { "nodeId": "node_record_zola_alibi", "line": "Mở Tin nhắn, xem tối nay anh khai với vợ thế nào." },
+    { "nodeId": "node_record_photo_laptop", "line": "Mở Tin nhắn, ảnh anh gửi làm bằng thì phải soi cho kỹ." }
   ]
 }

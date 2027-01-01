@@ -551,11 +551,11 @@
     ]
   },
   "sixthSense": [
-    { "nodeId": "node_l2_lua_chat", "line": "Vào Zola, mục Khác, có đoạn chat khóa mã, tên lưu rất lạ." },
-    { "nodeId": "node_l2_hr_number", "line": "Trong nhóm công ty, tìm thông báo có người đổi số điện thoại." },
-    { "nodeId": "node_l2_tx_1k", "line": "Xem sao kê, có lần anh chuyển số tiền bé tí kèm lời nhắn gắt." },
-    { "nodeId": "node_l2_msg_1k", "line": "Trong đoạn chat khóa, tìm tin anh dặn trước về khoản tiền bé tí đó." },
-    { "nodeId": "node_l2_trip_hotpot", "line": "Mở Grap, xem chuyến lúc tan làm hôm nay anh đi đến quán nào." },
-    { "nodeId": "node_l2_msg_hotpot", "line": "Trong nhóm công ty, xem tối nay ai khoe đi ăn, ăn ở đâu." }
+    { "nodeId": "node_l2_lua_chat", "line": "Mở Zola, hình như có đoạn chat anh giấu kỹ lắm." },
+    { "nodeId": "node_l2_hr_number", "line": "Mở Zola xem, công ty anh có người vừa đổi số đấy." },
+    { "nodeId": "node_l2_tx_1k", "line": "Vào ngân hàng xem, tiền lẻ mà cũng có lời nhắn." },
+    { "nodeId": "node_l2_msg_1k", "line": "Mở Zola, xem anh dặn dò gì về mấy đồng lẻ ấy." },
+    { "nodeId": "node_l2_trip_hotpot", "line": "Mở Grap, xem tan làm anh đi đâu mà không về." },
+    { "nodeId": "node_l2_msg_hotpot", "line": "Mở Zola, xem tối nay nhóm công ty ăn uống gì nào." }
   ]
 }
