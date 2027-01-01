@@ -71,7 +71,9 @@ export function getEstimatedCardHeight(node: CaseGraphNode): number {
     + block.lines.reduce((total, line) => total + line.rows, 0), 0);
   // A 4:3 picture across the card, or the "+N chi tiết" line.
   const extra = isPhoto ? 125 : hidden > 0 ? 24 : 0;
-  return Math.round(CARD_CHROME_HEIGHT + rows * LINE_HEIGHT + extra);
+  // A longer name wraps to two lines, 8px taller than the 32px picture.
+  const titleExtra = node.label.length > 15 ? 8 : 0;
+  return Math.round(CARD_CHROME_HEIGHT + titleExtra + rows * LINE_HEIGHT + extra);
 }
 
 /**
@@ -104,7 +106,8 @@ export function placeNewNodesBelow(
     };
     const shortest = pairs.map(pair => pair.map(slotAt).sort((a, b) => a.y - b.y)[0]);
     const height = getEstimatedCardHeight(node);
-    const slot = shortest.find(s => s.y + height <= CANVAS_HEIGHT - 20) ?? shortest[0];
+    // A slot is free only if the clamp below cannot move the card back up onto its neighbour.
+    const slot = shortest.find(s => s.y <= CANVAS_HEIGHT - Math.max(200, height + 20)) ?? shortest[0];
     result.push({ ...node, x: slot.x, y: Math.max(20, Math.min(CANVAS_HEIGHT - 200, slot.y)) });
   }
   return result;

@@ -85,6 +85,11 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
     await page.getByRole('button', { name: /Đối chất/i }).click();
     const picker = page.getByRole('dialog', { name: 'Chọn nghi phạm' });
     await expect(picker).toBeVisible();
+    // Keyboard focus stays inside the suspect sheet.
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press(i < 4 ? 'Tab' : 'Shift+Tab');
+      expect(await picker.evaluate(el => el.contains(document.activeElement))).toBe(true);
+    }
     await picker.locator('[data-suspect-polaroid="suspect_01"]').click();
     const confirm = page.getByRole('dialog', { name: 'Xác nhận đối chất' });
     await expect(confirm).toBeVisible();
