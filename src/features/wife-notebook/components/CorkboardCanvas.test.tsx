@@ -133,6 +133,7 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
 
     // Second click of a double-click starts pointerdown, then pointerup is stopped in capture phase
     card.props.onPointerDown?.(makePointerEvent(200, 300, cardDom, { pointerId: 1, buttons: 1 }));
+    card.props.onPointerMove?.(makePointerEvent(240, 330, cardDom, { pointerId: 1, buttons: 1 }));
     expect(stateSlots[0]).toBe('node_01');
 
     // Browser releases pointer capture -> lostpointercapture resets drag without moving or selecting
@@ -143,7 +144,7 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
 
     // Subsequent mouse hover over the card (buttons: 0) must not move the card
     card.props.onPointerMove?.(makePointerEvent(350, 420, cardDom, { pointerId: 1, buttons: 0 }));
-    expect(cardDom.style.transform).not.toContain('translate3d');
+    expect(cardDom.style.transform).toMatch(/^rotate\(/);
     expect(onMoveNode).not.toHaveBeenCalled();
   });
 
@@ -157,6 +158,22 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
     expect(stateSlots[0]).toBeNull();
     expect(cardDom.style.transform).toMatch(/^rotate\(/);
     expect(onMoveNode).not.toHaveBeenCalled();
+  });
+
+  it('does not lift or restack a card for a plain tap, only once it is dragged', () => {
+    const tap = mountCard();
+    tap.card.props.onPointerDown?.(makePointerEvent(200, 300, tap.cardDom));
+    tap.card.props.onPointerMove?.(makePointerEvent(203, 301, tap.cardDom));
+    expect(stateSlots.slice(0, 2)).toEqual([null, []]);
+    tap.card.props.onPointerUp?.(makePointerEvent(203, 301, tap.cardDom));
+    expect(tap.onSelectNode).toHaveBeenCalledWith('node_01');
+
+    stateSlots.length = 0;
+    const drag = mountCard();
+    drag.card.props.onPointerDown?.(makePointerEvent(200, 300, drag.cardDom));
+    drag.card.props.onPointerMove?.(makePointerEvent(260, 360, drag.cardDom));
+    expect(stateSlots.slice(0, 2)).toEqual(['node_01', ['node_01']]);
+    expect(drag.cardDom.style.transform).toContain('translate3d');
   });
 
   it('ignores pointerdown on cards in wall mode or mid-flight camera animation', () => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve, clampCardPosition } from '../../graphEngine';
 import type { CorkboardViewport, PlacedNode } from '../../types';
@@ -74,7 +75,6 @@ export function useCardDrag({
   const applyLiveCardDrag = (drag: CardDrag) => {
     const deltaX = drag.pendingX - drag.origX;
     const deltaY = drag.pendingY - drag.origY;
-    drag.element.style.willChange = 'transform';
     drag.element.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1.04)`;
 
     for (const conn of drag.connectedEdges) {
@@ -88,7 +88,6 @@ export function useCardDrag({
   };
 
   const resetLiveCardDragVisuals = (drag: CardDrag) => {
-    drag.element.style.willChange = '';
     drag.element.style.transform = `rotate(${drag.tiltDeg}deg)`;
   };
 
@@ -154,8 +153,6 @@ export function useCardDrag({
         e.stopPropagation();
         cancelCardDrag();
         const cardEl = e.currentTarget as HTMLElement;
-        setActiveDragId(node.nodeId);
-        setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
         const connectedEdges: CardDrag['connectedEdges'] = [];
         // Each string has a copy under the cards and one above, in sibling layers.
         const layers = svgRef.current?.parentElement;
@@ -218,6 +215,11 @@ export function useCardDrag({
         if (!drag.hasMoved) {
           if (isWithinTap(e, drag.startX, drag.startY)) return;
           drag.hasMoved = true;
+          // A press is not a drag: lift only now. Committed at once, so React cannot overwrite the live transform later.
+          flushSync(() => {
+            setActiveDragId(node.nodeId);
+            setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
+          });
         }
         const currentZoom = viewportRef?.current.zoom ?? zoomRef.current;
         const clamped = clampCardPosition(drag.origX + rawDx / currentZoom, drag.origY + rawDy / currentZoom);

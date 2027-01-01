@@ -1,10 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import {
   activeEvidence,
   launchApp,
   longPressAndPin,
   startCleanPhone,
   swipeUpHome,
+  touchSwipe,
 } from './helpers/phone';
 
 test.describe('Wife Notebook & Confrontation @smoke', () => {
@@ -108,6 +109,64 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
     await interrogation.getByRole('button', { name: 'Đóng đối chất' }).click();
     await expect(interrogation).toBeHidden();
 
+    expect(errors).toEqual([]);
+  });
+
+  test('links two cards without a flash and drags without moving them in the page', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+    await launchApp(page, 'ecommerce');
+    await page.getByRole('button', { name: 'Tôi', exact: true }).click();
+    await page.getByRole('button', { name: 'Tất cả đơn' }).click();
+    await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Set váy lụa công sở' }).first());
+    await swipeUpHome(page);
+    await launchApp(page, 'phone');
+    await longPressAndPin(page, activeEvidence(page).filter({ hasText: 'Khoa BE' }).filter({ hasText: '23:20' }).first());
+    await swipeUpHome(page);
+    await page.locator('[data-notebook-tab]').click();
+
+    const order = page.locator('[data-node-id="node_record_ecommerce_order"]');
+    const call = page.locator('[data-node-id="node_record_phone_call"]');
+    await expect(page.locator('[data-board-mode]')).toHaveAttribute('data-board-mode', 'focus');
+    await expect.poll(async () => (await order.boundingBox())!.width).toBeGreaterThan(150);
+    await page.getByRole('button', { name: 'Xếp gọn' }).click();
+    // Wait for the camera to rest.
+    let last = '';
+    await expect.poll(async () => {
+      const box = JSON.stringify(await call.boundingBox());
+      const still = box === last;
+      last = box;
+      return still;
+    }, { intervals: [150] }).toBe(true);
+
+    // The second card must never get the ring, not even for one frame.
+    await call.evaluate(el => {
+      new MutationObserver(() => {
+        if (el.classList.contains('ring-2')) el.setAttribute('data-flashed', 'true');
+      }).observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    await order.tap();
+    await expect(order).toHaveClass(/ring-2/);
+    await call.tap();
+    await expect(page.locator('[data-edge-id]')).toHaveCount(1);
+    await expect(order).not.toHaveClass(/ring-2/);
+    await expect(call).not.toHaveAttribute('data-flashed', 'true');
+
+    const domOrder = () => page.locator('[data-node-id]').evaluateAll(cards => cards.map(card => card.getAttribute('data-node-id')));
+    const before = await domOrder();
+    const zIndex = (card: Locator) => card.evaluate(el => Number(getComputedStyle(el).zIndex));
+    // Drag the card that sits first in the page: it must come on top without moving in the page.
+    for (const id of before) {
+      const card = page.locator(`[data-node-id="${id}"]`);
+      const box = (await card.boundingBox())!;
+      // Off centre: the string runs down the middle of the cards and takes taps there.
+      const from = { x: box.x + 30, y: box.y + box.height / 2 };
+      await touchSwipe(page, from, { x: from.x + 20, y: from.y + 20 });
+      await expect.poll(async () => (await card.boundingBox())!.x).toBeGreaterThan(box.x + 10);
+      expect(await domOrder()).toEqual(before);
+      const other = page.locator(`[data-node-id="${before.find(nodeId => nodeId !== id)}"]`);
+      expect(await zIndex(card)).toBeGreaterThan(await zIndex(other) || 0);
+      expect(await zIndex(card)).toBeLessThan(30);
+    }
     expect(errors).toEqual([]);
   });
 });

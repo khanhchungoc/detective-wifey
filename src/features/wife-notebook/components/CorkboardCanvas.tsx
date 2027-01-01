@@ -134,19 +134,23 @@ const CorkboardContents = memo(function CorkboardContents({
     onOpenMedia: onInspectNode,
   });
 
-  const stackedNodes = [...placedNodes].sort((a, b) =>
-    cardStack.indexOf(a.nodeId) - cardStack.indexOf(b.nodeId));
+  // Last dragged card on top, by z-index only: moving DOM nodes repaints them. Stays between the string layers (10 and 30).
+  const stackZ = (nodeId: string) => {
+    const at = cardStack.indexOf(nodeId);
+    return at < 0 ? undefined : Math.max(20, 30 - cardStack.length + at);
+  };
 
   return (
     <>
       {/* 1. Node cards (z-20, under the yarn) */}
-      {stackedNodes.map(node => {
+      {placedNodes.map(node => {
         const tiltDeg = getCardTiltDeg(node.nodeId);
         return (
           <EvidenceCard
             key={node.nodeId}
             node={node}
             tiltDeg={tiltDeg}
+            stackZ={stackZ(node.nodeId)}
             isSelected={selectedNodeId === node.nodeId || activePairing.sourceNodeId === node.nodeId}
             isDragging={activeDragId === node.nodeId}
             isUnmasked={unmaskedSuspectIds.includes(node.nodeId)}
