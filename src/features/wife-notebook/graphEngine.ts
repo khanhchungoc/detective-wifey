@@ -58,7 +58,7 @@ export function getRowColumnPositions(count: number, clusterCenterX: number): nu
 
 const LINE_HEIGHT = 18;
 /** Pin room, 32px header, paddings and border. */
-const CARD_CHROME_HEIGHT = 66;
+const CARD_CHROME_HEIGHT = 68;
 
 /**
  * Computes an estimated card height to prevent row overlap.

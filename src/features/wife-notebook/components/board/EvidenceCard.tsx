@@ -146,7 +146,7 @@ export function EvidenceCard({
       data-node-id={node.nodeId}
       data-linking={isLinking || undefined}
       {...dragHandlers}
-      className={`corkboard-node-card board-card corkboard-paper-card font-handwriting absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-3 ${frame}`}
+      className={`corkboard-node-card board-card corkboard-paper-card font-handwriting absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-3.5 ${frame}`}
       style={{
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
