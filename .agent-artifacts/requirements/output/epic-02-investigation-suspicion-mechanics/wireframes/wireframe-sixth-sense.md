@@ -29,7 +29,7 @@ Nút nằm dưới tab sổ tay ở mép phải, cách 16px để không bấm n
     |      [Mắt]| Giác quan thứ 6  [x] |
     |      [3/3]| [Câu gợi ý 1 đã ghim]|
     |           | [Câu gợi ý 2]        |
-    |           | Còn 2 lượt giác quan |
+    |           | Còn 2 lượt |
     |           | [     Hỏi thêm     ] |
     |                                  |
     +----------------------------------+
@@ -40,7 +40,7 @@ Ngăn kéo rộng 80%, cao theo nội dung (tối đa 60% màn hình, danh sách
 
 - Biểu tượng: mắt phát tia sáng (`src/shared/ui/SixthSenseIcon.tsx`), dùng cho nút, dấu trên icon ứng dụng và thẻ hướng dẫn.
 - Trong 30 giây chờ, mắt mờ và sáng dần từ dưới lên. Sáng hết là sẵn sàng. Trên mắt không có số đếm ngược.
-- Ngăn kéo nền tối như popup của game, luôn hiện `Còn n lượt giác quan`.
+- Ngăn kéo nền tối như popup của game, hiện nhiều nhất một dòng chữ và một nút. `Còn n lượt` chỉ hiện khi còn hỏi được.
 - Số lượt còn lại luôn hiện.
 - Icon ứng dụng của gợi ý mới nhất nhịp tối đa 2 lần rồi giữ dấu tĩnh.
 - Giảm chuyển động: không trượt, không nhịp; mắt sáng theo nấc.
@@ -54,7 +54,8 @@ Ngăn kéo rộng 80%, cao theo nội dung (tối đa 60% màn hình, danh sách
 | Hỏi thêm được | Nút `Hỏi thêm` | Gợi ý mới (cả khi câu trước chưa ghim), trừ 1 lượt |
 | Đang chờ | Mắt sáng dần; nút `Hồi sau mm:ss` | Nút khoá, đếm ngược từng giây |
 | Hết lượt | Mắt mờ, `0/3`; nút `Hết lượt hỏi` | Chỉ đọc lại |
-| Đã gợi ý hết | `Đã gợi ý hết. Ghim các manh mối đã chỉ ra trước đã.` | `Hỏi thêm` khoá |
+| Không có gợi ý mới | nút `Hết gợi ý mới` | Nút khoá |
+| Đã đủ manh mối | nút `Đủ manh mối rồi` | Nút khoá |
 | Đủ manh mối | `Đủ manh mối rồi. Chỉ cần kết nối được với nhau nữa thôi.` | Miễn phí |
 | Không có dữ liệu | `Chưa có gợi ý.` | Miễn phí |
 | Đã đối chất xong | Nút mờ, khoá | Không nhận bấm |
