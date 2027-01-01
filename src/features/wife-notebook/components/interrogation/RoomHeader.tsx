@@ -79,7 +79,7 @@ export const RoomHeader: React.FC<{
           className="flex items-center gap-1 font-sans text-ios-caption-1 tabular-nums"
         >
           <IoEyeOutline className="h-3.5 w-3.5 text-game-amber" aria-hidden="true" />
-          {strikesLeftText(props.strikesLeft, props.maxStrikes)}
+          Còn {Math.max(0, props.strikesLeft)} lượt
         </span>
       </div>
     </div>
