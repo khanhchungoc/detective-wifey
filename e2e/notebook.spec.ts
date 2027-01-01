@@ -91,7 +91,7 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
       expect(await picker.evaluate(el => el.contains(document.activeElement))).toBe(true);
     }
     await picker.locator('[data-suspect-polaroid="suspect_01"]').click();
-    const confirm = page.getByRole('dialog', { name: 'Xác nhận đối chất' });
+    const confirm = page.getByRole('alertdialog', { name: /^Đối chất / });
     await expect(confirm).toBeVisible();
     await expect(confirm.getByRole('alert')).toContainText('Đối chất thất bại');
 

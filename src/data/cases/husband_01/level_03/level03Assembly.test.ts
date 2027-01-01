@@ -389,7 +389,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     expect(state.phase).toBe('ending');
     expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
 
-    state = advanceScriptedConfrontation(state, 'l3_choice_013', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l3_choice_012', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     expect(state.phase).toBe('resolved');
     expect(state.stars).toBe(3);
     expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');

@@ -201,11 +201,8 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     });
     expect(state.lastWifeAudioId).toBe('l3_choice_011_wife');
     expect(state.lastHusbandAudioId).toBe('l3_choice_011_husband_true');
-    expect(state.choices.map(c => c.wifeAudioId)).toEqual(['l3_choice_012_wife', 'l3_choice_013_wife']);
-    expect(state.choices.map(c => c.expectedHusbandAudioId)).toEqual([
-      'l3_choice_012_husband',
-      'l3_choice_013_husband',
-    ]);
+    expect(state.choices.map(c => c.wifeAudioId)).toEqual(['l3_choice_012_wife']);
+    expect(state.choices.map(c => c.expectedHusbandAudioId)).toEqual(['l3_choice_012_husband']);
 
     const resolved = advanceScriptedConfrontation(state, 'l3_choice_012', {
       caseConfig: case03,
@@ -219,7 +216,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
   it('has every Level 3 line recorded or listed as pending, including l3_choice_010_husband_false and l3_choice_011_husband_false', () => {
     const case03 = loadCase('case_03');
     const kg = case03.knowledgeGraph!;
-    assertAllScriptClipsPresent('case_03', 'public/audio/confrontation/level_03', 35);
+    assertAllScriptClipsPresent('case_03', 'public/audio/confrontation/level_03', 33);
 
     // Verify engine state transitions produce the two newly added false-rebuttal IDs.
     const sgEdgesExceptAlibi = solvedStrings(kg, ['l3_beat_001', 'l3_beat_002', 'l3_beat_003']);
@@ -252,7 +249,7 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
   it('has every Level 1 line recorded or listed as pending and maps all Level 1 branches deterministically', () => {
     const case01 = loadCase('case_01');
     const kg = case01.knowledgeGraph!;
-    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 29);
+    assertAllScriptClipsPresent('case_01', 'public/audio/confrontation/level_01', 27);
 
     const initial = createScriptedConfrontation({
       caseConfig: case01,
@@ -297,8 +294,8 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
     state = advanceScriptedConfrontation(state, 'choice_009', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
     expect(state.lastWifeAudioId).toBe('choice_009_wife');
     expect(state.lastHusbandAudioId).toBe('choice_009_husband_true');
-    expect(state.choices.map(c => c.wifeAudioId)).toEqual(['choice_011_wife', 'choice_012_wife']);
-    expect(state.choices.map(c => c.expectedHusbandAudioId)).toEqual(['choice_011_husband', 'choice_012_husband']);
+    expect(state.choices.map(c => c.wifeAudioId)).toEqual(['choice_012_wife']);
+    expect(state.choices.map(c => c.expectedHusbandAudioId)).toEqual(['choice_012_husband']);
 
     const resolved = advanceScriptedConfrontation(state, 'choice_012', { caseConfig: case01, knowledgeGraph: kg, activeEdges: allSmokingGuns });
     expect(resolved.lastWifeAudioId).toBe('choice_012_wife');

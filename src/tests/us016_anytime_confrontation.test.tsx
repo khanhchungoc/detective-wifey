@@ -719,7 +719,8 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
         />,
       );
 
-      expect(html).toContain('Xác nhận đối chất');
+      expect(html).toContain('role="alertdialog"');
+      expect(html).toContain('Đối chất Pinned contact?');
       expect(html).not.toContain('4/10 manh mối');
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).not.toContain('role="progressbar"');
@@ -731,7 +732,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toMatch(/>\s*\d+%\s*</);
     });
 
-    it('Renders verified clues without aliases, success rate meter, or red strings', () => {
+    it('Always warns about the cost, even on a complete board, without aliases or success rate', () => {
       const highPf = calculateConfrontationPreflight({
         caseConfig: mockCaseConfig,
         knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -755,7 +756,7 @@ describe('US-016 - Anytime Confrontation Hub & Dynamic Excuse Engine Suite', () 
       expect(html).not.toContain('10/10 manh mối');
       expect(html).not.toContain('Tỉ lệ thành công');
       expect(html).toContain('Vào việc!');
-      expect(html).toContain('Bằng chứng');
+      expect(html).toContain('Đối chất thất bại: mất 1 lượt.');
 
       // Invariant: Zero red strings in the popup as requested
       expect(html).not.toContain('Dây nối đã xác thực');
