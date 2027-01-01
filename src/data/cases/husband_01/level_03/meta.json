@@ -4,14 +4,14 @@
   "levelNumber": 3,
   "catalog": {
     "title": "MÀN 3: Chiếc đồng hồ 300k",
-    "snippet": "Độ khó: Trung bình (3 lượt nghi ngờ • khóa PIN bảo mật). 23:10 tối 30/10, chồng về muộn với chiếc đồng hồ \"fake 300k\" và clip OT đêm đầy sơ hở..."
+    "snippet": "Độ khó: Trung bình (3 lượt nghi ngờ • khóa PIN bảo mật). Chồng OT một mình, gửi clip làm bằng. Về nhà lại đeo đồng hồ mới."
   },
   "voicePack": "level_03",
   "narrativeDate": "2026-10-30",
   "briefing": {
-    "hookQuestion": "Đằng sau chiếc đồng hồ 'fake 300k' và hợp đồng bảo trì 3 triệu là bí mật gì?",
+    "hookQuestion": "Đồng hồ 'fake 300k' mà đẹp thế. Chồng bạn đang giấu khoản tiền nào?",
     "statedAlibi": "Anh ngồi OT server một mình tại công ty tới 11h, đã quay video gửi cho em kiểm tra rồi.",
-    "suspicionHook": "23:10 tối Thứ Sáu 30/10, mười ngày sau vụ bó hoa thứ hai. Chồng vừa về tới nhà, tháo chiếc đồng hồ bảo là 'fake 300k' lên bàn rồi đi rửa mặt. Màn hình điện thoại sáng lên thông báo tin nhắn đã ẩn nội dung trên Zola và biến động số dư +3.500.000đ.",
+    "suspicionHook": "23:10 thứ Sáu 30/10, mười ngày sau vụ bó hoa. Chồng tháo đồng hồ đặt lên bàn rồi đi rửa mặt. Điện thoại báo một tin nhắn Zola ẩn nội dung và +3.500.000đ.",
     "introBeats": [
       {
         "beatId": "intro_l3_1",
@@ -43,6 +43,7 @@
       },
       {
         "beatId": "intro_l3_5",
+        "speaker": "Vợ (nghĩ thầm)",
         "speakerRole": "wife",
         "locationTime": "23:10 - Phòng khách",
         "mood": "nervous",
@@ -162,6 +163,7 @@
       "sourceAppId": "banking",
       "senderTitle": "Techcornbank • 21:40",
       "snippetBody": "+3.500.000 đ từ NGOC BICH HONG: Gui em Thinh",
+      "lockscreenBody": "+3.500.000 đ",
       "triggerDelaySeconds": 5
     }
   ],

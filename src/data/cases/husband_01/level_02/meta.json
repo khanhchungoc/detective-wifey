@@ -9,13 +9,13 @@
   "levelNumber": 2,
   "catalog": {
     "title": "MÀN 2: Bó hoa thứ hai",
-    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). 21:50 tối 20/10, chồng ôm hoa về muộn vì kẹt xe. Nhưng anh đã đặt tới hai bó..."
+    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). Tối 20/10, chồng về muộn, tay ôm bó hoa hơi héo."
   },
   "narrativeDate": "2026-10-20",
   "briefing": {
     "hookQuestion": "Anh đặt hai bó hoa. Bó còn lại đang ở đâu?",
     "statedAlibi": "Anh kẹt xe ở Mai Dịch từ lúc tan làm.",
-    "suspicionHook": "21:50 tối Thứ Ba 20/10. Chồng vừa ôm bó cúc hơi héo về nhà. Màn hình điện thoại sáng lên: Shopoo cảm ơn anh đã đặt 2 bó hoa.",
+    "suspicionHook": "21:50 thứ Ba 20/10. Shopoo cảm ơn anh đã đặt 2 bó hoa. Trên tay anh chỉ có một.",
     "introBeats": [
       {
         "beatId": "intro_l2_1",
@@ -131,6 +131,7 @@
       "sourceAppId": "ecommerce",
       "senderTitle": "Shopoo • 21:48",
       "snippetBody": "Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.",
+      "lockscreenBody": "Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa!",
       "triggerDelaySeconds": 3
     },
     {

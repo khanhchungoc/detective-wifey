@@ -99,7 +99,7 @@ export function buildLevelCards(
 const WIFE_NOTES: Record<number, string> = {
   0: 'Tăng ca mà về vẫn tươi tỉnh thế? Cho em xin bí quyết.',
   1: 'Lần đầu tiên trong đời quên điện thoại. Lạ chưa?',
-  2: 'Hai bó hoa cơ à? Anh hào phóng ghê.',
+  2: 'Hoa héo thế này, chắc kẹt xe cùng anh.',
   3: 'Anh bảo chuyện cũ cho qua. Em cho qua... sổ tay.',
 };
 
@@ -188,7 +188,7 @@ export function buildLockscreenConfig(
   const lockscreenChallenge = caseConfig.lockChallenges.find(
     (challenge) => challenge.targetType === 'app' && challenge.targetId === 'lockscreen',
   );
-  // Lock screen mirrors the case's own notification hooks, privacy-masked (no sender, no body).
+  // Lock screen mirrors the case's own notification hooks, privacy-masked unless the story sets `lockscreenBody`.
   const notifications: LockscreenNotificationItem[] = (caseConfig.notifications ?? []).map((toast) => {
     const meta = resolveAppIcon?.(toast.sourceAppId);
     const time = toast.senderTitle.match(/\b\d{1,2}:\d{2}\b/)?.[0];
@@ -200,7 +200,7 @@ export function buildLockscreenConfig(
       icon: meta?.icon,
       iconAsset: meta?.iconAsset,
       themeGradient: meta?.themeGradient,
-      maskedBody: isMessage ? 'Bạn có 1 tin nhắn mới' : 'Có 1 thông báo mới',
+      maskedBody: toast.lockscreenBody ?? (isMessage ? 'Bạn có 1 tin nhắn mới' : 'Có 1 thông báo mới'),
       timeLabel: time ?? 'Vừa xong',
     };
   });
