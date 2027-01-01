@@ -204,7 +204,7 @@ describe('corkboard mobile gesture ownership', () => {
     expect(move1.currentTarget.setPointerCapture).toHaveBeenCalledTimes(1);
 
     flushFrame();
-    expect(plane.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
+    expect(plane.style.transform).toBe('translate(-950px, -970px) scale(1)');
     expect(updates).toHaveLength(0);
 
     handlers.onPointerUp(pointer(1, 250, 330));
@@ -226,12 +226,12 @@ describe('corkboard mobile gesture ownership', () => {
     handlers.onPointerMove(pointer(1, 250, 330));
 
     flushFrame();
-    expect(plane.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
-    expect(surface.style.transform).toBe('translate3d(-950px, -970px, 0) scale(1)');
+    expect(plane.style.transform).toBe('translate(-950px, -970px) scale(1)');
+    expect(surface.style.transform).toBe('translate(-950px, -970px) scale(1)');
 
     handlers.onPointerUp(pointer(1, 250, 330));
     expect(plane.style.transform).toBe('translate(-950px, -970px) scale(1)');
-    // The hint is held only while moving, so the browser redraws sharp text at rest.
+    // No layer hint, so nothing is promoted or demoted when a gesture starts or ends.
     expect(plane.style.willChange).toBe('');
     expect(surface.style.transform).toBe('translate(-950px, -970px) scale(1)');
   });
@@ -365,11 +365,11 @@ describe('corkboard mobile gesture ownership', () => {
     // A slow first frame (the view change) must not eat into the flight.
     flushFrame(100);
     flushFrame(1000);
-    expect(plane.style.transform).toBe('translate3d(-180px, -180px, 0) scale(0.2)');
+    expect(plane.style.transform).toBe('translate(-180px, -180px) scale(0.2)');
     flushFrame(1200);
     expect(plane.style.transform).toContain('scale(');
     expect(plane.style.transform).not.toContain('scale(0.2)');
-    expect(plane.style.willChange).toBe('transform');
+    expect(plane.style.willChange).toBe('');
     expect(surface.style.transform).toBe(plane.style.transform);
     expect(updates).toHaveLength(0);
 
