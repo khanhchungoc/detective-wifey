@@ -8,7 +8,7 @@ import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { ScrollBox } from './ScrollBox';
-import { NicknameRibbon, StarRating } from './VerdictAwards';
+import { NicknameHighlight, StarRating } from './VerdictAwards';
 import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './verdictLabels';
 
 const STAMP_TILT = -3;
@@ -49,7 +49,7 @@ const VerdictSheet: React.FC<
         </motion.p>
       </div>
       <StarRating stars={session.stars} prefersReducedMotion={prefersReducedMotion} />
-      {session.wifeTitle && <NicknameRibbon title={session.wifeTitle} />}
+      {session.wifeTitle && <NicknameHighlight title={session.wifeTitle} />}
       {session.narrativeRoast && (
         <p className={`${PAPER_TEXT} mt-3 border-t border-game-ink/15 pt-3 text-left text-ios-footnote`}>
           &ldquo;{session.narrativeRoast}&rdquo;

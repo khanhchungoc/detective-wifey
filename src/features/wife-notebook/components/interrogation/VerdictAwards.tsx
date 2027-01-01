@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { IoSearch } from 'react-icons/io5';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
 
 /** Five point star in a 48x48 box: outer tips and inner corners, clockwise from the top. */
@@ -48,19 +47,12 @@ export const StarRating: React.FC<{ stars: number; prefersReducedMotion: boolean
   </div>
 );
 
-/** Swallow-tail ends for the ribbon behind the nickname. */
-const RIBBON_CUT = '[clip-path:polygon(0_0,100%_0,calc(100%-12px)_50%,100%_100%,0_100%,12px_50%)]';
-
-/** The earned nickname on a red and gold ribbon with a magnifier medal. */
-export const NicknameRibbon: React.FC<{ title: string }> = ({ title }) => (
-  <div className="relative mx-auto mt-6 max-w-[320px]">
-    <div className={`bg-game-amber p-[3px] shadow-md ${RIBBON_CUT}`}>
-      <p className={`bg-game-crimson-deep px-5 pb-2.5 pt-5 font-dossier text-ios-title-2 font-black text-balance text-game-film-frame [text-shadow:0_2px_0_var(--game-ink-primary)] ${RIBBON_CUT}`}>
-        {title}
-      </p>
-    </div>
-    <span aria-hidden="true" className="absolute -top-5 left-1/2 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border-[3px] border-game-amber bg-game-crimson-deep text-game-amber shadow-md">
-      <IoSearch className="h-5 w-5" />
+/** The earned nickname, marked with a hand-drawn highlighter stroke like a note on a case file. */
+export const NicknameHighlight: React.FC<{ title: string }> = ({ title }) => (
+  <p className="mx-auto mt-5 max-w-[320px] text-balance font-dossier text-ios-title-1 font-black text-game-ink">
+    {/* The clone makes each wrapped line get its own stroke. */}
+    <span className="box-decoration-clone px-2 [background:linear-gradient(177deg,transparent_46%,var(--game-highlighter)_47%,var(--game-highlighter)_90%,transparent_91%)]">
+      {title}
     </span>
-  </div>
+  </p>
 );
