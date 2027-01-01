@@ -31,6 +31,8 @@ export interface CardBlock {
   /** Empty when the block above already shows this time. */
   time: string;
   direction?: ClueDirection;
+  /** Set when the card holds messages from more than one sender. */
+  sender?: string;
   caption?: CardLine;
   media?: EvidenceMediaFields;
   lines: CardLine[];
@@ -39,6 +41,8 @@ export interface CardBlock {
 export interface CardContent {
   /** A picture with no text of its own: the large picture is the card. */
   isPhoto: boolean;
+  /** The one sender of a group chat card, shown under the title. */
+  sender?: string;
   blocks: CardBlock[];
   /** Badge on the thumbnail: pictures not drawn on the card. */
   extraMedia: number;
@@ -159,19 +163,22 @@ export function planCardContent(
   const priority = [...new Set([...newest.filter(hasKey), ...(picture ? [picture] : []), ...newest])];
 
   const blocks = new Map<string, CardBlock>();
-  let left = MAX_LINES;
+  const senders = [...new Set(entries.flatMap(entry => entry.senderName ?? []))];
+  const sender = senders.length === 1 ? senders[0] : undefined;
+  let left = MAX_LINES - (sender ? 1 : 0);
   let hidden = 0;
   for (const entry of priority) {
     const sources = linesOf(entry);
     const media = entry === picture ? entry.media : undefined;
     const first = media ? sources.shift() : undefined;
     const timeRows = entry.timestampText ? 1 : 0;
-    const needed = timeRows + (media ? MEDIA_ROWS : sources.length ? 1 : 0);
+    const senderRows = senders.length > 1 && entry.senderName ? 1 : 0;
+    const needed = timeRows + senderRows + (media ? MEDIA_ROWS : sources.length ? 1 : 0);
     if (needed > left) {
       hidden++;
       continue;
     }
-    left -= timeRows + (media ? MEDIA_ROWS : 0);
+    left -= timeRows + senderRows + (media ? MEDIA_ROWS : 0);
 
     const fit = (source: Source, max: number, width: number): CardLine => {
       const need = countRows(source.text, width);
@@ -201,6 +208,7 @@ export function planCardContent(
       id: entry.id,
       time: entry.timestampText,
       direction: showArrow ? entry.direction : undefined,
+      sender: senderRows ? entry.senderName : undefined,
       media,
       caption,
       lines: sources.flatMap(source => shown.get(source) ?? []),
@@ -210,6 +218,7 @@ export function planCardContent(
   const ordered = entries.flatMap(entry => blocks.get(entry.id) ?? []);
   return {
     isPhoto: false,
+    sender,
     blocks: ordered.map((block, i) => {
       const above = ordered[i - 1];
       return above && above.time === block.time && above.direction === block.direction ? { ...block, time: '' } : block;

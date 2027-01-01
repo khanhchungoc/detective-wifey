@@ -1,5 +1,5 @@
 import type { CaseConfig } from '../../shared/contracts/case-schema';
-import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
 import { evaluateBoard, getCardNodeIds, getUnmaskedByEvidence } from './evidenceEngine';
 
@@ -17,11 +17,17 @@ export interface SuspectOnBoard {
   unmaskedEvidenceHint?: string;
 }
 
+/** A group chat card is titled by the group. For suspect matching it stands for its first other sender. */
+export function asPersonCard<T extends CaseGraphNode>(node: T): T {
+  const name = node.messages?.find(message => message.senderName && message.direction !== 'outgoing')?.senderName;
+  return name ? { ...node, label: name, visibleAlias: name } : node;
+}
+
 /**
  * Derives distinct suspects that have been added to the corkboard or tagged evidence.
  */
 export function getSuspectsOnBoard({
-  placedNodes = [],
+  placedNodes: boardNodes = [],
   taggedSuspects = [],
   caseConfig,
   knowledgeGraph,
@@ -37,6 +43,7 @@ export function getSuspectsOnBoard({
 }): SuspectOnBoard[] {
   const culpritId = caseConfig?.groundTruth?.culpritSuspectId ?? DEFAULT_CULPRIT_SUSPECT_ID;
   const suspectsMap = new Map<string, SuspectOnBoard>();
+  const placedNodes = boardNodes.map(asPersonCard);
 
   // Helper to determine if a node represents "Vợ" (the player) - must never be an accusation suspect
   const isWifeNode = (label?: string, id?: string) => {

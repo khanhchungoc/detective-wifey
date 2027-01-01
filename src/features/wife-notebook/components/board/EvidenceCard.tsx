@@ -41,7 +41,7 @@ function TypeIcon({ type }: { type: string }) {
 }
 
 /** 32px picture with the source app on its bottom-right corner, or the app alone when no person is known. */
-function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sourceApp?: SourceApp; type: string }) {
+function CardAvatar({ avatarName, sourceApp, type, isGroup }: { avatarName?: string; sourceApp?: SourceApp; type: string; isGroup?: boolean }) {
   const appIcon = sourceApp && (
     <span
       className={`flex shrink-0 items-center justify-center overflow-hidden text-game-text ${
@@ -59,7 +59,7 @@ function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sour
   if (avatarName) {
     return (
       <span className="relative h-8 w-8 shrink-0">
-        <ContactAvatar name={avatarName} size={32} shape="square" className="!rounded-lg" />
+        <ContactAvatar name={avatarName} isGroup={isGroup} size={32} shape="square" className="!rounded-lg" />
         {appIcon}
       </span>
     );
@@ -131,7 +131,7 @@ export function EvidenceCard({
 }: EvidenceCardProps) {
   const isAlias = node.type === 'alias';
   useCardFont();
-  const { isPhoto, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
+  const { isPhoto, sender, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
   const navigate = node.sourceAppId
     ? () => onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId)
     : undefined;
@@ -188,8 +188,11 @@ export function EvidenceCard({
       </div>
 
       <div className="flex min-h-8 min-w-0 items-center gap-2.5">
-        <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} />
-        <h4 className="min-w-0 flex-1 break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
+        <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} isGroup={node.messages?.some(message => message.senderName)} />
+        <div className="min-w-0 flex-1">
+          <h4 className="break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
+          {sender && <p data-testid="card-sender" className="truncate text-ios-caption-1 text-game-ink-secondary">{sender}</p>}
+        </div>
       </div>
 
       <div className="mt-2 font-handwriting text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
@@ -213,6 +216,9 @@ export function EvidenceCard({
                   </>
                 )}
               </div>
+            )}
+            {block.sender && (
+              <p data-testid="card-sender" className="truncate text-ios-caption-1 text-game-ink-secondary">{block.sender}</p>
             )}
             {block.media && (
               <div className="my-0.5 flex min-h-9 items-center gap-2">

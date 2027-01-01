@@ -122,6 +122,10 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
               </div>
             )}
 
+            {entry.senderName && (
+              <div className="text-ios-caption-1 text-game-ink-secondary">{entry.senderName}</div>
+            )}
+
             {/* Inline Media Preview (compact 4:3 thumbnail on board, full playable/uncropped media in relaxed modal) */}
             {!hideEntryMedia && entry.media?.imageSrc && (
               relaxed ? (

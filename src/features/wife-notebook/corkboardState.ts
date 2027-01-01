@@ -268,6 +268,7 @@ export function deriveNodesFromTaggedEvidence(
           clueRefId: tag.evidence.clueRefId,
           direction: tag.evidence.direction,
           sender: tag.evidence.sender,
+          senderName: tag.evidence.senderName,
           ...pickEvidenceMedia(tag.evidence),
         });
       }
