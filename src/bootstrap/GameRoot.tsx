@@ -345,6 +345,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         {flowStage === 'startup' ? (
           <motion.div
             key="startup"
+            data-ui-click
             className="w-full h-full flex justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -369,6 +370,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
         ) : flowStage === 'level-selector' ? (
           <motion.div
             key="level-selector"
+            data-ui-click
             className="w-full h-full flex justify-center"
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

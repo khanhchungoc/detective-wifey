@@ -93,6 +93,7 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
   return (
     <div
       {...swipeHandlers}
+      data-ui-click
       className="ios-lock-screen absolute inset-0 bg-slate-900/[0.97] z-50 flex flex-col justify-between p-3 tall:p-4 select-none font-sans text-white overflow-hidden"
     >
       {/* Top Nav */}
@@ -152,7 +153,7 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
       )}
 
       {/* Numeric Keypad */}
-      <div className="grid grid-cols-3 gap-1.5 tall:gap-3 max-w-[220px] tall:max-w-[260px] mx-auto w-full my-0.5 tall:my-2 shrink-0">
+      <div data-ui-click="off" className="grid grid-cols-3 gap-1.5 tall:gap-3 max-w-[220px] tall:max-w-[260px] mx-auto w-full my-0.5 tall:my-2 shrink-0">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
           <button
             key={digit}

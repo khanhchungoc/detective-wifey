@@ -77,6 +77,7 @@ export const UniversalEvidenceModal = ({
     <div
       className={`${positionClass} z-[60] flex items-center justify-center p-4 bg-black/45 select-none font-sans animate-fadeIn`}
       onClick={onClose}
+      data-ui-click
     >
       <div
         {...swipeHandlers}

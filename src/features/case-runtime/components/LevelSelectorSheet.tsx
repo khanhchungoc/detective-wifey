@@ -43,6 +43,7 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
     <div
       className="absolute inset-0 bg-black/70 backdrop-blur-md z-50 flex items-end animate-fadeIn select-none font-sans"
       onClick={onClose}
+      data-ui-click
     >
       <div
         {...swipeHandlers}
