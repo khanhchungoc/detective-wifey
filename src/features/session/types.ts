@@ -1,5 +1,6 @@
 import type { AppId } from '../../shared/contracts/app-contracts';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
+import type { SixthSenseState } from '../../shared/contracts/case-schema';
 
 export interface ActiveSessionState {
   schemaVersion: number;
@@ -30,6 +31,7 @@ export interface ActiveSessionState {
   elapsedSeconds: number;
   lastSavedAt: number;
   appSpecificState?: Record<string, unknown>;
+  sixthSense?: SixthSenseState;
 }
 
 export interface PlayerProgress {

@@ -27,7 +27,7 @@ The **Virtual Phone OS & Shell** serves as the central operating system containe
 
 ### 2.2. App Launcher & 12-App Level-Scoped Enablement
 * **12-App Grid with Level-Scoped Enablement**: Up to 12 apps (*Shopoo, Grap, NetSurf, Photos, GeeMail, InkedLin, Tim, Husband's Notes, Zola, Techcornbank, Phone, Messages*) are mounted on the launcher grid across all levels (L0, L1, L2, L3). Only the apps scoped for the active level are enabled (L0/L1: 3-4 enabled; L2: 5-6 enabled; L3: 8-12 enabled); out-of-scope apps render in a visibly disabled state (`isEnabled: false`, dimmed/grayscale, `aria-disabled="true"`).
-* **Notification Badges & Sixth Sense Highlight**: Dynamic red notification count badges on enabled app icons (e.g. Zola: `3`, Messages: `4`, Techcornbank: `1`). When the player activates "Giác Quan Thứ 6" in the Wife's Notebook targeting an uncollected clue, the target app icon displays a highlight pulse (max 2 pulses then static ring; static ring only under `prefers-reduced-motion`).
+* **Notification Badges & Sixth Sense Highlight**: Dynamic red notification count badges on enabled app icons (e.g. Zola: `3`, Messages: `4`, Techcornbank: `1`). A "Giác Quan Thứ 6" hint marks the target app icon with a pulse (max 2, none under `prefers-reduced-motion`), a static ring and a small eye badge.
 * **Sub-100ms Switching**: Tapping an enabled icon switches the active view to that app component with zero server latency.
 * **In-App Home Indicator**: Every app view includes a standardized `< Trang chủ` header button and bottom home bar to return to the launcher.
 

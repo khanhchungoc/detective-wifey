@@ -11,6 +11,7 @@ const SFX = {
   keypad: 0.5,
   lose: 0.8,
   message: 0.7,
+  sense: 0.8,
   star: 0.8,
   unlock: 1,
   win: 0.8,

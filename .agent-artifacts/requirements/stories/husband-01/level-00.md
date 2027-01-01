@@ -16,8 +16,8 @@ level: 0
 - **Hành vi Khả nghi Kích hoạt Cơn Ghen Ở Màn 0**: 22:09 thứ Bảy 12/09/2026 (tiền truyện ngắn, trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp", ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên thông báo tin nhắn ngắn từ **"Tùng Sửa Xe"** nhắc chuyện áo khoác để quên.
 
 ### 1.2. Chất liệu Trào phúng & Bản chất Vụ việc
-- **Nguồn cảm hứng**: Chiêu lưu tên người lạ thành thợ sửa xe ("Tùng Sửa Xe") với lời nhắn trung tính dễ gây lầm tưởng, kết hợp bài cớ kinh điển "ngồi công ty fix lỗi gấp" nhưng quên xóa ảnh chụp bàn nước trong máy.
-- **Bản chất Câu chuyện**: Tối thứ Bảy 12/09, Thịnh hẹn gặp Lê Ngọc Vy (24 tuổi, quản lý ca quán Góc Phố, 45 Nguyễn Khang) lúc 20:15. Anh lưu số Vy (`0933112244`) thành `"Tùng Sửa Xe"` và giữ lời thoại ngắn gọn như trao đổi với thợ sửa xe, nhưng quên xóa dòng ghi chú cũ `"Lê Ngọc Vy - 45 Nguyễn Khang"` trong thẻ danh bạ. Lúc 20:10, Thịnh nhắn nói dối vợ là đang ngồi công ty fix lỗi, nhưng chỉ 15 phút sau (20:25) anh lại chụp ảnh bàn 2 ly nước tại Góc Phố Coffee (45 Nguyễn Khang).
+- **Nguồn cảm hứng**: Chiêu lưu tên người lạ thành thợ sửa xe ("Tùng Sửa Xe") với lời nhắn trung tính dễ gây lầm tưởng, kết hợp bài cớ kinh điển "ngồi công ty fix lỗi gấp" nhưng gửi vợ tấm ảnh laptop phản chiếu Vy.
+- **Bản chất Câu chuyện**: Tối thứ Bảy 12/09, Thịnh hẹn gặp Lê Ngọc Vy (24 tuổi, quản lý ca quán Góc Phố, 45 Nguyễn Khang) lúc 20:15. Anh lưu số Vy (`0933112244`) thành `"Tùng Sửa Xe"` và giữ lời thoại ngắn gọn như trao đổi với thợ sửa xe, nhưng quên xóa dòng ghi chú cũ `"Lê Ngọc Vy - 45 Nguyễn Khang"` trong thẻ danh bạ. Lúc 20:10, Thịnh nhắn nói dối vợ là đang ngồi công ty fix lỗi, nhưng chỉ 15 phút sau (20:25) anh lại chụp ảnh bàn 2 ly nước tại Góc Phố Coffee (45 Nguyễn Khang). Lúc 20:30, anh gửi "Vợ" ảnh laptop để làm bằng, mà mảng tối của màn hình phản chiếu Vy mặc tạp dề "Góc Phố".
 - **Storyboard & Sơ đồ Dòng thời gian**: Xem chi tiết tại [level-00-storyboard.md](level-00-storyboard.md).
 
 ---
@@ -31,7 +31,7 @@ level: 0
 | `suspect_01` | Tùng Sửa Xe (trước lột mặt nạ) / Lê Ngọc Vy (sau lột mặt nạ) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Chị Hằng In Ấn | Nữ, 32 tuổi, Đối tác in thẻ nhân viên Technosoft | `phone` | `"Chị Hằng In Ấn"` | Bẫy nghi ngờ (Red Herring - Vô tội) |
 
-> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Sửa Xe"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Sửa Xe"`) sau khi người chơi chứng minh được `evidence_l0_identity`.
+> **Ràng buộc hiển thị**: `displayName` ban đầu của `suspect_01` trong bộ chọn nghi phạm là `"Tùng Sửa Xe"`. Chỉ chuyển sang `"Lê Ngọc Vy"` (kèm nhãn vỏ bọc `"Tùng Sửa Xe"`) sau khi người chơi chứng minh được `evidence_l0_identity`. Mặt của `suspect_01` bị che cho tới khi `photo_l0_007` được ghim (`faceRevealRecordId`).
 
 ### 2.1. Danh mục Đối tượng Người chơi Nhìn thấy
 
@@ -160,6 +160,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | `node_record_phone_contact` | `record_clue` | Danh bạ "Tùng Sửa Xe" (`0933112244`) ghi chú "Lê Ngọc Vy - 45 Nguyễn Khang" & cuộc gọi 20:12 | `phone` / `contact_l0_001`, `call_l0_001` | `CLUE-PHONE-02` | `false` |
 | `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `messages` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
 | `node_record_photo_cafe` | `record_clue` | Ảnh bàn 2 ly nước lúc 20:25 tại Góc Phố Coffee (45 Nguyễn Khang) | `photos` / `photo_l0_001` | `CLUE-PHOT-05` | `false` |
+| `node_record_photo_laptop` | `record_clue` | Ảnh laptop gửi Vợ 20:30, màn hình phản chiếu Vy mặc tạp dề "Góc Phố" | `messages` / `photo_l0_007` | `CLUE-PHOT-07` | `false` |
 | `node_timeline_2010_2025` | `timeline_slot` | Khung giờ 20:10 - 20:25 tối 12/09 | - | - | `false` |
 
 #### Edges (chỉ dây đúng)
@@ -168,6 +169,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | `edge_l0_alias_identity` | `beat_l0_01` | `node_record_zola_tung` | `node_record_phone_contact` | `bridges_identity` | Tên hiển thị "Tùng Sửa Xe" và số `0933112244`; ghi chú danh bạ ghi "Lê Ngọc Vy - 45 Nguyễn Khang" (`msg_l0_001_03` hoặc `msg_l0_001_04` và `contact_l0_001`) | Đạt: ghim `msg_l0_001_04` và `contact_l0_001` rồi nối. Không đạt: nối với `contact_l0_002` hoặc chỉ ghim 1 thẻ | À... Vy là người quen gần công ty, anh lưu nhầm tên thôi! |
 | `edge_l0_alibi_photo` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_cafe` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:25 tại Góc Phố Coffee, 45 Nguyễn Khang (`msg_l0_002_05`, `photo_l0_001`) | Đạt: ghim đủ hai bản ghi rồi nối. Không đạt: nối `msg_l0_002_05` với `photo_l0_002` (ảnh chụp buổi sáng) | Anh xin lỗi vợ... tối nay anh không ngồi công ty mà ra 45 Nguyễn Khang gặp Vy. |
 | `edge_l0_address_cafe` | `beat_l0_02` | `node_record_phone_contact` | `node_record_photo_cafe` | `occurred_at` | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng địa điểm chụp ảnh (`contact_l0_001`, `photo_l0_001`) | Đạt: nối hai thẻ. Một mình dây này chưa đủ chứng cứ | Địa chỉ 45 Nguyễn Khang trong ghi chú danh bạ trùng khớp quán Góc Phố Coffee. |
+| `edge_l0_alibi_laptop` | `beat_l0_02` | `node_record_zola_alibi` | `node_record_photo_laptop` | `contradicts_alibi` | 20:10 khai "ngồi công ty", ảnh 20:30 anh tự gửi phản chiếu Vy mặc tạp dề quán (`msg_l0_002_05`, `photo_l0_007`) | Đạt: ghim đủ hai bản ghi rồi nối | Anh bảo ngồi công ty, mà màn hình laptop lại soi ra Vy mặc tạp dề Góc Phố. |
 
 #### Evidence
 *Mỗi cụm backtick là một proof, các node nối bằng `+` (AND); nhiều cụm là OR.*
@@ -175,7 +177,8 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | evidenceId | beatId | strength | proofs | unmasksSuspectId | Kết luận được phép |
 |---|---|---|---|---|---|
 | `evidence_l0_identity` | `beat_l0_01` | `undeniable` | `node_record_zola_tung + node_record_phone_contact` | `suspect_01` | "Tùng Sửa Xe" là Lê Ngọc Vy |
-| `evidence_l0_alibi` | `beat_l0_02` | `undeniable` | `node_record_zola_alibi + node_record_photo_cafe` | - | Anh không ở công ty lúc 20:25 |
+| `evidence_l0_alibi` | `beat_l0_02` | `undeniable` | `node_record_zola_alibi + node_record_photo_laptop` | - | Anh không ở công ty, Vy đứng ngay sau anh |
+| `evidence_l0_alibi_cafe` | `beat_l0_02` | `deniable` | `node_record_zola_alibi + node_record_photo_cafe` | - | Hai ly nước không chứng minh được ai ngồi cùng: anh chối được |
 
 #### Ghép chứng cứ (`combinedEvidence`)
 
@@ -189,7 +192,7 @@ Màn 0 không sử dụng khóa bảo mật: `lockChallenges: []`.
 
 ## 6. Lộ trình Popup Hướng dẫn & Bảng Điều tra Nối dây
 
-Màn 0 không phụ thuộc Giác quan thứ 6 (`US-022`), mà dẫn dắt trực tiếp bằng **9 bước Popup Hướng dẫn ngắn gọn** (chi tiết giao diện và AC tại [US-034](../../output/epic-04-detective-case-stories-level-content/us-034-level-0-tutorial.md) và [wireframe-level-0-tutorial-popup-guide.md](../../output/epic-04-detective-case-stories-level-content/wireframes/wireframe-level-0-tutorial-popup-guide.md)):
+Màn 0 dạy cả Giác quan thứ 6 (`US-022`): sau mẹo vuốt xuống có thẻ mời bấm nút con mắt, lần này không mất lượt. Thứ tự gợi ý là `sixthSense` trong `meta.json`. Màn còn dẫn dắt bằng **9 bước Popup Hướng dẫn ngắn gọn** (chi tiết giao diện và AC tại [US-034](../../output/epic-04-detective-case-stories-level-content/us-034-level-0-tutorial.md) và [wireframe-level-0-tutorial-popup-guide.md](../../output/epic-04-detective-case-stories-level-content/wireframes/wireframe-level-0-tutorial-popup-guide.md)):
 
 1. **Bước 1 (Mục tiêu)**: Giải thích mục tiêu của game (xem điện thoại, ghim, nối dây, đối chất).
 2. **Bước 2 (Mở Tin nhắn)**: Mời mở Tin nhắn và đọc cuộc trò chuyện với "Tùng Sửa Xe".
@@ -198,11 +201,12 @@ Màn 0 không phụ thuộc Giác quan thứ 6 (`US-022`), mà dẫn dắt trự
 5. **Bước 5 (Ghim ghi chú bí mật)**: Nhấn giữ dòng Ghi chú trong thẻ liên hệ rồi chạm **Ghim**.
 6. **Bước 6 (Mở Sổ tay)**: Chạm biểu tượng cuốn sổ ở mép phải màn hình.
 7. **Bước 7 (Nối dây vạch mặt)**: Nối `msg_l0_001_04` với `contact_l0_001`.
-8. **Bước 8 (Tự tìm lời nói dối)**: So lời chồng nhắn cho "Vợ" với ảnh chụp cùng tối, ghim cả hai rồi nối dây.
+8. **Bước 8 (Tự tìm lời nói dối)**: Đọc lại tin anh nhắn "Vợ", soi kỹ tấm ảnh anh gửi, ghim tin nhắn và ảnh rồi nối dây.
 9. **Bước 9 (Bắt đầu Đối chất)**: Chạm nút **Đối chất** khi đã đủ bằng chứng.
 
-Bốn thẻ phụ không đánh số:
+Các thẻ phụ không đánh số:
 
+- **Giác quan thứ 6**: Sau mẹo vuốt xuống, trước Bước 2. Đóng khi người chơi bấm nút con mắt.
 - **Mẹo (Vuốt xuống)**: Hiện một lần ở màn hình chính, sau Bước 1. Chỉ mũi tên mở menu game. Không hiện nếu người chơi đã mở menu.
 - **Gợi ý**: Hiện khi ghim manh mối không liên quan. Người chơi không được khen và không sang bước mới.
 - **Luật đối chất**: Hiện khi mở màn xác nhận Đối chất. Màn 0 không tính thua.
@@ -227,6 +231,6 @@ Nút **Xem lại gợi ý** mở lại thẻ của bước hiện tại, kể c�
    ```bash
    python -B .agents/skills/level-designer/scripts/sync_clues.py verify-spec ".agent-artifacts/requirements/stories/husband-01/level-00.md"
    ```
-2. Toàn bộ Clue IDs (`CLUE-ZOLA-01`, `CLUE-ZOLA-07`, `CLUE-PHONE-01`, `CLUE-PHONE-02`, `CLUE-PHOT-05`) tồn tại trong `clue-ideas-inventory.md`.
-3. **Đọc duyệt ngữ nghĩa**: Đã đối chiếu trình tự 10/09 -> 12/09 22:15 (không có bản ghi sau 22:15), khử chi tiết lộ liễu trong tin nhắn `"Tùng Sửa Xe"` (chỉ nhắc ngồi tầng 2 và áo khoác để quên, không nhắc quán cà phê hay trà đào), kiểm tra chuẩn xưng hô tiếng Việt theo độ tuổi. Khoảng trống duy nhất: ảnh `photo_l0_001` sẽ được tạo ở Bước 7 sau khi người dùng duyệt cốt truyện.
+2. Toàn bộ Clue IDs (`CLUE-ZOLA-01`, `CLUE-ZOLA-07`, `CLUE-PHONE-01`, `CLUE-PHONE-02`, `CLUE-PHOT-05`, `CLUE-PHOT-07`) tồn tại trong `clue-ideas-inventory.md`.
+3. **Đọc duyệt ngữ nghĩa**: Đã đối chiếu trình tự 10/09 -> 12/09 22:15 (không có bản ghi sau 22:15), khử chi tiết lộ liễu trong tin nhắn `"Tùng Sửa Xe"` (chỉ nhắc ngồi tầng 2 và áo khoác để quên, không nhắc quán cà phê hay trà đào), kiểm tra chuẩn xưng hô tiếng Việt theo độ tuổi. Khoảng trống: ảnh `photo_l0_007` và dải mắt cắt cảnh còn là ảnh tạm (`src/data/placeholder-images.json`), chặn phát hành.
 4. **Ca kiểm tra bàn giao cho Lead Dev**: Kiểm tra ca đạt/không đạt của các dây ở mục 5.2; kiểm tra 9 app ngoài phạm vi bị khóa xám; kiểm tra đối chất sai ở Màn 0 không gây thua màn.

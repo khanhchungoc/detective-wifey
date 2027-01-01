@@ -2190,6 +2190,18 @@ Trả lãi cuối kỳ",
               "timestamp": "12/09/2026 20:12",
             },
             {
+              "attachment": {
+                "alt": "Ảnh laptop đang mở code, mảng tối của màn hình phản chiếu người đứng phía sau",
+                "asset": "l0-photo-laptop-reflection",
+                "clueRefId": "CLUE-PHOT-07",
+                "photoId": "photo_l0_007",
+              },
+              "bodyText": "Đang cày đây này.",
+              "messageId": "msg_l0_002_07",
+              "sender": "outgoing",
+              "timestamp": "12/09/2026 20:30",
+            },
+            {
               "bodyText": "Anh để chìa khóa xe ở đâu nhỉ?",
               "messageId": "msg_016_0005",
               "sender": "incoming",
@@ -4641,6 +4653,40 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
       "sourceAppId": "internet-messaging",
       "toastId": "toast_002",
       "triggerDelaySeconds": 5,
+    },
+  ],
+  "sixthSense": [
+    {
+      "line": "Dạo này Shopoo của anh ấy có món gì mà mình chưa thấy mặt nhỉ?",
+      "nodeId": "node_record_ecommerce_order",
+    },
+    {
+      "line": "Công ty anh ấy dạo này có ai mới không ta? Zola chắc biết.",
+      "nodeId": "node_bridge_name",
+    },
+    {
+      "line": "Cái nhóm công ty trên Zola... hình như mình xem sót gì đó.",
+      "nodeId": "node_record_hr_thanks",
+    },
+    {
+      "line": "Đồng nghiệp gì mà trên Zola nói mãi không hết chuyện nhỉ?",
+      "nodeId": "node_alias_01",
+    },
+    {
+      "line": "Không biết anh ấy dặn dò gì người bán trên Shopoo.",
+      "nodeId": "node_record_gift_card",
+    },
+    {
+      "line": "Có khi nào trên Zola có người nhớ ngày kỷ niệm hộ mình không?",
+      "nodeId": "node_record_one_month",
+    },
+    {
+      "line": "Tối nay ai rủ anh ấy đi ăn nhỉ? Chắc lại hẹn nhau trên Zola.",
+      "nodeId": "node_record_booking",
+    },
+    {
+      "line": "Không biết tối nay cái thẻ ngân hàng của anh ấy đi đâu chơi.",
+      "nodeId": "node_record_bank_receipt",
     },
   ],
   "suspectPool": [

@@ -82,16 +82,18 @@ describe('Level 0 suggested clues & confrontation flow', () => {
           },
         },
         {
-          suspectId: 'Ảnh quán cà phê',
-          displayName: 'Ảnh quán cà phê',
-          sourceApp: 'photos',
+          suspectId: 'Vợ',
+          displayName: 'Vợ',
+          sourceApp: 'messages',
           timestamp: 4000,
+          conversationId: 'thread_016',
           evidence: {
             caseId: 'case_00',
-            recordId: 'photo_l0_001',
-            clueRefId: 'CLUE-PHOT-05',
-            title: 'Góc Phố Coffee',
-            snippet: '20:25 tại 45 Nguyễn Khang',
+            recordId: 'photo_l0_007',
+            conversationId: 'thread_016',
+            clueRefId: 'CLUE-PHOT-07',
+            title: 'Vợ',
+            snippet: 'Đang cày đây này.',
           },
         },
       ];
@@ -104,7 +106,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       );
       const phoneNode = placedNodes.find(n => n.sourceAppId === 'phone');
       const alibiNode = placedNodes.find(n => n.nodeId === 'node_record_zola_alibi');
-      const photoNode = placedNodes.find(n => n.nodeId === 'node_record_photo_cafe');
+      const photoNode = placedNodes.find(n => n.nodeId === 'node_record_photo_laptop');
 
       expect(zolaNode).toBeDefined();
       expect(phoneNode).toBeDefined();
@@ -123,7 +125,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
         placedNodes,
       );
       expect(getStringLinks(kg, alibiEdgeRes.newEdge!, placedNodes).map(edge => edge.edgeId))
-        .toContain('edge_l0_alibi_photo');
+        .toContain('edge_l0_alibi_laptop');
 
       const activeEdges = [aliasEdgeRes.newEdge!, alibiEdgeRes.newEdge!];
       const unmaskedIds = evaluateUnmaskedSuspects(kg, activeEdges, placedNodes);
@@ -140,10 +142,13 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(suspect01?.isUnmasked).toBe(true);
       expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
       expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ index: 28 });
-      const masked = getSuspectsOnBoard({ placedNodes, caseConfig: case00, knowledgeGraph: kg })
-        .find(s => s.id === 'suspect_01');
-      expect(masked?.displayName).toBe('Tùng Sửa Xe');
-      expect(resolveContactAvatar(masked!.avatarName!)).toMatchObject({ index: 11 });
+      // Before the unmask the name stays. The face stays hidden until the laptop reflection is on the board.
+      const masked = (nodes: typeof placedNodes) => getSuspectsOnBoard({ placedNodes: nodes, caseConfig: case00, knowledgeGraph: kg })
+        .find(s => s.id === 'suspect_01')!;
+      expect(masked(placedNodes).displayName).toBe('Tùng Sửa Xe');
+      expect(masked(placedNodes).faceHidden).toBeUndefined();
+      expect(resolveContactAvatar(masked(placedNodes).avatarName!)).toMatchObject({ index: 28 });
+      expect(masked(placedNodes.filter(n => n !== photoNode))).toMatchObject({ displayName: 'Tùng Sửa Xe', faceHidden: true });
 
       const partialPreflight = calculateConfrontationPreflight({
         caseConfig: case00,
@@ -232,7 +237,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
     const [beat1, beat2] = case00.confrontationScript!.beats.map(beat => beat.choices.find(c => c.isLead)!);
     const lineFor = (edgeIds: string[], choiceIds: string[], leadId: string) =>
       connectedSession(edgeIds, choiceIds).choices.find(c => c.choiceId === leadId)!.wifeLine;
-    const both = ['edge_l0_alias_identity', 'edge_l0_alibi_photo'];
+    const both = ['edge_l0_alias_identity', 'edge_l0_alibi_laptop'];
 
     expect(lineFor([], ['choice_l0_01'], beat1.choiceId)).toBe(beat1.unverifiedWifeLine);
     expect(lineFor(['edge_l0_alias_identity'], ['choice_l0_01', 'choice_l0_03'], beat2.choiceId)).toBe(beat2.unverifiedWifeLine);
@@ -280,7 +285,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
   describe('dialogue follows the cards and strings on the board', () => {
     const card = (nodeId: string) => ({ ...kg.nodes.find(node => node.nodeId === nodeId)!, x: 0, y: 0 });
     const cards = ['node_record_zola_tung', 'node_record_phone_contact', 'node_record_zola_alibi',
-      'node_record_photo_cafe', 'node_suspect_02'].map(card);
+      'node_record_photo_cafe', 'node_record_photo_laptop', 'node_suspect_02'].map(card);
     const edges = (...ids: string[]) => kg.edges.filter(edge => ids.includes(edge.edgeId));
     const run = (choiceIds: string[], activeEdges = edges(), placedNodes = cards, accusedSuspectId = 'suspect_01') => {
       const context = { caseConfig: case00, knowledgeGraph: kg, activeEdges, placedNodes };
@@ -299,8 +304,18 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(unlinked.failureCause).toBe('missing_link');
     });
 
+    it('lets him deny the cafe photo but not the laptop reflection', () => {
+      const ask = ['choice_l0_01', 'choice_l0_03', 'choice_l0_05'];
+      const cafe = run(ask, edges('edge_l0_alias_identity', 'edge_l0_alibi_photo'));
+      expect(cafe).toMatchObject({ phase: 'failed', lastWifeAudioId: 'choice_l0_05_wife_unverified',
+        lastHusbandAudioId: 'choice_l0_05_husband_unlinked' });
+      const laptop = run(ask, edges('edge_l0_alias_identity', 'edge_l0_alibi_laptop'));
+      expect(laptop).toMatchObject({ phase: 'ending', lastWifeAudioId: 'choice_l0_05_wife',
+        lastHusbandAudioId: 'choice_l0_05_husband_true' });
+    });
+
     it('adds the bonus exchange only when the address string backs a won beat', () => {
-      const both = ['edge_l0_alias_identity', 'edge_l0_alibi_photo'];
+      const both = ['edge_l0_alias_identity', 'edge_l0_alibi_laptop'];
       const plain = run(['choice_l0_01', 'choice_l0_03', 'choice_l0_05'], edges(...both));
       expect(plain.lastHusbandAudioId).toBe('choice_l0_05_husband_true');
       const bonus = run(['choice_l0_01', 'choice_l0_03', 'choice_l0_05'], edges(...both, 'edge_l0_address_cafe'));

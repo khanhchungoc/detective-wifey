@@ -2,6 +2,7 @@ import React from 'react';
 import { IoDocumentTextOutline } from 'react-icons/io5';
 import husbandPortrait from '../../../../shared/assets/husband-01-dossier-portrait.webp';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
+import { HiddenFace } from './HiddenFace';
 import { CoffeeRing, PaperSurface, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
 import type { AppDefinition } from '../../../../shared/contracts/app-contracts';
@@ -71,7 +72,7 @@ const FaceOff: React.FC<{ husbandName: string; suspect: SuspectOnBoard }> = ({ h
       </figure>
       <figure className={`${POLAROID_CLASS} rotate-[1.6deg]`}>
         <div className="flex aspect-square w-full items-center justify-center overflow-hidden bg-game-backdrop">
-          <ContactAvatar name={suspect.avatarName || suspect.displayName} shape="square" size={128} />
+          {suspect.faceHidden ? <HiddenFace /> : <ContactAvatar name={suspect.avatarName || suspect.displayName} shape="square" size={128} />}
         </div>
         <PolaroidCaption name={suspect.displayName} />
       </figure>

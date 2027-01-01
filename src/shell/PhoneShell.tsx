@@ -33,6 +33,9 @@ export interface PhoneShellProps {
   grayedOutAppIds?: string[];
   /** Home badge per app id, derived from level data by the host. */
   appBadgeCounts?: Record<string, number>;
+  hintedAppId?: string;
+  /** Extra control stacked under the notebook tab; it moves with the tab. */
+  notebookAddon?: ReactNode;
   systemAlertToast: string | null;
   incomingNotification?: NotificationToast | null;
   children: ReactNode;
@@ -76,7 +79,7 @@ function paintSystemBars(top: string, bottom: string): void {
 /** Phone presentation and transient OS state. Gameplay is supplied by the host. */
 export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
-  grayedOutAppIds, appBadgeCounts,
+  grayedOutAppIds, appBadgeCounts, hintedAppId, notebookAddon,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
   onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel, isMuted, onToggleMute,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
@@ -372,6 +375,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                         overrideBadgeCount={appBadgeCounts?.[app.appId]}
                         isGrayedOut={isGrayedOut}
                         isOpen={activeAppId === app.appId}
+                        isHinted={hintedAppId === app.appId}
                         onClick={() => {
                           if (isGrayedOut) {
                             onNotify('Sắp ra mắt');
@@ -405,6 +409,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
                         hideLabel
                         isGrayedOut={isGrayedOut}
                         isOpen={activeAppId === app.appId}
+                        isHinted={hintedAppId === app.appId}
                         onClick={() => {
                           if (isGrayedOut) {
                             onNotify('Sắp ra mắt');
@@ -530,7 +535,9 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         caseNumber={notebookCaseNumber}
         onOpen={onOpenNotebook}
         onClose={onCloseNotebook}
-      />
+      >
+        {notebookAddon}
+      </NotebookTab>
 
       <div ref={sheetRef} className="contents" role={sheetOpen ? 'dialog' : undefined} aria-modal={sheetOpen || undefined}
         aria-label={showLevelSheet ? 'Chọn màn chơi' : showPwaGuide ? 'Hướng dẫn toàn màn hình' : undefined} onKeyDown={sheetKeyDown}>

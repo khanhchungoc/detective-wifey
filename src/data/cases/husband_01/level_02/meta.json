@@ -549,5 +549,13 @@
         ]
       }
     ]
-  }
+  },
+  "sixthSense": [
+    { "nodeId": "node_l2_lua_chat", "line": "Trên Zola hình như có đoạn chat anh ấy giấu kỹ lắm..." },
+    { "nodeId": "node_l2_hr_number", "line": "Nghe đâu công ty anh ấy có người đổi số. Zola chắc có báo." },
+    { "nodeId": "node_l2_tx_1k", "line": "Chuyển có mấy đồng lẻ trong ngân hàng mà cũng bày đặt lời nhắn?" },
+    { "nodeId": "node_l2_msg_1k", "line": "Mấy đồng lẻ ấy, không biết trên Zola anh ấy dặn dò gì." },
+    { "nodeId": "node_l2_trip_hotpot", "line": "Tan làm rồi mà chưa về, Grap chở anh ấy đi đâu nhỉ?" },
+    { "nodeId": "node_l2_msg_hotpot", "line": "Tối nay nhóm công ty trên Zola ăn uống gì mà rôm rả thế?" }
+  ]
 }

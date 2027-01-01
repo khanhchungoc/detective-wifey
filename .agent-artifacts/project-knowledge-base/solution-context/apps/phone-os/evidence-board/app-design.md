@@ -24,7 +24,7 @@ timestamp: "2026-12-15"
 | **Slogan / Tagline** | *"Lưới trời lồng lộng - Tay vợ khó thoát"* |
 | **Real-World Parody** | Detective Case Dossier / Marital Journal |
 | **Visual Persona** | Cold War Darkroom Evidence Board (inspired by *COD: Black Ops Cold War*). Styled like a darkroom slate chalkboard under overhead fluorescent light with dusty eraser wipes, wife-detective chalk doodles, cool-gray physical paper evidence cards pinned with yellow masking tape and steel/crimson pins, and red/yellow yarn connections. |
-| **Architectural Role** | Omnipresent right-edge case-file tab on the virtual phone shell (`NotebookTab`: dark `46x52px` tab that matches the dark board, `IoJournalOutline`, evidence counter badge). The player drags it vertically (or uses `ArrowUp`/`ArrowDown`), and the position persists in `localStorage`. Also accessible from the phone shell Notification Dropdown (`US-038`). |
+| **Architectural Role** | Omnipresent right-edge case-file tab on the virtual phone shell (`NotebookTab`: dark `46x52px` tab that matches the dark board, `IoJournalOutline`, evidence counter badge). The player drags it vertically (or uses `ArrowUp`/`ArrowDown`), and the position persists in `localStorage`. Also accessible from the phone shell Notification Dropdown (`US-038`). The Sixth Sense button is stacked under the tab and moves with it (`US-022`). |
 
 ---
 
@@ -74,10 +74,10 @@ timestamp: "2026-12-15"
   * Sticky Note Card Title: `text-ios-footnote` semibold `font-sans` (`#0F172A`).
   * Suspect Polaroid / Dossier Title: `text-ios-callout` ($16\text{px}$ Semibold, `#0F172A`).
   * Node Snippet & Metadata: `text-ios-footnote` ($13\text{px}$ Regular, `#475569`, contrast $\ge 4.5:1$).
-  * Confrontation CTA & Sixth Sense Trigger: `text-ios-headline` ($17\text{px}$ Semibold).
+  * Confrontation CTA: `text-ios-headline` ($17\text{px}$ Semibold).
 * **Ergonomics & Touch Targets**:
   * Right-edge case-file tab (`NotebookTab`): 28px visible, `46x52px` touch area, vertical drag.
-  * All header buttons (`[Đóng]`, `[Giác quan thứ 6]`, `[Đối chất]`) and node `[Loc]` deep-link buttons enforce $\ge 44 \times 44\text{px}$ touch targets (`.touch-target-min`).
+  * All header buttons (`[Đóng]`, `[Đối chất]`) and node `[Loc]` deep-link buttons enforce $\ge 44 \times 44\text{px}$ touch targets (`.touch-target-min`).
 
 ---
 
@@ -107,7 +107,7 @@ timestamp: "2026-12-15"
 
 ---
 
-### 3.2. Detective Corkboard Node Canvas & "Giác Quan Thứ 6" Hint Header (`WifeNotebookModal` - US-015, US-022, US-033)
+### 3.2. Detective Corkboard Node Canvas (`WifeNotebookModal` - US-015, US-022, US-033)
 
 > **Layout**: Fullscreen overlay (`z-50`) with a full-bleed 2D red-string chalkboard (`CorkboardCanvas`). A small tools bar sits at the top right, opposite the tutorial hint button. It shows icons and the proven question tally only (`1/3` recentres the board, a grid icon arranges the cards), with full names for screen readers. For a few seconds after a delete, a cut or an arrange, an undo arrow joins the same bar. There is no separate undo strip. The main `[Đối chất]` button is centred at the bottom (it shows a check icon when all questions are proven). A separate square close button sits at the bottom right. All of them use the `rounded-xl` corners of the common game buttons. While a card or a string is selected, the tools bar shows `Chạm thẻ thứ hai` / `[Huỷ]` or `[Bỏ chọn]` / `[Cắt dây]`. `[Đối chất]` and close never disappear.
 > **Opening view**: With at least one clue and no saved view, the wall shows for `700ms`, then the camera flies to the clue cluster (zoom `0.9` to `1.0`). A pointer on the board cancels the flight. Reduced motion opens in focus view. A saved view always wins.
@@ -115,9 +115,7 @@ timestamp: "2026-12-15"
 ```
 ┌────────────────────────────────────────────────────────┐
 │ [Close] Đóng            SỔ TAY             [MiniMap]   │
-│ [Sparkles] Giác quan thứ 6 (00:30)     [Đối chất]      │
-├────────────────────────────────────────────────────────┤
-│ [AppIcon] Xem [Tên ứng dụng].    [ [Home] Về màn chính]│
+│                                        [Đối chất]      │
 ├────────────────────────────────────────────────────────┤
 │   ┌────────────────────┐        ┌────────────────────┐ │
 │   │ [Mask] VỎ BỌC [Loc]│        │ [Phone] SĐT  [Loc] │ │
@@ -151,11 +149,6 @@ timestamp: "2026-12-15"
 * **Pairing & Match Feedback**: The first pin turns amber and the top bar asks for the second card. Each link gets a short answer above `[Đối chất]` for `2.6s`, also announced to screen readers: `Khớp. Chứng cứ này anh ta không chối được.`, `Hai manh mối này ghép lại thì hết đường chối.`, `Có liên quan, nhưng anh ta vẫn chối được.`, `Hai manh mối này chưa khớp.`, or `Hai thẻ này đã nối rồi.` (US-015, criterion 3.6).
 * **Crisp Canvas Zoom Architecture (`CorkboardCanvas`)**:
   * **One Transform for Pan & Zoom**: Cards keep one fixed layout size. Pan and zoom use one GPU transform (`translate3d(...) scale(...)`) on the card plane and on the chalkboard. Never use CSS `zoom` here: it lays out every card again, so the zoom pauses and text lines wrap differently. During movement the plane holds `will-change: transform`. At rest the hint is removed, so the browser redraws the text sharply at the new size.
-* **"Giác Quan Thứ 6" (Sixth Sense) Hint States ([wireframe-sixth-sense.md](../../../../requirements/output/epic-02-investigation-suspicion-mechanics/wireframes/wireframe-sixth-sense.md))**:
-  * **Ready**: `[Sparkles] Giác quan thứ 6` (`IoSparklesOutline`). Free on-demand hint.
-  * **Uncollected Clue Exists**: Displays banner `[AppIcon] Xem [Tên ứng dụng]. [Về màn hình chính]`. Tapping `[Về màn hình chính]` returns to SpringBoard and highlights the target app icon (max 2 pulses then static ring) without opening the app or spoiling the exact clue inside.
-  * **All Required Clues Collected (Unsolved Graph)**: Displays general reminder `[Book] Xem lại các mối liên hệ.` without revealing the correct card pair. Counts as a valid hint use and starts cooldown.
-  * **30-Second Real-Time Cooldown**: Displays `[Time] 00:24` (`IoTimeOutline`, `tabular-nums`, persisted across notebook close/reopen and reloads). Under `prefers-reduced-motion`, shows static timer digits without spinning ring or per-second screen-reader chatter.
 * **Source Deep-Link (`[Loc]` / `IoNavigateOutline`)**: Tapping `[Loc]` on any node or drawer card jumps directly to the source app and message/record while minimizing the notebook into a top floating banner (`[Pill: QuayLaiSoTay] Quay lại Sổ tay Điều tra`, `z-70`, `#E11D48`).
 * **Full-Context Evidence Reader Modal (`EvidenceContextModal`)**:
   * Opens when tapping `... Xem thêm` on a clamped timeline entry or tapping an inline media preview on a corkboard card.

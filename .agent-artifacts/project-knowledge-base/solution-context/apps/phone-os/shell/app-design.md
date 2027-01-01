@@ -137,7 +137,7 @@ The SpringBoard renders up to 12 parody apps (8 grid apps + 4 dock apps) across 
 
 ### 4.1. App Launch & Return Physics
 * **Icon Press & Expansion**: Tapping an enabled icon triggers a $450\text{ms}$ spring zoom-in (`--ios-app-open-duration`, with $80\text{ms}$ content fade-in per [behaviors-motion.md](../../../design-system/behaviors-motion.md)). Disabled (out-of-scope) icons do not launch.
-* **Sixth Sense App Highlight (`Giác Quan Thứ 6`)**: When the player triggers a Sixth Sense hint from the Wife's Notebook targeting an uncollected clue in an enabled app, returning to the launcher pulses that app icon gently up to 2 times (`IoSparklesOutline` indicator ring) and retains a static highlight ring until the target clue is pinned (or switches to a static ring immediately under `prefers-reduced-motion`).
+* **Sixth Sense App Highlight (`Giác Quan Thứ 6`)**: While a hint is open, the target app icon pulses up to 2 times, then keeps a static amber ring and an eye badge (`SixthSenseIcon`) until the clue is pinned. Under `prefers-reduced-motion` it is static. The button itself sits under the notebook tab (`US-022`).
 * **Home Bar Return**: Tapping `< Trang chủ` or flicking upward on the bottom Home Indicator bar throws the app back to its icon in $480\text{ms}$ (`--ios-app-close-duration`, see [behaviors-motion.md](../../../design-system/behaviors-motion.md)). A faster flick throws it higher.
 
 ### 4.2. Dock Zero-Label Invariant

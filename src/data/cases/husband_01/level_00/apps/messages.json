@@ -38,7 +38,7 @@
     },
     {
       "threadId": "thread_016",
-      "lastMessageTimestamp": "12/09 20:12",
+      "lastMessageTimestamp": "12/09 20:30",
       "contactId": "contact_010",
       "isPinned": false,
       "unreadCount": 0,
@@ -79,6 +79,18 @@
           "timestamp": "12/09/2026 20:12",
           "sender": "incoming",
           "bodyText": "Vâng, anh nhớ ăn tạm gì cho đỡ đói nhé."
+        },
+        {
+          "messageId": "msg_l0_002_07",
+          "timestamp": "12/09/2026 20:30",
+          "sender": "outgoing",
+          "bodyText": "Đang cày đây này.",
+          "attachment": {
+            "photoId": "photo_l0_007",
+            "asset": "l0-photo-laptop-reflection",
+            "alt": "Ảnh laptop đang mở code, mảng tối của màn hình phản chiếu người đứng phía sau",
+            "clueRefId": "CLUE-PHOT-07"
+          }
         }
       ]
     },

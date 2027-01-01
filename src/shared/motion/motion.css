@@ -53,7 +53,7 @@ html:is([data-motion='sheet-in'], [data-motion='sheet-out'], [data-swipe-motion]
 html:is([data-motion='sheet-in'], [data-motion='sheet-out'], [data-swipe-motion]) .ios-lock-screen { view-transition-name: lock-screen; }
 html:is([data-motion='sheet-in'], [data-motion='sheet-out']) .ios-notification { view-transition-name: notification-banner; }
 /* Keep the notebook above app snapshots as well as the live app surface. */
-[data-notebook-tab] { view-transition-name: notebook-tab; }
+[data-notebook-dock] { view-transition-name: notebook-tab; }
 ::view-transition-group(notebook-tab) { z-index: 80; }
 /* Two translucent snapshots would compound the glass tint and opacity. */
 ::view-transition-old(notebook-tab) { animation: none; opacity: 0; }
@@ -254,4 +254,12 @@ html[data-swipe-motion][data-motion='close']::view-transition-old(phone-app) {
   .swipe-hint-dip { animation: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; animation-delay: 0s !important; }
+}
+
+/* Sixth sense. Transform and opacity only; the end state stays as the static mark. */
+@keyframes sixth-sense-pulse { 50% { transform: scale(1.16); opacity: .55; } }
+@keyframes sixth-sense-cut { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .sixth-sense-mark { animation: sixth-sense-pulse .7s var(--ease-ios-in-out) 2; }
+  .sixth-sense-cut { animation: sixth-sense-cut .22s var(--ease-ios-spring) both; }
 }

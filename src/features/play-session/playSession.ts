@@ -1,6 +1,7 @@
 import { SAVE_VERSION } from '../../shared/data/saveVersion';
 import type { AppDefinition, AppId } from '../../shared/contracts/app-contracts';
-import type { CaseConfig, LevelMetadata, LockChallenge } from '../../shared/contracts/case-schema';
+import type { CaseConfig, LevelMetadata, LockChallenge, SixthSenseState } from '../../shared/contracts/case-schema';
+import { NEW_SIXTH_SENSE, spendSixthSense } from '../sixth-sense';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
 import { tagSuspect, normalizeTaggedSuspects, removePinnedMessage, removePinnedCard, restorePinnedEvidence, type TaggedSuspect, type PinnedMessageItem } from '../investigation';
 import { findAppChallenge } from '../locks';
@@ -39,6 +40,7 @@ export interface PlaySessionState {
   systemAlertToast: string | null;
   isCaught: boolean;
   caughtReason: CaughtReason | null;
+  sixthSense: SixthSenseState;
 }
 
 /** Coordinates existing gameplay rules independently of React, shell, and concrete storage. */
@@ -60,6 +62,7 @@ export class PlaySession {
       appSessionId: 0, caseConfig, activeAppId: 'home', unlockedChallenges: new Set(),
       strikes: caseConfig.allowedStrikes, taggedSuspects: [], pendingChallenge: null,
       resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
+      sixthSense: NEW_SIXTH_SENSE,
       playerProgress: {
         schemaVersion: SAVE_VERSION, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
         bestStarRatings: {}, earnedWifeTitles: [], audioMutePreference: false,
@@ -123,7 +126,8 @@ export class PlaySession {
     const normalizedTags = normalizeTaggedSuspects(session.taggedSuspects || []);
     this.update({ strikes: session.suspicionStrikes, taggedSuspects: normalizedTags,
       unlockedChallenges: new Set(session.unlockedChallenges), activeAppId: session.activeApp,
-      resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null });
+      resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null,
+      sixthSense: session.sixthSense ?? NEW_SIXTH_SENSE });
     this.save();
     this.notify('Đã khôi phục');
     this.catchInConfrontation();
@@ -151,6 +155,7 @@ export class PlaySession {
         ongoingSession: null,
         isCaught: false,
         caughtReason: null,
+        sixthSense: session.sixthSense ?? NEW_SIXTH_SENSE,
       });
       this.save();
       this.notify('Đã khôi phục');
@@ -207,8 +212,17 @@ export class PlaySession {
     if (this.state.strikes === 0) this.triggerCaught('confrontation');
   };
 
+  /** Spends one hint on a new target. The guided press of the tutorial is free. */
+  useSixthSense = (targetNodeId: string, free = false) => {
+    this.revision++;
+    this.update({ sixthSense: spendSixthSense(this.state.sixthSense, targetNodeId, this.dependencies.now(), free) });
+    this.save();
+  };
+
   recordConfrontationVerdict = (stars: 1 | 2 | 3, wifeTitle?: string) => {
     this.revision++;
+    this.update({ sixthSense: { ...this.state.sixthSense, solved: true } });
+    this.save();
     const caseId = this.state.caseConfig.caseId;
     const progress = this.state.playerProgress;
     const currentBest = progress.bestStarRatings[caseId] ?? 0;
@@ -368,7 +382,8 @@ export class PlaySession {
     this.cancelToast?.();
     this.update({ appSessionId: this.state.appSessionId + 1, caseConfig, activeAppId: 'home', strikes: caseConfig.allowedStrikes,
       taggedSuspects: [], unlockedChallenges: new Set(), pendingChallenge: null,
-      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null });
+      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
+      sixthSense: NEW_SIXTH_SENSE });
   }
 
   /** Snapshots and persists the active level so returning to the start screen offers "Tiếp tục". */
@@ -386,7 +401,7 @@ export class PlaySession {
       levelNumber: state.caseConfig.levelNumber, activeApp: state.activeAppId,
       suspicionStrikes: state.strikes, taggedSuspects: state.taggedSuspects,
       unlockedChallenges: [...state.unlockedChallenges], elapsedSeconds: 0,
-      lastSavedAt: this.dependencies.now(),
+      lastSavedAt: this.dependencies.now(), sixthSense: state.sixthSense,
     };
   }
 

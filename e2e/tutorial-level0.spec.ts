@@ -122,6 +122,17 @@ test.describe('Level 0 tutorial popup motion', () => {
     await menu.getByRole('button', { name: 'Đóng trung tâm điều khiển' }).click();
     await expect(arrow).toHaveCount(0);
 
+    // Next comes the sixth sense card: one press, free of charge, shows a hint and closes the card.
+    const senseCoach = page.locator('[data-tutorial-step="sixth_sense"]');
+    await expect(senseCoach).toBeVisible({ timeout: 4000 });
+    const sense = page.locator('[data-sixth-sense]');
+    await sense.click();
+    await expect(senseCoach).toHaveCount(0);
+    await page.getByRole('button', { name: 'Bỏ qua cắt cảnh' }).click();
+    await expect(page.locator('[data-sixth-sense-bubble]')).toBeVisible();
+    await expect(sense).toHaveAttribute('aria-label', /còn 3 lượt/);
+    await expect(page.locator('[data-launch-app="messages"] [data-sixth-sense-mark]')).toBeVisible();
+
     // Wait for Step 2 coach card (triggers ~1.5s after the menu closes) and verify open + close motion.
     await installPopupProbe(page, 'open_messages');
     const messagesCoach = page.locator('[data-tutorial-step="open_messages"]');

@@ -14,6 +14,7 @@ import {
   IoTrophyOutline,
 } from 'react-icons/io5';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
+import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 import { CompleteCard } from './CompleteCard';
 import { targetOutlineCss } from './stepTargets';
 import type { TutorialPopupGuideProps, TutorialStepId } from './types';
@@ -23,6 +24,7 @@ type CoachStepId = Exclude<TutorialStepId, 'complete'>;
 const STEP_TITLES: Record<CoachStepId, string> = {
   goal: 'Có gì đó sai sai',
   open_control_center: 'Menu game ở đâu?',
+  sixth_sense: 'Giác quan thứ 6',
   open_messages: 'Ai nhắn giờ này?',
   pin_message: 'Giọng này lạ quá',
   find_contact: '"Tùng Sửa Xe" là ai?',
@@ -76,6 +78,8 @@ function renderStepIcon(step: TutorialStepId): React.ReactElement {
       return <IoCompassOutline aria-hidden="true" className={iconClass} />;
     case 'open_control_center':
       return <IoChevronDownOutline aria-hidden="true" className={iconClass} />;
+    case 'sixth_sense':
+      return <SixthSenseIcon className={iconClass} />;
     case 'open_messages':
       return <IoChatbubbleEllipsesOutline aria-hidden="true" className={iconClass} />;
     case 'pin_message':
@@ -311,13 +315,14 @@ const StepHeader: React.FC<StepHeaderProps> = ({ step, titleId }) => {
 const STEP_TEXT: Record<CoachStepId, string> = {
   goal: 'Chồng vừa đặt máy xuống đã có tin lạ. Mình thử soi xem sao.',
   open_control_center: 'Cần menu game thì vuốt từ trên xuống.',
+  sixth_sense: 'Bí quá thì hỏi linh cảm. Bấm nút *con mắt* ở mép phải, lần này không mất lượt.',
   open_messages: 'Tin từ *"Tùng Sửa Xe"* à? Mở *Tin nhắn* đọc hết xem họ nói gì.',
   pin_message: 'Thợ sửa xe mà giữ bàn, cất áo? *Nhấn giữ* tin đáng nghi, chọn *Ghim* để giữ làm bằng chứng.',
   find_contact: 'Có tin nhắn như này thì mình thử xem bên app *Điện thoại* xem sao. Tìm tên đó trong Danh bạ.',
   pin_contact_note: 'Thợ sửa xe mà ghi chú tên con gái và địa chỉ? *Nhấn giữ* Ghi chú, chọn *Ghim*.',
   open_notebook: 'Hai manh mối này có liên quan không? Mở *cuốn sổ* ở mép phải để đặt cạnh nhau.',
   connect_alias: 'Nếu *"Tùng Sửa Xe"* chính là cô gái kia thì nối lại. Phóng to bảng, chọn 2 thẻ đang sáng.',
-  find_contradiction: 'Đọc lại tin anh nhắn *"Vợ"*, rồi xem *Ảnh* tối đó có khớp không. Ghim cả hai và nối.',
+  find_contradiction: 'Đọc lại tin anh nhắn *"Vợ"*, soi kỹ cả tấm ảnh anh gửi. Ghim tin nhắn, ghim ảnh rồi nối.',
   start_confrontation: 'Đủ bằng chứng rồi. Chọn *Đối chất*.',
   wrong_clue: 'Cái này chưa nói lên *"Tùng Sửa Xe"* là ai. Thử xem lại tin nhắn và danh bạ.',
   confrontation_rules: 'Hỏi khơi khơi là anh chối ngay. Chọn câu mình có bằng chứng. Màn 0 không tính thua.',

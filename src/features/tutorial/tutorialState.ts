@@ -19,6 +19,8 @@ export interface Level0TutorialContext {
   goalDismissed: boolean;
   /** The player opened the pull-down menu before, now or in an earlier game. */
   controlCenterLearned: boolean;
+  /** The player pressed the sixth sense button at least once. */
+  sixthSenseTried: boolean;
 }
 
 export interface Level0PinnedTag {
@@ -31,7 +33,7 @@ export interface Level0PinnedTag {
 const MESSAGE_CLUE = /^(thread_l0_001|msg_l0_001_)/;
 const PHONE_CLUE = /^(contact_l0_001|call_l0_001)$/;
 /** The two clues of the second contradiction. Other messages of the wife's thread are wrong pins. */
-const RELATED_CLUE = /^(msg_l0_002_05|photo_l0_001)$/;
+const RELATED_CLUE = /^(msg_l0_002_05|photo_l0_001|photo_l0_007)$/;
 
 export function deriveLevel0Pins(tags: readonly Level0PinnedTag[]) {
   const pins = { hasMessagesPin: false, hasPhonePin: false, hasUnrelatedPin: false };
@@ -65,6 +67,8 @@ export function resolveNextTutorialStep(
   // A side tip at the start: only on the home screen, where its arrow shows, and only once.
   const atStart = ctx.activeAppId === 'home' && !ctx.notebookOpen && !ctx.hasMessagesPin && !ctx.hasPhonePin;
   if (atStart && !ctx.controlCenterLearned && !seenSteps.includes('open_control_center')) return 'open_control_center';
+
+  if (atStart && !ctx.sixthSenseTried) return 'sixth_sense';
 
   if (!ctx.hasMessagesPin) {
     return ctx.activeAppId === 'messages' && ctx.messagesThreadId === 'thread_l0_001'

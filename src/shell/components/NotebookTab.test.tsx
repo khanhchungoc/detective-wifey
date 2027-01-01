@@ -29,25 +29,30 @@ describe('evidence board overlay trigger button', () => {
 
   function setup(overrides: Partial<ComponentProps<typeof NotebookTab>> = {}) {
     const onOpen = vi.fn();
-    const tab = NotebookTab({ open: false, onOpen, ...overrides }) as ReactElement<ComponentProps<'button'>>;
+    const tab = NotebookTab({ open: false, onOpen, ...overrides }) as ReactElement<ComponentProps<'div'>>;
+    const [opener] = [tab.props.children].flat() as ReactElement<ComponentProps<'button'>>[];
     const host = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 844 }), offsetWidth: 390, offsetHeight: 844, clientLeft: 0, clientTop: 0 };
-    const button = { offsetParent: host, getBoundingClientRect: () => ({ left: 344, top: 700 }), querySelector: () => null, setPointerCapture: vi.fn(), style: {}, dataset: {} };
+    const button = { offsetParent: host, getBoundingClientRect: () => ({ left: 344, top: 700 }), querySelector: () => null, closest: () => null, setPointerCapture: vi.fn(), style: {}, dataset: {} };
     const event = (x: number, y: number, type = 'pointerup', timeStamp?: number) => ({
-      currentTarget: button, clientX: x, clientY: y, pointerId: 1, button: 0, isPrimary: true,
+      currentTarget: button, target: button, clientX: x, clientY: y, pointerId: 1, button: 0, isPrimary: true,
       timeStamp: timeStamp ?? (type === 'pointerdown' ? 0 : 50), type, detail: 1, stopPropagation: vi.fn(),
     });
-    const down = () => tab.props.onPointerDown?.(event(300, 720, 'pointerdown') as unknown as PointerEvent<HTMLButtonElement>);
+    const down = () => tab.props.onPointerDown?.(event(300, 720, 'pointerdown') as unknown as PointerEvent<HTMLDivElement>);
     const move = (x: number, y: number, timeStamp = 30) => {
-      tab.props.onPointerMove?.(event(x, y, 'pointermove', timeStamp) as unknown as PointerEvent<HTMLButtonElement>);
+      tab.props.onPointerMove?.(event(x, y, 'pointermove', timeStamp) as unknown as PointerEvent<HTMLDivElement>);
     };
     const release = (x: number, y: number, cancel = false) => {
-      const releaseEvent = event(x, y, cancel ? 'pointercancel' : 'pointerup') as unknown as PointerEvent<HTMLButtonElement>;
+      const releaseEvent = event(x, y, cancel ? 'pointercancel' : 'pointerup') as unknown as PointerEvent<HTMLDivElement>;
       if (cancel) tab.props.onPointerCancel?.(releaseEvent); else tab.props.onPointerUp?.(releaseEvent);
-      tab.props.onClick?.(releaseEvent);
+      // The block captures the click first and drops the one that follows a drag.
+      let dropped = false;
+      const click = { ...releaseEvent, preventDefault: vi.fn(), stopPropagation: () => { dropped = true; } } as unknown as React.MouseEvent<HTMLDivElement>;
+      tab.props.onClickCapture?.(click);
+      if (!dropped) opener.props.onClick?.(click as unknown as React.MouseEvent<HTMLButtonElement>);
     };
     const press = (key: string) => tab.props.onKeyDown?.({
       key, currentTarget: button, preventDefault: vi.fn(), stopPropagation: vi.fn(),
-    } as unknown as React.KeyboardEvent<HTMLButtonElement>);
+    } as unknown as React.KeyboardEvent<HTMLDivElement>);
     return { onOpen, button, down, move, release, press };
   }
 
@@ -80,11 +85,13 @@ describe('evidence board overlay trigger button', () => {
 
   it('hides and disables pointer events when open or hidden is true', () => {
     for (const props of [{ open: true, hidden: false }, { open: false, hidden: true }]) {
-      const tab = NotebookTab({ ...props, onOpen: vi.fn() }) as ReactElement<ComponentProps<'button'>>;
+      const tab = NotebookTab({ ...props, onOpen: vi.fn() }) as ReactElement<ComponentProps<'div'>>;
+      const [opener] = [tab.props.children].flat() as ReactElement<ComponentProps<'button'>>[];
       expect(tab.props.style?.opacity).toBe(0);
       expect(tab.props.style?.pointerEvents).toBe('none');
-      expect(tab.props['aria-hidden']).toBe(true);
-      expect(tab.props.tabIndex).toBe(-1);
+      expect(tab.props.inert).toBe(true);
+      expect(opener.props['aria-hidden']).toBe(true);
+      expect(opener.props.tabIndex).toBe(-1);
     }
   });
 

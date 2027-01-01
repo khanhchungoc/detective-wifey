@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { IoJournalOutline } from 'react-icons/io5';
 import {
   NOTEBOOK_CLOSE_DURATION_MS,
@@ -46,6 +46,7 @@ export function NotebookTab({
   caseNumber = 1,
   onOpen,
   onClose,
+  children,
 }: {
   open: boolean;
   hidden?: boolean;
@@ -53,8 +54,10 @@ export function NotebookTab({
   caseNumber?: number;
   onOpen: () => void;
   onClose?: () => void;
+  /** Control stacked below the tab. Both move as one block and keep separate taps. */
+  children?: ReactNode;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const position = useRef<{ fraction: number }>({ fraction: loadFraction() });
   const bounds = useRef<FloatingBounds>({ left: 0, right: 0, top: 0, bottom: 0 });
   const settling = useRef<Animation | null>(null);
@@ -87,7 +90,7 @@ export function NotebookTab({
       const left = (parseFloat(style.paddingLeft) || 0) + OVERLAY_EDGE_INSET;
       const top = Math.max(59, statusHeight, parseFloat(style.paddingTop) || 0) + 8;
       const right = Math.max(left, parent.clientWidth - NOTEBOOK_TAB_WIDTH - (parseFloat(style.paddingRight) || 0));
-      const bottom = Math.max(top, parent.clientHeight - NOTEBOOK_TAB_HEIGHT - Math.max(34, parseFloat(style.paddingBottom) || 0) - OVERLAY_BOTTOM_CLEARANCE);
+      const bottom = Math.max(top, parent.clientHeight - (element.offsetHeight || NOTEBOOK_TAB_HEIGHT) - Math.max(34, parseFloat(style.paddingBottom) || 0) - OVERLAY_BOTTOM_CLEARANCE);
       bounds.current = { left, right, top, bottom };
       const docked = floatingDockPosition('right', position.current.fraction, bounds.current);
       element.dataset.dockY = String(docked.y);
@@ -149,7 +152,7 @@ export function NotebookTab({
     };
   }, [open]);
 
-  const finish = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const finish = (event: React.PointerEvent<HTMLDivElement>) => {
     const active = gesture.current;
     if (!active || active.id !== event.pointerId) return;
     gesture.current = null;
@@ -184,7 +187,7 @@ export function NotebookTab({
     }
   };
 
-  const moveByKey = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+  const moveByKey = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const direction = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
     if (!direction) return;
     event.preventDefault();
@@ -201,38 +204,29 @@ export function NotebookTab({
   const isDisabled = hidden || open;
 
   return (
-    <button
+    <div
       ref={ref}
-      data-notebook-tab
-      data-ui-click
+      data-notebook-dock
       data-edge="right"
       data-floating="false"
-      type="button"
-      aria-label={open ? 'Đóng bảng manh mối' : `Mở bảng manh mối Vụ án ${formattedCase} (${evidenceCount} manh mối)`}
-      aria-haspopup="dialog"
-      aria-expanded={open}
-      tabIndex={isDisabled ? -1 : 0}
-      aria-hidden={isDisabled}
-      title="Sổ tay điều tra - Chạm để mở bảng manh mối, kéo dọc hoặc dùng phím mũi tên để di chuyển"
       onKeyDown={moveByKey}
-      aria-keyshortcuts="ArrowUp ArrowDown"
-      className="group absolute left-0 top-0 z-[80] flex cursor-grab items-center justify-end active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber transition-opacity duration-200"
+      className="absolute left-0 top-0 z-[80] flex cursor-grab flex-col active:cursor-grabbing transition-opacity duration-200"
       style={{
         width: NOTEBOOK_TAB_WIDTH,
-        height: NOTEBOOK_TAB_HEIGHT,
         touchAction: 'none',
         opacity: isDisabled ? 0 : 1,
         pointerEvents: isDisabled ? 'none' : 'auto',
         willChange: 'transform, opacity',
         backfaceVisibility: 'hidden',
       }}
+      inert={isDisabled}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
         event.stopPropagation();
-        const button = event.currentTarget;
-        const parent = button.offsetParent as HTMLElement | null;
+        const block = event.currentTarget;
+        const parent = block.offsetParent as HTMLElement | null;
         if (!parent) return;
-        const rect = button.getBoundingClientRect(), host = parent.getBoundingClientRect();
+        const rect = block.getBoundingClientRect(), host = parent.getBoundingClientRect();
         const scaleX = host.width / parent.offsetWidth || 1, scaleY = host.height / parent.offsetHeight || 1;
         const surfaceWidth = parent.offsetWidth || host.width || 390;
         const surfaceHeight = parent.offsetHeight || host.height || 844;
@@ -241,19 +235,21 @@ export function NotebookTab({
             left: OVERLAY_EDGE_INSET,
             right: Math.max(OVERLAY_EDGE_INSET, surfaceWidth - NOTEBOOK_TAB_WIDTH),
             top: 67,
-            bottom: Math.max(67, surfaceHeight - NOTEBOOK_TAB_HEIGHT - OVERLAY_BOTTOM_CLEARANCE),
+            bottom: Math.max(67, surfaceHeight - (block.offsetHeight || NOTEBOOK_TAB_HEIGHT) - OVERLAY_BOTTOM_CLEARANCE),
           };
         }
         const point = { x: (rect.left - host.left) / scaleX - parent.clientLeft, y: (rect.top - host.top) / scaleY - parent.clientTop };
         settling.current?.cancel();
-        button.style.transform = transform(point);
+        block.style.transform = transform(point);
         gesture.current = {
           id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: point, point,
           scaleX, scaleY, moved: false,
           samples: [{ x: event.clientX / scaleX, y: event.clientY / scaleY, time: event.timeStamp }],
         };
         suppressClick.current = false;
-        try { button.setPointerCapture(event.pointerId); } catch { /* synthetic pointer */ }
+        // Capture on the pressed button, so a tap still clicks that button.
+        const pressed = (event.target as Element).closest?.('button') ?? block;
+        try { pressed.setPointerCapture(event.pointerId); } catch { /* synthetic pointer */ }
       }}
       onPointerMove={event => {
         const active = gesture.current;
@@ -271,21 +267,39 @@ export function NotebookTab({
       onPointerUp={finish}
       onPointerCancel={finish}
       onLostPointerCapture={finish}
-      onClick={event => {
-        event.stopPropagation();
-        if (suppressClick.current && event.detail !== 0) { suppressClick.current = false; return; }
-        settling.current?.cancel();
-        event.currentTarget.dataset.edge = 'right';
-        event.currentTarget.dataset.floating = 'false';
-        if (open) onClose?.();
-        else onOpen();
+      onClickCapture={event => {
+        if (suppressClick.current && event.detail !== 0) {
+          suppressClick.current = false;
+          event.stopPropagation();
+          event.preventDefault();
+        }
       }}
     >
-      <span
-        data-tab-surface
-        aria-hidden="true"
-        className="pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-game-backdrop/95 text-game-text shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95"
+      <button
+        data-notebook-tab
+        data-ui-click
+        type="button"
+        aria-label={open ? 'Đóng bảng manh mối' : `Mở bảng manh mối Vụ án ${formattedCase} (${evidenceCount} manh mối)`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        tabIndex={isDisabled ? -1 : 0}
+        aria-hidden={isDisabled}
+        title="Sổ tay điều tra - Chạm để mở bảng manh mối, kéo dọc hoặc dùng phím mũi tên để di chuyển"
+        aria-keyshortcuts="ArrowUp ArrowDown"
+        className="group relative flex items-center justify-end focus-visible:outline focus-visible:outline-2 focus-visible:outline-game-amber"
+        style={{ height: NOTEBOOK_TAB_HEIGHT }}
+        onClick={event => {
+          event.stopPropagation();
+          settling.current?.cancel();
+          if (open) onClose?.();
+          else onOpen();
+        }}
       >
+        <span
+          data-tab-surface
+          aria-hidden="true"
+          className={`pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-game-backdrop/95 text-game-text shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95 ${children ? 'rounded-bl-none border-b-0' : ''}`}
+        >
         <IoJournalOutline className="h-[22px] w-[22px]" />
         <span
           data-evidence-badge
@@ -296,6 +310,8 @@ export function NotebookTab({
           {evidenceCount}
         </span>
       </span>
-    </button>
+      </button>
+      {children && <div style={{ height: NOTEBOOK_TAB_HEIGHT }} onClick={event => event.stopPropagation()}>{children}</div>}
+    </div>
   );
 }

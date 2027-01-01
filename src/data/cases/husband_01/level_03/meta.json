@@ -507,5 +507,13 @@
         ]
       }
     ]
-  }
+  },
+  "sixthSense": [
+    { "nodeId": "node_l3_zola_oanh", "line": "Số lạ trên Zola kia... linh tính bảo là không lạ đâu." },
+    { "nodeId": "node_l3_email_contract", "line": "Anh ấy làm thêm được bao nhiêu nhỉ? GeeMail chắc có ghi." },
+    { "nodeId": "node_l3_sub_account", "line": "Không biết ngân hàng của anh ấy đẻ ra mấy cái ví rồi." },
+    { "nodeId": "node_l3_photo_watch", "line": "Đồ mới mua mà giấu, chắc lại nằm đâu đó trong Ảnh." },
+    { "nodeId": "node_l3_zola_wife_video", "line": "Cái video anh ấy gửi mình trên Zola, xem lại thấy sai sai." },
+    { "nodeId": "node_l3_grap_trip", "line": "Tối nay anh ấy có ngồi yên không nhỉ? Grap biết rõ nhất." }
+  ]
 }

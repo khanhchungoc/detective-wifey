@@ -49,6 +49,7 @@ import {
   writeLevel0Status,
   type TutorialProgressState,
 } from '../features/tutorial';
+import { SixthSenseButton, hintedAppId } from '../features/sixth-sense';
 import { RetainedApp } from './RetainedAppView';
 import { setMusicSoft, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
@@ -256,6 +257,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
       levelCompleted,
       goalDismissed,
       controlCenterLearned,
+      sixthSenseTried: Boolean(state.sixthSense.targetNodeId),
     }, tutorialState.seenSteps);
   }, [
     isLevel0,
@@ -268,6 +270,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     confrontationActive,
     levelCompleted,
     controlCenterLearned,
+    state.sixthSense.targetNodeId,
     tutorialState.seenSteps,
     tutorialState.activeStep,
     tutorialState.dismissedCurrentPopup,
@@ -449,6 +452,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               activeUpperApps={upper} activeDockApps={dock}
               grayedOutAppIds={disabledAppIds}
               appBadgeCounts={appBadgeCounts}
+              hintedAppId={hintedAppId(caseConfig, state.taggedSuspects, state.sixthSense)}
+              notebookAddon={<SixthSenseButton
+                caseConfig={caseConfig}
+                tags={state.taggedSuspects}
+                state={state.sixthSense}
+                freePress={nextTutorialStep === 'sixth_sense' && !tutorialState.guideSkipped}
+                onSpend={game.useSixthSense}
+              />}
               systemAlertToast={state.systemAlertToast}
               onLaunchApp={launch} onReturnHome={returnHome}
               onGoToStartScreen={() => {
@@ -504,7 +515,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   onClose();
                 }} onClose={onClose} />}
               overlays={<>
-                <AnchoredOverlay key={caseConfig.caseId} open={notebookOpen} anchorSelector="[data-notebook-tab]"
+                <AnchoredOverlay key={caseConfig.caseId} open={notebookOpen} anchorSelector="[data-notebook-dock]"
                   label="Bảng bằng chứng" onClose={() => setOpenNotebookCase(null)}>
                 <Suspense fallback={null}>
                 <WifeNotebookModal

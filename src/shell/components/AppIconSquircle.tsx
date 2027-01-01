@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { IoLockClosed } from 'react-icons/io5';
 import { AppDefinition } from '../../shared/contracts/app-contracts';
+import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 
 interface AppIconSquircleProps {
   app: Pick<AppDefinition, 'icon' | 'displayName' | 'iconAsset' | 'themeGradient'> & Partial<Pick<AppDefinition, 'appId'>>;
@@ -9,6 +10,8 @@ interface AppIconSquircleProps {
   hideLabel?: boolean;
   isGrayedOut?: boolean;
   isOpen?: boolean;
+  /** Marked by the sixth sense: two pulses, then a static ring. */
+  isHinted?: boolean;
 }
 
 export interface AppIconVisualProps {
@@ -72,6 +75,7 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
   hideLabel = false,
   isGrayedOut = false,
   isOpen = false,
+  isHinted = false,
 }) => {
   const [isPressed, setIsPressed] = useState(false);
   const downTimeRef = useRef(0);
@@ -162,7 +166,7 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
       onPointerCancel={handlePointerCancel}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') handlePointerCancel(); }}
       className={`flex flex-col items-center justify-center p-1 min-h-[48px] min-w-[48px] w-full group touch-manipulation select-none -webkit-tap-highlight-transparent ${isGrayedOut ? 'opacity-75' : ''} transition-transform cursor-pointer focus:outline-none`}
-      aria-label={isGrayedOut ? `Ứng dụng ${app.displayName} (Tính năng đang phát triển)` : `Mở ứng dụng ${app.displayName}`}
+      aria-label={isGrayedOut ? `Ứng dụng ${app.displayName} (Tính năng đang phát triển)` : `Mở ứng dụng ${app.displayName}${isHinted ? ' (linh cảm chỉ vào đây)' : ''}`}
     >
       <div className="relative">
         <AppIconVisual
@@ -172,6 +176,15 @@ export const AppIconSquircle: React.FC<AppIconSquircleProps> = ({
           isGrayedOut={isGrayedOut}
           showPressOverlay
         />
+
+        {isHinted && !isGrayedOut && (
+          <>
+            <span data-sixth-sense-mark aria-hidden="true" className="sixth-sense-mark pointer-events-none absolute -inset-1 rounded-[26%] border-2 border-game-amber" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-1 -left-1 z-10 flex h-[20px] w-[20px] items-center justify-center rounded-full bg-game-amber text-game-ink">
+              <SixthSenseIcon className="h-3.5 w-3.5" />
+            </span>
+          </>
+        )}
 
         {isGrayedOut && (
           <span className="absolute -bottom-1 -right-1 z-10 flex h-[20px] w-[20px] items-center justify-center rounded-full bg-slate-900 text-white ring-1 ring-white/40">

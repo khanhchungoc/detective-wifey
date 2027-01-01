@@ -26,7 +26,7 @@ The Clue Inspection, Puzzle Unlocks, Hints & Suspicion Engine establishes the in
 - Polymorphic App Lock Decorator Component supporting 4-digit numeric PIN pads and text/select security questions for locked apps/folders on Levels 2 and 3.
 - Suspicion Strike Engine tracking failed unlock attempts against level-specific limits (Level 1: 5 strikes, Level 2: 4 strikes, Level 3: 3 strikes) with skippable ~60s lockout timer animation.
 - "Bị giật lại máy" Caught-Snooping Fail Screen triggered upon exceeding strike thresholds, featuring comedic roast dialogue and immediate level retry routing.
-- "Giác Quan Thứ 6" (Sixth Sense) trigger inside the notebook resolves the next uncollected clue and badges/pulses its home screen app icon. When all required clues are collected, provide a general notebook reminder without revealing the correct connection.
+- "Giác Quan Thứ 6" (Sixth Sense) button under the notebook tab shows a short hint for the next clue and marks its app icon ([US-022](us-022-giac-quan-thu-6-sixth-sense-app-badging-hint-engine.md)).
 - Level 0 coaching guides the first inspection, long-press and pin actions using existing app surfaces. It does not distinguish true clues from decoys or create permanent pin buttons.
 - Dynamic Island status toast notifications confirming evidence/suspect pinning events without obstructing gameplay.
 
@@ -40,7 +40,7 @@ Players experience engaging, high-stakes snooping gameplay with zero giveaway sp
 - **Level-Based Suspicion Limits**: Level 1 permits 5 strikes; Level 2 permits 4 strikes; Level 3 permits 3 strikes.
 - **Lockout Timing**: Failed unlock attempts trigger a 60-second lockout timer, which casual players may skip to maintain engagement.
 - **Non-Punitive Fail State**: Case fail state ("Bị giật lại máy") permits instant, zero-penalty retry of the active case.
-- **Hint Cooldown**: "Giác Quan Thứ 6" is free with a 30-second cooldown in every level, including Level 0.
+- **Hint Limits**: "Giác Quan Thứ 6" is free, gives 3 hints per level and waits 30 seconds between new hints.
 - **Level 0 Safe Practice**: Explain mistakes and allow retries without losing the tutorial case. Normal-case suspicion rules remain applicable outside Level 0.
 
 ## Dependencies
@@ -63,7 +63,7 @@ Players experience engaging, high-stakes snooping gameplay with zero giveaway sp
 ## Wireframes
 
 * [`wireframe-us-011-universal-evidence-modal.md`](./wireframes/wireframe-us-011-universal-evidence-modal.md) - Universal Evidence Dark Context Menu, Red Pinned Marker & Quick Unpin (*Status: signed-off, revision 2*)
-* [Giác quan thứ 6](wireframes/wireframe-sixth-sense.md) - *Status: signed-off, revision 2*.
+* [Giác quan thứ 6](wireframes/wireframe-sixth-sense.md) - *Status: as-built, revision 3*.
 
 ## Diagrams
 
