@@ -42,6 +42,8 @@ export interface PhoneShellProps {
   onReturnHome: () => void;
   onGoToStartScreen?: () => void;
   onRestartLevel: () => void;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   onOpenNotebook: () => void;
   onCloseNotebook?: () => void;
   notebookOpen?: boolean;
@@ -76,7 +78,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
   grayedOutAppIds, appBadgeCounts,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
-  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel,
+  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel, isMuted, onToggleMute,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
   enableNavigationGuard = true,
   isLocked = false,
@@ -497,6 +499,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         }}
         onOpenBriefing={onOpenBriefing}
         onRestartLevel={onRestartLevel}
+        isMuted={isMuted}
+        onToggleMute={onToggleMute}
         onOpenChange={setControlCenterOpen}
       />
 
