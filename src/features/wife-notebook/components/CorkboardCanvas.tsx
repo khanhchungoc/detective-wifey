@@ -266,7 +266,7 @@ export const CorkboardCanvas: React.FC<CorkboardCanvasProps> = ({
 
       {placedNodes.length === 0 && <EmptyBoardNote />}
 
-      {/* Zoomable & pannable card plane: fixed layout size, scaled only by the GPU transform */}
+      {/* Zoomable & pannable card plane: fixed layout size, scaled only by its transform */}
       <div ref={planeRef} className="absolute z-[12]" style={boardTransform}>
         <div className="relative" style={boardSizeStyle}>
           <CorkboardContents

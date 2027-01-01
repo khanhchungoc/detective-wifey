@@ -3,17 +3,15 @@ import { clampZoom, CANVAS_HEIGHT, CANVAS_WIDTH, MAX_ZOOM, MIN_ZOOM } from './gr
 import type { CorkboardViewport } from './types';
 
 /**
- * Absolute GPU transform shared by the card plane and the chalkboard surface. Both keep one fixed layout size,
+ * Absolute transform shared by the card plane and the chalkboard surface. Both keep one fixed layout size,
  * so zooming never measures text again and never changes where a line wraps.
- * Always 3D so each layer survives between gestures (2D <-> 3D swaps re-create the layer and flash).
+ * Always 2D: a 2D <-> 3D swap flashes on Android Chrome, and a kept GPU layer can be left partly unpainted.
  */
-/** 3D only while the board moves. At rest it is 2D, so Android Chrome does not keep it as a GPU layer it may leave partly unpainted. */
-export function formatBoardTransform(viewport: CorkboardViewport, moving = false): string {
+export function formatBoardTransform(viewport: CorkboardViewport): string {
   const tx = Math.round(-viewport.x * viewport.zoom * 100) / 100;
   const ty = Math.round(-viewport.y * viewport.zoom * 100) / 100;
   const scale = Math.round(viewport.zoom * 10000) / 10000;
-  const translate = moving ? `translate3d(${tx}px, ${ty}px, 0)` : `translate(${tx}px, ${ty}px)`;
-  return `${translate} scale(${scale})`;
+  return `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
 const DOUBLE_TAP_ZOOM = MAX_ZOOM;
@@ -43,7 +41,7 @@ export interface UseCorkboardGesturesOptions {
   /** Skip animated camera moves (prefers-reduced-motion). */
   reducedMotion?: boolean;
   planeRef?: React.RefObject<HTMLDivElement | null>;
-  /** Board surface plane rendered under the fixed lamp; scales purely on GPU without CSS zoom. */
+  /** Board surface plane rendered under the fixed lamp; scales by transform without CSS zoom. */
   surfaceRef?: React.RefObject<HTMLDivElement | null>;
   boardRef?: React.RefObject<HTMLDivElement | null>;
 }
@@ -69,27 +67,17 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   });
 
   // Keep input calculations current while committing at most once per display frame.
-  // When planeRef is attached, active pan/pinch/wheel writes a GPU transform (zero layout/React cost)
+  // When planeRef is attached, active pan/pinch/wheel writes the transform (zero layout/React cost)
   // and commits to React once the gesture settles.
   const viewportRef = useRef(viewport);
   const frameRef = useRef<number | null>(null);
   const wheelSettleTimerRef = useRef<number | null>(null);
   const pendingCommitRef = useRef(false);
 
-  /**
-   * `moving` holds the drawn board while it scales. At rest the hint is dropped from both layers, so the browser
-   * redraws them sharply and does not keep large GPU layers that Android can leave partly unpainted.
-   */
-  const applyBoardTransform = useCallback((next: CorkboardViewport, moving: boolean) => {
-    const transform = formatBoardTransform(next, moving);
-    if (planeRef?.current) {
-      planeRef.current.style.willChange = moving ? 'transform' : '';
-      planeRef.current.style.transform = transform;
-    }
-    if (surfaceRef?.current) {
-      surfaceRef.current.style.willChange = moving ? 'transform' : '';
-      surfaceRef.current.style.transform = transform;
-    }
+  const applyBoardTransform = useCallback((next: CorkboardViewport) => {
+    const transform = formatBoardTransform(next);
+    if (planeRef?.current) planeRef.current.style.transform = transform;
+    if (surfaceRef?.current) surfaceRef.current.style.transform = transform;
   }, [planeRef, surfaceRef]);
 
   const flushViewportCommit = useCallback(() => {
@@ -102,7 +90,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
       wheelSettleTimerRef.current = null;
     }
     pendingCommitRef.current = false;
-    applyBoardTransform(viewportRef.current, false);
+    applyBoardTransform(viewportRef.current);
     commitViewport(viewportRef.current);
   }, [applyBoardTransform]);
 
@@ -116,12 +104,8 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
       frameRef.current = null;
       const shouldCommit = pendingCommitRef.current || !planeRef?.current;
       pendingCommitRef.current = false;
-      if (shouldCommit) {
-        applyBoardTransform(viewportRef.current, false);
-        commitViewport(viewportRef.current);
-      } else {
-        applyBoardTransform(viewportRef.current, true);
-      }
+      applyBoardTransform(viewportRef.current);
+      if (shouldCommit) commitViewport(viewportRef.current);
     });
   }, [applyBoardTransform, planeRef]);
 
@@ -157,7 +141,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
   const multiTouch = useRef(false);
   const [isPinching, setIsPinching] = useState(false);
 
-  // Eased camera flight on the GPU plane (no React renders); commits on arrival.
+  // Eased camera flight on the card plane (no React renders); commits on arrival.
   const animateTo = useCallback((target: CorkboardViewport, durationMs = 420) => {
     cancelAnimation();
     isDragging.current = false;
@@ -173,7 +157,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
     const step = (now: number) => {
       if (!isPrimed) {
         isPrimed = true;
-        applyBoardTransform(from, true);
+        applyBoardTransform(from);
         animationFrameRef.current = requestAnimationFrame(step);
         return;
       }
@@ -188,7 +172,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
         zoom,
       };
       if (t < 1) {
-        applyBoardTransform(viewportRef.current, true);
+        applyBoardTransform(viewportRef.current);
         animationFrameRef.current = requestAnimationFrame(step);
       } else {
         animationFrameRef.current = null;
