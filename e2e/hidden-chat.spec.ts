@@ -19,15 +19,15 @@ test('the Level 2 hidden chat shows up only for its code in the Zola search box'
   await app.getByRole('button', { name: 'Khác', exact: true }).click();
   await expect(activeEvidence(page).first()).toBeVisible();
   await expect(hidden).toHaveCount(0);
-  for (const wrong of ['Lừa Đảo', '1508']) {
+  for (const wrong of ['Lừa Đảo', '1208']) {
     await search.fill(wrong);
     await expect(app.getByText('Không tìm thấy')).toBeVisible();
   }
 
   await search.fill('');
   await app.getByRole('button', { name: 'Ưu tiên', exact: true }).click();
-  await search.pressSequentially('1509');
-  await expect(app.getByText('Về nhà nhớ xóa tin nha a.')).toBeVisible();
+  await search.pressSequentially('1209');
+  await expect(app.getByText('Về nhà nhớ xóa tin nha anh.')).toBeVisible();
   await app.getByRole('button', { name: 'Quay lại danh sách chat' }).click();
   await app.getByRole('button', { name: 'Khác', exact: true }).click();
   await expect(hidden).toBeVisible();

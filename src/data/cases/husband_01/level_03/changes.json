@@ -1,16 +1,16 @@
 [
   {
     "action": "remove",
-    "path": "internet-messaging/otherThreads/thread_l2_huong",
+    "path": "internet-messaging/otherThreads/thread_l2_lua",
     "reason": "Vợ bắt xóa chat ẩn ở cuối Màn 2."
   },
   {
     "action": "update",
     "path": "contacts/contact_l2_001",
     "set": {
-      "savedName": "Thu Hương (số mới, đã chặn)"
+      "savedName": "Vy (số thứ hai, đã chặn)"
     },
-    "reason": "Vợ bắt chặn số mới ở cuối Màn 2."
+    "reason": "Vợ bắt chặn số thứ hai của Vy ở cuối Màn 2."
   },
   {
     "action": "update",
@@ -34,9 +34,9 @@
         },
         {
           "id": "dep_l3_withdraw",
-          "date": "22/10/2026",
+          "date": "22/10/2027",
           "amount": "-15.000.000 đ",
-          "note": "Rút trước hạn một phần để bù lỗ coin"
+          "note": "Rút một phần để bù lỗ coin"
         }
       ]
     },

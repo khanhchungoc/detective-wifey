@@ -15,7 +15,7 @@
   },
   {
     "file": "src/apps/ecommerce/assets/shopoo-gift-silk-candle.webp",
-    "name": "Quà 20/10: khăn lụa và nến thơm",
+    "name": "Quà 8/3: khăn lụa và nến thơm",
     "shownIn": "Shopoo order order_l2_01 (Level 2 and 3)",
     "size": "512x512",
     "prompt": "A gift set in an open red velvet box: a folded silk scarf in champagne and deep red next to a French-style scented candle in a glass jar, with a blank greeting card. Square e-commerce product photo, realistic studio photography, single subject centered on a seamless off-white to light warm grey backdrop, soft diffused light, gentle contact shadow, matching a Vietnamese online shop catalogue. No text, no logo, no people."
@@ -44,7 +44,7 @@
   {
     "file": "src/apps/photos/assets/photos-l2-daisies-vase.webp",
     "name": "Bó cúc họa mi hơi héo trong lọ",
-    "shownIn": "Photos 20/10/2026 21:40 (Level 2 and later)",
+    "shownIn": "Photos 08/03/2027 21:40 (Level 2 and later)",
     "size": "896x1200",
     "prompt": "White ox-eye daisies, visibly a little wilted with a few drooping heads and fallen petals, in a clear glass vase on an apartment dining table at night, warm indoor light. Vertical 3:4 casual iPhone snapshot taken by the owner, realistic, natural colours, slight handheld framing, Vietnamese setting. No text overlay, no watermark, no filter."
   },

@@ -2,7 +2,7 @@
   "threads": [
     {
       "threadId": "thread_005",
-      "timestamp": "20/10/2026 21:26",
+      "timestamp": "08/03/2027 21:26",
       "messages": [
         {
           "id": "msg_l2_wife_01",
@@ -42,45 +42,45 @@
         {
           "id": "msg_l2_wife_06",
           "sender": "me",
-          "text": "Chúc team lead của anh 20/10 vui vẻ ❤️ Tối anh về sớm.",
-          "time": "20/10/2026 08:05",
-          "timestamp": "20/10/2026 08:05"
+          "text": "Chúc team lead của anh 8/3 vui vẻ ❤️ Tối anh về sớm.",
+          "time": "08/03/2027 08:05",
+          "timestamp": "08/03/2027 08:05"
         },
         {
           "id": "msg_l2_wife_07",
           "sender": "them",
           "text": "Em nấu cơm xong rồi nè, anh tới đâu rồi?",
-          "time": "20/10/2026 18:48",
-          "timestamp": "20/10/2026 18:48"
+          "time": "08/03/2027 18:48",
+          "timestamp": "08/03/2027 18:48"
         },
         {
           "id": "msg_l2_wife_08",
           "sender": "me",
           "text": "Kẹt cứng ở Mai Dịch rồi vợ ơi, xe ko nhúc nhích. Vợ ăn trước nhé.",
-          "time": "20/10/2026 19:25",
-          "timestamp": "20/10/2026 19:25",
+          "time": "08/03/2027 19:25",
+          "timestamp": "08/03/2027 19:25",
           "clueRefId": "CLUE-L2-ZOLA-JAM"
         },
         {
           "id": "msg_l2_wife_09",
           "sender": "them",
           "text": "Vẫn kẹt à anh?",
-          "time": "20/10/2026 20:30",
-          "timestamp": "20/10/2026 20:30"
+          "time": "08/03/2027 20:30",
+          "timestamp": "08/03/2027 20:30"
         },
         {
           "id": "msg_l2_wife_10",
           "sender": "me",
-          "text": "Vẫn kẹt em ạ, nay 20/10 đường đông quá.",
-          "time": "20/10/2026 20:34",
-          "timestamp": "20/10/2026 20:34"
+          "text": "Vẫn kẹt em ạ, nay 8/3 đường đông quá.",
+          "time": "08/03/2027 20:34",
+          "timestamp": "08/03/2027 20:34"
         },
         {
           "id": "msg_l2_wife_11",
           "sender": "me",
           "text": "Anh về tới sảnh rồi, có hoa cho vợ đây 💐",
-          "time": "20/10/2026 21:26",
-          "timestamp": "20/10/2026 21:26"
+          "time": "08/03/2027 21:26",
+          "timestamp": "08/03/2027 21:26"
         }
       ]
     },
@@ -88,21 +88,21 @@
       "threadId": "thread_l2_nam",
       "contactId": "contact_004",
       "unreadCount": 0,
-      "timestamp": "20/10/2026 17:42",
+      "timestamp": "08/03/2027 17:42",
       "messages": [
         {
           "id": "msg_l2_nam_01",
           "sender": "them",
-          "text": "Về sớm với vợ đi ông, 20/10 đấy.",
-          "time": "20/10/2026 17:40",
-          "timestamp": "20/10/2026 17:40"
+          "text": "Về sớm với vợ đi ông, 8/3 đấy.",
+          "time": "08/03/2027 17:40",
+          "timestamp": "08/03/2027 17:40"
         },
         {
           "id": "msg_l2_nam_02",
           "sender": "me",
           "text": "Về luôn đây ông.",
-          "time": "20/10/2026 17:42",
-          "timestamp": "20/10/2026 17:42"
+          "time": "08/03/2027 17:42",
+          "timestamp": "08/03/2027 17:42"
         }
       ]
     },
@@ -110,81 +110,125 @@
       "threadId": "thread_l2_mai",
       "contactId": "contact_009",
       "unreadCount": 0,
-      "timestamp": "20/10/2026 17:12",
+      "timestamp": "08/03/2027 17:12",
       "messages": [
         {
           "id": "msg_l2_mai_01",
           "sender": "them",
           "text": "Hoa của a e ký nhận rùi, bó hồng to đùng lun 🌹",
-          "time": "20/10/2026 16:02",
-          "timestamp": "20/10/2026 16:02"
+          "time": "08/03/2027 16:02",
+          "timestamp": "08/03/2027 16:02"
         },
         {
           "id": "msg_l2_mai_02",
           "sender": "me",
           "text": "Cảm ơn e, có ng xuống lấy đấy.",
-          "time": "20/10/2026 16:05",
-          "timestamp": "20/10/2026 16:05"
+          "time": "08/03/2027 16:05",
+          "timestamp": "08/03/2027 16:05"
         },
         {
           "id": "msg_l2_mai_03",
           "sender": "them",
-          "text": "Lấy rồi a nha. Còn bó nhỏ e để ở quầy.",
-          "time": "20/10/2026 16:09",
-          "timestamp": "20/10/2026 16:09"
+          "text": "Chị ấy lấy rồi a nha. Còn bó nhỏ e để ở quầy.",
+          "time": "08/03/2027 16:09",
+          "timestamp": "08/03/2027 16:09"
         },
         {
           "id": "msg_l2_mai_04",
           "sender": "them",
-          "text": "Có chị Vy gửi trả a cái áo khoác, kẹp cả thiệp cưới 😂",
-          "time": "20/10/2026 17:12",
-          "timestamp": "20/10/2026 17:12"
+          "text": "Chị lúc nãy gửi trả a áo khoác, kẹp cả thiệp cưới 😂 Thiệp ghi: cô dâu Lê Ngọc Vy, tiệc tháng 4, liên hệ 0377 482 916.",
+          "time": "08/03/2027 17:12",
+          "timestamp": "08/03/2027 17:12",
+          "clueRefId": "CLUE-L2-ZOLA-CARD"
         }
       ]
     },
     {
       "threadId": "thread_047",
-      "timestamp": "20/10/2026 15:10",
+      "timestamp": "08/03/2027 15:10",
       "messages": [
         {
           "id": "msg_l2_badminton_01",
           "sender": "me",
-          "text": "Nay 20/10 t nghỉ nhé ae, về với vợ.",
-          "time": "20/10/2026 15:10",
-          "timestamp": "20/10/2026 15:10"
+          "text": "Nay 8/3 t không ra sân đâu ae, về với vợ.",
+          "time": "08/03/2027 15:10",
+          "timestamp": "08/03/2027 15:10"
         }
       ]
     },
     {
       "threadId": "thread_008",
-      "timestamp": "20/10/2026 12:33",
+      "timestamp": "08/03/2027 12:33",
       "messages": [
         {
           "id": "msg_l2_ngoc_01",
           "sender": "them",
-          "text": "20/10 của e đâu a ơi 🥺 Đừng nói vs chị Thư nha",
-          "time": "20/10/2026 12:18",
-          "timestamp": "20/10/2026 12:18"
+          "text": "8/3 của e đâu a ơi 🥺 Đừng nói vs chị Thư nha",
+          "time": "08/03/2027 12:18",
+          "timestamp": "08/03/2027 12:18"
         },
         {
           "id": "msg_l2_ngoc_02",
           "sender": "me",
           "text": "200k uống trà sữa. Lần này đừng trượt môn nữa.",
-          "time": "20/10/2026 12:30",
-          "timestamp": "20/10/2026 12:30"
+          "time": "08/03/2027 12:30",
+          "timestamp": "08/03/2027 12:30"
         },
         {
           "id": "msg_l2_ngoc_03",
           "sender": "them",
           "text": "A trai số 1 😍 E đang gom tiền mua quà sinh nhật c Thư nên mới giấu đó",
-          "time": "20/10/2026 12:33",
-          "timestamp": "20/10/2026 12:33"
+          "time": "08/03/2027 12:33",
+          "timestamp": "08/03/2027 12:33"
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l2_gocpho",
+      "contactName": "Hội Quen Góc Phố",
+      "isGroup": true,
+      "memberCount": 5,
+      "unreadCount": 0,
+      "timestamp": "08/03/2027 19:46",
+      "messages": [
+        {
+          "id": "msg_l2_gocpho_01",
+          "sender": "them",
+          "text": "Mai 8/3 quán tặng chị em một ly trà đào nhé, anh em đi cùng thì trả tiền như thường.",
+          "time": "07/03/2027 17:00",
+          "timestamp": "07/03/2027 17:00",
+          "senderName": "Quán Góc Phố"
+        },
+        {
+          "id": "msg_l2_gocpho_02",
+          "sender": "them",
+          "text": "Bất công quá, tôi đội tóc giả đi có được không?",
+          "time": "07/03/2027 17:12",
+          "timestamp": "07/03/2027 17:12",
+          "senderContactId": "contact_014"
+        },
+        {
+          "id": "msg_l2_gocpho_03",
+          "sender": "them",
+          "text": "Bữa lẩu cuối trước khi làm vợ người ta, 2 người 1 nồi ở Lẩu Nấm Ngõ Nhỏ 🍲",
+          "time": "08/03/2027 19:40",
+          "timestamp": "08/03/2027 19:40",
+          "senderContactId": "contact_l0_001",
+          "clueRefId": "CLUE-L2-ZOLA-HOTPOT"
+        },
+        {
+          "id": "msg_l2_gocpho_04",
+          "sender": "them",
+          "text": "Đi với ai đấy? Chú rể đang ngồi quán chơi game đây này 👀",
+          "time": "08/03/2027 19:46",
+          "timestamp": "08/03/2027 19:46",
+          "senderContactId": "contact_004"
         }
       ]
     },
     {
       "threadId": "thread_012",
-      "timestamp": "20/10/2026 19:40",
+      "timestamp": "08/03/2027 08:30",
       "messages": [
         {
           "id": "msg_l2_company_01",
@@ -197,36 +241,26 @@
         {
           "id": "msg_l2_company_02",
           "sender": "them",
-          "text": "Bạn Hương MKT đổi số liên hệ: 0377 482 916. Từ 25/10 bạn chuyển chi nhánh TP.HCM, mọi người lưu lại giúp nhé.",
-          "time": "19/10/2026 09:30",
-          "timestamp": "19/10/2026 09:30",
-          "senderName": "HR Technosoft",
-          "clueRefId": "CLUE-L2-ZOLA-HR"
+          "text": "Bạn Hương MKT đổi số liên hệ: 0388 215 640. Từ 15/03 bạn chuyển chi nhánh TP.HCM, mọi người lưu lại giúp nhé.",
+          "time": "05/03/2027 09:30",
+          "timestamp": "05/03/2027 09:30",
+          "senderName": "HR Technosoft"
         },
         {
           "id": "msg_l2_company_03",
           "sender": "them",
           "text": "Chúc Hương vào đó thuận lợi 🎉",
-          "time": "19/10/2026 09:42",
-          "timestamp": "19/10/2026 09:42",
+          "time": "05/03/2027 09:42",
+          "timestamp": "05/03/2027 09:42",
           "senderContactId": "contact_014"
         },
         {
           "id": "msg_l2_company_04",
           "sender": "them",
-          "text": "Chúc chị em Technosoft 20/10 rạng rỡ 🌸 Bánh ở pantry tầng 9 ạ.",
-          "time": "20/10/2026 08:30",
-          "timestamp": "20/10/2026 08:30",
+          "text": "Chúc chị em Technosoft 8/3 rạng rỡ 🌸 Bánh ở pantry tầng 9 ạ.",
+          "time": "08/03/2027 08:30",
+          "timestamp": "08/03/2027 08:30",
           "senderName": "HR Technosoft"
-        },
-        {
-          "id": "msg_l2_company_05",
-          "sender": "them",
-          "text": "Bữa lẩu cuối ở Hà Nội, 2 người 1 nồi ở Lẩu Nấm Ngõ Nhỏ 🍲",
-          "time": "20/10/2026 19:40",
-          "timestamp": "20/10/2026 19:40",
-          "senderContactId": "contact_011",
-          "clueRefId": "CLUE-L2-ZOLA-HOTPOT"
         }
       ]
     },
@@ -246,7 +280,7 @@
     },
     {
       "threadId": "thread_010",
-      "timestamp": "18/10/2026 20:52",
+      "timestamp": "06/03/2027 20:15",
       "messages": [
         {
           "id": "msg_l2_mom_01",
@@ -268,6 +302,20 @@
           "text": "Chúng con về tới nơi rồi mẹ ạ.",
           "time": "18/10/2026 20:52",
           "timestamp": "18/10/2026 20:52"
+        },
+        {
+          "id": "msg_l2_mom_04",
+          "sender": "them",
+          "text": "Rau nhà mẹ lên tốt lắm, mai mẹ gửi xe lên cho hai đứa một thùng nhé.",
+          "time": "06/03/2027 20:10",
+          "timestamp": "06/03/2027 20:10"
+        },
+        {
+          "id": "msg_l2_mom_05",
+          "sender": "me",
+          "text": "Vâng ạ, để con ra bến lấy.",
+          "time": "06/03/2027 20:15",
+          "timestamp": "06/03/2027 20:15"
         }
       ]
     },
@@ -308,94 +356,99 @@
   ],
   "otherThreads": [
     {
-      "threadId": "thread_l2_huong",
+      "threadId": "thread_l2_lua",
       "contactId": "contact_l2_001",
       "unreadCount": 0,
       "isDisguised": true,
       "lockChallengeId": "lock_zola_chat",
       "suspectId": "suspect_01",
-      "timestamp": "20/10/2026 21:10",
+      "timestamp": "08/03/2027 21:10",
       "messages": [
         {
-          "id": "msg_l2_huong_01",
+          "id": "msg_l2_lua_01",
           "sender": "them",
-          "text": "Số mới của e nè. A chặn số cũ của e thật à 😢",
-          "time": "16/10/2026 12:20",
-          "timestamp": "16/10/2026 12:20"
+          "text": "Số thứ hai của em nè. Anh lưu tên gì cho chị nhà khỏi soi ấy.",
+          "time": "04/03/2027 12:20",
+          "timestamp": "04/03/2027 12:20"
         },
         {
-          "id": "msg_l2_huong_02",
+          "id": "msg_l2_lua_02",
           "sender": "me",
-          "text": "Vợ a bắt chặn ngay trước mặt, a ko làm khác đc.",
-          "time": "16/10/2026 12:24",
-          "timestamp": "16/10/2026 12:24"
+          "text": "Anh lưu là lừa đảo rồi. Vợ anh ghét lừa đảo, không bao giờ mở đâu.",
+          "time": "04/03/2027 12:24",
+          "timestamp": "04/03/2027 12:24"
         },
         {
-          "id": "msg_l2_huong_03",
-          "sender": "me",
-          "text": "A lưu tên khác rồi, có gì mình nhắn ở đây nhé.",
-          "time": "16/10/2026 12:31",
-          "timestamp": "16/10/2026 12:31"
-        },
-        {
-          "id": "msg_l2_huong_04",
-          "sender": "me",
-          "text": "Lát a ck trả 1k kèm câu hơi gắt, cho vợ a xem thôi. E đừng giận nhé.",
-          "time": "17/10/2026 08:12",
-          "timestamp": "17/10/2026 08:12",
-          "clueRefId": "CLUE-L2-ZOLA-1K"
-        },
-        {
-          "id": "msg_l2_huong_05",
+          "id": "msg_l2_lua_03",
           "sender": "them",
-          "text": "Đọc xong vẫn hờn á 😤",
-          "time": "17/10/2026 08:20",
-          "timestamp": "17/10/2026 08:20"
+          "text": "Tháng 4 em cưới rồi đó. Cưới xong là thôi hẳn.",
+          "time": "04/03/2027 12:31",
+          "timestamp": "04/03/2027 12:31"
         },
         {
-          "id": "msg_l2_huong_06",
+          "id": "msg_l2_lua_04",
           "sender": "them",
-          "text": "CN này e vào SG rồi. Mai 20/10 a có nhớ gì ko?",
-          "time": "19/10/2026 21:40",
-          "timestamp": "19/10/2026 21:40"
+          "text": "Mai 8/3, anh có định làm gì không đấy?",
+          "time": "07/03/2027 21:40",
+          "timestamp": "07/03/2027 21:40"
         },
         {
-          "id": "msg_l2_huong_07",
+          "id": "msg_l2_lua_05",
           "sender": "me",
-          "text": "Nhớ chứ. Mai a mời e đi ăn nhé.",
-          "time": "19/10/2026 21:46",
-          "timestamp": "19/10/2026 21:46"
+          "text": "Mai anh mời em đi ăn. Bữa cuối trước khi em lấy chồng.",
+          "time": "07/03/2027 21:46",
+          "timestamp": "07/03/2027 21:46"
         },
         {
-          "id": "msg_l2_huong_08",
+          "id": "msg_l2_lua_06",
           "sender": "them",
-          "text": "20 bông hồng đỏ luôn 🥹 Cả phòng e ngó sang.",
-          "time": "20/10/2026 16:12",
-          "timestamp": "20/10/2026 16:12",
+          "text": "20 bông hồng đỏ luôn 🥹 Em ôm ra cửa mà bác bảo vệ tưởng đi hỏi cưới.",
+          "time": "08/03/2027 16:12",
+          "timestamp": "08/03/2027 16:12",
           "clueRefId": "CLUE-L2-ZOLA-ROSES"
         },
         {
-          "id": "msg_l2_huong_09",
+          "id": "msg_l2_lua_07",
           "sender": "them",
-          "text": "E tới rồi, ngồi bàn góc nha.",
-          "time": "20/10/2026 18:35",
-          "timestamp": "20/10/2026 18:35"
+          "text": "Lát em nhắn vào số cũ \"đừng nhắn cho em nữa\" cho chị nhà xem. Anh đừng có trả lời đấy.",
+          "time": "08/03/2027 16:45",
+          "timestamp": "08/03/2027 16:45",
+          "clueRefId": "CLUE-L2-ZOLA-COVER"
         },
         {
-          "id": "msg_l2_huong_10",
+          "id": "msg_l2_lua_08",
           "sender": "me",
-          "text": "5 phút nữa a tới.",
-          "time": "20/10/2026 18:37",
-          "timestamp": "20/10/2026 18:37"
+          "text": "Ok, anh để yên đó cho vợ anh đọc.",
+          "time": "08/03/2027 16:47",
+          "timestamp": "08/03/2027 16:47"
         },
         {
-          "id": "msg_l2_huong_11",
+          "id": "msg_l2_lua_09",
           "sender": "them",
-          "text": "Về nhà nhớ xóa tin nha a.",
-          "time": "20/10/2026 21:10",
-          "timestamp": "20/10/2026 21:10"
+          "text": "Em tới rồi, ngồi bàn góc nha.",
+          "time": "08/03/2027 18:35",
+          "timestamp": "08/03/2027 18:35"
+        },
+        {
+          "id": "msg_l2_lua_10",
+          "sender": "me",
+          "text": "5 phút nữa anh tới.",
+          "time": "08/03/2027 18:37",
+          "timestamp": "08/03/2027 18:37"
+        },
+        {
+          "id": "msg_l2_lua_11",
+          "sender": "them",
+          "text": "Về nhà nhớ xóa tin nha anh.",
+          "time": "08/03/2027 21:10",
+          "timestamp": "08/03/2027 21:10"
         }
       ]
+    }
+  ],
+  "contacts": [
+    {
+      "contactId": "contact_l0_001"
     }
   ]
 }

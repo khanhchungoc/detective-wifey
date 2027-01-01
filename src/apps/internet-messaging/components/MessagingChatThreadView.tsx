@@ -12,6 +12,7 @@ import { StoryEvidenceTarget } from '../../../features/investigation';
 import { UniversalEvidenceItem } from '../../../features/investigation';
 import { type EvidenceSource, formatDisplayTime } from '../../../shared/contracts/evidence';
 import { ContactAvatarButton, type AvatarPreviewTarget } from '../../../shared/ui/ContactAvatar';
+import { DateDivider } from '../../../shared/ui/DateDivider';
 
 interface MessagingChatThreadViewProps {
   thread: MessagingThread;
@@ -234,13 +235,15 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
           const isVideo = msg.type === 'video' || Boolean(videoSrc);
           const videoDuration = isVideo ? (msg.videoDuration || '0:12') : undefined;
 
+          const before = thread.messages[index - 1];
+          const divider = <DateDivider time={msg.timestamp || msg.time} previous={before?.timestamp || before?.time} />;
+
           // Interactive Location Pin Card (CLUE-ZOLA-04)
           if (msg.type === 'location' && msg.locationData) {
             return (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
-              >
+              <React.Fragment key={msg.id}>
+              {divider}
+              <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                 <StoryEvidenceTarget
                   item={{
                     title: thread.contactName,
@@ -297,6 +300,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                   </div>
                 </StoryEvidenceTarget>
               </div>
+              </React.Fragment>
             );
           }
 
@@ -310,8 +314,9 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
 
           // Standard Message Bubble
           return (
+            <React.Fragment key={msg.id}>
+            {divider}
             <div
-              key={msg.id}
               data-message-id={msg.id}
               className={`flex ${isMe ? 'justify-end' : 'justify-start'} gap-1.5 rounded-xl transition-shadow ${highlightedId === msg.id ? 'ring-2 ring-[#0088FF]/60' : ''}`}
             >
@@ -445,6 +450,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
               </StoryEvidenceTarget>
               </div>
             </div>
+            </React.Fragment>
           );
         })}
         <div aria-hidden="true" className="h-0 w-full" />

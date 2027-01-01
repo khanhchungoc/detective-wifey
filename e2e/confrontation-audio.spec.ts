@@ -238,7 +238,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
             displayName: 'Hợp đồng An Phát',
             sourceApp: 'email',
             timestamp: 2,
-            evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2026-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
+            evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2027-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
           },
           {
             suspectId: 'tag_sub_account',
@@ -284,7 +284,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
           JSON.stringify({
             placedNodes: [
               { nodeId: 'node_l3_zola_oanh', type: 'alias', label: '0909 888 999', x: 100, y: 100, sourceAppId: 'internet-messaging', clueRefId: 'CLUE-ZOLA-12' },
-              { nodeId: 'node_l3_email_contract', type: 'bridge_id', label: 'HĐ-AP-2026-8386', x: 400, y: 100, sourceAppId: 'email', clueRefId: 'CLUE-MAIL-01' },
+              { nodeId: 'node_l3_email_contract', type: 'bridge_id', label: 'HĐ-AP-2027-8386', x: 400, y: 100, sourceAppId: 'email', clueRefId: 'CLUE-MAIL-01' },
               { nodeId: 'node_l3_sub_account', type: 'record_clue', label: 'Thẻ phụ', x: 700, y: 100, sourceAppId: 'banking', clueRefId: 'CLUE-BANK-08' },
               { nodeId: 'node_l3_photo_watch', type: 'record_clue', label: 'Ảnh đồng hồ', x: 100, y: 400, sourceAppId: 'photos', clueRefId: 'CLUE-PHOT-WATCH-L3' },
             ],
