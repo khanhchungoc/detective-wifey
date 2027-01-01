@@ -44,6 +44,16 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
      - **Relevant questions only**: A question shows only when a card about it is on the board (`confrontationRelevance.ts`). A lead (`isLead: true`) matches the cards of the true links of its beat, its `aboutSuspectId`, or its `evidenceRefIds`. A red herring matches its `aboutSuspectId` or its `evidenceRefIds`. If the beat has no match and the accused person is innocent, matching red herrings from the other beats show instead. In every other case with no match, the lead shows as its weak question. The beat heading hides when the lead has no card on the board.
      - **Wife lines**: If undeniable evidence wins the beat, the wife asks `wifeLine`. If only the combined pair wins it, she asks `combinedWifeLine`. If the beat is not won, she asks `unverifiedWifeLine` and the False Branch applies. A line states only facts inside every proof that can trigger it. `unverifiedWifeLine` never reveals an unlinked fact or a real name.
      - **Pinned but not linked**: The lead shows, with the weak question. The card text (`cardLabel`) stays neutral and does not show whether the lead is proven.
+     - **Planned, not built yet - graded questions**: This rule replaces the cards and strike cost above when it is built.
+
+       | Board for the beat | Cards shown | Pick the lead |
+       |---|---|---|
+       | Cards of no proof are complete | 2-3 weak questions | No weak question wins |
+       | One proof pinned, no related string | `unverifiedWifeLine` + 2 weak | Not won, no strike |
+       | Only a deniable string | `unverifiedWifeLine` + 1 weak | Not won, no strike |
+       | Decisive string or combined pair | `wifeLine` | Won |
+
+       A weak question or a red herring always costs 1 strike (none on Level 0). After a lead that is not won, the husband turns `nervous` and hints at the missing string (`unlinkedReply`, or the matching `deniedReplies` entry), then the player returns to the board. A red herring for an extra pinned card can fill a free slot, up to 3 cards. The way out becomes a small button, not a card.
      - **Free way out**: A dialogue card (`src/shared/content/gatherMore.json`) is the last card in every beat. A tap plays the wife line and the husband reply, then closes the room. It costs no life. Level 0 cards have no `cardLabel` and print the spoken line.
      - **False Branch (`failed` / `smug`)**: Selecting a red herring, missing the evidence of the beat, or accusing a wrong suspect switches the husband to `smug` with a mocking rebuttal (`onFalse`), locks `canAccuse = false` (hiding all accusation/verdict buttons), displays only `"Quay lại điều tra"` once the reply finishes typing, and deducts **1 strike** at once, so a reload cannot refund it ("Caught Snooping" opens after the player leaves the result if strikes reach 0). Level 0 deducts no strike.
      - **Changed excuse (`deniedReplies`)**: If the beat is not won but the player has proven one of its deniable items, the first matching `deniedReplies` entry replaces `onFalse` (mood `smug`). The husband admits that part, changes his excuse, and the new excuse hints at the gap. He still escapes and the strike still applies. No reply contradicts what the player has linked. Audio ID: `${choiceId}_husband_denied_${evidenceId}`.
