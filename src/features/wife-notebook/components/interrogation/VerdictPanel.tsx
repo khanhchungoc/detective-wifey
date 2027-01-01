@@ -18,9 +18,9 @@ const STAMP_CORNER =
   'absolute -left-5 -top-5 flex h-[88px] w-[88px] items-center justify-center rounded-full border-[3px] px-1 text-center leading-tight outline-2 -outline-offset-[7px] outline-game-crimson-deep [outline-style:solid] text-ios-footnote';
 const STAMP_STRIP = 'w-max rounded-sm border-2 bg-game-paper/90 px-3 py-1.5 text-ios-headline';
 const PHOTO_SIZE = 128;
-/** Paper visible before the player scrolls, and the matching empty run above it. Keep both numbers equal. */
+/** REST_HEIGHT is the room the panel takes in the layout, so the husband keeps his size. LEAD_HEIGHT leaves 60% of the screen as paper over him. */
 const REST_HEIGHT = 'h-[38dvh] short:h-[42dvh]';
-const LEAD_HEIGHT = 'h-[calc(100%-38dvh)] short:h-[calc(100%-42dvh)]';
+const LEAD_HEIGHT = 'h-[calc(100%-60dvh)]';
 const HEADER_GAP = 8;
 
 const VerdictSheet: React.FC<
