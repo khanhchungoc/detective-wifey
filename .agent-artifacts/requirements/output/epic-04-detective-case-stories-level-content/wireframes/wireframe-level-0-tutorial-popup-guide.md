@@ -40,15 +40,15 @@ Thẻ trượt vào và ra theo phía đặt. Chế độ giảm chuyển độn
 |---|---|---|---|
 | `goal` | Bước 1 / 9 | Chào mừng thám tử | Chồng bạn đang giấu gì đó. 4 việc: Tìm, Ghim, Nối, Đối chất; nút `Bắt đầu thôi` |
 | `open_control_center` | Mẹo | Vuốt xuống | Mở menu game. (Hiện 1 lần, sau Bước 1) |
-| `open_messages` | Bước 2 / 9 | Mở Tin nhắn | Đọc tin của "Tùng Gara". |
+| `open_messages` | Bước 2 / 9 | Mở Tin nhắn | Đọc tin của "Tùng Sửa Xe". |
 | `pin_message` | Bước 3 / 9 | Ghim manh mối đầu tiên | Nhấn giữ tin đáng nghi, chọn Ghim. |
-| `find_contact` | Bước 4 / 9 | Tra danh bạ | Mở Điện thoại, tìm "Tùng Gara" trong Danh bạ. |
+| `find_contact` | Bước 4 / 9 | Tra danh bạ | Mở Điện thoại, tìm "Tùng Sửa Xe" trong Danh bạ. |
 | `pin_contact_note` | Bước 5 / 9 | Ghim ghi chú bí mật | Nhấn giữ Ghi chú, chọn Ghim. |
 | `open_notebook` | Bước 6 / 9 | Mở Sổ tay điều tra | Chạm cuốn sổ ở mép phải. |
-| `connect_alias` | Bước 7 / 9 | Nối dây vạch mặt | Phóng to bảng, chạm 2 thẻ "Tùng Gara". |
+| `connect_alias` | Bước 7 / 9 | Nối dây vạch mặt | Phóng to bảng, chạm 2 thẻ "Tùng Sửa Xe". |
 | `find_contradiction` | Bước 8 / 9 | Tự tìm lời nói dối | So tin nhắn cho "Vợ" với Ảnh tối đó. Ghim và nối. |
 | `start_confrontation` | Bước 9 / 9 | Bắt đầu Đối chất | Đủ bằng chứng rồi. Chạm Đối chất. |
-| `wrong_clue` | Gợi ý | Chưa khớp lắm | Xem lại "Tùng Gara" nhé. (Hiện 1 lần) |
+| `wrong_clue` | Gợi ý | Chưa khớp lắm | Xem lại "Tùng Sửa Xe" nhé. (Hiện 1 lần) |
 | `confrontation_rules` | Luật đối chất | Chuẩn bị Đối chất | Chọn câu có bằng chứng. Màn 0 không tính thua. |
 
 ## 3. Nút `Xem lại gợi ý`

@@ -51,7 +51,7 @@ import {
 } from '../features/tutorial';
 import { SixthSenseButton, hintedAppId } from '../features/sixth-sense';
 import { RetainedApp } from './RetainedAppView';
-import { fadeOutMusic, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
+import { setMusicSoft, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
 const getSourceApp = (id: string) => APP_REGISTRY[id];
 
@@ -88,10 +88,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   }, [game]);
   useEffect(installGameAudio, []);
   useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
-  const onMenu = flowStage === 'startup' || flowStage === 'level-selector';
-  useEffect(() => (onMenu ? requestMusic('menu') : undefined), [onMenu]);
-  const onLockscreen = flowStage === 'phone-lockscreen';
-  useEffect(() => (onLockscreen ? requestMusic('lock') : undefined), [onLockscreen]);
+  // Menu theme up to the lock screen, then the lock theme, softer, for the lock screen and play.
+  // The confrontation swaps in the showdown theme.
+  const onPhone = flowStage === 'phone-lockscreen' || flowStage === 'phone-home';
+  useEffect(() => requestMusic(onPhone ? 'lock' : 'menu'), [onPhone]);
+  useEffect(() => setMusicSoft(onPhone), [onPhone]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -327,6 +328,16 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     }
   };
 
+  // Every "play again" button clears the level and plays its opening dialogue from the first line.
+  const replayLevel = () => {
+    setOpenNotebookCase(null);
+    setBriefingRecallOpen(false);
+    void game.restart();
+    introAudioPlayer.unlock();
+    setLockscreenReturnStage('level-context');
+    setFlowStage('level-context');
+  };
+
   const stageTransition = prefersReducedMotion
     ? { duration: 0.12 }
     : { duration: 0.22, ease: [0.16, 1, 0.3, 1] as const };
@@ -459,8 +470,10 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               }}
               onRestartLevel={() => {
                 if (state.taggedSuspects.length > 0 || state.unlockedChallenges.size > 0) setRestartConfirmOpen(true);
-                else void game.restart();
+                else replayLevel();
               }}
+              isMuted={isMuted}
+              onToggleMute={handleToggleMute}
               onOpenNotebook={() => setOpenNotebookCase(caseConfig.caseId)}
               onCloseNotebook={() => setOpenNotebookCase(null)}
               notebookOpen={notebookOpen}
@@ -473,7 +486,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId) => {
                 playSfx('unlock');
-                fadeOutMusic('lock', 4);
                 setFlowStage('phone-home');
                 if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);
@@ -581,15 +593,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                       setFlowStage('level-context');
                     }
                   }}
-                  onReplayLevel0={() => {
-                    setOpenNotebookCase(null);
-                    void game.restart();
-                    setTutorialState(createInitialTutorialState());
-                    setAppViews({});
-                    setWonLevel0Beats([]);
-                    setConfrontationActive(false);
-                    setLevelCompleted(false);
-                  }}
+                  onReplayLevel0={replayLevel}
                 />
                 <AnimatePresence>
                   {briefingRecallOpen && (
@@ -612,8 +616,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   onStay={() => setRestartConfirmOpen(false)}
                   onConfirm={() => {
                     setRestartConfirmOpen(false);
-                    setOpenNotebookCase(null);
-                    void game.restart();
+                    replayLevel();
                   }}
                 />
                 {pendingChallenge && <SharedPinLockpad key={`${caseConfig.caseId}:${pendingChallenge.challenge.challengeId}`}
@@ -628,10 +631,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   levelNumber={caseConfig.levelNumber}
                   maxStrikes={caseConfig.allowedStrikes}
                   reason={state.caughtReason}
-                  onRestart={() => {
-                    setOpenNotebookCase(null);
-                    void game.restart();
-                  }}
+                  onRestart={replayLevel}
                   onBackToLevels={() => {
                     setOpenNotebookCase(null);
                     void game.restart();

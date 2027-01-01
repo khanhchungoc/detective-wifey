@@ -96,7 +96,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
       toastId: 'toast_001',
       sourceAppId: 'messages',
       senderTitle: 'Tin nhắn • 22:10',
-      snippetBody: 'Tùng Gara: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.',
+      snippetBody: 'Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.',
       triggerDelaySeconds: 2,
     });
   });
@@ -118,7 +118,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(level00.suspectPool).toHaveLength(2);
     expect(level00.suspectPool[0]).toMatchObject({
       suspectId: 'suspect_01',
-      displayName: 'Tùng Gara',
+      displayName: 'Tùng Sửa Xe',
       initialDiscoveredApp: 'messages',
     });
     expect(level00.suspectPool[1]).toMatchObject({
@@ -133,7 +133,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(script).toBeDefined();
     expect(script?.opening).toHaveLength(1);
     expect(script?.opening[0].wifeLine).toBe(
-      'Tối nay anh đi đâu?',
+      'Anh bảo 9 rưỡi về, sao 10 giờ mới thấy mặt? Tối nay anh đi đâu?',
     );
     expect(script?.opening[0].wifeLine).not.toContain('{{');
 
@@ -161,7 +161,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(messages.threads).toHaveLength(7);
     const tungThread = messages.threads.find((thread) => thread.threadId === 'thread_l0_001');
     const wifeThread = messages.threads.find((thread) => thread.threadId === 'thread_016');
-    expect(tungThread?.senderTitle).toBe('Tùng Gara');
+    expect(tungThread?.senderTitle).toBe('Tùng Sửa Xe');
     expect(tungThread?.messages.find((msg) => msg.messageId === 'msg_l0_001_04')?.clueRefId).toBe('CLUE-ZOLA-01');
     expect(wifeThread?.senderTitle).toBe('Vợ');
     expect(wifeThread?.messages.find((msg) => msg.messageId === 'msg_l0_002_05')?.clueRefId).toBe('CLUE-ZOLA-07');
@@ -171,13 +171,13 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(phone.calls).toHaveLength(5);
     const tungContact = phone.contacts.find((contact) => contact.contactId === 'contact_l0_001');
     expect(tungContact).toMatchObject({
-      displayName: 'Tùng Gara',
+      displayName: 'Tùng Sửa Xe',
       primaryPhone: '0933112244',
       notesField: 'Lê Ngọc Vy - 45 Nguyễn Khang',
       clueRefId: 'CLUE-PHONE-02',
     });
     expect(phone.calls.find((call) => call.callId === 'call_l0_001')).toMatchObject({
-      contactName: 'Tùng Gara',
+      contactName: 'Tùng Sửa Xe',
       phoneNumber: '0933112244',
       clueRefId: 'CLUE-PHONE-01',
     });

@@ -58,9 +58,9 @@ husband: husband_01
 
 | Màn chơi | Chủ đề Kịch bản | Cấp độ Tinh vi & Thay đổi Hành vi Che giấu | Kết luận (`verdict`) |
 |---|---|---|---|
-| **Màn 0 (Hướng dẫn)** | Tăng ca tối thứ Bảy | Tiền truyện hướng dẫn (3 app: `internet-messaging`, `phone`, `photos`; 0 khóa): lưu số Lê Ngọc Vy thành `"Tùng Gara"` nhưng quên xóa ghi chú danh bạ `"Lê Ngọc Vy - 45 Nguyễn Khang"`; nói dối vợ ngồi công ty lúc 20:10 nhưng chụp ảnh bàn 2 ly nước lúc 20:25 | `cheating` |
+| **Màn 0 (Hướng dẫn)** | Tăng ca tối thứ Bảy | Tiền truyện hướng dẫn (3 app: `internet-messaging`, `phone`, `photos`; 0 khóa): lưu số Lê Ngọc Vy thành `"Tùng Sửa Xe"` nhưng quên xóa ghi chú danh bạ `"Lê Ngọc Vy - 45 Nguyễn Khang"`; nói dối vợ ngồi công ty lúc 20:10 nhưng chụp ảnh bàn 2 ly nước lúc 20:25 | `cheating` |
 | **Màn 1** | Cuộc gọi từ phòng tắm | Ngụy trang danh bạ cơ bản: lưu bồ thành đồng nghiệp nam "Khoa BE" (xưng `em` tự nhiên); lộ sơ hở qua số người nhận đơn váy size S, tên hiện trong nhóm chat công ty và biên lai ăn tối Cơm Niêu Phố Cổ trái lời khai họp; 0 khóa. Kết màn: Hương đổi kênh sang chuyển khoản 1.000đ kèm lời nhắn | `cheating` |
 | **Màn 2** | Bó hoa thứ hai | Người cũ quay lại bằng số mới, đổi tên danh bạ, khóa PIN chat ẩn, dấu vết hoa và Grap | `cheating` |
 | **Màn 3** | Chiếc đồng hồ 300k | Khóa PIN dùng chung, thẻ phụ, hợp đồng bình phong, ảnh đồng hồ và video OT | `sugar_relationship` |
 
-Màn 1 nối tiếp điện thoại Màn 0: "Tùng Gara" đổi thành "Vy Góc Phố - Đừng Nghe". Một mã liên hệ chỉ một người ở mọi màn.
+Màn 1 nối tiếp điện thoại Màn 0: "Tùng Sửa Xe" đổi thành "Vy Góc Phố - Đừng Nghe". Một mã liên hệ chỉ một người ở mọi màn.

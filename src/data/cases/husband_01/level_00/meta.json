@@ -5,13 +5,13 @@
   "voicePack": "level_00",
   "catalog": {
     "title": "MÀN 0 (HƯỚNG DẪN): Tăng ca tối thứ Bảy",
-    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:10, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\"..."
+    "snippet": "Độ khó: Hướng dẫn (An toàn • 0 khóa PIN). 22:10, chồng vừa về nhà sau khi báo ngồi công ty fix lỗi. Màn hình sáng lên tin nhắn lạ từ \"Tùng Sửa Xe\"..."
   },
   "narrativeDate": "2026-09-12",
   "briefing": {
-    "hookQuestion": "Đằng sau tin nhắn \"Tùng Gara\" tối muộn là sự thật gì?",
+    "hookQuestion": "Đằng sau tin nhắn \"Tùng Sửa Xe\" tối muộn là sự thật gì?",
     "statedAlibi": "Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về.",
-    "suspicionHook": "22:10 tối thứ Bảy 12/09. Chồng vừa về nhà, ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên tin nhắn lạ từ \"Tùng Gara\" nhắc chuyện áo khoác để quên.",
+    "suspicionHook": "22:10 tối thứ Bảy 12/09. Chồng vừa về nhà, ra bếp uống nước và để điện thoại trên bàn. Màn hình sáng lên tin nhắn lạ từ \"Tùng Sửa Xe\" nhắc chuyện áo khoác để quên.",
     "introBeats": [
       {
         "beatId": "intro_l0_1",
@@ -39,7 +39,7 @@
         "speakerRole": "wife",
         "locationTime": "22:10 - Phòng khách",
         "mood": "nervous",
-        "line": "\"Tùng Gara là ai mà giờ này nhắn trả áo khoác?\""
+        "line": "\"Tùng Sửa Xe là ai mà giờ này nhắn trả áo khoác?\""
       }
     ]
   },
@@ -47,7 +47,7 @@
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
-    "narrativeRoast": "Tùng Gara nào mà tên là Lê Ngọc Vy ở 45 Nguyễn Khang, 20:25 còn ngồi Góc Phố uống nước trong khi anh bảo đang ngồi công ty fix lỗi? Lần sau sửa xe nhớ xóa luôn ghi chú danh bạ nhé!",
+    "narrativeRoast": "Tùng Sửa Xe nào mà tên là Lê Ngọc Vy ở 45 Nguyễn Khang, 20:25 còn ngồi Góc Phố uống nước trong khi anh bảo đang ngồi công ty fix lỗi? Lần sau sửa xe nhớ xóa luôn ghi chú danh bạ nhé!",
     "overJealousRoast": "Chị Hằng lớn hơn anh một tuổi, làm in thẻ nhân viên cho công ty. Em đọc lại tin nhắn xin file PDF đi, oan cho người ta quá!"
   },
   "suspectPool": [
@@ -102,7 +102,7 @@
       "toastId": "toast_001",
       "sourceAppId": "messages",
       "senderTitle": "Tin nhắn • 22:10",
-      "snippetBody": "Tùng Gara: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.",
+      "snippetBody": "Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.",
       "triggerDelaySeconds": 2
     }
   ],
@@ -123,7 +123,7 @@
       {
         "nodeId": "node_alias_tung",
         "type": "alias",
-        "label": "Tùng Gara",
+        "label": "Tùng Sửa Xe",
         "sourceAppId": "messages",
         "recordRefId": "thread_l0_001",
         "clueRefId": "CLUE-ZOLA-01",
@@ -142,7 +142,7 @@
       {
         "nodeId": "node_record_zola_tung",
         "type": "record_clue",
-        "label": "Tin nhắn \"Tùng Gara\" hẹn ngồi tầng 2 & nhắc áo khoác để quên",
+        "label": "Tin nhắn \"Tùng Sửa Xe\" hẹn ngồi tầng 2 & nhắc áo khoác để quên",
         "sourceAppId": "messages",
         "recordRefId": "msg_l0_001_04",
         "alternateRecordRefIds": [
@@ -156,7 +156,7 @@
       {
         "nodeId": "node_record_phone_contact",
         "type": "record_clue",
-        "label": "Danh bạ \"Tùng Gara\" (0933112244) ghi chú \"Lê Ngọc Vy - 45 Nguyễn Khang\" & cuộc gọi 20:12",
+        "label": "Danh bạ \"Tùng Sửa Xe\" (0933112244) ghi chú \"Lê Ngọc Vy - 45 Nguyễn Khang\" & cuộc gọi 20:12",
         "sourceAppId": "phone",
         "recordRefId": "contact_l0_001",
         "alternateRecordRefIds": [

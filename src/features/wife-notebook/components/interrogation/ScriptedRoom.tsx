@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import gatherMore from '../../../../shared/content/gatherMore.json';
 import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import { NARRATIVE_IN, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import { useConfrontationDialogueTurn } from '../../useConfrontationDialogueTurn';
@@ -7,7 +8,6 @@ import { STAR_AFTER_WIN_MS } from '../../useConfrontationFlow';
 import { playSfx } from '../../../../shared/audio/gameAudio';
 import type { ActiveConfrontationChoice, ScriptedConfrontationState } from '../../confrontationEngine';
 import { HusbandCharacterImage } from '../HusbandCharacterImage';
-import { ActionButton } from '../../../../shared/ui/ActionButton';
 import { FailedPanel } from './FailedPanel';
 import { LeaveDialog } from './LeaveDialog';
 import { QuestionCard } from './QuestionCards';
@@ -81,31 +81,29 @@ const Deck: React.FC<
               {props.choices.map((choice, index) => (
                 <QuestionCard
                   key={choice.choiceId}
-                  choice={choice}
+                  label={choice.cardLabel ?? choice.wifeLine}
+                  choiceId={choice.choiceId}
+                  slot={choice.slot}
                   index={index}
                   isEnding={displayPhase === 'ending'}
                   isDeckReady={isDeckReady}
                   prefersReducedMotion={prefersReducedMotion}
-                  onSelect={props.onSelect}
+                  onSelect={() => props.onSelect(choice)}
                 />
               ))}
+              {/* Always offered, so its presence never hints whether a card on screen can win. */}
+              {displayPhase === 'beat' && (
+                <QuestionCard
+                  testId="confrontation-gather-more"
+                  label={gatherMore.wifeLine}
+                  index={props.choices.length}
+                  isEnding={false}
+                  isDeckReady={isDeckReady}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onSelect={() => turn.handleGatherMore(props.onBack)}
+                />
+              )}
             </div>
-            {/* Always offered, so its presence never hints whether a card on screen can win. */}
-            {displayPhase === 'beat' && (
-              <div className="pb-2">
-                <ActionButton
-                  variant="secondary"
-                  data-testid="confrontation-gather-more"
-                  disabled={!isDeckReady}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    if (turn.isInputArmed()) props.onBack();
-                  }}
-                >
-                  Để em tìm thêm bằng chứng
-                </ActionButton>
-              </div>
-            )}
           </motion.div>
         )}
 
@@ -173,7 +171,8 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   const [isLeaveAsked, setIsLeaveAsked] = useState(false);
   // Answers already given are lost on leaving, so ask first. A failed or solved run has nothing to lose.
   const requestBack = () => {
-    if (needsLeaveConfirm(session.phase)) setIsLeaveAsked(true);
+    // She already said goodbye, so there is nothing to confirm.
+    if (!turn.isLeaving && needsLeaveConfirm(session.phase)) setIsLeaveAsked(true);
     else props.onBack();
   };
 
@@ -183,6 +182,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     beatIndex: session.beatIndex,
     isEnabled: Boolean(props.onSelectChoice) && !isLeaveAsked,
     onSelect: turn.handleChoiceSelect,
+    onGatherMore: () => turn.handleGatherMore(props.onBack),
     onBack: requestBack,
   });
   const swipeHandlers = useSwipeBack({ onBack: requestBack, enabled: true, maxStartDistance: 44 });
@@ -241,12 +241,9 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
           <RoomLamp mood={turn.displayMood} />
           <RoomHeader
             husbandName={session.husbandName}
-            totalSteps={session.totalSteps}
-            currentStep={session.currentStepIndex}
-            displayStep={turn.displayStepIndex}
-            phase={turn.displayPhase}
             strikesLeft={strikesLeft}
             maxStrikes={maxStrikes}
+            isSafePractice={Boolean(session.isSafePractice)}
             isMuted={props.isMuted}
             onToggleMute={props.onToggleMute}
             onBack={requestBack}
@@ -273,13 +270,15 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               visibleWifeLine={turn.visibleWifeLine}
               activeHusbandLine={turn.activeHusbandLine}
               visibleHusbandLine={turn.visibleHusbandLine}
-              lastWifeLine={turn.displayPhase === 'resolved' ? null : session.lastWifeLine}
+              lastWifeLine={
+                turn.isLeaving ? turn.activeWifeLine : turn.displayPhase === 'resolved' ? null : session.lastWifeLine
+              }
               prefersReducedMotion={prefersReducedMotion}
             />
           </div>
         </section>
 
-        <footer className="relative z-20 shrink-0 px-4">
+        <footer className="relative z-20 shrink-0 px-4 pb-[8dvh] short:pb-0">
           {topicLabel && (
             <p className="truncate pt-3 font-sans text-ios-footnote font-semibold text-game-text-secondary">
               {topicLabel}

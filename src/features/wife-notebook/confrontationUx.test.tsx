@@ -1,3 +1,4 @@
+import gatherMore from '../../shared/content/gatherMore.json';
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { case01 } from '../../data/cases';
@@ -81,9 +82,9 @@ describe('confirm step', () => {
 describe('leaving and finishing', () => {
   it('offers a free way out in every beat, so the button never hints at the answer', () => {
     const beat = play(['choice_001']);
-    expect(room({ ...beat, choices: beat.choices.slice(0, 1) })).toContain('Để em tìm thêm bằng chứng');
-    expect(room(beat)).toContain('Để em tìm thêm bằng chứng');
-    expect(room(play([]))).not.toContain('Để em tìm thêm bằng chứng');
+    expect(room({ ...beat, choices: beat.choices.slice(0, 1) })).toContain(gatherMore.wifeLine);
+    expect(room(beat)).toContain(gatherMore.wifeLine);
+    expect(room(play([]))).not.toContain(gatherMore.wifeLine);
   });
 
   it('asks before dropping answers already given', () => {

@@ -12,6 +12,7 @@ import {
   type SpeechAudioPlayer,
 } from '../../shared/audio/speechAudioPlayer';
 import { hasIntroAudioManifest, introAudioPlayer } from './introAudio';
+import { holdMusicLow } from '../../shared/audio/gameAudio';
 import { CTA_PRIMARY } from './case-files/ctaStyles';
 import { EASE_OUT_CINEMATIC, renderLevelContextIntro } from './LevelContextIntro';
 import { MuteToggle } from './MuteToggle';
@@ -456,6 +457,9 @@ export const LevelContextBriefing: React.FC<LevelContextBriefingProps> = ({
     return 0;
   });
 
+  const inDialogue = Boolean(currentBeat);
+  // Low for the whole conversation, so it does not swell between lines.
+  useEffect(() => (inDialogue ? holdMusicLow() : undefined), [inDialogue]);
   const [voicedBeatId, setVoicedBeatId] = useState<string | null>(null);
 
   const turnSeqRef = useRef(0);

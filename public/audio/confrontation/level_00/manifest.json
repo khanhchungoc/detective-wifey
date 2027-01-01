@@ -11,7 +11,7 @@
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2026-12-31T17:59:24.619Z",
+  "generatedAt": "2027-01-01T06:49:14.896Z",
   "totalClips": 22,
   "expectedClips": 22,
   "items": [
@@ -25,10 +25,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.48,
-      "bytes": 20352,
-      "sourceText": "Tối nay anh đi đâu?",
-      "spokenText": "[quietly] Tối nay... anh đi đâu?"
+      "durationSec": 5.76,
+      "bytes": 46464,
+      "sourceText": "Anh bảo 9 rưỡi về, sao 10 giờ mới thấy mặt? Tối nay anh đi đâu?",
+      "spokenText": "[quietly] Anh bảo chín rưỡi về... sao mười giờ mới thấy mặt? Tối nay anh đi đâu?"
     },
     {
       "id": "choice_l0_01_husband",
@@ -40,10 +40,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.32,
-      "bytes": 34944,
-      "sourceText": "Đi làm chứ đi đâu. Em nghĩ tiền tự chui vào nhà mình à?",
-      "spokenText": "[confident] Đi làm chứ đi đâu. Em nghĩ... tiền tự chui vào nhà mình à?"
+      "durationSec": 4.48,
+      "bytes": 36288,
+      "sourceText": "Anh đi làm chứ đi đâu. Lỗi nó sập đúng tối thứ Bảy, anh không sửa thì ai sửa cho?",
+      "spokenText": "[confident] Anh đi làm chứ đi đâu. Lỗi nó sập đúng tối thứ Bảy... anh không sửa thì ai sửa cho?"
     },
     {
       "id": "choice_l0_08_wife",
@@ -55,10 +55,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.4,
-      "bytes": 19584,
-      "sourceText": "Anh với người này là thế nào?",
-      "spokenText": "[coldly] Anh với người này... là thế nào?"
+      "durationSec": 4.48,
+      "bytes": 36288,
+      "sourceText": "Anh giải thích em nghe, anh với người này là thế nào?",
+      "spokenText": "[coldly] Anh giải thích em nghe... anh với người này là thế nào?"
     },
     {
       "id": "choice_l0_08_husband",
@@ -70,10 +70,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.84,
-      "bytes": 31104,
-      "sourceText": "Nhầm người rồi. Em định hỏi hết cả danh bạ à?",
-      "spokenText": "[chuckles] Nhầm người rồi. Em định... hỏi hết cả danh bạ à?"
+      "durationSec": 5.92,
+      "bytes": 47808,
+      "sourceText": "Nhầm người rồi. Em hỏi hết danh bạ thì sáng mai mình hỏi đến bác tổ trưởng.",
+      "spokenText": "[chuckles] Nhầm người rồi. Em hỏi hết danh bạ... thì sáng mai mình hỏi đến bác tổ trưởng."
     },
     {
       "id": "choice_l0_03_wife",
@@ -85,10 +85,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 5.12,
-      "bytes": 41472,
-      "sourceText": "Thợ sửa xe nhà ai tên là Lê Ngọc Vy hả anh?",
-      "spokenText": "[coldly] Thợ sửa xe nhà ai... tên là Lê Ngọc Vy... hả anh?"
+      "durationSec": 6.96,
+      "bytes": 56064,
+      "sourceText": "Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
+      "spokenText": "[coldly] Tùng Sửa Xe... sao lại tên là Lê Ngọc Vy... ở bốn mươi lăm Nguyễn Khang?"
     },
     {
       "id": "choice_l0_03_wife_unverified",
@@ -100,10 +100,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.24,
-      "bytes": 34368,
-      "sourceText": "Tùng Gara là ai mà mười giờ đêm còn nhắn anh?",
-      "spokenText": "[quietly] Tùng Gara là ai... mà mười giờ đêm... còn nhắn anh?"
+      "durationSec": 5.52,
+      "bytes": 44544,
+      "sourceText": "Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
+      "spokenText": "[quietly] Tùng Sửa Xe là ai... mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"
     },
     {
       "id": "choice_l0_03_husband_true",
@@ -115,10 +115,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4,
-      "bytes": 32448,
-      "sourceText": "...Nhà người ta. Anh lưu nhầm thôi, anh vẫn ở công ty mà.",
-      "spokenText": "[nervous] ...Nhà người ta... Anh... lưu nhầm thôi, anh vẫn ở công ty mà."
+      "durationSec": 5.44,
+      "bytes": 43968,
+      "sourceText": "...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà.",
+      "spokenText": "[nervous] ...À thì... Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà."
     },
     {
       "id": "choice_l0_03_husband_false",
@@ -130,10 +130,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.52,
-      "bytes": 28608,
-      "sourceText": "Thợ sửa xe. Đến thợ sửa xe em cũng ghen à?",
-      "spokenText": "[sarcastic] Thợ sửa xe... Đến thợ sửa xe... em cũng ghen à?"
+      "durationSec": 5.52,
+      "bytes": 44544,
+      "sourceText": "Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê thì anh chịu.",
+      "spokenText": "[sarcastic] Thợ sửa xe. Anh để quên áo ở đấy. Em ghen cả với người cầm cờ lê... thì anh chịu."
     },
     {
       "id": "choice_l0_03_husband_unlinked",
@@ -145,10 +145,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.28,
-      "bytes": 26688,
-      "sourceText": "Tin nhắn một nơi, danh bạ một nơi. Liên quan gì nhau?",
-      "spokenText": "[sarcastic] Tin nhắn một nơi... danh bạ một nơi. Liên quan gì nhau?"
+      "durationSec": 3.92,
+      "bytes": 31872,
+      "sourceText": "Thì sao? Em lục máy anh cả tối mà chỉ được có thế thôi à?",
+      "spokenText": "[sarcastic] Thì sao? Em lục máy anh cả tối... mà chỉ được có thế thôi à?"
     },
     {
       "id": "choice_l0_04_wife",
@@ -160,10 +160,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.72,
-      "bytes": 22272,
-      "sourceText": "Chị Hằng gọi anh chiều nay là sao?",
-      "spokenText": "[quietly] Chị Hằng... gọi anh chiều nay là sao?"
+      "durationSec": 4.4,
+      "bytes": 35712,
+      "sourceText": "Chị Hằng chiều nay vừa gọi vừa nhắn \"Em ơi\" là sao?",
+      "spokenText": "[quietly] Chị Hằng chiều nay vừa gọi vừa nhắn \"Em ơi\"... là sao?"
     },
     {
       "id": "choice_l0_04_husband_false",
@@ -175,10 +175,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.68,
-      "bytes": 29952,
-      "sourceText": "Chị ấy in thẻ nhân viên. Em ghen đến máy in thì anh chịu.",
-      "spokenText": "[chuckles] Chị ấy in thẻ nhân viên... Em ghen đến máy in... thì anh chịu."
+      "durationSec": 5.44,
+      "bytes": 43968,
+      "sourceText": "Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in thì anh chịu thật.",
+      "spokenText": "[chuckles] Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in... thì anh chịu thật."
     },
     {
       "id": "choice_l0_05_wife",
@@ -190,10 +190,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.96,
-      "bytes": 40128,
-      "sourceText": "Anh ngồi công ty fix lỗi, thế hai ly nước này ai uống?",
-      "spokenText": "[coldly] Anh ngồi công ty fix lỗi... thế hai ly nước này... ai uống?"
+      "durationSec": 8.8,
+      "bytes": 70848,
+      "sourceText": "8 giờ 10 anh bảo ở công ty, 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?",
+      "spokenText": "[coldly] tám giờ mười anh bảo ở công ty... tám giờ hai mươi lăm anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?"
     },
     {
       "id": "choice_l0_05_wife_unverified",
@@ -205,10 +205,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.72,
-      "bytes": 22272,
-      "sourceText": "Tối nay anh ở công ty thật không?",
-      "spokenText": "[quietly] Tối nay... anh ở công ty thật không?"
+      "durationSec": 4.56,
+      "bytes": 36864,
+      "sourceText": "Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?",
+      "spokenText": "[quietly] Anh nói thật đi... tối nay anh ngồi ở công ty hay ngồi chỗ khác?"
     },
     {
       "id": "choice_l0_05_husband_true",
@@ -220,10 +220,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 5.2,
-      "bytes": 42048,
-      "sourceText": "...Anh uống một ly thôi. Ly kia của Vy.",
-      "spokenText": "[sighs] ...Anh uống một ly thôi... [sadly] Ly kia của Vy."
+      "durationSec": 4.16,
+      "bytes": 33792,
+      "sourceText": "...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em.",
+      "spokenText": "[hesitates] ...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. [confident] Thì sao? Nghe hợp lý vãi mà em."
     },
     {
       "id": "choice_l0_05_husband_false",
@@ -235,10 +235,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.36,
-      "bytes": 27264,
-      "sourceText": "Thật. Không tin thì thôi, anh buồn đấy.",
-      "spokenText": "[sighs] Thật... Không tin thì thôi... anh buồn đấy."
+      "durationSec": 6,
+      "bytes": 48384,
+      "sourceText": "Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ.",
+      "spokenText": "[sighs] Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn... mà anh buồn là anh đi ngủ."
     },
     {
       "id": "choice_l0_05_husband_unlinked",
@@ -250,10 +250,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.48,
-      "bytes": 20352,
-      "sourceText": "Rồi sao? Cái nào bảo anh không ở công ty?",
-      "spokenText": "[sarcastic] Rồi sao? Cái nào bảo... anh không ở công ty?"
+      "durationSec": 3.84,
+      "bytes": 31104,
+      "sourceText": "Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang.",
+      "spokenText": "[sarcastic] Thì sao? Có cái ảnh cốc nước... mà em làm như bắt được quả tang."
     },
     {
       "id": "choice_l0_05_wife_bonus",
@@ -265,10 +265,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.84,
-      "bytes": 31104,
-      "sourceText": "Quán này ở đúng địa chỉ anh ghi trong danh bạ. Trùng hợp nhỉ?",
-      "spokenText": "[coldly] Quán này ở đúng địa chỉ anh ghi trong danh bạ... Trùng hợp nhỉ?"
+      "durationSec": 6.48,
+      "bytes": 52224,
+      "sourceText": "Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh. Trùng hợp ghê nhỉ?",
+      "spokenText": "[coldly] Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh... Trùng hợp ghê nhỉ?"
     },
     {
       "id": "choice_l0_05_husband_bonus",
@@ -280,10 +280,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.56,
-      "bytes": 20928,
-      "sourceText": "...Thôi, anh khai.",
-      "spokenText": "[sighs] ...Thôi... anh khai."
+      "durationSec": 3.2,
+      "bytes": 26112,
+      "sourceText": "...Thôi, anh khai. Lỗi này hết fix được rồi.",
+      "spokenText": "[sighs] ...Thôi, anh khai. Lỗi này hết fix được rồi."
     },
     {
       "id": "choice_l0_06_wife",
@@ -295,10 +295,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.72,
-      "bytes": 22272,
-      "sourceText": "Chặn số. Em đứng đây xem.",
-      "spokenText": "[coldly] Chặn số... Em đứng đây xem."
+      "durationSec": 3.44,
+      "bytes": 28032,
+      "sourceText": "Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy.",
+      "spokenText": "[coldly] Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy."
     },
     {
       "id": "choice_l0_06_husband",
@@ -310,10 +310,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.12,
-      "bytes": 25344,
-      "sourceText": "Được rồi, chồng sẽ chú ý... Chặn, chặn ngay đây.",
-      "spokenText": "[resigned] Được rồi, chồng sẽ chú ý... Chặn, chặn ngay đây."
+      "durationSec": 4,
+      "bytes": 32448,
+      "sourceText": "Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp.",
+      "spokenText": "[resigned] Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."
     },
     {
       "id": "choice_l0_07_wife",
@@ -325,10 +325,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.6,
-      "bytes": 29184,
-      "sourceText": "Lần sau còn fix lỗi kiểu này thì ngủ sofa.",
-      "spokenText": "[quietly] Lần sau còn fix lỗi kiểu này... thì ngủ sofa."
+      "durationSec": 4.56,
+      "bytes": 36864,
+      "sourceText": "Lần sau còn fix lỗi kiểu này thì ôm laptop ra sofa mà ngủ.",
+      "spokenText": "[quietly] Lần sau còn fix lỗi kiểu này... thì ôm laptop ra sofa mà ngủ."
     },
     {
       "id": "choice_l0_07_husband",
@@ -342,8 +342,8 @@
       "provider": "elevenlabs",
       "durationSec": 4.08,
       "bytes": 33024,
-      "sourceText": "Anh là chủ gia đình này. Anh ngủ đâu là do em.",
-      "spokenText": "[hesitates] Anh là chủ gia đình này... Anh ngủ đâu... là do em."
+      "sourceText": "Anh là chủ cái nhà này. Anh thích ngủ sofa thì kệ anh.",
+      "spokenText": "[hesitates] Anh là chủ cái nhà này. Anh thích ngủ sofa... thì kệ anh."
     }
   ]
 }

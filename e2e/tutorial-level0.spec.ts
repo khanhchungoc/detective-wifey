@@ -164,12 +164,12 @@ test.describe('Level 0 tutorial popup motion', () => {
       'coach popup slides back to the top on close',
     ).toBe(true);
 
-    // Opening Messages alone shows no new card: the next step needs the "Tùng Gara" thread.
+    // Opening Messages alone shows no new card: the next step needs the "Tùng Sửa Xe" thread.
     await launchApp(page, 'messages');
 
-    // Open "Tùng Gara" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
+    // Open "Tùng Sửa Xe" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
     await installPopupProbe(page, 'pin_message');
-    await page.locator('.messages-thread-row', { hasText: 'Tùng Gara' }).first().click();
+    await page.locator('.messages-thread-row', { hasText: 'Tùng Sửa Xe' }).first().click();
     const pinCoach = page.locator('[data-tutorial-step="pin_message"]');
     await expect(pinCoach).toHaveCount(0);
     await expect(pinCoach).toBeVisible({ timeout: 4000 });

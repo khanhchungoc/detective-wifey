@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { substituteTokens } from '../src/data/cases/shared/resolveLevel.ts';
+import gatherMore from '../src/shared/content/gatherMore.json' with { type: 'json' };
 
 const API = 'https://api.elevenlabs.io';
 const RATE = 24000; // Same as the existing masters.
@@ -66,6 +67,15 @@ export function deriveLines(root = repo) {
         talk(c.choiceId, 'ending', 'wife', 'wife', c.outcome, c.wifeLine);
         talk(c.choiceId, 'ending', 'husband', 'husband', c.outcome, c.husbandLine, c.husbandMood);
       }
+    }
+    // One pair for every level. shortcut: one husband only, give each husband a folder before a second one.
+    for (const speaker of ['wife', 'husband']) {
+      lines.push({
+        husbandId, level: gatherMore.audioKey, type: 'confrontation', caseId: gatherMore.audioKey, levelNumber: 0,
+        folder: `confrontation/${gatherMore.audioKey}`, id: `${gatherMore.choiceId}_${speaker}`, phase: 'beat',
+        choiceId: gatherMore.choiceId, speaker, variant: 'default', sourceText: gatherMore[`${speaker}Line`],
+        mood: speaker === 'husband' ? gatherMore.husbandMood : undefined,
+      });
     }
   }
   return lines;
@@ -287,7 +297,7 @@ export async function main(argv, { root = repo, fetchFn = fetch, env = process.e
   }
 
   const [level] = positionals;
-  if (level && !/^level_\d\d$/.test(level)) throw new Error(`Level must look like level_01, not "${level}"`);
+  if (level && level !== gatherMore.audioKey && !/^level_\d\d$/.test(level)) throw new Error(`Level must look like level_01, not "${level}"`);
   if (values['replace-legacy'] && !values.ids) throw new Error('--replace-legacy needs --ids');
   const ids = values.ids?.split(',').map((id) => id.trim()).filter(Boolean);
   const lines = plan({ root, level, ids, replaceLegacy: values['replace-legacy'] });

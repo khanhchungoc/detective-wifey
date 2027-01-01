@@ -330,7 +330,7 @@ describe('TutorialPopupGuide component', () => {
     const cases: Array<[TutorialStepId, 'top' | 'bottom', string, string, string]> = [
       ['open_control_center', 'bottom', 'Mẹo', 'Menu game ở đâu?', 'vuốt từ trên xuống'],
       ['sixth_sense', 'top', '', 'Giác quan thứ 6', 'con mắt'],
-      ['open_messages', 'top', '', 'Ai nhắn giờ này?', 'Tùng Gara'],
+      ['open_messages', 'top', '', 'Ai nhắn giờ này?', 'Tùng Sửa Xe'],
       ['pin_message', 'top', '', 'Giọng này lạ quá', 'Nhấn giữ'],
       ['find_contact', 'top', '', ' là ai?', 'Danh bạ'],
       ['pin_contact_note', 'top', '', 'Ghi chú này là sao?', 'Ghi chú'],
@@ -338,7 +338,7 @@ describe('TutorialPopupGuide component', () => {
       ['connect_alias', 'bottom', '', 'Một người hai tên?', 'Phóng to bảng'],
       ['find_contradiction', 'bottom', '', 'Anh có ở công ty thật?', 'tấm ảnh anh gửi'],
       ['start_confrontation', 'top', '', 'Hết đường chối', 'Đối chất'],
-      ['wrong_clue', 'top', 'Gợi ý', 'Chưa phải cái này', 'Tùng Gara'],
+      ['wrong_clue', 'top', 'Gợi ý', 'Chưa phải cái này', 'Tùng Sửa Xe'],
     ];
 
     for (const [step, placement, eyebrow, title, snippet] of cases) {
