@@ -45,6 +45,18 @@ describe('composeLevel', () => {
     expect(first).toEqual(before);
   });
 
+  it('stamps the earlier year on carried yearless dates only when the year changes', () => {
+    const carriedDate = (narrativeDate: string) => {
+      const [first, second] = fakeLevels();
+      first.meta.narrativeDate = '2026-10-15';
+      second.meta.narrativeDate = narrativeDate;
+      first.apps = { mail: { items: [{ id: 'old', date: '14/10 09:00' }] } };
+      return (composeLevel(second).apps.mail as { items: Array<{ date: string }> }).items[0].date;
+    };
+    expect(carriedDate('2027-03-08')).toBe('14/10/2026 09:00');
+    expect(carriedDate('2026-11-01')).toBe('14/10 09:00');
+  });
+
   it('fails on a missing target and on a change without a reason', () => {
     const [, second] = fakeLevels();
     second.changes = [{ action: 'remove', path: 'messages/threads/nope', reason: 'x' }];

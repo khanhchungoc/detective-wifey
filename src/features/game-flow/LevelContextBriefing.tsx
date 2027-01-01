@@ -96,8 +96,7 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   onReplayBeat?: () => void;
 }
 
-function briefingRules({ levelNumber, allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
-  if (levelNumber === 0) return 'Màn hướng dẫn: đối chất sai không bị trừ lượt.';
+function briefingRules({ allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
   if (allowedStrikes === undefined) return null;
   return `Sai ${allowedStrikes} lần là bị lộ${hasPinLocks ? ', tính cả nhập sai mã PIN' : ''}.`;
 }
@@ -206,24 +205,27 @@ export const LevelContextBriefingSurface: React.FC<LevelContextBriefingSurfacePr
         {briefing.hookQuestion}
       </h3>
 
-      <section
-        data-briefing-mission="true"
-        className="relative rounded-md border border-game-ink/40 px-4 py-3"
-      >
-        <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
-          Nhiệm vụ
-        </p>
-        <ol className={`mt-2 list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
-          <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
-          <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
-          <li>Đối chất</li>
-        </ol>
-        {rules && (
-          <p data-briefing-rules="true" className={`mt-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
-            {rules}
+      {/* Level 0 teaches these steps in its tutorial. */}
+      {briefing.levelNumber !== 0 && (
+        <section
+          data-briefing-mission="true"
+          className="relative rounded-md border border-game-ink/40 px-4 py-3"
+        >
+          <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>
+            Nhiệm vụ
           </p>
-        )}
-      </section>
+          <ol className={`mt-2 list-decimal space-y-1 pl-5 text-ios-subheadline leading-relaxed ${INK_TEXT}`}>
+            <li>Nhấn giữ chi tiết đáng ngờ để ghim</li>
+            <li>Nối các thẻ khớp nhau trên bảng bằng chứng</li>
+            <li>Đối chất</li>
+          </ol>
+          {rules && (
+            <p data-briefing-rules="true" className={`mt-2 text-ios-footnote leading-snug ${INK_TEXT}`}>
+              {rules}
+            </p>
+          )}
+        </section>
+      )}
 
       <section data-briefing-suspicion="true">
         <p className={`text-ios-caption-1 uppercase tracking-wide ${INK_TEXT_SOFT}`}>

@@ -88,6 +88,19 @@ function mergeValue(own: unknown, carried: unknown, key: string, inRecord: boole
   return own;
 }
 
+const DATE_FIELDS = ['timestamp', 'orderDate', 'date', 'lastMessageTimestamp', 'time', 'fullDate'];
+const YEARLESS_DATE = /^\d{1,2}\/\d{1,2}(?=\s|$)/;
+
+/** A carried "dd/mm" date keeps the year of the level that showed it, once the story moves to another year. */
+function stampYear(value: unknown, narrativeDate: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => stampYear(item, narrativeDate));
+  if (!isRow(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+    if (!DATE_FIELDS.includes(key) || typeof item !== 'string') return [key, stampYear(item, narrativeDate)];
+    return [key, item.replace(YEARLESS_DATE, (date) => `${date}/${new Date(recordMoment({ date }, narrativeDate)!.at).getUTCFullYear()}`)];
+  }));
+}
+
 /** Applies one `remove` or `update` to the carried phone. A missing target fails loudly. */
 function applyChange(phone: Row, change: LevelChange, level: string): void {
   const where = `${level}: ${change.action} "${change.path}"`;
@@ -110,9 +123,11 @@ function applyChange(phone: Row, change: LevelChange, level: string): void {
 export function composeLevel(parts: LevelParts): LevelParts {
   if (!parts.previous && !parts.changes?.length) return parts;
   const earlier = parts.previous ? composeLevel(parts.previous) : undefined;
-  const carried = markRead(structuredClone({ contacts: earlier?.contacts ?? [], apps: earlier?.apps ?? {} })) as Row;
-  for (const change of parts.changes ?? []) applyChange(carried, change, String(parts.meta.caseId));
   const narrativeDate = String(parts.meta.narrativeDate);
+  let carried = markRead(structuredClone({ contacts: earlier?.contacts ?? [], apps: earlier?.apps ?? {} })) as Row;
+  const earlierDate = String(earlier?.meta.narrativeDate ?? narrativeDate);
+  if (earlierDate.slice(0, 4) !== narrativeDate.slice(0, 4)) carried = stampYear(carried, earlierDate) as Row;
+  for (const change of parts.changes ?? []) applyChange(carried, change, String(parts.meta.caseId));
   return {
     meta: parts.meta,
     confrontationScript: parts.confrontationScript,

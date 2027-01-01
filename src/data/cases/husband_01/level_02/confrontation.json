@@ -4,7 +4,7 @@
       "choiceId": "l2_choice_001",
       "slot": "left",
       "wifeLine": "{{husband.shortName}}, anh kể lại cho tôi nghe xem, tối nay anh kẹt xe ở đâu mà lâu thế?",
-      "husbandLine": "Ở Mai Dịch, từ lúc tan làm luôn! 20/10 cả Hà Nội đổ ra đường, anh ôm bó hoa của em mà đứng chôn chân đấy.",
+      "husbandLine": "Ở Mai Dịch, từ lúc tan làm luôn! 8/3 cả Hà Nội đổ ra đường, anh ôm bó hoa của em mà đứng chôn chân đấy.",
       "husbandMood": "confident"
     }
   ],
@@ -18,11 +18,11 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "\"Lừa Đảo\" thật ra là ai?",
-          "wifeLine": "Số 'Lừa Đảo' này là số mới của Thu Hương. Anh lưu tên cũng thật thà đấy chứ?",
+          "wifeLine": "Số 'Lừa Đảo' này in ngay trên thiệp cưới của Vy. Anh lưu tên cũng thật thà đấy chứ?",
           "unverifiedWifeLine": "Số lừa đảo nào mà anh gọi hẳn 14 phút?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Thì... Hương đổi số rồi cứ gọi cho anh. Anh lưu là lừa đảo để tự nhắc mình đừng nghe. Anh cắt đứt rồi mà!",
+            "husbandLine": "Thì... đó là số thứ hai của Vy. Anh lưu là lừa đảo để tự nhắc mình đừng nghe. Anh cắt đứt rồi mà!",
             "husbandMood": "nervous"
           },
           "onFalse": {
@@ -68,22 +68,17 @@
           "unverifiedWifeLine": "Anh cắt đứt với cô ta thật chưa?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Anh... anh chỉ dỗ cho cô ấy đi yên ổn thôi. Tối nay anh kẹt xe thật, không gặp ai hết!",
+            "husbandLine": "Anh... anh chỉ dỗ cho cô ấy yên tâm đi lấy chồng thôi. Tối nay anh kẹt xe thật, không gặp ai hết!",
             "husbandMood": "broken"
           },
           "onFalse": {
-            "husbandLine": "Anh chuyển trả cô ấy đúng 1.000đ, dặn đừng làm phiền nữa rồi. Em mở sao kê ra mà xem!",
+            "husbandLine": "Chính cô ấy nhắn anh đừng liên lạc nữa rồi. Em mở tin nhắn ra mà xem!",
             "husbandMood": "smug"
           },
           "deniedReplies": [
             {
               "evidenceId": "evidence_l2_two_orders",
               "husbandLine": "Bó kia anh đặt hộ sếp Tuấn Anh tặng vợ sếp. Sếp bận, nhờ anh thôi!",
-              "husbandMood": "smug"
-            },
-            {
-              "evidenceId": "evidence_l2_huong_number",
-              "husbandLine": "Ờ thì hoa tiễn Hương vào Sài Gòn. Cả phòng góp tiền, anh đứng ra đặt thôi!",
               "husbandMood": "smug"
             }
           ]
@@ -113,7 +108,7 @@
           "cardLabel": "Quà gửi chị Oanh là gì?",
           "wifeLine": "Quà 1 triệu 850 gửi chị Oanh là quà gì?",
           "onFalse": {
-            "husbandLine": "Khách hàng mới của anh. 20/10 không tặng khách thì lấy đâu ra tiền nộp cho vợ?",
+            "husbandLine": "Khách hàng mới của anh. 8/3 không tặng khách thì lấy đâu ra tiền nộp cho vợ?",
             "husbandMood": "smug"
           }
         }
@@ -128,11 +123,11 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "cardLabel": "Tối nay anh kẹt ở đâu?",
-          "wifeLine": "Hương khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi.",
+          "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi.",
           "unverifiedWifeLine": "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Anh sai rồi... Cô ấy sắp đi, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối...",
+            "husbandLine": "Anh sai rồi... Cô ấy sắp cưới, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối...",
             "husbandMood": "broken"
           },
           "onFalse": {
@@ -151,15 +146,14 @@
           "choiceId": "l2_choice_008",
           "aboutSuspectId": "suspect_02",
           "evidenceRefIds": [
-            "msg_l2_sms_vy_01",
-            "msg_l2_mai_04",
-            "thread_l0_001"
+            "msg_l2_company_02",
+            "msg_l2_company_03"
           ],
           "slot": "left",
-          "cardLabel": "Áo khoác sao ở chỗ Vy?",
-          "wifeLine": "Áo khoác của anh sao lại ở chỗ Vy? Tối nay anh gặp cô ta à?",
+          "cardLabel": "Hương đi, anh tiễn à?",
+          "wifeLine": "Hương đổi số rồi sắp vào Sài Gòn. Tối nay anh đi tiễn cô ta đúng không?",
           "onFalse": {
-            "husbandLine": "Vy gửi trả áo kèm thiệp cưới đấy! Người ta sắp lấy chồng, em định ghen ở đám cưới luôn à?",
+            "husbandLine": "HR báo cho cả công ty đấy! Số mới của Hương là số khác, tuần sau cô ấy mới bay. Em ghen nhầm người rồi.",
             "husbandMood": "smug"
           }
         }

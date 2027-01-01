@@ -42,13 +42,19 @@ async function voiceUrls(dir: string | undefined, load: typeof fetch): Promise<s
 export async function levelMediaUrls(config: CaseConfig, appIds: Iterable<string>, load: typeof fetch = fetch): Promise<string[]> {
   const apps = ([...appIds] as AppId[]).map(appId => ({ app: getAppDefinition(appId), data: createAppContext(config, appId) }));
   const found = await Promise.all([
+    // The list order is the download order: pictures of the apps come before voices, which are many.
+    ...apps.map(({ app, data }) => app?.media?.(data).catch(() => []) ?? []),
+    import('../features/wife-notebook').then(notebook => notebook.NOTEBOOK_MEDIA).catch(() => []),
     voiceUrls(introAudioDirs[config.caseId], load),
     voiceUrls(confrontationAudioDirs[config.caseId], load),
     voiceUrls(confrontationAudioDirs[gatherMore.audioKey], load),
-    ...apps.map(({ app, data }) => app?.media?.(data).catch(() => []) ?? []),
-    import('../features/wife-notebook').then(notebook => notebook.NOTEBOOK_MEDIA).catch(() => []),
   ]);
-  const urls = [...found.flat(), ...avatarUrls([config.suspectPool, apps.map(({ data }) => data.appsData)])];
+  const voiceStart = found.length - 3;
+  const urls = [
+    ...found.slice(0, voiceStart).flat(),
+    ...avatarUrls([config.suspectPool, apps.map(({ data }) => data.appsData)]),
+    ...found.slice(voiceStart).flat(),
+  ];
   return [...new Set(urls.filter((url): url is string => Boolean(url) && isOwnFile(url!)))];
 }
 

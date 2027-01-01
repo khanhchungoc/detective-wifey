@@ -308,14 +308,14 @@ describe('TutorialPopupGuide component', () => {
     }
   });
 
-  it('renders Step 1 (goal) with centered light scrim, no step counter or list, Bắt đầu thôi, and compact borderless Bỏ qua', () => {
+  it('renders Step 1 (goal) with centered dim, no step counter or list, Bắt đầu thôi, and compact borderless Bỏ qua', () => {
     const html = renderToStaticMarkup(
       <TutorialPopupGuide {...baseProps} step="goal" visible={true} />,
     );
 
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
-    expect(html).toContain('bg-black/35');
+    expect(html).toContain('bg-black/60');
     expect(html).toContain('Có gì đó sai sai');
     expect(html).not.toContain('Bước');
     expect(html).not.toContain('<li');
@@ -345,11 +345,10 @@ describe('TutorialPopupGuide component', () => {
       const html = renderToStaticMarkup(<TutorialPopupGuide {...baseProps} step={step} visible={true} />);
       expect(html).toContain(`data-tutorial-placement="${placement}"`);
       expect(html).toContain(placement === 'top' ? 'translateY(-28px)' : 'translateY(28px)');
-      // Coach cards do not block: no scrim, and only the card takes touches.
-      expect(html).toContain('pointer-events-none');
-      expect(html).toContain('pointer-events-auto');
+      // Coach cards dim the screen and swallow touches, but are not modal for the keyboard.
+      expect(html).toContain('bg-black/60');
+      expect(html).toContain('data-tutorial-blocker');
       expect(html).not.toContain('aria-modal');
-      expect(html).not.toContain('bg-black');
       expect(html).toContain(eyebrow);
       expect(html).not.toContain('Bước');
       expect(html).toContain(title);
@@ -364,7 +363,7 @@ describe('TutorialPopupGuide component', () => {
       <TutorialPopupGuide {...baseProps} step="confrontation_rules" visible={true} />,
     );
 
-    expect(html).toContain('bg-black/35');
+    expect(html).toContain('bg-black/60');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('Luật đối chất');
     expect(html).toContain('Chọn câu mình có bằng chứng. Màn 0 không tính thua.');
@@ -407,7 +406,7 @@ describe('TutorialPopupGuide component', () => {
       <TutorialPopupGuide {...baseProps} step="complete" visible={true} />,
     );
 
-    expect(html).toContain('bg-black/35');
+    expect(html).toContain('bg-black/60');
     expect(html).toContain('Xuất sắc, xong Màn 0');
     expect(html).toContain('Tìm, Ghim, Nối, Đối chất.');
     expect(html).toContain('Từ Màn 1');

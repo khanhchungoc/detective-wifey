@@ -59,7 +59,10 @@ describe('buildCaseBriefing', () => {
     const [husband] = buildHusbandProfiles(getCaseMasters());
     const briefing = buildCaseBriefing(loadCase('case_01'), 'Điện thoại ngoài phòng tắm', husband);
     expect(briefing.personaTraits).toBe(husband.personaTraits);
-    expect(briefing.wifeProfile).toBe(husband.wifeProfile);
+    expect(briefing.wifeProfile).toStrictEqual(husband.wifeProfile);
+    const nextYear = buildCaseBriefing(loadCase('case_02'), 'Màn 2', husband);
+    expect(nextYear.husbandAge).toBe(husband.age! + 1);
+    expect(nextYear.wifeProfile?.age).toBe(husband.wifeProfile!.age + 1);
     expect(briefing.hookQuestion).toBe('Bạn có đủ tỉnh táo để tìm ra bằng chứng?');
     expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife', 'husband', 'wife', 'wife']);
   });
@@ -100,15 +103,16 @@ describe('briefing mission block', () => {
     return renderToStaticMarkup(createElement(LevelContextBriefing, { briefing, mode: 'recall' }));
   };
 
-  it('tells Level 0 players that a wrong confrontation is free', () => {
+  it('leaves the mission box to the tutorial on Level 0', () => {
     const html = render('case_00');
-    expect(html).toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
-    expect(html).toContain('Màn hướng dẫn: đối chất sai không bị trừ lượt.');
-    expect(html).not.toContain('Được sai');
+    expect(html).not.toContain('data-briefing-mission');
+    expect(html).not.toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
+    expect(html).toContain('data-briefing-suspicion');
   });
 
   it('states the case strike limit, and mentions PINs only when a wrong PIN costs a strike', () => {
     const level1 = render('case_01');
+    expect(level1).toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
     expect(level1).toContain(`Sai ${loadCase('case_01').allowedStrikes} lần là bị lộ.`);
     expect(level1).not.toContain('mã PIN');
     expect(render('case_02')).not.toContain('mã PIN');
