@@ -192,7 +192,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const bottomTheme = activeAppDefinition?.bottomBarColor ?? appTheme;
   const systemInsets = {
     '--phone-system-top': showStatusBar ? '59px' : 'env(safe-area-inset-top, 0px)',
-    '--phone-system-bottom': 'calc(32px + env(safe-area-inset-bottom, 0px))',
+    '--phone-system-bottom': 'calc(34px + env(safe-area-inset-bottom, 0px))',
   } as React.CSSProperties;
 
   useEffect(() => {
@@ -482,7 +482,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         }}
         aria-label="Về trang chủ"
       >
-        <span aria-hidden="true" className="h-1 w-32 rounded-full bg-current transition-transform duration-150" />
+        <span aria-hidden="true" className="h-1 w-[115px] rounded-full bg-current transition-transform duration-150" />
       </button>}
 
       </div>

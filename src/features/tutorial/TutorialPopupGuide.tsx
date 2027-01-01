@@ -1,4 +1,4 @@
-import React, { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import {
   IoArrowForwardOutline,
@@ -50,7 +50,7 @@ const EASE_EXIT = [0.4, 0, 1, 1] as const;
 
 type Placement = 'center' | 'top' | 'bottom';
 
-/** Cards sit at the top so they do not hide dock, notes or notebook tab. The board steps sit under the board cards, and the menu tip sits away from its arrow. */
+/** The place of a card with no target in reach. At the top it does not hide dock, notes or notebook tab; the board steps sit under the board cards. */
 function getPlacement(step: TutorialStepId): Placement {
   if (step === 'goal' || step === 'confrontation_rules' || step === 'complete') return 'center';
   return step === 'open_control_center' || step === 'connect_alias' || step === 'find_contradiction' ? 'bottom' : 'top';
@@ -145,19 +145,12 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
   const dismissRef = useRef(onDismiss);
   dismissRef.current = onDismiss;
   const dismissByTarget = useCallback(() => dismissRef.current(), []);
-  const hole = useSpotlight(isOpen ? step : null, dialogRef, dismissByTarget);
+  const { hole, card: spot } = useSpotlight(isOpen ? step : null, dialogRef, dismissByTarget);
 
-  const cardRef = useRef<HTMLDivElement>(null);
-  // A top card that would cover its bright target moves to the bottom and stays there.
-  const [movedStep, setMovedStep] = useState<TutorialStepId | null>(null);
-  const defaultPlacement = step ? getPlacement(step) : 'center';
-  const placement = step && movedStep === step ? 'bottom' : defaultPlacement;
-  useLayoutEffect(() => {
-    const card = cardRef.current;
-    if (hole && card && placement === 'top' && hole.top < card.offsetTop + card.offsetHeight) setMovedStep(step);
-  }, [hole, placement, step]);
+  const placement = step ? getPlacement(step) : 'center';
   const centered = placement === 'center';
-  const slide = placement === 'top' ? -1 : 1;
+  // The card slides in from the far side, so it never passes over its target.
+  const slide = spot ? (spot.side === 'below' ? 1 : -1) : placement === 'top' ? -1 : 1;
 
   // The outline outlives the card: it stays until the guide moves to another step or is skipped.
   const [markedStep, setMarkedStep] = useState<TutorialStepId | null>(null);
@@ -240,13 +233,17 @@ export const TutorialPopupGuide: React.FC<TutorialPopupGuideProps> = ({
           initial="initial"
           animate="animate"
           exit="exit"
-          data-tutorial-placement={placement}
-          className={`pointer-events-none fixed inset-0 z-[85] flex justify-center px-4 font-sans ${PLACEMENT_CLASS[placement]}`}
-          style={placement === 'top' ? { paddingTop: 'calc(var(--phone-system-top, 59px) + 8px)' } : undefined}
+          data-tutorial-placement={spot?.side ?? placement}
+          className={`pointer-events-none fixed inset-0 z-[85] flex justify-center px-4 font-sans ${spot ? 'items-start' : PLACEMENT_CLASS[placement]}`}
+          style={{
+            scrollPaddingBlock: 'env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px)',
+            paddingTop: !spot && placement === 'top' ? 'calc(var(--phone-system-top, 59px) + 8px)' : undefined,
+          }}
         >
           <motion.div
-            ref={cardRef}
+            data-tutorial-card
             variants={cardVariants}
+            style={spot ? { marginTop: spot.top } : undefined}
             className={`will-change-[transform,opacity] w-full max-w-[342px] rounded-2xl border border-white/10 bg-game-dossier text-game-text shadow-2xl pointer-events-auto ${centered ? 'p-5' : 'px-4 py-3'}`}
           >
             {step === 'complete' ? (

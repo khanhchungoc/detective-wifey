@@ -12,6 +12,7 @@
     {
       "beatId": "l3_beat_001",
       "topic": "Số lạ 0909 888 999 là ai?",
+      "missingProof": "số 0909 888 999 là của ai",
       "choices": [
         {
           "choiceId": "l3_choice_003",
@@ -64,6 +65,7 @@
     {
       "beatId": "l3_beat_002",
       "topic": "Anh còn khoản tiền nào khác?",
+      "missingProof": "ngoài hợp đồng, anh ấy còn nhận khoản tiền nào",
       "choices": [
         {
           "choiceId": "l3_choice_006",
@@ -118,6 +120,7 @@
     {
       "beatId": "l3_beat_003",
       "topic": "Đồng hồ mới của anh",
+      "missingProof": "chiếc đồng hồ đó không phải hàng fake",
       "choices": [
         {
           "choiceId": "l3_choice_009",
@@ -169,6 +172,7 @@
     {
       "beatId": "l3_beat_004",
       "topic": "Tối đó anh thật sự ở đâu?",
+      "missingProof": "tối đó anh ấy không hề ở công ty",
       "choices": [
         {
           "choiceId": "l3_choice_011",
@@ -207,15 +211,6 @@
       "wifeLine": "Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi.",
       "cardLabel": "Mời anh dọn ra ngoài",
       "husbandLine": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!",
-      "husbandMood": "broken"
-    },
-    {
-      "choiceId": "l3_choice_013",
-      "outcome": "forgive",
-      "slot": "right",
-      "wifeLine": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh.",
-      "cardLabel": "Cho anh một cơ hội cuối",
-      "husbandLine": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
       "husbandMood": "broken"
     }
   ]

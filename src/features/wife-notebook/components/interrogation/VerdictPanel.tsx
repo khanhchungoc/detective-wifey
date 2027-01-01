@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { IoLockOpenOutline, IoShareSocialOutline } from 'react-icons/io5';
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
-import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME } from '../../paperText';
 import { POP, REDUCED_FADE } from '../../confrontationMotion';
 import type { ScriptedConfrontationState } from '../../confrontationEngine';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
@@ -35,7 +35,7 @@ const VerdictSheet: React.FC<
         {session.culprit && (
           <figure data-verdict-culprit className="w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
             <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={PHOTO_SIZE} />
-            <figcaption className={`${PAPER_TEXT_STRONG} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
+            <figcaption className={`${PAPER_TEXT_NAME} pt-1 text-ios-footnote`}>{session.culprit.name}</figcaption>
           </figure>
         )}
         <motion.p

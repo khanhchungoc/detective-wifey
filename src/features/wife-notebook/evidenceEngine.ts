@@ -219,14 +219,6 @@ export function getUnmaskedByEvidence(graph: CaseKnowledgeGraph, state: BoardEva
   return new Set(provenEvidence(graph, state).flatMap(evidence => evidence.unmasksSuspectId ?? []));
 }
 
-/** Cards in the groups that reveal this suspect's name. */
-export function getUnmaskingCardIds(graph: CaseKnowledgeGraph, state: BoardEvaluation, suspectId: string): string[] {
-  const revealing = new Set(graph.evidence
-    .filter(evidence => evidence.unmasksSuspectId === suspectId)
-    .map(evidence => evidence.evidenceId));
-  return state.groups.filter(group => group.provenIds.some(id => revealing.has(id))).flatMap(group => group.cardIds);
-}
-
 /** Suspect profile nodes and their disguise nodes that the board has unmasked. */
 export function evaluateUnmaskedSuspects(
   graph: CaseKnowledgeGraph,

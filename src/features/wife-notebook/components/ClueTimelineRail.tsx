@@ -63,6 +63,9 @@ interface ClueTimelineRailProps {
  * - Optional clamping for long entries with a click-to-inspect trigger
  * - Item delete buttons only when more than one item remains
  */
+/** The time line and the sender name of a group message. */
+const META_TEXT = 'text-ios-caption-1 text-game-ink-secondary';
+
 export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   entries,
   isSelected = false,
@@ -109,7 +112,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
             {/* Tier 1: Timestamp & Direction Arrow */}
             {entry.timestampText && (
               <div className="flex items-center gap-1 leading-none mb-0.5">
-                <span className="text-ios-caption-1 text-game-ink-secondary">
+                <span className={META_TEXT}>
                   {entry.timestampText}
                 </span>
                 <span
@@ -120,6 +123,10 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   {arrow}
                 </span>
               </div>
+            )}
+
+            {entry.senderName && (
+              <div className={META_TEXT}>{entry.senderName}</div>
             )}
 
             {/* Inline Media Preview (compact 4:3 thumbnail on board, full playable/uncropped media in relaxed modal) */}
@@ -302,7 +309,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   e.stopPropagation();
                   onDeleteItem(entry.id);
                 }}
-                className={`absolute right-0 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded text-game-ink-secondary hover:text-game-crimson-deep hover:bg-game-crimson-deep/10 transition-colors active:scale-90 cursor-pointer before:absolute before:-inset-1.5 ${
+                className={`absolute right-0 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded text-game-ink-secondary hover:text-game-crimson-deep hover:bg-game-crimson-deep/10 transition-colors active:scale-90 cursor-pointer before:absolute before:-inset-3 ${
                   isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
                 }`}
               >

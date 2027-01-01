@@ -45,6 +45,14 @@ describe('level media list', () => {
     expect(level3.some(url => url.includes('audio/') && /level_0[012]/.test(url))).toBe(false);
   });
 
+  it('lists the chat picture and avatars before any voice clip', async () => {
+    const level0 = await mediaOf(0);
+    const firstVoice = level0.findIndex(url => url.endsWith('.mp3'));
+    const lastPicture = level0.reduce((last, url, i) => (/\.(webp|png|jpe?g|svg)$/.test(url) ? i : last), -1);
+    expect(level0.findIndex(url => url.includes('l0-photo-laptop-reflection'))).toBeGreaterThanOrEqual(0);
+    expect(lastPicture).toBeLessThan(firstVoice);
+  });
+
   it('downloads each file once and retries a failed one', async () => {
     const { config, ids } = enabled(0);
     let fail = true;

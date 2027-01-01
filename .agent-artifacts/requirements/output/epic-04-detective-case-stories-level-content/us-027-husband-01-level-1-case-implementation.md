@@ -53,7 +53,7 @@ As a Player, I want to investigate Husband Thịnh's Level 1 case ("Cơn ghen l�
    - Refund transaction to account holder "Nguyen Thi Thu Huong", establishing legal identity proof.
    - Background family expenses, utility bills, and salary deposits without clue indicators.
 10. Shopoo (`ecommerce`) provides order history, including:
-    - Order record for a satin dress with an anniversary gift card reading "15/09 - 15/10" (`CLUE-POSH-05`), delivered to recipient name "Nguyen Thi Thu Huong" at phone number `0988886677`.
+    - Order record for a satin dress with an anniversary gift card reading "Tròn 1 tháng ♡ 15/09 - 15/10" (`CLUE-POSH-05`), delivered to recipient name "Nguyen Thi Thu Huong" at phone number `0988886677`.
 11. Phone (`phone`) provides call history and contacts, including:
     - A 96-second late-night call at 23:30 to contact "Anh Tuấn Thợ Điện" at phone number `0988886677` (`CLUE-PHONE-01`).
 12. At least 75% of data entries across all active apps consist of benign daily activity and red herrings to eliminate spoiler giveaways.
@@ -71,7 +71,7 @@ As a Player, I want to investigate Husband Thịnh's Level 1 case ("Cơn ghen l�
     - **Beat 1 (`opening`)**: 2 opening lines (`choice_001` on `left`, `choice_002` on `right`), each triggering a distinct `confident` denial from Thịnh before advancing to Beat 2.
     - **Beat 2 (`beat_tuan_identity`)**: Lead choice `tuan_shared_phone` (`up`, requires `edge_order_phone`) shifts Thịnh to `nervous` ("Ơ... chắc shop ghi nhầm số thôi..."); lacking `edge_order_phone` or picking red herrings (`tuan_herring_thao`, `tuan_herring_lan_anh`) triggers `smug` failure (`canAccuse = false`, +1 strike on exit).
     - **Beat 3 (`beat_002`)**: Lead choice `choice_006` (`up`, requires `edge_order_name`) keeps Thịnh `nervous` ("À... cái đơn đó con bé Marketing nhờ anh đặt hộ để áp mã Freeship Extra thôi..."); lacking `edge_order_name` or picking red herrings (`dress_herring_mai`, `dress_herring_ngoc`) triggers `smug` failure.
-    - **Beat 4 (`beat_003`)**: Lead choice `choice_009` (`up`, requires `edge_alibi_contradiction`) breaks Thịnh down (`broken`: "Anh xin lỗi vợ... Anh không họp gì cả. Tối nay anh đi ăn với Hương, kỷ niệm một tháng...") and unlocks `ending` (`choice_011` on `left`, `choice_012` on `right`), resolving into a 3-star victory.
+    - **Beat 4 (`beat_003`)**: Lead choice `choice_009` (`up`, requires `edge_alibi_contradiction`) breaks Thịnh down (`broken`: "Anh xin lỗi vợ... Anh không họp gì cả. Tối nay anh đi ăn với Hương, kỷ niệm một tháng...") and unlocks `ending` (one closing card, `choice_012`), resolving into a victory.
 17. A victory triggers the victory roast narrative: "Thợ điện gì mà hẹn lại đúng ngày, nhận váy kèm thiệp riêng, còn khiến anh họp ở công ty mà quẹt thẻ tận quán cơm! Anh sửa điện hay sửa luôn lời khai?"
 18. Accusing innocent red-herring suspects triggers specific over-jealous roast punchlines:
     - Lan Anh Kế Toán: "Năm người góp mỗi người một trăm mua quà cho sếp. Em đọc đến dòng thứ ba là giải được, sao lại đối chất từ dòng thứ nhất?"

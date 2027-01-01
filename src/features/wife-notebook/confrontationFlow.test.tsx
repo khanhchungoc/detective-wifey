@@ -431,7 +431,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(state.verifiedBeatCount).toBe(3);
     expect(state.hitSeq).toBe(3);
     expect(state.canAccuse).toBe(true);
-    expect(state.choices.map(c => c.choiceId)).toEqual(['choice_011', 'choice_012']);
+    expect(state.choices.map(c => c.choiceId)).toEqual(['choice_012']);
 
     const endingHtml = renderToStaticMarkup(
       <ConfrontationModal
@@ -443,17 +443,19 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(endingHtml).toContain('data-choice-id="choice_011"');
     expect(endingHtml).toContain('data-choice-id="choice_012"');
-    expect(endingHtml).toContain('confrontation-chevron');
 
-    // Final Verdict Choice: Divorce vs Forgive
-    const divorced = advanceScriptedConfrontation(state, 'choice_011', ctx);
+    // The single closing card of the level
+    const divorced = advanceScriptedConfrontation(state, 'choice_012', ctx);
     expect(divorced.phase).toBe('resolved');
     expect(divorced.stars).toBe(3);
-    expect(divorced.wifeTitle).toBe('Nữ thám tử ghen tuông');
+    expect(divorced.wifeTitle).toBe('Khoa nào mặc váy?');
     expect(divorced.narrativeRoast).toBe(case01.groundTruth.narrativeRoast);
     expect(divorced.newStrikesRemaining).toBe(5);
+    // Stars drop with the lives lost in the level run: one lost gives 2, two or more give 1.
+    for (const [currentStrikes, stars] of [[4, 2], [3, 1], [1, 1]]) {
+      expect(advanceScriptedConfrontation({ ...state, currentStrikes }, 'choice_012', ctx).stars).toBe(stars);
+    }
 
     const resolvedHtml = renderToStaticMarkup(
       <ConfrontationModal
@@ -466,9 +468,9 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(resolvedHtml).toContain('BẮT QUẢ TANG NGOẠI TÌNH');
+    expect(resolvedHtml).toContain('BẮT QUẢ TANG');
     expect(resolvedHtml).toContain('Tạo thẻ Roast khoe MXH');
-    expect(resolvedHtml).toContain('Chốt hồ sơ &amp; Qua màn');
+    expect(resolvedHtml).toContain('Tha thứ &amp; Qua màn');
     expect(RAW_EMOJI_REGEX.test(resolvedHtml)).toBe(false);
     expect(EM_DASH_REGEX.test(resolvedHtml)).toBe(false);
     // The room itself never shows a phone notification, so the verdict stays in view.

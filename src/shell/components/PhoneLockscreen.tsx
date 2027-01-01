@@ -393,7 +393,7 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
 
         <div
           aria-hidden="true"
-          className="mt-2 w-32 h-1 rounded-full bg-white/60"
+          className="mt-2 w-[115px] h-1 rounded-full bg-white/60"
         />
       </div>
     </motion.div>
@@ -837,7 +837,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                                 {notif.timeLabel}
                               </span>
                             </span>
-                            <span className="mt-0.5 block text-ios-footnote text-white/90 truncate leading-snug">
+                            <span className="mt-0.5 line-clamp-2 text-ios-footnote text-white/90 leading-snug">
                               {notif.maskedBody}
                             </span>
                           </span>

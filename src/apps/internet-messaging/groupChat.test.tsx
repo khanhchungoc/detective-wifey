@@ -49,16 +49,16 @@ it('renders header count, sender labels, pinned bar and reply quote', () => {
   expect(html).toContain('Share tài liệu nhé');
 });
 
-it('pins group messages with the displayed sender label and message id', () => {
+it('pins group messages under the group name, with the sender label and message id', () => {
   render();
   const post = captured.items.find(item => item.source?.recordId === 'msg_post')!;
   expect(post.source).toMatchObject({
     recordId: 'msg_post', conversationId: 'thread_012', kind: 'message',
-    visibleAlias: 'Khoa BE', title: 'Khoa BE', snippet: 'Share tài liệu nhé',
+    visibleAlias: 'Technosoft All', title: 'Technosoft All', senderName: 'Khoa BE', snippet: 'Share tài liệu nhé',
   });
   expect(post.suspectToTag).toBe('Khoa BE');
   const pinned = captured.items.find(item => item.source?.recordId === 'msg_pin')!;
-  expect(pinned.source.visibleAlias).toBe('HR Technosoft');
+  expect(pinned.source).toMatchObject({ visibleAlias: 'Technosoft All', senderName: 'HR Technosoft' });
 });
 
 it('prefixes group inbox preview with the sender label', () => {

@@ -20,6 +20,18 @@ describe('buildLockscreenConfig for Level 1', () => {
   });
 });
 
+describe('buildLockscreenConfig story text', () => {
+  it('shows lockscreenBody when set and masks the other notifications', () => {
+    const bodies = (caseId: string) =>
+      buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.maskedBody);
+    const masked = 'Bạn có 1 tin nhắn mới';
+    expect(bodies('case_00')).toEqual(['Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.']);
+    expect(bodies('case_01')).toEqual([masked, masked]);
+    expect(bodies('case_02')).toEqual(['Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa!', masked]);
+    expect(bodies('case_03')).toEqual([masked, '+3.500.000 đ']);
+  });
+});
+
 describe('buildLockscreenConfig narrative clock', () => {
   it('derives the story start and short date label from one source', () => {
     const config = buildLockscreenConfig(loadCase('case_01'));
@@ -63,7 +75,7 @@ describe('buildCaseBriefing', () => {
     const nextYear = buildCaseBriefing(loadCase('case_02'), 'Màn 2', husband);
     expect(nextYear.husbandAge).toBe(husband.age! + 1);
     expect(nextYear.wifeProfile?.age).toBe(husband.wifeProfile!.age + 1);
-    expect(briefing.hookQuestion).toBe('Bạn có đủ tỉnh táo để tìm ra bằng chứng?');
+    expect(briefing.hookQuestion).toBe('Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?');
     expect(briefing.introBeats.map((b) => b.speakerRole)).toEqual(['husband', 'wife', 'husband', 'wife', 'wife']);
   });
 
@@ -92,7 +104,7 @@ describe('buildLevelCards summaries', () => {
   it('drops the difficulty prefix from case file summaries', () => {
     const cards = buildLevelCards(getAvailableLevels('husband_01'), 1, {});
     expect(cards.slice(1).every((c) => !c.summary.startsWith('Độ khó'))).toBe(true);
-    expect(cards[1].summary.startsWith('23:45')).toBe(true);
+    expect(cards[1].summary.startsWith('Anh đi tắm')).toBe(true);
   });
 });
 
@@ -103,11 +115,21 @@ describe('briefing mission block', () => {
     return renderToStaticMarkup(createElement(LevelContextBriefing, { briefing, mode: 'recall' }));
   };
 
+  it('keeps "Cách chơi" collapsed on Levels 1-3 and the couple profiles closed on all levels', () => {
+    for (const caseId of ['case_00', 'case_01', 'case_02', 'case_03']) {
+      const html = render(caseId);
+      if (caseId !== 'case_00') expect(html).toContain('<details data-briefing-mission="true" class=');
+      expect(html).toContain('<details data-briefing-profiles="true" class=');
+      expect(html).not.toContain('open=""');
+    }
+  });
+
   it('leaves the mission box to the tutorial on Level 0', () => {
     const html = render('case_00');
     expect(html).not.toContain('data-briefing-mission');
     expect(html).not.toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
     expect(html).toContain('data-briefing-suspicion');
+    expect(html).not.toContain('data-briefing-rules');
   });
 
   it('states the case strike limit, and mentions PINs only when a wrong PIN costs a strike', () => {

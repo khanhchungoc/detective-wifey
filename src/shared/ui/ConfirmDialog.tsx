@@ -6,12 +6,15 @@ import { useDialogFocus } from './useDialogFocus';
 export interface ConfirmDialogProps {
   isOpen: boolean;
   title: string;
-  message: string;
+  message: React.ReactNode;
   /** The safe choice: red, first, focused. Back, Escape, a right swipe and a tap outside do the same. */
   stayLabel: string;
   confirmLabel: string;
   onStay: () => void;
   onConfirm: () => void;
+  /** Red confirm button, for a step forward that is not a loss. */
+  confirmIsPrimary?: boolean;
+  confirmTestId?: string;
   /** Position and stacking of the backdrop. */
   layerClassName?: string;
 }
@@ -25,6 +28,8 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmLabel,
   onStay,
   onConfirm,
+  confirmIsPrimary = false,
+  confirmTestId,
   layerClassName = 'fixed z-[90]',
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -46,17 +51,19 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
       onClick={onStay}
       onKeyDown={handleKeyDown}
       {...swipeHandlers}
-      className={`${layerClassName} inset-0 flex animate-fadeIn select-none items-center justify-center bg-game-backdrop/90 px-4 font-notebook [font-synthesis:none] motion-reduce:animate-none`}
+      className={`${layerClassName} inset-0 flex animate-fadeIn select-none items-center justify-center bg-game-backdrop/90 px-4 soft-type font-sans motion-reduce:animate-none`}
     >
       <div
         onClick={event => event.stopPropagation()}
         className="w-full max-w-sm rounded-2xl border border-white/15 bg-game-dossier p-5 text-game-text shadow-2xl"
       >
         <h2 id={titleId} className="text-ios-title-3">{title}</h2>
-        <p id={messageId} className="mb-5 mt-2 text-ios-subheadline text-game-text-secondary">{message}</p>
+        <div id={messageId} className="mb-5 mt-2 text-ios-subheadline text-game-text-secondary">{message}</div>
         <div className="grid grid-cols-2 gap-3">
-          <ActionButton onClick={onStay}>{stayLabel}</ActionButton>
-          <ActionButton variant="secondary" onClick={onConfirm}>{confirmLabel}</ActionButton>
+          <ActionButton variant={confirmIsPrimary ? 'secondary' : 'primary'} onClick={onStay}>{stayLabel}</ActionButton>
+          <ActionButton variant={confirmIsPrimary ? 'primary' : 'secondary'} data-testid={confirmTestId} onClick={onConfirm}>
+            {confirmLabel}
+          </ActionButton>
         </div>
       </div>
     </div>

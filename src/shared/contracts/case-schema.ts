@@ -31,7 +31,10 @@ export interface SixthSenseClue {
 export interface SixthSenseState {
   used: number;
   cooldownUntil: number;
+  /** The last clue hinted as new: it marks the app icon. */
   targetNodeId?: string;
+  /** Every clue hinted so far, oldest first. Saves older than this have only `targetNodeId`. */
+  history?: string[];
   solved?: boolean;
 }
 
@@ -57,6 +60,8 @@ export interface NotificationToast {
   sourceAppId: string;
   senderTitle: string;
   snippetBody: string;
+  /** Text the lock screen may show. Masked when omitted. */
+  lockscreenBody?: string;
   triggerDelaySeconds?: number;
   clueRefId?: string;
 }
@@ -136,6 +141,8 @@ export interface ConfrontationDeniedReply extends ConfrontationReply<'smug'> {
 export interface ConfrontationBeat {
   beatId: string;
   topic: string;
+  /** The fact still to prove, shown after a `missing_link` fail. Never names where to look or an answer not yet revealed. */
+  missingProof?: string;
   choices: ConfrontationBeatChoice[];
 }
 

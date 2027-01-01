@@ -54,6 +54,12 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
   const [highlightedId, setHighlightedId] = React.useState<string | null>(null);
   const isGroup = Boolean(thread.isGroup);
   const labelOf = (msg: MessagingMessage) => (msg.sender === 'me' ? '' : groupSenderLabel(msg, contacts));
+  /** Group chats only: the name a pinned message carries on the evidence board. */
+  const senderNameOf = (msg: MessagingMessage) => {
+    if (!isGroup) return undefined;
+    if (msg.sender === 'me') return husbandFullName ? `Chồng (${husbandFullName})` : 'Chồng';
+    return labelOf(msg) || undefined;
+  };
   const pinnedMessage = isGroup && thread.pinnedMessageId
     ? thread.messages.find(msg => msg.id === thread.pinnedMessageId)
     : undefined;
@@ -264,6 +270,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                       eventTime: msg.time,
                       title: thread.contactName,
                       snippet: `${msg.locationData.venueName} - ${msg.locationData.address}`,
+                      senderName: senderNameOf(msg),
                     } : undefined,
                   }}
                   onTriggerEvidence={setEvidenceSheetItem}
@@ -361,9 +368,10 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                     clueRefId: msg.clueRefId || undefined,
                     kind: image || videoSrc ? 'photo' : 'message',
                     conversationId: thread.threadId,
-                    visibleAlias: evidenceName,
+                    visibleAlias: thread.contactName,
                     eventTime: msgTime,
-                    title: evidenceName,
+                    title: thread.contactName,
+                    senderName: senderNameOf(msg),
                     snippet: msg.text,
                     direction: isMe ? 'outgoing' : 'incoming',
                     sender: isMe ? 'me' : 'them',
@@ -496,7 +504,7 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
       </footer>
 
       {/* Modals */}
-      {selectedImage && <MessagingImageViewer message={selectedImage} contactName={thread.contactName} conversationId={thread.threadId} caseId={caseId}
+      {selectedImage && <MessagingImageViewer message={selectedImage} contactName={thread.contactName} conversationId={thread.threadId} caseId={caseId} senderName={senderNameOf(selectedImage)}
         onClose={() => setSelectedImage(null)} onEvidence={setEvidenceSheetItem} suspended={Boolean(evidenceSheetItem)} />}
       {selectedVideo && chatVideo(selectedVideo.videoAsset) && (
         <div

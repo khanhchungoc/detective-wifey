@@ -12,8 +12,8 @@
     }
   },
   "generatedAt": "2026-12-20T16:00:55.684Z",
-  "totalClips": 21,
-  "expectedClips": 35,
+  "totalClips": 20,
+  "expectedClips": 33,
   "pendingClips": [
     {
       "id": "l3_choice_003_wife",
@@ -79,11 +79,6 @@
       "id": "l3_choice_012_husband",
       "speaker": "husband",
       "sourceText": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!"
-    },
-    {
-      "id": "l3_choice_013_wife",
-      "speaker": "wife",
-      "sourceText": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh."
     }
   ],
   "items": [
@@ -366,20 +361,6 @@
       "bytes": 45120,
       "sourceText": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?",
       "spokenText": "Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc chín rưỡi rồi còn gì! Em không tin mắt mình nữa à?"
-    },
-    {
-      "id": "l3_choice_013_husband",
-      "file": "l3_choice_013_husband.mp3",
-      "phase": "ending",
-      "choiceId": "l3_choice_013",
-      "speaker": "husband",
-      "variant": "forgive",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 9.93,
-      "bytes": 79872,
-      "sourceText": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
-      "spokenText": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!"
     }
   ]
 }

@@ -5,7 +5,6 @@ import { loadCase, validateCaseConfig } from '../../../../features/case-runtime/
 import { buildLockscreenConfig } from '../../../../features/game-flow/gameFlowData';
 import {
   advanceScriptedConfrontation,
-  calculateConfrontationPreflight,
   createScriptedConfrontation,
   getKeyConnectionProgress,
   getSuspectsOnBoard,
@@ -30,7 +29,7 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     expect(case03.narrativeDate).toBe('2027-10-30');
     expect(case03.deviceMetadata.narrativeTime).toBe('23:10');
     expect(case03.groundTruth.verdict).toBe('sugar_relationship');
-    expect(case03.groundTruth.wifeTitle).toBe('Khắc tinh Sugar Baby');
+    expect(case03.groundTruth.wifeTitle).toBe('Cục Thuế tại gia');
     expect(case03.grayedOutAppIds).toEqual(['professional-network', 'team-collaboration']);
 
     // Suspect 01 starts as an unsaved raw phone number until unmasked via GeeMail contract or Shopoo
@@ -388,127 +387,11 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
     state = advanceScriptedConfrontation(state, 'l3_choice_009', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     state = advanceScriptedConfrontation(state, 'l3_choice_011', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     expect(state.phase).toBe('ending');
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
+    expect(state.wifeTitle).toBe('Cục Thuế tại gia');
 
-    state = advanceScriptedConfrontation(state, 'l3_choice_013', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
+    state = advanceScriptedConfrontation(state, 'l3_choice_012', { caseConfig: case03, knowledgeGraph: kg, activeEdges: shopooSolveEdges });
     expect(state.phase).toBe('resolved');
     expect(state.stars).toBe(3);
-    expect(state.wifeTitle).toBe('Khắc tinh Sugar Baby');
-  });
-
-  it('derives accurate preflight relationship labels and includes culprit alibi contradictions for Level 3 confrontation', () => {
-    const case03 = loadCase('case_03');
-    const kg = case03.knowledgeGraph!;
-
-    const fullTags: TaggedEvidenceItem[] = [
-      {
-        suspectId: 'tag_zola_oanh',
-        displayName: '0909 888 999',
-        sourceApp: 'internet-messaging',
-        timestamp: 1,
-        conversationId: 'thread_l3_oanh',
-        messages: [{ recordId: 'msg_l3_oanh_04', text: 'Em về tới nơi chưa? Chiếc hồi chiều đeo hợp với em lắm.' }],
-        evidence: { caseId: 'case_03', recordId: 'thread_l3_oanh', conversationId: 'thread_l3_oanh', clueRefId: 'CLUE-ZOLA-12', title: '0909 888 999', snippet: 'tài khoản phụ' },
-      },
-      {
-        suspectId: 'tag_phone_oanh',
-        displayName: '0909 888 999',
-        sourceApp: 'phone',
-        timestamp: 2,
-        evidence: { caseId: 'case_03', recordId: 'call_l3_01', clueRefId: 'CLUE-PHONE-02', title: '0909 888 999', snippet: 'Cuộc gọi đi · 48s' },
-      },
-      {
-        suspectId: 'tag_email',
-        displayName: 'Hợp đồng An Phát',
-        sourceApp: 'email',
-        timestamp: 3,
-        evidence: { caseId: 'case_03', recordId: 'email_l3_01', clueRefId: 'CLUE-MAIL-01', title: 'Hợp đồng bảo trì VIP HĐ-AP-2027-8386 - An Phát Holdings', snippet: 'STK 1903 8866 5522' },
-      },
-      {
-        suspectId: 'tag_sub_account',
-        displayName: 'Thẻ phụ Techcornbank',
-        sourceApp: 'banking',
-        timestamp: 4,
-        evidence: { caseId: 'case_03', recordId: 'sub_account_02', clueRefId: 'CLUE-BANK-08', title: 'Thẻ phụ Techcornbank (1903 8866 5522)', snippet: '+42.000.000đ' },
-      },
-      {
-        suspectId: 'tag_watch',
-        displayName: 'IMG_9805.HEIC',
-        sourceApp: 'photos',
-        timestamp: 5,
-        evidence: { caseId: 'case_03', recordId: 'photo_l3_watch_purchase', clueRefId: 'CLUE-PHOT-WATCH-L3', title: 'IMG_9805.HEIC', snippet: '18.500.000đ' },
-      },
-      {
-        suspectId: 'tag_zola_wife',
-        displayName: 'Vợ',
-        sourceApp: 'internet-messaging',
-        timestamp: 6,
-        conversationId: 'thread_005',
-        messages: [{ recordId: 'msg_l3_wife_video', text: 'Anh đang ngồi OT đêm tới 11h đây này' }],
-        evidence: { caseId: 'case_03', recordId: 'msg_l3_wife_video', conversationId: 'thread_005', clueRefId: 'CLUE-ZOLA-13', title: 'Vợ', snippet: 'OT đêm' },
-      },
-      {
-        suspectId: 'tag_grap_notif',
-        displayName: 'Chuyến Grap',
-        sourceApp: 'ride-hailing',
-        timestamp: 7,
-        evidence: { caseId: 'case_03', recordId: 'notif-trip_l3_01', clueRefId: 'CLUE-GRAP-04', title: 'Hoàn thành GrapCar - 4 chỗ · 42.000đ', snippet: 'Indochina Plaza' },
-      },
-    ];
-
-    const allNodes = deriveNodesFromTaggedEvidence(kg, fullTags);
-    const { placedNodes } = restoreCorkboardState(null, allNodes);
-    const link = (a: string, b: string) =>
-      createEdgeBetweenNodes(kg, [], a, b, placedNodes).newEdge!;
-
-    const watchSubaccountEdge = link('node_l3_photo_watch', 'node_l3_sub_account');
-    expect(getStringLinks(kg, watchSubaccountEdge, placedNodes).map(edge => edge.edgeId)).toEqual(['edge_l3_watch_subaccount']);
-
-    const activeEdges = [
-      link('node_l3_zola_oanh', 'node_l3_email_contract'),
-      link('node_l3_email_contract', 'node_l3_sub_account'),
-      link('node_l3_photo_watch', 'node_l3_zola_oanh'),
-      link('node_l3_zola_wife_video', 'node_l3_grap_trip'),
-      link('node_l3_zola_oanh', 'node_l3_phone_unknown'),
-      watchSubaccountEdge,
-    ];
-
-    const preflight = calculateConfrontationPreflight({
-      caseConfig: case03,
-      knowledgeGraph: kg,
-      activeEdges,
-      placedNodes,
-      taggedSuspects: fullTags,
-      accusedSuspectId: 'suspect_01',
-    });
-
-    const trueLinkId = new Map(activeEdges.map(string =>
-      [string.edgeId, getStringLinks(kg, string, placedNodes)[0].edgeId]));
-    const labelById = Object.fromEntries(
-      preflight.verifiedStringsList.map(item => [trueLinkId.get(item.id), item.relationshipLabel]),
-    );
-    expect(labelById).toEqual({
-      edge_l3_sg1_mask: 'Khớp danh tính',
-      edge_l3_sg2_subaccount: 'Khớp dòng tiền',
-      edge_l3_sg3_gift: 'Khớp danh tính',
-      edge_l3_sg4_alibi: 'Mâu thuẫn lời khai',
-      edge_l3_zola_phone: 'Trùng số liên hệ',
-      edge_l3_watch_subaccount: 'Khớp dòng tiền',
-    });
-
-    // All 6 verified bridges (including SG4 alibi contradiction) remain visible for Trần Kiều Oanh
-    expect(preflight.verifiedStringsList.every(item => item.isConnectedToSuspect)).toBe(true);
-
-    // Wrong suspect accusation must not expose culprit's alibi contradictions
-    const wrongPreflight = calculateConfrontationPreflight({
-      caseConfig: case03,
-      knowledgeGraph: kg,
-      activeEdges,
-      placedNodes,
-      taggedSuspects: fullTags,
-      accusedSuspectId: 'suspect_02',
-    });
-    expect(wrongPreflight.isWrongSuspect).toBe(true);
-    expect(wrongPreflight.verifiedStringsList.some(item => item.isConnectedToSuspect)).toBe(false);
+    expect(state.wifeTitle).toBe('Cục Thuế tại gia');
   });
 });

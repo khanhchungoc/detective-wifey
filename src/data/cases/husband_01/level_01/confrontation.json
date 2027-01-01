@@ -12,6 +12,7 @@
     {
       "beatId": "beat_001",
       "topic": "Khoa BE là ai?",
+      "missingProof": "Khoa BE thật ra là ai",
       "choices": [
         {
           "choiceId": "choice_003",
@@ -57,12 +58,13 @@
     {
       "beatId": "beat_002",
       "topic": "Chỉ là đồng nghiệp thôi à?",
+      "missingProof": "hẹn khao vì dịp gì",
       "choices": [
         {
           "choiceId": "choice_006",
           "slot": "up",
           "cardLabel": "Đồng nghiệp kiểu gì?",
-          "wifeLine": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Thứ 5 tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
+          "wifeLine": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
           "unverifiedWifeLine": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?",
           "isLead": true,
           "onTrue": {
@@ -107,6 +109,7 @@
     {
       "beatId": "beat_003",
       "topic": "Tối nay anh thật sự ở đâu?",
+      "missingProof": "tối nay anh ấy thật sự ở đâu",
       "choices": [
         {
           "choiceId": "choice_009",
@@ -153,15 +156,6 @@
     }
   ],
   "ending": [
-    {
-      "choiceId": "choice_011",
-      "outcome": "divorce",
-      "slot": "left",
-      "wifeLine": "Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi.",
-      "cardLabel": "Ký đơn ly hôn",
-      "husbandLine": "Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!",
-      "husbandMood": "broken"
-    },
     {
       "choiceId": "choice_012",
       "outcome": "forgive",

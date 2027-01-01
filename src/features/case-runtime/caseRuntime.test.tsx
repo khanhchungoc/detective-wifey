@@ -29,7 +29,7 @@ describe('caseRuntime', () => {
   it('describes Level 1 as the phone left outside the bathroom with an epilogue hook', () => {
     const level = LEVEL_CATALOG.find((l) => l.levelNumber === 1)!;
     expect(level.levelTitle).toBe('MÀN 1: Điện thoại ngoài phòng tắm');
-    expect(level.storySnippet).toContain('23:45, chồng đang tắm, điện thoại 8% pin cắm sạc ngoài phòng.');
+    expect(level.storySnippet).toContain('Anh đi tắm, lần đầu tiên để điện thoại ở ngoài.');
     const config = loadCase('case_01');
     expect(config.groundTruth.culpritSuspectId).toBe('suspect_01');
     expect(config.suspectPool.map((s) => s.suspectId)).toContain('suspect_02');

@@ -338,8 +338,10 @@ describe('LevelContextBriefing (US-037)', () => {
     expect(html).toContain(SAMPLE_BRIEFING.hookQuestion);
     const order = [
       SAMPLE_BRIEFING.hookQuestion,
-      'Nghi vấn',
       'Lời khai tối nay',
+      'Nghi vấn',
+      'Cách chơi',
+      'Hồ sơ hai vợ chồng',
       'Hồ sơ nhân vật',
       'Hồ sơ người vợ',
       'Bắt đầu điều tra',

@@ -20,6 +20,8 @@ export type HintCase = Pick<CaseConfig, 'sixthSense' | 'knowledgeGraph'>;
 export type Hint =
   | { kind: 'clue'; nodeId: string; appId: string; line: string }
   | { kind: 'done' }
+  /** Nothing new to say, but a hinted clue is still not pinned. */
+  | { kind: 'hinted' }
   | { kind: 'missing' };
 
 /** Same rule as the board: a card stands for its record, its conversation and each pinned message. */
@@ -30,26 +32,42 @@ function isPinned(node: CaseGraphNode, tags: readonly PinnedTag[]): boolean {
       .some(id => id !== undefined && refs.has(id)));
 }
 
-/** The first listed clue that is not pinned and whose question has no complete undeniable proof yet. */
-export function nextHint({ sixthSense, knowledgeGraph }: HintCase, tags: readonly PinnedTag[]): Hint {
+/** Clues hinted so far, oldest first. */
+const hintedIds = (state: SixthSenseState): readonly string[] =>
+  state.history ?? (state.targetNodeId ? [state.targetNodeId] : []);
+
+/** The first listed clue that is not skipped, not pinned and whose question has no complete undeniable proof yet. */
+export function nextHint({ sixthSense, knowledgeGraph }: HintCase, tags: readonly PinnedTag[], skip: readonly string[] = []): Hint {
   if (!sixthSense?.length || !knowledgeGraph) return { kind: 'missing' };
   const pinned = new Set(knowledgeGraph.nodes.filter(node => isPinned(node, tags)).map(node => node.nodeId));
   const strong = knowledgeGraph.evidence.filter(item => item.strength === 'undeniable');
   const covered = new Set(strong
     .filter(item => item.proofs.some(proof => proof.every(id => pinned.has(id))))
     .map(item => item.beatId));
+  let skipped = false;
   for (const { nodeId, line } of sixthSense) {
     const node = knowledgeGraph.nodes.find(item => item.nodeId === nodeId);
     if (!node?.sourceAppId) return { kind: 'missing' };
     if (pinned.has(nodeId)) continue;
     const beats = strong.filter(item => item.proofs.some(proof => proof.includes(nodeId))).map(item => item.beatId);
     if (beats.length && beats.every(beat => covered.has(beat))) continue;
+    if (skip.includes(nodeId)) { skipped = true; continue; }
     return { kind: 'clue', nodeId, appId: node.sourceAppId, line };
   }
-  return { kind: 'done' };
+  return { kind: skipped ? 'hinted' : 'done' };
 }
 
-/** The last hinted clue while it is still not pinned. It can be read again for free. */
+/** Every hint given so far, oldest first. Each can be read again for free. */
+export function hintHistory({ sixthSense, knowledgeGraph }: HintCase, tags: readonly PinnedTag[], state: SixthSenseState) {
+  return hintedIds(state).flatMap(nodeId => {
+    const node = knowledgeGraph?.nodes.find(item => item.nodeId === nodeId);
+    const line = sixthSense?.find(clue => clue.nodeId === nodeId)?.line;
+    if (!node?.sourceAppId || !line) return [];
+    return [{ kind: 'clue' as const, nodeId, appId: node.sourceAppId, line, pinned: isPinned(node, tags) }];
+  });
+}
+
+/** The last hinted clue while it is still not pinned. */
 export function openHint({ sixthSense, knowledgeGraph }: HintCase, tags: readonly PinnedTag[], state: SixthSenseState): Extract<Hint, { kind: 'clue' }> | null {
   const node = knowledgeGraph?.nodes.find(item => item.nodeId === state.targetNodeId);
   const line = sixthSense?.find(clue => clue.nodeId === state.targetNodeId)?.line;
@@ -62,18 +80,34 @@ export const hintedAppId = (config: HintCase, tags: readonly PinnedTag[], state:
 
 export type Press =
   | { kind: 'none' }
+  /** Hints were already given: show the list of them. */
+  | { kind: 'list' }
   /** `spend` is set only for a new hint. Everything else costs nothing. */
   | { kind: 'show'; hint: Hint; spend?: string };
 
+const canSpend = (state: SixthSenseState, now: number, free: boolean) =>
+  now >= state.cooldownUntil && (free || state.used < MAX_USES);
+
+/** The eye button. */
 export function pressSixthSense(config: HintCase, tags: readonly PinnedTag[], state: SixthSenseState, now: number, free: boolean): Press {
   if (state.solved) return { kind: 'none' };
-  const open = openHint(config, tags, state);
-  if (open) return { kind: 'show', hint: open };
+  if (hintedIds(state).length) return { kind: 'list' };
   const hint = nextHint(config, tags);
   if (hint.kind !== 'clue') return { kind: 'show', hint };
-  if (now < state.cooldownUntil || (!free && state.used >= MAX_USES)) return { kind: 'none' };
+  if (!canSpend(state, now, free)) return { kind: 'none' };
   return { kind: 'show', hint, spend: hint.nodeId };
 }
 
-export const spendSixthSense = (state: SixthSenseState, targetNodeId: string, now: number, free: boolean): SixthSenseState =>
-  ({ ...state, used: state.used + (free ? 0 : 1), cooldownUntil: now + COOLDOWN_MS, targetNodeId });
+/** "Hỏi thêm" in the list: the next clue not hinted yet, and whether it can be asked for now. */
+export function moreHint(config: HintCase, tags: readonly PinnedTag[], state: SixthSenseState, now: number) {
+  const hint = nextHint(config, tags, hintedIds(state));
+  return { hint, ready: !state.solved && hint.kind === 'clue' && canSpend(state, now, false) };
+}
+
+export const spendSixthSense = (state: SixthSenseState, targetNodeId: string, now: number, free: boolean): SixthSenseState => ({
+  ...state,
+  used: state.used + (free ? 0 : 1),
+  cooldownUntil: now + COOLDOWN_MS,
+  targetNodeId,
+  history: [...hintedIds(state).filter(id => id !== targetNodeId), targetNodeId],
+});

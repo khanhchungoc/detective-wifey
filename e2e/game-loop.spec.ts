@@ -15,7 +15,7 @@ import {
  *
  * Win needs the three canonical strings (see level_01/meta.json knowledgeGraph):
  *   edge_order_phone          Shopee order  <-> late call to "Khoa BE" (same number)
- *   edge_one_month            Shopee gift card "15/09 - 15/10 ♡" <-> "Khoa BE": "Thứ 5 tròn 1 tháng rồi đó a"
+ *   edge_one_month            Shopee gift card "Tròn 1 tháng ♡ 15/09 - 15/10" <-> "Khoa BE": "Ngày 15 này tròn 1 tháng rồi đó a"
  *   edge_booking_receipt      "Khoa BE": "vẫn cơm niêu như hôm trước" <-> card swipe COM NIEU PHO CO
  * and accusing the culprit, suspect_01 (alias "Khoa BE").
  */
@@ -143,8 +143,8 @@ async function startConfrontation(page: Page, suspectId: string): Promise<Locato
   const confirm = page.getByRole('dialog', { name: 'Chọn nghi phạm' });
   await expect(confirm).toBeVisible();
   await confirm.locator(`[data-suspect-polaroid="${suspectId}"]`).click();
-  // Step 2 renames the dialog and shows a randomly worded "<LABEL>!" confirm button.
-  const step2 = page.getByRole('dialog', { name: 'Xác nhận đối chất' });
+  // Step 2 is a short "are you sure" box.
+  const step2 = page.getByRole('alertdialog', { name: /^Đối chất / });
   await expect(step2).toBeVisible();
   await step2.getByRole('button', { name: /!/ }).click();
   const interrogation = page.getByRole('dialog', { name: /Đối chất · / });
@@ -182,7 +182,7 @@ test.describe('Level 1 main game loop', () => {
     await pinGiftCard(page);
     await pinBankRows(page, ['COM NIEU PHO CO']);
     await pinKhoaCall(page);
-    await pinMessage(page, 'Khoa BE', 'Thứ 5 tròn 1 tháng');
+    await pinMessage(page, 'Khoa BE', 'Ngày 15 này tròn 1 tháng');
     await pinMessage(page, 'Khoa BE', 'vẫn cơm niêu');
     await expect(tab).toHaveAttribute('aria-label', new RegExp(`${WIN_CLUE_COUNT} manh mối`));
 
@@ -204,10 +204,17 @@ test.describe('Level 1 main game loop', () => {
     await choose(interrogation, 'choice_006');
     await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/tròn một tháng làm chung dự án/);
     await choose(interrogation, 'choice_009');
+
+    // Finale: the wife points again, then the single closing card opens.
+    const closing = interrogation.locator('[data-choice-id="choice_012"]');
+    await expect(page.locator('[data-cut-in="finale"]')).toBeVisible({ timeout: 15_000 });
+    await expect(closing).toBeDisabled();
+    await expect(page.locator('[data-cut-in="finale"]')).toHaveCount(0);
+    await expect(interrogation.locator('[data-choice-id]')).toHaveCount(1);
     if (PENDING_CLIP_IDS.has('choice_012_husband')) {
       // Without voice the verdict lands at once and takes the husband's last line into its own panel.
       await page.waitForTimeout(500);
-      await interrogation.locator('[data-choice-id="choice_012"]').click();
+      await closing.click();
     } else {
       await choose(interrogation, 'choice_012');
     }

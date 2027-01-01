@@ -19,6 +19,7 @@
     {
       "beatId": "beat_l0_01",
       "topic": "Tùng Sửa Xe là ai?",
+      "missingProof": "Tùng Sửa Xe thật ra là ai",
       "choices": [
         {
           "choiceId": "choice_l0_03",
@@ -58,16 +59,17 @@
     {
       "beatId": "beat_l0_02",
       "topic": "Anh ở công ty đến 9 rưỡi thật không?",
+      "missingProof": "tối nay anh ấy không hề ở công ty",
       "choices": [
         {
           "choiceId": "choice_l0_05",
           "slot": "up",
-          "wifeLine": "8 giờ 10 anh bảo ở công ty, 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?",
+          "wifeLine": "Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?",
           "unverifiedWifeLine": "Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em.",
-            "husbandMood": "confident"
+            "husbandLine": "...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty.",
+            "husbandMood": "broken"
           },
           "onFalse": {
             "husbandLine": "Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn, mà anh buồn là anh đi ngủ.",
@@ -79,7 +81,7 @@
           },
           "bonusReply": {
             "edgeId": "edge_l0_address_cafe",
-            "wifeLine": "Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh. Trùng hợp ghê nhỉ?",
+            "wifeLine": "Cô trong màn hình, cộng với quán đúng địa chỉ \"thợ sửa xe\". Trùng hợp ghê nhỉ?",
             "husbandLine": "...Thôi, anh khai. Lỗi này hết fix được rồi.",
             "husbandMood": "broken"
           }
@@ -94,14 +96,6 @@
       "slot": "left",
       "wifeLine": "Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy.",
       "husbandLine": "Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp.",
-      "husbandMood": "broken"
-    },
-    {
-      "choiceId": "choice_l0_07",
-      "outcome": "forgive",
-      "slot": "right",
-      "wifeLine": "Lần sau còn fix lỗi kiểu này thì ôm laptop ra sofa mà ngủ.",
-      "husbandLine": "Anh là chủ cái nhà này. Anh thích ngủ sofa thì kệ anh.",
       "husbandMood": "broken"
     }
   ]

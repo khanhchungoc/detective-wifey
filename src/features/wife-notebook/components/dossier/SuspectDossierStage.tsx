@@ -8,7 +8,7 @@ import {
 import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
 import { CoffeeRing, LabelStrip, PaperSurface, Paperclip, RubberStamp, Staple, FOLDER_TAB_LABEL, husbandFolderClipStyle } from '../../../../shared/ui/DossierFolderParts';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
-import { PAPER_TEXT, PAPER_TEXT_SOFT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT, PAPER_TEXT_NAME, PAPER_TEXT_SOFT } from '../../paperText';
 import {
   clampPageIndex,
   coverFlowCardOpacity,
@@ -100,7 +100,7 @@ const SuspectDossierCard: React.FC<SuspectDossierCardProps> = ({
           <CoffeeRing className="absolute -bottom-3 -right-3 h-24 w-24 rotate-12" />
 
           <LabelStrip className="-rotate-1">
-            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${PAPER_TEXT_STRONG}`}>
+            <h4 className={`text-base sm:text-ios-title-3 uppercase leading-tight line-clamp-2 break-words ${PAPER_TEXT_NAME}`}>
               {suspect.displayName}
             </h4>
           </LabelStrip>

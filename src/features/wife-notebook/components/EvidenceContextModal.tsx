@@ -16,6 +16,8 @@ export interface EvidenceContextModalProps {
   getSourceApp?: (
     id: string,
   ) => Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'> | undefined;
+  /** Removes one pinned message: the board card has no room for a button per entry. */
+  onDeleteMessage?: (messageRecordId: string) => void;
   onClose: () => void;
 }
 
@@ -37,6 +39,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
   isUnmasked = false,
   rideRouteLookup,
   getSourceApp,
+  onDeleteMessage,
   onClose,
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -118,7 +121,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
 
               return avatarName ? (
                 <span className="corkboard-film-frame relative z-10 inline-flex shrink-0 flex-col items-center p-[2px] pb-[4px] rotate-1">
-                  <ContactAvatar name={avatarName} size={32} shape="square" />
+                  <ContactAvatar name={avatarName} isGroup={node.messages?.some(message => message.senderName)} size={32} shape="square" />
                   {appIcon}
                 </span>
               ) : (
@@ -200,6 +203,8 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
             <ClueTimelineRail
               entries={timelineEntries}
               relaxed
+              isSelected
+              onDeleteItem={hasMessages ? onDeleteMessage : undefined}
               hideEntryMedia={showTopMedia}
               className="font-sans"
             />

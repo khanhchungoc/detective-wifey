@@ -489,11 +489,11 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onNavigateToSource={vi.fn()}
         />,
       );
-      const avatar = renderToStaticMarkup(<ContactAvatar name={node.visibleAlias || node.label} size={26} shape="square" />);
+      const avatar = renderToStaticMarkup(<ContactAvatar name={node.visibleAlias || node.label} size={32} shape="square" className="!rounded-lg" />);
       expect(html.includes(avatar)).toBe(hasAvatar);
-      // App icon is a small badge on the picture's top-right corner, or stands alone without a picture.
-      expect(html.includes('absolute -right-1.5 -top-1.5 z-10 h-4 w-4')).toBe(Boolean(node.sourceAppId) && hasAvatar);
-      expect(html.includes('h-5 w-5 rounded-[4px]')).toBe(Boolean(node.sourceAppId) && !hasAvatar);
+      // App icon is a small badge on the picture's bottom-right corner, or stands alone without a picture.
+      expect(html.includes('absolute -bottom-1.5 -right-1.5 h-4 w-4')).toBe(Boolean(node.sourceAppId) && hasAvatar);
+      expect(html.includes('h-8 w-8 rounded-lg ring-1 ring-game-ink/10')).toBe(Boolean(node.sourceAppId) && !hasAvatar);
       expect(html.includes('aria-label="Source app"')).toBe(Boolean(node.sourceAppId));
     });
 
@@ -513,7 +513,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
           onDeleteCard={vi.fn()}
-          onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
         />
       );
@@ -537,7 +536,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
           onDeleteCard={vi.fn()}
-          onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
         />
       );

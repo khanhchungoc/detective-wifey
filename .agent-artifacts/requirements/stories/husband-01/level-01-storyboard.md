@@ -51,7 +51,7 @@ level: 1
 | `ACT-00` | 08/09 09:00 (tin ghim) | HR Technosoft | Chào mừng nhân sự mới trong nhóm toàn công ty | - | `internet-messaging` | `thread_012` / `msg_012_0001` (`CLUE-ZOLA-08`) | Tên thật và chức danh của Hương, ghim từ trước |
 | `ACT-01` | 10/10 08:30 - 08:45 | Công ty, Vợ | Nhận lương 35tr, nộp vợ 31,5tr | Ngân hàng | `banking` | `tx_020`, `tx_019` (Sinh hoạt) | Mỏ neo tài chính gia đình |
 | `EVT-01` | 12/10 09:40 | Hương ("Khoa BE") | Nhờ Thịnh xem banner, phần CTA | Văn phòng | `internet-messaging` | `thread_003` (Sinh hoạt khả nghi nhẹ) | Việc Marketing thật; lỡ lộ "dev backend" làm banner |
-| `EVT-02` | 12/10 20:10 - 20:15 | Shop Lụa Satin | Đặt set váy lụa be **size S**, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`, giao sảnh Technosoft; dặn thiệp "15/09 - 15/10 ♡" | Shop -> sảnh Minh An | `ecommerce` | `order_005`, `shopchat_004` (`CLUE-POSH-05`) | Quà kỷ niệm 1 tháng (bắt đầu 15/09). Để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ" |
+| `EVT-02` | 12/10 20:10 - 20:15 | Shop Lụa Satin | Đặt set váy lụa be **size S**, người nhận `Nguyễn Thị Thu Hương`, SĐT `0988886677`, giao sảnh Technosoft; dặn thiệp "Tròn 1 tháng ♡ 15/09 - 15/10" | Shop -> sảnh Minh An | `ecommerce` | `order_005`, `shopchat_004` (`CLUE-POSH-05`) | Quà kỷ niệm 1 tháng (bắt đầu 15/09). Để tên Hương làm người nhận nhằm có sẵn cớ "đặt hộ" |
 | `ACT-02` | 13/10 07:15 - 07:30 | Mẹ | Mẹ kể bình nóng lạnh hỏng, đun nước tắm; Thịnh "để con tính" | Nhà mẹ ở quê | `internet-messaging` | `thread_010` (Giải oan thợ điện) | Động cơ thật của chuyện thợ điện |
 | `ACT-03` | 13/10 08:10 - 08:30 | Anh Tuấn Thợ Điện | Thịnh nhờ lắp bình nóng lạnh nhà mẹ trước chủ nhật, làm bất ngờ dịp sinh nhật mẹ | Nhà mẹ | `internet-messaging` | `thread_004` (Giải oan thợ điện) | Thợ điện thật |
 | `ACT-04` | 13/10 09:30 | Shop điện máy | Đặt bình nóng lạnh 20L, người nhận `Nguyễn Thị Hòa`, SĐT `0915220011`, giao nhà mẹ | Shop -> nhà mẹ | `ecommerce` | `order_004` (`CLUE-POSH-06`) | Người nhận nữ lạ nhưng SĐT trùng danh bạ "Mẹ" |
@@ -59,7 +59,7 @@ level: 1
 | `ACT-06` | 13/10 21:00 - 21:05 | Vợ | Vợ rủ chồng về sớm đi ăn thứ Năm; Thịnh: "Thứ 5 anh có họp sprint rồi vợ ơi" | - | `internet-messaging` | `thread_005` (Sinh hoạt / cài cảm xúc) | Lúc này họp sprint là thật |
 | `ACT-07` | 14/10 15:02 - 15:10 | Lan Anh | Lan Anh nhờ Thịnh đặt hoa sáp sinh nhật anh Tuấn Anh, để tên Mai lễ tân nhận cho kín vì anh Tuấn Anh hay xuống sảnh | - | `internet-messaging` | `thread_007` (Giải oan Mai) | Quà chung của Team Dev |
 | `ACT-08` | 14/10 15:20 | Shop Hoa Sáp | Đặt lẵng hoa sáp, người nhận `Đỗ Thị Mai`, SĐT `0988990011`, thiệp "Chúc mừng sinh nhật! - Team Dev" | Shop -> sảnh Minh An | `ecommerce` | `order_003`, `shopchat_002` (`CLUE-POSH-06`) | Người nhận nữ là lễ tân nhận hộ |
-| `EVT-03` | 14/10 21:12 - 21:16 | Hương ("Khoa BE") | "Thứ 5 tròn 1 tháng rồi đó a. A nhớ vụ khao nhé"; Thịnh: "Tối đó a vướng họp sprint rồi e." | - | `internet-messaging` | `thread_003` | Kỷ niệm 1 tháng quen nhau (15/09), không phải 1 tháng vào công ty (08/09) |
+| `EVT-03` | 14/10 21:12 - 21:16 | Hương ("Khoa BE") | "Ngày 15 này tròn 1 tháng rồi đó a. A nhớ vụ khao nhé"; Thịnh: "Tối đó a vướng họp sprint rồi e." | - | `internet-messaging` | `thread_003` | Kỷ niệm 1 tháng quen nhau (15/09), không phải 1 tháng vào công ty (08/09) |
 | `EVT-04` | D 11:35 - 11:42 | Mai Lễ Tân | Mai báo 2 kiện: 1 túi dài người nhận Mai (hoa), 1 hộp nhỏ người nhận khác nhưng shipper dặn đưa Thịnh. Thịnh: "Của a cả, chiều a xuống lấy" | Sảnh Minh An: hộp váy (shipper -> Mai -> Thịnh) | `internet-messaging` | `thread_011` (Giải oan Mai + gợi ý phụ) | Thịnh chặn gói quà mang tên người khác |
 | `ACT-09` | D 15:05 | Mai Lễ Tân | Thịnh lấy hộp nhỏ; túi hoa Mai cất kho tới thứ Hai như chị Lan Anh dặn | Sảnh | `internet-messaging` | `thread_011` (Giải oan Mai) | Hoa ở lại sảnh, váy đi theo Thịnh |
 | `ACT-10` | D 15:30 - 15:35 | Anh Tuấn Thợ Điện | Thịnh chuyển cọc 1.500.000đ; Tuấn: "Anh nhận cọc rồi nhé" | Ngân hàng | `banking` + `internet-messaging` | `tx_006`, `thread_004` (Giải oan thợ điện) | Nội dung chuyển khoản chỉ ghi "Coc" |
@@ -93,7 +93,7 @@ flowchart TD
     T1["12/10 20:15 - EVT-02<br/>Đặt váy lụa be size S, người nhận Hương 0988886677, thiệp 15/09 - 15/10<br/>📱 ecommerce (order_005, shopchat_004)"]
     T2["13/10 - ACT-02..04<br/>Mẹ hỏng bình nóng lạnh; nhờ Anh Tuấn Thợ Điện; đặt bình 20L cho Nguyễn Thị Hòa<br/>📱 internet-messaging + ecommerce (order_004)"]
     T3["13/10 - ACT-05, ACT-06<br/>Thảo chốt PT 18:00 thứ Năm; vợ rủ đi ăn, Thịnh bảo vướng họp<br/>📱 internet-messaging"]
-    T4["14/10 - ACT-07, ACT-08, EVT-03<br/>Hoa sáp sinh nhật sếp gửi tên Mai; Khoa BE: Thứ 5 tròn 1 tháng<br/>📱 internet-messaging + ecommerce (order_003)"]
+    T4["14/10 - ACT-07, ACT-08, EVT-03<br/>Hoa sáp sinh nhật sếp gửi tên Mai; Khoa BE: Ngày 15 này tròn 1 tháng<br/>📱 internet-messaging + ecommerce (order_003)"]
   end
 
   subgraph D_DAY_DAYTIME ["2. Ban ngày D-Day 15/10"]
@@ -160,8 +160,8 @@ flowchart LR
 
   subgraph CLUE_NODES ["4. 🔍 NÚT MANH MỐI & LIÊN KẾT (CLUE NODES & EDGES)"]
     Record_Order["node_record_ecommerce_order (CLUE-POSH-05)<br/>Váy lụa be size S, người nhận Hương 0988886677"]
-    Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: 15/09 - 15/10"]
-    Record_Month["node_record_one_month (CLUE-ZOLA-01)<br/>14/10 21:12: Thứ 5 tròn 1 tháng"]
+    Record_Card["node_record_gift_card (CLUE-POSH-05)<br/>Thiệp trong hộp váy: Tròn 1 tháng ♡ 15/09 - 15/10"]
+    Record_Month["node_record_one_month (CLUE-ZOLA-01)<br/>14/10 21:12: Ngày 15 này tròn 1 tháng"]
     Record_Booking["node_record_booking (CLUE-ZOLA-01)<br/>Khoa BE: vẫn cơm niêu như hôm trước"]
     Record_DevCancel["node_record_dev_cancel (CLUE-ZOLA-09)<br/>17:30 họp sprint dời sang T2, Thịnh: Ok ông"]
     Record_Wife1855["node_record_wife_1855 (CLUE-ZOLA-09)<br/>18:55: họp sprint với cả team"]

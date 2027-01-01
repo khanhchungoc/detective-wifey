@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import type { BoardString } from '../../../../shared/contracts/knowledge-graph';
 import { PIN_OFFSET_X, PIN_OFFSET_Y, calculateYarnStringCurve, clampCardPosition } from '../../graphEngine';
 import type { CorkboardViewport, PlacedNode } from '../../types';
@@ -19,6 +20,8 @@ interface CardDragOptions {
   onSelectNode: (nodeId: string) => void;
   onSelectCard?: (nodeId: string | null) => void;
   onMoveNode: (nodeId: string, x: number, y: number) => void;
+  /** A tap on a card's picture. */
+  onOpenMedia?: (nodeId: string, entryId?: string) => void;
 }
 
 interface CardDrag {
@@ -33,6 +36,8 @@ interface CardDrag {
   pendingX: number;
   pendingY: number;
   hasMoved: boolean;
+  /** Entry id when the press started on a picture. */
+  media?: string;
   connectedEdges: Array<{
     isSource: boolean;
     otherX: number;
@@ -57,6 +62,7 @@ export function useCardDrag({
   onSelectNode,
   onSelectCard,
   onMoveNode,
+  onOpenMedia,
 }: CardDragOptions) {
   // Active dragging node ID for cursor and rotation styling
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
@@ -69,7 +75,6 @@ export function useCardDrag({
   const applyLiveCardDrag = (drag: CardDrag) => {
     const deltaX = drag.pendingX - drag.origX;
     const deltaY = drag.pendingY - drag.origY;
-    drag.element.style.willChange = 'transform';
     drag.element.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0) scale(1.04)`;
 
     for (const conn of drag.connectedEdges) {
@@ -83,7 +88,6 @@ export function useCardDrag({
   };
 
   const resetLiveCardDragVisuals = (drag: CardDrag) => {
-    drag.element.style.willChange = '';
     drag.element.style.transform = `rotate(${drag.tiltDeg}deg)`;
   };
 
@@ -135,8 +139,10 @@ export function useCardDrag({
       onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
         edgeTapRef.current = null;
         if (e.button !== 0 || isLocked()) return;
-        // Don't drag if clicking action buttons
-        if ((e.target as HTMLElement).closest('button')) return;
+        // Don't drag if clicking action buttons; a picture drags like the paper around it.
+        const button = (e.target as HTMLElement).closest('button');
+        const media = button?.getAttribute('data-card-media') ?? undefined;
+        if (button && media === undefined) return;
         // Yield the left-edge swipe zone to AnchoredOverlay's iOS edge-swipe-back gesture
         const overlay = (e.currentTarget as HTMLElement).closest('[data-notebook-overlay]');
         const overlayLeft = overlay ? overlay.getBoundingClientRect().left : 0;
@@ -147,8 +153,6 @@ export function useCardDrag({
         e.stopPropagation();
         cancelCardDrag();
         const cardEl = e.currentTarget as HTMLElement;
-        setActiveDragId(node.nodeId);
-        setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
         const connectedEdges: CardDrag['connectedEdges'] = [];
         // Each string has a copy under the cards and one above, in sibling layers.
         const layers = svgRef.current?.parentElement;
@@ -182,6 +186,7 @@ export function useCardDrag({
           pendingX: node.x,
           pendingY: node.y,
           hasMoved: false,
+          media,
           connectedEdges,
         };
         try {
@@ -210,6 +215,11 @@ export function useCardDrag({
         if (!drag.hasMoved) {
           if (isWithinTap(e, drag.startX, drag.startY)) return;
           drag.hasMoved = true;
+          // A press is not a drag: lift only now. Committed at once, so React cannot overwrite the live transform later.
+          flushSync(() => {
+            setActiveDragId(node.nodeId);
+            setCardStack(previous => [...previous.filter(id => id !== node.nodeId && nodeMap.has(id)), node.nodeId]);
+          });
         }
         const currentZoom = viewportRef?.current.zoom ?? zoomRef.current;
         const clamped = clampCardPosition(drag.origX + rawDx / currentZoom, drag.origY + rawDy / currentZoom);
@@ -244,7 +254,9 @@ export function useCardDrag({
         } catch {
           // ignore
         }
-        if (!drag.hasMoved) {
+        if (!drag.hasMoved && drag.media !== undefined && onOpenMedia && !(e.currentTarget as HTMLElement).dataset?.linking) {
+          onOpenMedia(node.nodeId, drag.media || undefined);
+        } else if (!drag.hasMoved) {
           // Click / tap selects card and handles pairing
           onSelectCard?.(node.nodeId);
           onSelectNode(node.nodeId);
