@@ -101,7 +101,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(html).toContain('>1<');
     expect(html).not.toContain('>2<');
     expect(html).not.toContain('grid-cols-[1fr_44px_1fr]');
-    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-label="Lượt còn lại:');
     expect(RAW_EMOJI_REGEX.test(html)).toBe(false);
     expect(EM_DASH_REGEX.test(html)).toBe(false);
   });

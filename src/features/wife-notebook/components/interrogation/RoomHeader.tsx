@@ -40,7 +40,7 @@ const TurnsPlate: React.FC<{ strikesLeft: number; maxStrikes: number; isSafePrac
           event.stopPropagation();
           setIsOpen((open) => !open);
         }}
-        className={`${PLATE} flex h-11 min-w-[120px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-amber`}
+        className={`${PLATE} flex h-11 min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-amber`}
       >
         {Array.from({ length: maxStrikes }).map((_, idx) => (
           <span
