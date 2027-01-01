@@ -33,16 +33,29 @@ const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 const MONO = 'aformat=channel_layouts=mono';
 
 /** Effects that must stand out. The extra gain is pressed into the limiter, which makes them louder, not clipped. */
-const SFX_BOOST = { sense: { db: 15, limit: 0.89 }, verdict: { db: 16, limit: 0.82, phone: true } };
+const SFX_BOOST = {
+  sense: { db: 15, limit: 0.89 },
+  verdict: { db: 16, limit: 0.82, phone: true },
+  // These are set to sit at the level of the voice lines.
+  accusation: { db: -0.7, fadeIn: true },
+  folder: { db: 9 },
+  lock_open_01: { db: 9 },
+  message: { db: 4.4 },
+  win: { db: 1.2 },
+  wrong: { db: 0.8 },
+};
+
+/** For a master that starts at full level, which sounds like its start is missing. */
+const FADE_IN = 'afade=t=in:d=0.12:curve=qsin,adelay=60';
 
 /** Gain to one loudness for all files, with a peak limiter so loud parts cannot clip. */
-function levelTo(file, lufs, { db = 0, limit = 0.84, phone = false } = {}) {
+function levelTo(file, lufs, { db = 0, limit = 0.84, phone = false, fadeIn = false } = {}) {
   const report = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `${MONO},ebur128`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const measured = Number([...report.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1]);
   if (!Number.isFinite(measured)) throw new Error(`${file}: loudness not measured`);
   const gain = `volume=${(lufs - measured + db).toFixed(1)}dB`;
   const level = phone ? `${PHONE_TONE},${gain},asoftclip=type=tanh` : gain;
-  return `${MONO},${level},alimiter=limit=${limit}:level=false`;
+  return `${MONO},${level},alimiter=limit=${limit}:level=false${fadeIn ? `,${FADE_IN}` : ''}`;
 }
 
 function masters(kind) {

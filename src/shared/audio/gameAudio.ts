@@ -5,18 +5,18 @@
 import { subscribeSpeechActivity } from './speechAudioPlayer';
 
 const SFX = {
-  accusation: 0.8,
+  accusation: 1,
   click: 0.5,
-  folder: 0.8,
+  folder: 1,
   keypad: 0.5,
-  lose: 0.8,
-  message: 0.7,
+  lose: 1,
+  message: 1,
   sense: 1,
-  star: 0.8,
+  star: 1,
   unlock: 1,
   verdict: 1,
-  win: 0.8,
-  wrong: 0.8,
+  win: 1,
+  wrong: 1,
 } as const;
 
 export type GameSfx = keyof typeof SFX;

@@ -81,14 +81,14 @@ describe('introAudio', () => {
   it('has valid wav files, manifest, and pre-roll lock SFX matching level_03 introBeats', () => {
     const manifest = assertIntroManifestMatches('case_03', 3, 'public/audio/intro/level_03', level03Meta.briefing.introBeats);
     const beat1 = manifest.items.find((item) => item.beatId === 'intro_l3_1');
-    expect(beat1?.preSfxUrl).toBe('./audio/sfx/lock_open_01.ogg');
+    expect(beat1?.preSfxUrl).toBe('./audio/sfx/lock_open_01.mp3');
   });
 
-  it('has valid lock_open_01.ogg real CC0 SFX asset', () => {
-    const sfxPath = join(process.cwd(), 'public/audio/sfx/lock_open_01.ogg');
+  it('has valid lock_open_01.mp3 real CC0 SFX asset', () => {
+    const sfxPath = join(process.cwd(), 'public/audio/sfx/lock_open_01.mp3');
     expect(existsSync(sfxPath)).toBe(true);
     const buf = readFileSync(sfxPath);
-    expect(buf.toString('ascii', 0, 4)).toBe('OggS');
+    expect(buf.toString('ascii', 0, 3)).toBe('ID3');
     expect(buf.length).toBeGreaterThan(1000);
   });
 });
