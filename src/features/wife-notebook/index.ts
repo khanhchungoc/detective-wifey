@@ -60,7 +60,6 @@ export type {
   ConfrontationEvaluationResult,
   ConfrontationPreflightInfo,
   ClueInfo,
-  VerifiedStringItem,
   ConvictionChance,
   ConvictionChanceLevel,
   SuspectOnBoard,

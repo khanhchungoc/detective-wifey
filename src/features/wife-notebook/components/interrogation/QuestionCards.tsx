@@ -13,7 +13,8 @@ interface QuestionCardProps {
   slot?: ConfrontationSlot;
   testId?: string;
   index: number;
-  isEnding: boolean;
+  /** Set on a closing card: picks its picture. */
+  outcome?: 'divorce' | 'forgive';
   isDeckReady: boolean;
   prefersReducedMotion: boolean;
   onSelect: () => void;
@@ -25,12 +26,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   slot,
   testId,
   index,
-  isEnding,
+  outcome,
   isDeckReady,
   prefersReducedMotion,
   onSelect,
 }) => {
-  const EndingArt = slot === 'left' ? DivorcePapersArt : WeddingRingArt;
+  const EndingArt = outcome === 'divorce' ? DivorcePapersArt : WeddingRingArt;
   const restY = prefersReducedMotion ? 0 : 8;
 
   return (
@@ -69,7 +70,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         {index + 1}
       </span>
       <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-body`}>{label}</span>
-      {isEnding && (
+      {outcome && (
         <span className="confrontation-chevron relative shrink-0" aria-hidden="true">
           <EndingArt className="h-8 w-7" />
         </span>

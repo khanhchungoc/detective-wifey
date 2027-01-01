@@ -14,25 +14,28 @@ const SFX = {
   sense: 1,
   star: 0.8,
   unlock: 1,
+  verdict: 1,
   win: 0.8,
   wrong: 0.8,
 } as const;
 
 export type GameSfx = keyof typeof SFX;
-export type MusicTrack = 'menu' | 'lock' | 'showdown';
+export type MusicTrack = 'menu' | 'lock' | 'showdown' | 'drumroll';
 
 /** Seconds. Must match scripts/encode-game-audio.mjs. */
 const MUSIC_LOOP_PAD = 0.25;
-const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, showdown: 28 };
-const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3 };
+const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, showdown: 28, drumroll: 6 };
+const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3, drumroll: 0.6 };
 /** Share of the music volume that stays while a voice or a stinger plays. */
 const DUCK_RATIO = 0.15;
 /** Share of the theme volume that stays on the phone. The showdown theme is not softened. */
 const SOFT_RATIO = 0.4;
 const FADE_SEC = 0.4;
+/** The drumroll stops short, so the hit that ends it lands alone. */
+const CUT_SEC = 0.05;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
-const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'sense', 'win'];
+const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'sense', 'verdict', 'win'];
 const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad'];
 
 let context: AudioContext | null = null;
@@ -65,11 +68,11 @@ function load(path: string): Promise<AudioBuffer | null> {
   return buffer;
 }
 
-/** The showdown theme wins over the menu theme when both screens ask. */
+/** The drumroll wins over the showdown theme, which wins over the menu theme. */
 function wantedTrack(): MusicTrack | null {
   if (muted) return null;
   const tracks = [...musicRequests].map(request => request.track);
-  return tracks.includes('showdown') ? 'showdown' : tracks[0] ?? null;
+  return (['drumroll', 'showdown'] as const).find(track => tracks.includes(track)) ?? tracks[0] ?? null;
 }
 
 function duck() {
@@ -95,7 +98,7 @@ function syncMusic() {
   if (!ctx || !musicGain) return;
   const track = wantedTrack();
   duck();
-  if (music && music.track !== track) stopMusic(FADE_SEC);
+  if (music && music.track !== track) stopMusic(music.track === 'drumroll' ? CUT_SEC : FADE_SEC);
   if (!track || music || loadingTrack === track) return;
   loadingTrack = track;
   void load(`music/${track}`).then(buffer => {
@@ -175,6 +178,10 @@ export function playSfx(name: GameSfx, delayMs = 0): () => void {
 
 export function preloadSfx(...names: GameSfx[]) {
   if (!muted) names.forEach(name => void load(`sfx/${name}`));
+}
+
+export function preloadMusic(track: MusicTrack) {
+  if (!muted) void load(`music/${track}`);
 }
 
 /** Keeps a theme playing until the returned function is called. */

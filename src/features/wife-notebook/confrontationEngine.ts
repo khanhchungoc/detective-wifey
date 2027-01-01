@@ -5,6 +5,7 @@ import type {
   ConfrontationReply,
   ConfrontationScript,
   ConfrontationSlot,
+  ConfrontationEndingChoice,
   VerdictType,
 } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
@@ -26,7 +27,6 @@ export {
 } from './confrontationScoring';
 export type {
   ClueInfo,
-  VerifiedStringItem,
   ConvictionChanceLevel,
   ConvictionChance,
   ConfrontationPreflightInfo,
@@ -50,6 +50,8 @@ export interface ActiveConfrontationChoice {
   wifeLine: string;
   /** Short card text; fall back to wifeLine when absent. */
   cardLabel?: string;
+  /** Set on a closing card only. */
+  outcome?: ConfrontationEndingChoice['outcome'];
   wifeAudioId?: string;
   expectedHusbandAudioId?: string;
 }
@@ -214,7 +216,7 @@ function hasProofCards(beatId: string, { knowledgeGraph, placedNodes = [] }: Bea
 function toActiveChoices(
   items: ReadonlyArray<
     | ConfrontationBeatChoice
-    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string; cardLabel?: string }
+    | { choiceId: string; slot: ConfrontationSlot; wifeLine: string; cardLabel?: string; outcome?: ActiveConfrontationChoice['outcome'] }
   >,
   beat?: { beatId: string; context: BeatChoiceDisplayContext },
 ): ActiveConfrontationChoice[] {
@@ -235,6 +237,7 @@ function toActiveChoices(
       slot: item.slot,
       wifeLine: item.wifeLine,
       cardLabel: item.cardLabel,
+      ...('outcome' in item && { outcome: item.outcome }),
       wifeAudioId: `${item.choiceId}_wife`,
       expectedHusbandAudioId: 'onFalse' in item ? `${item.choiceId}_husband_false` : `${item.choiceId}_husband`,
     };

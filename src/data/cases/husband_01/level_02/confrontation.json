@@ -162,15 +162,6 @@
   ],
   "ending": [
     {
-      "choiceId": "l2_choice_009",
-      "outcome": "divorce",
-      "slot": "left",
-      "cardLabel": "Ký đơn ly hôn",
-      "wifeLine": "Bó hoa héo này anh cầm về đi. Từ mai anh cứ ở một mình mà nghe điện thoại của 'Lừa Đảo'.",
-      "husbandLine": "Vợ ơi, anh xóa số ngay đây! Đừng bỏ anh mà!",
-      "husbandMood": "broken"
-    },
-    {
       "choiceId": "l2_choice_010",
       "outcome": "forgive",
       "slot": "right",

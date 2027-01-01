@@ -1,8 +1,8 @@
 import type { CaseConfig, ConfrontationBeatChoice } from '../../shared/contracts/case-schema';
-import type { CaseKnowledgeGraph, BoardString, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
+import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
 import { DEFAULT_CULPRIT_SUSPECT_ID, getSuspectsOnBoard } from './confrontationSuspects';
-import { evaluateBoard, getKeyConnectionProgress, getUnmaskingCardIds } from './evidenceEngine';
+import { evaluateBoard, getKeyConnectionProgress } from './evidenceEngine';
 
 export { getKeyConnectionProgress } from './evidenceEngine';
 
@@ -79,21 +79,6 @@ export interface ClueInfo {
   clueRefId?: string;
 }
 
-export interface VerifiedStringItem {
-  id: string;
-  sourceTitle: string;
-  targetTitle: string;
-  sourceApp?: string;
-  targetApp?: string;
-  sourceSnippet?: string;
-  targetSnippet?: string;
-  relationship: string;
-  relationshipLabel?: string;
-  isSmokingGun: boolean;
-  isConnectedToSuspect?: boolean;
-  hint?: string;
-}
-
 export type ConvictionChanceLevel = 'very_low' | 'low' | 'high' | 'very_high';
 
 export interface ConvictionChance {
@@ -121,7 +106,6 @@ export interface ConfrontationPreflightInfo {
   potentialStars: 0 | 1 | 2 | 3;
   isLowSuccessRate: boolean;
   verifiedCluesList: ClueInfo[];
-  verifiedStringsList: VerifiedStringItem[];
 }
 
 export interface ConfrontationEvaluationParams {
@@ -269,7 +253,6 @@ export function calculateConfrontationPreflight({
 
   // 1. Identify true strings & placed evidence reachable from this suspect
   const board = evaluateBoard(knowledgeGraph, activeEdges, placedNodes);
-  const redStrings = new Set(board.redStringIds);
   const canonicalActiveEdges = activeEdges.filter(edge => board.links.has(edge.edgeId));
 
   const placedNodeIds = new Set(placedNodes.map(node => node.nodeId));
@@ -282,121 +265,6 @@ export function calculateConfrontationPreflight({
       ((node.type === 'suspect' || node.type === 'alias') && node.label === accusedSuspectName)),
   ).map(node => node.nodeId);
   const connectedNodeIds = collectLinkedNodeIds(new Set(identityNodeIds), canonicalActiveEdges, placedNodeIds);
-
-  // Records that together prove the accused's name carry it with no suspect card on them.
-  // Listing only: the clue count and the score keep using connectedNodeIds.
-  const identifyingNodeIds = isWrongSuspect || !knowledgeGraph
-    ? [] : getUnmaskingCardIds(knowledgeGraph, board, effectiveSuspectId);
-  const listedNodeIds = collectLinkedNodeIds(
-    new Set([...connectedNodeIds, ...identifyingNodeIds]), canonicalActiveEdges, placedNodeIds,
-  );
-
-  const PHONE_NUMBER_PATTERN = /(?<!\d)(?:\+84|0)(?:[ .-]?\d){9}(?!\d)/;
-
-  const getRelationshipLabel = (
-    relationship: string,
-    sourceTitle: string,
-    targetTitle: string,
-    sourceApp?: string,
-    targetApp?: string,
-  ): string => {
-    const combined = `${sourceTitle} ${targetTitle}`.toLowerCase();
-    if (relationship === 'contradicts_alibi') return 'Mâu thuẫn lời khai';
-    if (relationship === 'occurred_at') return 'Trùng mốc thời gian';
-    if (relationship === 'bridges_identity') {
-      const isBankingLink =
-        sourceApp === 'banking' ||
-        targetApp === 'banking' ||
-        combined.includes('tiền') ||
-        combined.includes('hoàn') ||
-        combined.includes('ngân hàng') ||
-        combined.includes('techcornbank') ||
-        combined.includes('thẻ phụ') ||
-        combined.includes('giao dịch');
-      if (isBankingLink) {
-        return 'Khớp dòng tiền';
-      }
-      const bothArePhoneTitles =
-        PHONE_NUMBER_PATTERN.test(sourceTitle) && PHONE_NUMBER_PATTERN.test(targetTitle);
-      const hasPhoneKeyword =
-        combined.includes('sđt') ||
-        combined.includes('điện thoại') ||
-        combined.includes('cuộc gọi');
-      if (hasPhoneKeyword || bothArePhoneTitles) {
-        return 'Trùng số liên hệ';
-      }
-      return 'Khớp danh tính';
-    }
-    return 'Mắt xích liên kết';
-  };
-
-  const isNodeForDifferentSuspect = (node: PlacedNode | CaseGraphNode | undefined): boolean => {
-    if (!node) return false;
-    const nodeSuspectId =
-      ('subjectSuspectId' in node && node.subjectSuspectId) ||
-      ('suspectId' in node && node.suspectId) ||
-      undefined;
-    if (nodeSuspectId && nodeSuspectId !== effectiveSuspectId && !nodeSuspectId.includes(effectiveSuspectId)) {
-      return Boolean(
-        caseConfig?.suspectPool?.some(s => s.suspectId === nodeSuspectId) ||
-        node.type === 'suspect',
-      );
-    }
-    return false;
-  };
-
-  const getConciseNodeSnippet = (node: PlacedNode | CaseGraphNode | undefined): string | undefined => {
-    if (!node) return undefined;
-    if ('messages' in node && node.messages?.length) {
-      return node.messages.map(m => m.text).filter(Boolean).join(' · ');
-    }
-    return node.subtitle;
-  };
-
-  const verifiedStringsList: VerifiedStringItem[] = [];
-
-  for (const edge of canonicalActiveEdges) {
-    const links = board.links.get(edge.edgeId)!;
-    const link = links.find(item => item.relationship === 'contradicts_alibi') ?? links[0];
-    const sourcePlaced = placedNodes.find(n => n.nodeId === edge.sourceNodeId);
-    const targetPlaced = placedNodes.find(n => n.nodeId === edge.targetNodeId);
-    const sourceNode = sourcePlaced || knowledgeGraph?.nodes.find(n => n.nodeId === edge.sourceNodeId);
-    const targetNode = targetPlaced || knowledgeGraph?.nodes.find(n => n.nodeId === edge.targetNodeId);
-
-    const sourceTitle = sourceNode?.label || edge.sourceNodeId;
-    const targetTitle = targetNode?.label || edge.targetNodeId;
-    const bothPlaced = placedNodeIds.has(edge.sourceNodeId) && placedNodeIds.has(edge.targetNodeId);
-    const isCulpritProof =
-      !isWrongSuspect &&
-      (link.relationship === 'contradicts_alibi' || redStrings.has(edge.edgeId)) &&
-      bothPlaced &&
-      !isNodeForDifferentSuspect(sourceNode) &&
-      !isNodeForDifferentSuspect(targetNode);
-    const isConnectedToSuspect =
-      (listedNodeIds.has(edge.sourceNodeId) && listedNodeIds.has(edge.targetNodeId)) ||
-      isCulpritProof;
-
-    verifiedStringsList.push({
-      id: edge.edgeId,
-      sourceTitle,
-      targetTitle,
-      sourceApp: sourceNode?.sourceAppId,
-      targetApp: targetNode?.sourceAppId,
-      sourceSnippet: getConciseNodeSnippet(sourceNode),
-      targetSnippet: getConciseNodeSnippet(targetNode),
-      relationship: link.relationship,
-      relationshipLabel: getRelationshipLabel(
-        link.relationship,
-        sourceTitle,
-        targetTitle,
-        sourceNode?.sourceAppId,
-        targetNode?.sourceAppId,
-      ),
-      isSmokingGun: redStrings.has(edge.edgeId),
-      isConnectedToSuspect,
-      hint: link.explanationRoastHint,
-    });
-  }
 
   const verifiedCluesList: ClueInfo[] = [];
   const seenClueKeys = new Set<string>();
@@ -526,7 +394,6 @@ export function calculateConfrontationPreflight({
     potentialStars,
     isLowSuccessRate,
     verifiedCluesList,
-    verifiedStringsList,
   };
 }
 

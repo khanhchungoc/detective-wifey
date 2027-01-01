@@ -7,8 +7,11 @@ interface CutInProps {
   name: string;
   /** Animated picture, CUT_IN_MS long. */
   src: string;
-  /** Shown instead of the animation for reduced motion, and once the animation ends under a caption. */
-  still: string;
+  /**
+   * Shown instead of the animation for reduced motion, and once the animation ends under a caption.
+   * Leave it out to play the animation for every player.
+   */
+  still?: string;
   /** Width and height of the picture, as a Tailwind aspect class. */
   aspectClass: string;
   /**
@@ -79,8 +82,8 @@ export function CutIn({ name, src, still, aspectClass, caption, animate = true, 
       <div className="pointer-events-none absolute inset-0 flex items-center">
         <div className="relative w-full">
           <picture className="block w-full">
-            <source media="(prefers-reduced-motion: reduce)" srcSet={still} />
-            <img src={playing ? src : still} alt="" draggable={false} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
+            {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
+            <img src={playing ? src : still ?? src} alt="" draggable={false} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
           </picture>
           {captioned && (
             <div role="status" className="absolute inset-x-0 top-full px-6 pt-6 text-center">
