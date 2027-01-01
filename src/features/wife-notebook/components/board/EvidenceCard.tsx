@@ -185,7 +185,7 @@ export function EvidenceCard({
             {...(isPhoto ? { 'data-pinned-photo-meta': node.nodeId } : {})}
           >
             {(block.time || block.direction) && (
-              <div className="flex items-center gap-1 text-ios-caption-1 font-normal text-game-ink-secondary">
+              <div className="flex items-center gap-1 text-ios-caption-2 font-normal text-game-ink-secondary">
                 {block.time && <span>{block.time}</span>}
                 {block.time && block.direction && (
                   <>
