@@ -134,7 +134,7 @@ export function EvidenceCard({
 }: EvidenceCardProps) {
   const isAlias = node.type === 'alias';
   useCardFont();
-  const { isPhoto, sender, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
+  const { isPhoto, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
   const navigate = node.sourceAppId
     ? () => onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId)
     : undefined;
@@ -192,10 +192,7 @@ export function EvidenceCard({
 
       <div className="flex min-h-8 min-w-0 items-center gap-2.5">
         <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} isGroup={node.messages?.some(message => message.senderName)} />
-        <div className="min-w-0 flex-1">
-          <h4 className="break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
-          {sender && <p data-testid="card-sender" className={`truncate ${META_TEXT}`}>{sender}</p>}
-        </div>
+        <h4 className="min-w-0 flex-1 break-words font-handwriting text-card-title font-normal text-game-ink line-clamp-2">{node.label}</h4>
       </div>
 
       <div className="mt-2 font-handwriting text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>

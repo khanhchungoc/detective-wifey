@@ -94,6 +94,8 @@ export default {
         'ios-caption-2': ['0.6875rem', { lineHeight: '0.8125rem', letterSpacing: '0.01em', fontWeight: '600' }],
         // Smallest size, only for the time line on board cards.
         'ios-caption-3': ['0.625rem', { lineHeight: '0.8125rem', letterSpacing: '0.01em', fontWeight: '400' }],
+        // Title of a board card.
+        'card-title': ['0.875rem', { lineHeight: '1.125rem', letterSpacing: '-0.005em', fontWeight: '400' }],
         'ios-lockpad-digit': ['2.125rem', { lineHeight: '2.375rem', letterSpacing: '0px', fontWeight: '300' }],
         'ios-lockpad-subtext': ['0.625rem', { lineHeight: '0.75rem', letterSpacing: '0.08em', fontWeight: '700' }],
         'note-title': ['0.75rem', { lineHeight: '1.375', letterSpacing: '-0.025em', fontWeight: '500' }],
