@@ -11,8 +11,7 @@ const SFX = {
   keypad: 0.5,
   lose: 0.8,
   message: 0.7,
-  // Above 1 on purpose, to stand out. The file peaks at -2.4 dB, so 1.3 does not clip.
-  sense: 1.3,
+  sense: 1,
   star: 0.8,
   unlock: 1,
   win: 0.8,
@@ -33,7 +32,7 @@ const SOFT_RATIO = 0.4;
 const FADE_SEC = 0.4;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
-const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'win'];
+const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'sense', 'win'];
 const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad'];
 
 let context: AudioContext | null = null;

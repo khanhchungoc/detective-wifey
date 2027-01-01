@@ -22,6 +22,13 @@ type ProbeWindow = Window & {
   __popupObserver?: MutationObserver;
 };
 
+/** A touch on the dimmed screen, here on an element behind it, must not close the card or reach the game. */
+async function tapDimmed(page: Page, selector: string): Promise<void> {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`No box for ${selector}`);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 async function installPopupProbe(page: Page, step: string): Promise<void> {
   await page.evaluate((targetStep) => {
     const w = window as ProbeWindow;
@@ -96,6 +103,10 @@ test.describe('Level 0 tutorial popup motion', () => {
       'goal popup animates transform on open',
     ).toBe(true);
 
+    await tapDimmed(page, '[data-launch-app="messages"]');
+    await expect(goalDialog).toBeVisible();
+    await expect(page.locator('[data-app-instance]')).toHaveCount(0);
+
     // Probe Step 1 close animation and Step 2 (open_messages) open animation.
     await installPopupProbe(page, 'goal');
     await goalDialog.getByRole('button', { name: 'Bắt đầu thôi' }).click();
@@ -111,10 +122,12 @@ test.describe('Level 0 tutorial popup motion', () => {
       'goal scrim stops blocking pointer events on close',
     ).toBe(true);
 
-    // The menu tip comes first: it marks the arrow, and the swipe it asks for closes it for good.
+    // The menu tip comes first: it marks the arrow, and the swipe works once the card is closed.
     const arrow = page.locator('[data-notification-swipe-hint]');
     await expect(page.locator('[data-tutorial-step="open_control_center"]')).toBeVisible({ timeout: 4000 });
     await expect(arrow).toBeVisible();
+    await page.locator('[data-tutorial-step="open_control_center"]').getByRole('button', { name: 'Đã hiểu' }).click();
+    await expect(page.locator('[data-tutorial-step]')).toHaveCount(0);
     await swipeDownControlCenter(page);
     const menu = page.getByRole('dialog', { name: 'Trung tâm điều khiển' });
     await expect(menu.getByRole('button', { name: 'Chơi lại' })).toBeInViewport();
@@ -126,6 +139,9 @@ test.describe('Level 0 tutorial popup motion', () => {
     const senseCoach = page.locator('[data-tutorial-step="sixth_sense"]');
     await expect(senseCoach).toBeVisible({ timeout: 4000 });
     const sense = page.locator('[data-sixth-sense]');
+    await tapDimmed(page, '[data-launch-app="messages"]');
+    await expect(senseCoach).toBeVisible();
+    await expect(page.locator('[data-app-instance]')).toHaveCount(0);
     await sense.click();
     await expect(senseCoach).toHaveCount(0);
     await page.getByRole('button', { name: 'Bỏ qua cắt cảnh' }).click();
@@ -165,8 +181,16 @@ test.describe('Level 0 tutorial popup motion', () => {
       'coach popup slides back to the top on close',
     ).toBe(true);
 
+    // On a reopened card the bright target closes it and opens the app.
     // Opening Messages alone shows no new card: the next step needs the "Tùng Sửa Xe" thread.
+    await page.getByRole('button', { name: 'Xem lại gợi ý' }).click();
+    await expect(messagesCoach).toBeVisible();
+    await tapDimmed(page, '[data-launch-app="phone"]');
+    await expect(messagesCoach).toBeVisible();
+    await expect(page.locator('[data-app-instance]')).toHaveCount(0);
     await launchApp(page, 'messages');
+    await expect(messagesCoach).toHaveCount(0);
+    await expect(page.locator('.messages-thread-row').first()).toBeVisible();
 
     // Open "Tùng Sửa Xe" conversation -> delays ~1.5s before Step 4 (pin_message) appears, then verify skip close.
     await installPopupProbe(page, 'pin_message');
