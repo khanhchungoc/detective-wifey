@@ -5,7 +5,9 @@ level: 3
 
 # Dữ liệu Điện thoại Chi tiết - Màn 3: Chiếc đồng hồ 300k
 
-> **Mục đích**: Đặc tả nội dung cho 10 ứng dụng mở khóa của Màn 3 (`case_03`, thời điểm `23:10` Thứ Sáu `30/10/2026`), đảm bảo đồng bộ 100% với `src/data/cases/husband_01/level_03/apps/*.json`.
+> **Mốc thời gian**: Màn 3 diễn ra năm 2027. Ngày không ghi năm trong khoảng 19/10-30/10 là năm 2027; chuyện 15/10, 17/10 của Hương là năm 2026. Đơn quà Shopoo cho chị Oanh trong game là đơn 8/3/2027 mang từ Màn 2. Dữ liệu trong game thắng khi khác tài liệu.
+
+> **Mục đích**: Đặc tả nội dung cho 10 ứng dụng mở khóa của Màn 3 (`case_03`, thời điểm `23:10` Thứ Bảy `30/10/2027`), đảm bảo đồng bộ 100% với `src/data/cases/husband_01/level_03/apps/*.json`.
 
 ---
 
@@ -27,17 +29,17 @@ level: 3
 
 ## 2. `photos` (Thư viện Ảnh & Video - 2 Tab `Thư viện` | `Album ẩn`)
 - **Tab `Thư viện` (`album_l3_recent`)**:
-  - **`video_office_ot`** (`IMG_9812.MOV`, `isVideo: true`, `videoAssetKey: "demo_office_clip"`): `timestamp: "30/10/2026 18:12"`, khung hình `0:08` lướt qua monitor phụ hiển thị **`18:12`**, `locationTag: "Văn phòng Technosoft - 28 Duy Tân"`.
+  - **`video_office_ot`** (`IMG_9812.MOV`, `isVideo: true`, `videoAssetKey: "demo_office_clip"`): `timestamp: "30/10/2027 18:12"`, khung hình `0:08` lướt qua monitor phụ hiển thị **`18:12`**, `locationTag: "Văn phòng Technosoft - 28 Duy Tân"`.
   - 4 ảnh sinh hoạt (`photo_001`..`photo_004`).
 - **Tab `Album ẩn` (`album_hidden`, khóa PIN `3010`, `challengeId: "lock_photos"`)**:
-  - **`photo_l3_watch_purchase`** (`IMG_9805.HEIC`, `clueRefId: "CLUE-PHOT-WATCH-L2"`, asset `photos-level2-luxury-watch.webp`): Ảnh Thịnh chụp chiếc đồng hồ Thụy Sĩ tại tiệm `Đồng hồ Hải Triều - Cầu Giấy` lúc `30/10/2026 16:25` kèm tem giá **`18.500.000đ`**.
+  - **`photo_l3_watch_purchase`** (`IMG_9805.HEIC`, `clueRefId: "CLUE-PHOT-WATCH-L2"`, asset `photos-level2-luxury-watch.webp`): Ảnh Thịnh chụp chiếc đồng hồ Thụy Sĩ tại tiệm `Đồng hồ Hải Triều - Cầu Giấy` lúc `30/10/2027 16:25` kèm tem giá **`18.500.000đ`**.
 
 ## 3. `ride-hailing` (Grap - Bản đồ Cầu Giấy)
-- **`trip_l3_01`** (`GrapCar - 4 chỗ`, `30/10/2026 19:00`, `42.000đ`, `completed`):
+- **`trip_l3_01`** (`GrapCar - 4 chỗ`, `30/10/2027 19:00`, `42.000đ`, `completed`):
   - Pickup: `Technosoft · 28 Duy Tân` (`dt_minhan`)
   - Dropoff: `Indochina Plaza · 241 Xuân Thủy` (`iph_241`)
   - `driverNote`: `"Đỗ sảnh tháp Đông Indochina Plaza 241 Xuân Thủy giúp mình nhé bác tài."`
-- **`trip_l3_02`** (`GrapCar - 4 chỗ`, `30/10/2026 22:55`, `54.000đ`, `completed`):
+- **`trip_l3_02`** (`GrapCar - 4 chỗ`, `30/10/2027 22:55`, `54.000đ`, `completed`):
   - Pickup: `Indochina Plaza · 241 Xuân Thủy` (`iph_241`)
   - Dropoff: `Chung cư An Bình` (`an_binh`)
   - `driverNote`: `"Đón sảnh tháp Đông Indochina Plaza 241 Xuân Thủy, về thẳng sảnh CT2 An Bình (tới nơi lúc 23:10)."`
@@ -52,8 +54,8 @@ level: 3
 - `note_l3_03`: `"Tổng kết đầu tư tháng 10"` (lỗ coin + chứng khoán 18 triệu).
 
 ## 6. `email` (GeeMail - Khung Văn bản Hành chính)
-- **`email_l3_01`** (`oanh.tran@anphatholdings.vn`, `19/10/2026 10:00`):
-  - Đính kèm khung tài liệu chuẩn thể thức văn bản hành chính Việt Nam (`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM` / `Độc lập - Tự do - Hạnh phúc`), Số **`HĐ-AP-2026-8386`**, căn cứ pháp lý, phần **BÊN A - BÊN TRẢ TIỀN MUA DỊCH VỤ**:
+- **`email_l3_01`** (`oanh.tran@anphatholdings.vn`, `19/10/2027 10:00`):
+  - Đính kèm khung tài liệu chuẩn thể thức văn bản hành chính Việt Nam (`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM` / `Độc lập - Tự do - Hạnh phúc`), Số **`HĐ-AP-2027-8386`**, căn cứ pháp lý, phần **BÊN A - BÊN TRẢ TIỀN MUA DỊCH VỤ**:
     - Đơn vị: Công ty Cổ phần Đầu tư An Phát Holdings
     - Đại diện: **Bà Trần Kiều Oanh** (Phó Tổng Giám Đốc)
     - Ngày sinh: **`30/10/1983`** (-> PIN Album Ẩn `3010` & ngày sinh nhật)
@@ -65,7 +67,7 @@ level: 3
 - **`email_l3_03`**: Hóa đơn điện EVN Hà Nội.
 
 ## 7. `banking` (Techcornbank)
-- **Tài khoản chính (`transactions`)**: số dư `6.250.000 đ`; lương, Hồng Emerald (`+3.5tr`), Linh Yoyo (`+2tr`), Vượng Coin (`-10tr`), Phòng CK (`-8tr`), Thu Hương (`+1.000đ` và `-1.000đ`), yến sào, quà Shopoo, nộp lương cho vợ.
+- **Tài khoản chính (`transactions`)**: số dư `8.980.000 đ`; lương, Hồng Emerald (`+3.5tr`), Linh Yoyo (`+2tr`), Vượng Coin (`-10tr`), Phòng CK (`-8tr`), Thu Hương (`+1.000đ` và `-1.000đ`), yến sào, quà Shopoo, nộp lương cho vợ.
 - **Thẻ phụ Techcornbank (`sub_account_02`, khóa PIN `3010`, `lock_banking_sub`)**: STK `1903 8866 5522`, số dư `16.700.000 đ`.
 
 | Thời điểm | Số tiền | Nội dung |
@@ -84,9 +86,9 @@ level: 3
 - SMS sinh hoạt: BQL CT2 An Bình, EVN Hà Nội. Không có SMS mua đồng hồ.
 
 ## 10. `ecommerce` (Shopoo)
-- **`order_l3_01`** (`20/10/2026`): Set quà 20/10 khăn lụa + nến thơm (`1.850.000đ`), người nhận `Chị Oanh`, SĐT `0909 888 999`, địa chỉ `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội`.
+- **`order_l3_01`** (`20/10/2027`): Set quà 20/10 khăn lụa + nến thơm (`1.850.000đ`), người nhận `Chị Oanh`, SĐT `0909 888 999`, địa chỉ `Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội`.
 - **Chat shop `shopchat_l3_01`**: Thịnh nhờ ghi thiệp "Chúc chị 20/10 luôn rạng rỡ", giao sảnh Indochina Plaza, gọi `0909 888 999`.
-- **`order_l3_02`** (`27/10/2026`): Yến sào gửi `Trần Minh Thư` tại `Chung cư An Bình`.
+- **`order_l3_02`** (`27/10/2027`): Yến sào gửi `Trần Minh Thư` tại `Chung cư An Bình`.
 
 ## 11. `web-browser` (Safali)
 - `hist_l3_01` (`30/10 16:50`): *"Đồng hồ Thụy Sĩ và hàng fake 300k khác nhau chỗ nào?"*

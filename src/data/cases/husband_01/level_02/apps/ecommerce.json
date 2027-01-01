@@ -2,9 +2,9 @@
   "orders": [
     {
       "orderId": "order_l2_01",
-      "displayCode": "261020IPH241",
+      "displayCode": "270308IPH241",
       "shopOrgId": "org_028",
-      "orderDate": "20/10/2026 11:20",
+      "orderDate": "08/03/2027 11:20",
       "recipientPersonId": "person_030",
       "recipientName": "Chị Oanh",
       "shippingAddress": "Indochina Plaza Hanoi (IPH), 241 Xuân Thủy, Cầu Giấy, Hà Nội",
@@ -14,20 +14,20 @@
       "clueRefId": "CLUE-POSH-07",
       "items": [
         {
-          "productTitle": "Set quà 20/10 Khăn lụa tơ tằm & Nến thơm Pháp",
-          "variantName": "Hộp nhung đỏ + Thiệp chúc mừng 20/10",
+          "productTitle": "Set quà 8/3 Khăn lụa tơ tằm & Nến thơm Pháp",
+          "variantName": "Hộp nhung đỏ + Thiệp chúc mừng 8/3",
           "price": "1.850.000đ",
           "quantity": 1,
           "artwork": "gift-silk-candle"
         }
       ],
-      "timestamp": "20/10/2026 11:20"
+      "timestamp": "08/03/2027 11:20"
     },
     {
       "orderId": "order_l2_flower_roses",
-      "displayCode": "261020HONG20",
+      "displayCode": "270308HONG20",
       "shopOrgId": "org_033",
-      "orderDate": "20/10/2026 08:38",
+      "orderDate": "08/03/2027 08:38",
       "recipientPersonId": "person_008",
       "shippingAddress": "Sảnh Technosoft, tòa Minh An, 28 Duy Tân, Cầu Giấy, Hà Nội",
       "status": "completed",
@@ -43,13 +43,13 @@
           "artwork": "l2-roses"
         }
       ],
-      "timestamp": "20/10/2026 08:38"
+      "timestamp": "08/03/2027 08:38"
     },
     {
       "orderId": "order_l2_flower_wife",
-      "displayCode": "261020CUCHM",
+      "displayCode": "270308CUCHM",
       "shopOrgId": "org_033",
-      "orderDate": "20/10/2026 08:35",
+      "orderDate": "08/03/2027 08:35",
       "recipientPersonId": "husband_01",
       "shippingAddress": "Sảnh Technosoft, tòa Minh An, 28 Duy Tân, Cầu Giấy, Hà Nội",
       "status": "completed",
@@ -64,31 +64,31 @@
           "artwork": "l2-daisies"
         }
       ],
-      "timestamp": "20/10/2026 08:35"
+      "timestamp": "08/03/2027 08:35"
     }
   ],
   "chats": [
     {
       "shopId": "shopchat_l2_flower",
       "shopOrgId": "org_033",
-      "date": "20/10",
-      "timestamp": "20/10/2026 08:47",
+      "date": "08/03/2027",
+      "timestamp": "08/03/2027 08:47",
       "lastMessage": "Dạ vâng ạ, shop giao trước 16h.",
       "unreadCount": 0,
       "messages": [
         {
           "id": "shopmsg_l2_001",
           "sender": "user",
-          "text": "Bó cúc ghi thiệp: Chúc vợ yêu 20/10 ❤️",
+          "text": "Bó cúc ghi thiệp: Chúc vợ yêu 8/3 ❤️",
           "time": "08:40",
-          "date": "20/10"
+          "date": "08/03/2027"
         },
         {
           "id": "shopmsg_l2_002",
           "sender": "user",
-          "text": "Bó hồng ghi thiệp: Vẫn là 15/09 của mình.",
+          "text": "Bó hồng ghi thiệp: Vẫn là 12/09 của mình.",
           "time": "08:41",
-          "date": "20/10",
+          "date": "08/03/2027",
           "clueRefId": "CLUE-L2-POSH-PIN"
         },
         {
@@ -96,14 +96,14 @@
           "sender": "shop",
           "text": "Dạ, bó hồng shop gọi số nào khi tới sảnh ạ?",
           "time": "08:44",
-          "date": "20/10"
+          "date": "08/03/2027"
         },
         {
           "id": "shopmsg_l2_004",
           "sender": "user",
           "text": "Gọi 0377 482 916 nhé, lễ tân nhận giúp.",
           "time": "08:46",
-          "date": "20/10",
+          "date": "08/03/2027",
           "clueRefId": "CLUE-L2-POSH-CALL"
         },
         {
@@ -111,27 +111,27 @@
           "sender": "shop",
           "text": "Dạ vâng ạ, shop giao trước 16h.",
           "time": "08:47",
-          "date": "20/10"
+          "date": "08/03/2027"
         }
       ]
     },
     {
       "shopId": "shopchat_l2_01",
       "shopOrgId": "org_028",
-      "lastMessage": "Dạ shop đã ghi thiệp 'Chúc chị 20/10 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
-      "timestamp": "20/10 15:10",
+      "lastMessage": "Dạ shop đã ghi thiệp 'Chúc chị 8/3 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
+      "timestamp": "08/03/2027 15:10",
       "messages": [
         {
           "id": "sc_l2_01",
           "sender": "user",
-          "text": "Shop ghi giúp mình thiệp 'Chúc chị 20/10 luôn rạng rỡ', giao sảnh Indochina Plaza 241 Xuân Thủy gọi số 0909 888 999 nhé.",
-          "time": "20/10 11:22"
+          "text": "Shop ghi giúp mình thiệp 'Chúc chị 8/3 luôn rạng rỡ', giao sảnh Indochina Plaza 241 Xuân Thủy gọi số 0909 888 999 nhé.",
+          "time": "08/03/2027 11:22"
         },
         {
           "id": "sc_l2_02",
           "sender": "shop",
-          "text": "Dạ shop đã ghi thiệp 'Chúc chị 20/10 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
-          "time": "20/10 15:10"
+          "text": "Dạ shop đã ghi thiệp 'Chúc chị 8/3 luôn rạng rỡ' và giao tới sảnh Indochina Plaza 241 Xuân Thủy rồi ạ!",
+          "time": "08/03/2027 15:10"
         }
       ]
     }

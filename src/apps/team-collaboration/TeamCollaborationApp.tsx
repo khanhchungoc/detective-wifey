@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useMotionState } from '../../shared/motion/useMotionState';
 import { readAppData, type TeamChannel } from './data';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
@@ -6,6 +6,9 @@ import { getAppBrand } from '../../shared/branding';
 import { IoChevronBack, IoChevronForward, IoPeople, IoPeopleOutline } from 'react-icons/io5';
 import { SlideStackView } from '../../shared/ui/SlideStackView';
 import { StoryEvidenceTarget, UniversalEvidenceModal, type UniversalEvidenceItem } from '../../features/investigation';
+
+import { DateDivider } from '../../shared/ui/DateDivider';
+import { formatDisplayTime } from '../../shared/contracts/evidence';
 
 const BRAND = getAppBrand('team-collaboration');
 
@@ -106,9 +109,10 @@ export const TeamCollaborationApp: React.FC<VirtualAppProps> = ({
               </header>
 
               <main className="flex-1 overflow-y-auto p-3 space-y-2.5 pb-24">
-                {selectedChannel.messages.map((msg) => (
+                {selectedChannel.messages.map((msg, index) => (
+                  <Fragment key={msg.id}>
+                  <DateDivider time={msg.time} previous={selectedChannel.messages[index - 1]?.time} />
                   <StoryEvidenceTarget
-                    key={msg.id}
                     item={{
                       title: `${selectedChannel.name} - ${msg.sender}`,
                       profileName: msg.sender,
@@ -133,13 +137,14 @@ export const TeamCollaborationApp: React.FC<VirtualAppProps> = ({
                     <article className="p-3.5 bg-white rounded-xl shadow-xs border border-slate-200 space-y-1 cursor-pointer hover:bg-slate-50 transition-all">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-ios-footnote text-[#464EB8]">{msg.sender}</span>
-                        <span className="text-ios-caption-2 text-[#64748B] tabular-nums">{msg.time}</span>
+                        <span className="text-ios-caption-2 text-[#64748B] tabular-nums">{formatDisplayTime(msg.time, 'timeOnly')}</span>
                       </div>
                       <p className="text-ios-body text-[#252424] leading-relaxed whitespace-pre-wrap">
                         {msg.text}
                       </p>
                     </article>
                   </StoryEvidenceTarget>
+                  </Fragment>
                 ))}
               </main>
             </div>
