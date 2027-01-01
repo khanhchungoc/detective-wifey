@@ -8,6 +8,8 @@ const SETTLE_FROM = 0.6;
 /** Position is the softer spring, so the card keeps its throw while it shrinks, then lands with a small bounce. */
 const POSITION_SPRING = { frequency: 14, damping: 0.72 };
 const SIZE_SPRING = { frequency: 18, damping: 1 };
+/** Height of a card that falls to the dock: no bounce, or it dips under the icon and climbs back. */
+const DOCK_DROP_SPRING = { frequency: POSITION_SPRING.frequency, damping: 1 };
 /** Upward speeds in px/s. The home button has no finger speed, so it uses a fixed one. */
 const BUTTON_THROW = 2200;
 /** The dragged card follows the finger at about half speed, so a flick needs a push to feel like a throw. */
@@ -45,13 +47,14 @@ export function closeFlight(target: IconTarget, seconds: number, lift?: LiftPose
   const from = { x: lift?.x ?? 0, y: lift?.y ?? 0, scale: lift && lift.scale > 0 ? lift.scale : 1 };
   const throwX = clamp(lift?.vx ?? 0, -MAX_SIDE_THROW, MAX_SIDE_THROW);
   const throwY = lift ? -clamp(-(lift.vy ?? 0) * FLICK_GAIN, MIN_THROW, MAX_THROW) : -BUTTON_THROW;
+  const heightSpring = target.dy > 0 ? DOCK_DROP_SPRING : POSITION_SPRING;
   const pose = (time: number) => {
     const moved = pull(time, POSITION_SPRING);
     const sized = pull(time, SIZE_SPRING) - (throwY * SHRINK_PER_THROW / from.scale) * carry(time, SIZE_SPRING);
     const thrown = carry(time, POSITION_SPRING);
     return {
       x: from.x + (target.dx - from.x) * moved + throwX * thrown,
-      y: from.y + (target.dy - from.y) * moved + throwY * thrown,
+      y: from.y + (target.dy - from.y) * pull(time, heightSpring) + throwY * carry(time, heightSpring),
       sx: from.scale + (target.scaleX - from.scale) * sized,
       sy: from.scale + (target.scaleY - from.scale) * sized,
     };

@@ -52,13 +52,17 @@ describe('close flight', () => {
     }
   });
 
-  it('rises above the release point first, then falls to a dock icon and bounces a little', () => {
+  it('rises above the release point first, then lands on a dock icon without dipping under it', () => {
     for (const from of [undefined, lift]) {
       const ys = path(icons.dock, from).map(frame => frame.y);
       expect(Math.min(...ys)).toBeLessThan((from?.y ?? 0) - 15);
-      const overshoot = Math.max(...ys) - icons.dock.dy;
-      expect(overshoot).toBeGreaterThan(4);
-      expect(overshoot).toBeLessThan(24);
+      expect(Math.max(...ys)).toBeLessThan(icons.dock.dy + 0.5);
+    }
+  });
+
+  it('still bounces a little past a grid icon', () => {
+    for (const from of [undefined, lift]) {
+      expect(Math.min(...path(icons.grid, from).map(frame => frame.y))).toBeLessThan(icons.grid.dy - 4);
     }
   });
 

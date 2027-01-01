@@ -1,7 +1,7 @@
 import type { CaseConfig, ConfrontationBeatChoice } from '../../shared/contracts/case-schema';
 import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/knowledge-graph';
 import type { TaggedEvidenceItem, PlacedNode } from './types';
-import { DEFAULT_CULPRIT_SUSPECT_ID, getSuspectsOnBoard } from './confrontationSuspects';
+import { DEFAULT_CULPRIT_SUSPECT_ID, asPersonCard, getSuspectsOnBoard } from './confrontationSuspects';
 import { evaluateBoard, getKeyConnectionProgress } from './evidenceEngine';
 
 export { getKeyConnectionProgress } from './evidenceEngine';
@@ -235,7 +235,8 @@ export function calculateConfrontationPreflight({
   if (poolSuspect && !accusedSuspectName) {
     accusedSuspectName = poolSuspect.displayName;
   }
-  const suspectNode = placedNodes.find(
+  const personCards = placedNodes.map(asPersonCard);
+  const suspectNode = personCards.find(
     n => n.subjectSuspectId === effectiveSuspectId || n.suspectId === effectiveSuspectId ||
       n.nodeId.includes(effectiveSuspectId) ||
       (poolSuspect && n.label.includes(poolSuspect.displayName)),
@@ -258,7 +259,7 @@ export function calculateConfrontationPreflight({
   const placedNodeIds = new Set(placedNodes.map(node => node.nodeId));
   const unmasksToAccused = (nodeId: string) =>
     knowledgeGraph?.nodes.find(n => n.nodeId === nodeId)?.unmasksToSuspectId?.includes(effectiveSuspectId) ?? false;
-  const identityNodeIds = placedNodes.filter(node =>
+  const identityNodeIds = personCards.filter(node =>
     (node.type === 'suspect' || node.type === 'alias' || node.isExplicitConversationPin) && (
       node.suspectId === effectiveSuspectId || node.nodeId === effectiveSuspectId ||
       node.nodeId === `node_${effectiveSuspectId}` || unmasksToAccused(node.nodeId) ||

@@ -121,7 +121,7 @@ export const EvidenceContextModal: React.FC<EvidenceContextModalProps> = ({
 
               return avatarName ? (
                 <span className="corkboard-film-frame relative z-10 inline-flex shrink-0 flex-col items-center p-[2px] pb-[4px] rotate-1">
-                  <ContactAvatar name={avatarName} size={32} shape="square" />
+                  <ContactAvatar name={avatarName} isGroup={node.messages?.some(message => message.senderName)} size={32} shape="square" />
                   {appIcon}
                 </span>
               ) : (

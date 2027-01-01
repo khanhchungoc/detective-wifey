@@ -344,32 +344,34 @@ function EcommerceSession({ caseData, onReturnHome, onTagSuspect }: VirtualAppPr
       className="ecommerce-app"
       style={{ '--ecommerce-brand': '#EE4D2D' } as CSSProperties}
     >
-      {/* Base Layer: always mounted so pushed screens slide over real app content (never black or white void). */}
-      <div
-        style={{ backfaceVisibility: 'hidden' }}
-        className="absolute inset-0 z-10 flex flex-col min-h-0 overflow-hidden transform-gpu"
-      >
-        {renderScreen(prevView ?? view, !prevView)}
-        {prevView && (
-          <div
-            ref={scrimRef}
-            aria-hidden="true"
-            className="absolute inset-0 bg-black/35 z-10 pointer-events-none will-change-[opacity]"
-          />
-        )}
-      </div>
-
-      {/* Top Pushed Layer: compositor-thread WAAPI slide + live swipe-back revealing base layer underneath. */}
+      {/* The screen under stays mounted so pushed screens slide over real content. Layers are keyed by stack depth:
+          a screen that moves between under and top keeps its DOM, so a pop does not repaint it. */}
       {prevView && (
         <div
-          ref={detailLayerRef}
-          key={viewKey}
-          style={{ backfaceVisibility: 'hidden' }}
-          className="absolute inset-0 z-20 will-change-transform"
-        >
-          {renderScreen(view, true)}
-        </div>
+          key="scrim"
+          ref={scrimRef}
+          aria-hidden="true"
+          className="absolute inset-0 bg-black/35 z-[15] pointer-events-none will-change-[opacity]"
+        />
       )}
+      {stack.slice(-2).map((layerView, index, layers) => {
+        const depth = stack.length - layers.length + index;
+        const isTop = depth === stack.length - 1;
+        const isPushed = isTop && depth > 0;
+        return (
+          <div
+            // The root keeps one key, so a tab switch reuses its header and tab bar.
+            key={depth === 0 ? 'root' : `${depth}:${JSON.stringify(layerView)}`}
+            ref={isPushed ? detailLayerRef : undefined}
+            style={{ backfaceVisibility: 'hidden' }}
+            className={`absolute inset-0 flex flex-col min-h-0 overflow-hidden transform-gpu ${
+              isPushed ? 'z-20 will-change-transform' : 'z-10'
+            }`}
+          >
+            {renderScreen(layerView, isTop)}
+          </div>
+        );
+      })}
 
       {selectedOrder && (
         <div style={{ display: 'contents' }} inert={evidence !== null}>
