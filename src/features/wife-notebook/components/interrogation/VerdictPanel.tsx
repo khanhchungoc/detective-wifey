@@ -25,7 +25,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
   <div className="relative rounded-[2px] bg-game-paper px-5 py-4 text-center shadow-lg short:py-3">
     <PaperSurface worn={false} />
     <div className="relative">
-      <div className="relative mx-auto w-fit">
+      <div className={`relative mx-auto w-fit ${session.culprit ? 'mt-6' : ''}`}>
         {session.culprit && (
           <figure data-verdict-culprit className="w-fit -rotate-2 rounded-[2px] bg-game-film-frame p-1.5 shadow-md">
             <ContactAvatar name={session.culprit.name} avatarIndex={session.culprit.avatarIndex} shape="square" size={PHOTO_SIZE} />
