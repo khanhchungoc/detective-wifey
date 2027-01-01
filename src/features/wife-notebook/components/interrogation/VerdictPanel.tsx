@@ -12,8 +12,8 @@ import { getAdvanceLabel, NO_NEXT_LEVEL_NOTE, VERDICT_STAMP_LABELS } from './ver
 
 const STAMP_TILT = -3;
 const CORNER_TILT = -30;
-/** Lower right corner of the photo, partly outside the frame, clear of the face and the name. */
-const STAMP_CORNER = 'absolute -right-16 top-[72px]';
+/** Upper left corner of the photo, mostly outside the frame, so the picture stays visible. */
+const STAMP_CORNER = 'absolute -left-16 top-8';
 const PHOTO_SIZE = 128;
 
 const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReducedMotion: boolean }> = ({
@@ -34,7 +34,7 @@ const VerdictSheet: React.FC<{ session: ScriptedConfrontationState; prefersReduc
         )}
         <motion.p
           data-testid="confrontation-verdict-stamp"
-          className={`w-max rounded-sm border-2 border-game-crimson-deep bg-game-paper/90 px-3 py-1.5 font-dossier text-ios-title-3 short:text-ios-headline font-extrabold uppercase text-game-crimson-deep ${session.culprit ? STAMP_CORNER : ''}`}
+          className={`w-max rounded-sm border-2 border-game-crimson-deep bg-game-paper/90 px-3 py-1.5 font-dossier text-ios-headline short:text-ios-subheadline font-extrabold uppercase text-game-crimson-deep ${session.culprit ? STAMP_CORNER : ''}`}
           initial={prefersReducedMotion ? { opacity: 0, rotate: tilt } : { opacity: 0, scale: 1.9, rotate: tilt }}
           animate={{ opacity: 1, scale: 1, rotate: tilt }}
           transition={prefersReducedMotion ? REDUCED_FADE : POP}
