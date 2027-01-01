@@ -21,6 +21,7 @@ export const STEP_TARGETS: Partial<Record<TutorialStepId, readonly string[]>> = 
 
 /** Steps where the target stays bright and tappable while the card is open. The others dim the whole screen. */
 export const SPOTLIGHT_STEPS: ReadonlySet<TutorialStepId> = new Set([
+  'open_control_center',
   'sixth_sense',
   'open_messages',
   'find_contact',
@@ -28,6 +29,12 @@ export const SPOTLIGHT_STEPS: ReadonlySet<TutorialStepId> = new Set([
   'open_notebook',
   'start_confrontation',
 ]);
+
+/** Steps whose card sits next to its target: the spotlight steps, and the board cards under a full dim. */
+export const ANCHORED_STEPS: ReadonlySet<TutorialStepId> = new Set([...SPOTLIGHT_STEPS, 'connect_alias']);
+
+/** Extra bright and tappable room, for a target too small to grab. The pull tab is 24px high. */
+export const STEP_TAP_ROOM: Partial<Record<TutorialStepId, number>> = { open_control_center: 12 };
 
 /**
  * A style rule, not a measured overlay: the outline follows its element when the list
