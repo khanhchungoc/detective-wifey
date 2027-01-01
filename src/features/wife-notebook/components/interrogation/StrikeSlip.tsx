@@ -3,7 +3,7 @@ import { IoWarningOutline } from 'react-icons/io5';
 import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { StrikeBoxes } from '../../../../shared/ui/StrikeBoxes';
 import { STRIKE_LABEL, strikesLeftText } from '../../../../shared/strikes';
-import { PAPER_TEXT, PAPER_TEXT_STRONG } from '../../paperText';
+import { PAPER_TEXT } from '../../paperText';
 
 /** Paper warning slip with one box per life; lost boxes are crossed out in red, the count shows what remains. */
 export const StrikeSlip: React.FC<{
@@ -17,7 +17,7 @@ export const StrikeSlip: React.FC<{
     <PaperSurface worn={false} />
     <div className="relative space-y-3 short:space-y-2">
       {reason && (
-        <p data-testid="confrontation-failure-reason" className={`${PAPER_TEXT_STRONG} text-ios-subheadline`}>{reason}</p>
+        <p data-testid="confrontation-failure-reason" className={`${PAPER_TEXT} text-ios-subheadline`}>{reason}</p>
       )}
       <p className={`${PAPER_TEXT} flex items-start gap-2 text-ios-subheadline`}>
         <IoWarningOutline className="mt-0.5 h-4 w-4 shrink-0 text-game-crimson-deep" aria-hidden="true" />

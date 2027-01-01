@@ -24,14 +24,15 @@ nav.app-bottom-nav > button svg {
   flex-shrink: 0;
 }
 
-/* Light type for the notebook, interrogation and popups: no utility renders heavier than 500 there.
+/* Light type for the notebook, interrogation and popups: all text is regular weight.
    Red printed stamps (font-dossier) keep their weight. */
 .soft-type {
   font-synthesis: none;
 }
 
-.soft-type :is(.font-semibold, .font-bold, .font-extrabold, .font-black, [class*='text-ios-large'], [class*='text-ios-title'], [class*='text-ios-headline'], [class*='text-ios-caption-2'], strong, b):not(.font-normal, .font-light, .font-medium, .font-dossier) {
-  font-weight: 500;
+.soft-type,
+.soft-type :not(.font-dossier, .font-dossier *) {
+  font-weight: 400 !important;
 }
 
 /* Accessibility touch-target minimum floor */

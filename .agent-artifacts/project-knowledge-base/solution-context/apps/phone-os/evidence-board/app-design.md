@@ -69,12 +69,12 @@ timestamp: "2026-12-15"
 * **Physical Paper Cards**: Evidence cards on the board (`.corkboard-paper-card`, `#F5F1E8`, `#C9BFAE` border, `#0F172A` text) use a light crumpled, lightly stained aged-paper texture (subtle fold creases, soft tea-stain blotches, and paper fiber noise; no dot grid) so dark ink and yellow sticky notes maintain crisp contrast against the darkroom board. Each card's title is separated onto a borderless matte yellow sticky note tab (`.corkboard-sticky-note`, `#F6E271`, `-1.5deg` tilt, soft paper-lift shadow) overlapping the top-left corner and rendered in the self-hosted **Shantell Sans** handwriting font (`font-handwriting` / `.corkboard-sticky-note h4` via `@fontsource/shantell-sans`); when the card has a contact avatar, it sits inside an attached square white-bordered film photo frame (`.corkboard-film-frame`, `#FBFAF7`, `-3deg` tilt, `ContactAvatar` `shape="square"`) alongside the sticky note with its source app badge. Cards are pinned with yellow masking tape (`#D4B44C`) and steel/crimson marker pins at top center. Inside `UnorganizedDrawer`, unplaced slips retain compact `#E6EBF0` / `#B8C4D0` list styling.
 * **Confrontation Dossier**: Sealed darkroom casefile (`#141A22`, uniform `#2A3544` border without left crimson spine or protruding file tab), cool-gray physical Polaroid frames (`#EEF2F6` / `#E6EBF0`), and compact swipeable dark-mode evidence linkage cards (`.dossier-evidence-card`, `#0B1119`).
 
-* **Typography (handwriting + system sans)**: Names and titles on paper use Shantell Sans (`font-handwriting`, 500). All other text uses `font-sans` at weight 400, with 500 for titles and buttons. `.soft-type` in `src/index.css` caps the weight. The red rubber stamp (`font-dossier`) keeps its own font and weight.
+* **Typography (handwriting + system sans)**: Names and titles on paper use Shantell Sans (`font-handwriting`). All other text uses `font-sans`. `.soft-type` in `src/index.css` renders all of it at weight 400. The red rubber stamp (`font-dossier`) keeps its own font and weight.
   * Notebook Header: `text-ios-footnote` / `font-sans` uppercase (`#F1F5F9` on darkroom header `#090C10` - `#111722`).
-  * Sticky Note Card Title: `text-ios-footnote` medium `font-handwriting` (`#0F172A`).
-  * Suspect Polaroid / Dossier Title: `text-ios-callout` ($16\text{px}$ Semibold, `#0F172A`).
+  * Sticky Note Card Title: `text-ios-footnote` regular `font-handwriting` (`#0F172A`).
+  * Suspect Polaroid / Dossier Title: `text-ios-callout` ($16\text{px}$ Regular, `#0F172A`).
   * Node Snippet & Metadata: `text-ios-footnote` ($13\text{px}$ Regular, `#475569`, contrast $\ge 4.5:1$).
-  * Confrontation CTA: `text-ios-headline` ($17\text{px}$ Semibold).
+  * Confrontation CTA: `text-ios-headline` ($17\text{px}$ Regular).
 * **Ergonomics & Touch Targets**:
   * Right-edge case-file tab (`NotebookTab`): 28px visible, `46x52px` touch area, vertical drag.
   * All header buttons (`[Đóng]`, `[Đối chất]`) and node `[Loc]` deep-link buttons enforce $\ge 44 \times 44\text{px}$ touch targets (`.touch-target-min`).
