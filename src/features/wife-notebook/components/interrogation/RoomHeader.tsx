@@ -63,9 +63,8 @@ export const RoomHeader: React.FC<{
     </button>
 
     <div className={`${PLATE} flex min-w-[120px] max-w-full flex-col items-center justify-center justify-self-center rounded-xl px-3`}>
-      <h2 id="confrontation-title" className="max-w-full truncate font-sans text-ios-footnote font-semibold">
-        <span className="sr-only">Đối chất · </span>
-        {props.husbandName}
+      <h2 id="confrontation-title" className="sr-only">
+        Đối chất · {props.husbandName}
       </h2>
       <div className="flex items-center gap-2.5">
         <TallyProgress
