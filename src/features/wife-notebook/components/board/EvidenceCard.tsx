@@ -87,6 +87,8 @@ export interface EvidenceCardProps {
   tiltDeg: number;
   isSelected: boolean;
   isDragging: boolean;
+  /** Place among resting cards once it has been dragged. Lifted cards use their class. */
+  stackZ?: number;
   isUnmasked: boolean;
   /** Another card is waiting for its string: a tap on a picture links instead of opening it. */
   isLinking?: boolean;
@@ -116,6 +118,7 @@ export function EvidenceCard({
   tiltDeg,
   isSelected,
   isDragging,
+  stackZ,
   isUnmasked,
   isLinking = false,
   sourceApp,
@@ -145,7 +148,7 @@ export function EvidenceCard({
   });
 
   const frame = isDragging
-    ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
+    ? 'z-[32] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
     : isSelected
     ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/85'
     : isUnmasked && isAlias
@@ -162,6 +165,7 @@ export function EvidenceCard({
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
         top: `${node.y}px`,
+        zIndex: isDragging || isSelected ? undefined : stackZ,
         transform: isDragging ? 'scale(1.04)' : `rotate(${tiltDeg}deg)`,
         touchAction: 'none',
       }}
@@ -196,7 +200,7 @@ export function EvidenceCard({
             {...(isPhoto ? { 'data-pinned-photo-meta': node.nodeId } : {})}
           >
             {(block.time || block.direction) && (
-              <div className="flex items-center gap-1 text-ios-caption-2 font-normal text-game-ink-secondary">
+              <div className="flex items-center gap-1 text-ios-caption-3 font-normal text-game-ink-secondary">
                 {block.time && <span>{block.time}</span>}
                 {block.time && block.direction && (
                   <>

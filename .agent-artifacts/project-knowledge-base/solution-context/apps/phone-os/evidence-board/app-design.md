@@ -76,7 +76,7 @@ timestamp: "2026-12-15"
 
 * **Typography (handwriting + system sans)**: All text on board cards, and names on the dossier and the verdict, use Pangolin (`font-handwriting`). All other text uses `font-sans`. `.soft-type` in `src/index.css` renders all of it at weight 400. The red rubber stamp (`font-dossier`) keeps its own font and weight.
   * Notebook Header: `text-ios-footnote` / `font-sans` uppercase (`#F1F5F9` on darkroom header `#090C10` - `#111722`).
-  * Card name: `text-ios-subheadline` `font-handwriting`; body: `text-ios-footnote` `font-handwriting` (`#0F172A`); time line: `text-ios-caption-2`; `+N chi tiết`: `text-ios-caption-1`.
+  * Card name: `text-ios-subheadline` `font-handwriting`; body: `text-ios-footnote` `font-handwriting` (`#0F172A`); time line: `text-ios-caption-3` (10px); `+N chi tiết`: `text-ios-caption-1`.
   * Suspect Polaroid / Dossier Title: `text-ios-callout` ($16\text{px}$ Regular, `#0F172A`).
   * Node Snippet & Metadata: `text-ios-footnote` ($13\text{px}$ Regular, `#475569`, contrast $\ge 4.5:1$).
   * Confrontation CTA: `text-ios-headline` ($17\text{px}$ Regular).
@@ -151,6 +151,7 @@ timestamp: "2026-12-15"
   * **Path (`calculateYarnStringCurve`)**: The string runs straight from pin to pin with only a slight gravity sag. It never bends around a card. `[Xếp gọn]` prefers layouts where strings do not cross card text. It keeps up to 8 cards in two columns, so a phone shows both columns. Bigger sets use the wide board.
   * **Selected State**: Preserves the edge's type color while increasing stroke weight (`2.75`) and opacity (`0.85`).
 * **Evidence Cards**: See the card template in section 2. The actions of the selected card hang below it as paper tabs. New cards fill two columns. The lamp hangs above the board, so shadows on and under the cards are subtle and fall straight down (no sideways offset). Automatic camera moves keep text at 11px or more (`READABLE_MIN_ZOOM`) and keep the top bar and bottom dock clear (`FRAME_INSET`); a taller board starts under the top bar and is panned.
+* **Press and Drag**: A tap does not lift a card. A card lifts and comes to the front only when the finger moves it. Tying a string does not select the second card.
 * **Pairing & Match Feedback**: The first pin turns amber and the top bar asks for the second card. Each link gets a short answer above `[Đối chất]` for `2.6s`, also announced to screen readers: `Khớp. Chứng cứ này anh ta không chối được.`, `Hai manh mối này ghép lại thì hết đường chối.`, `Có liên quan, nhưng anh ta vẫn chối được.`, `Hai manh mối này chưa khớp.`, or `Hai thẻ này đã nối rồi.` (US-015, criterion 3.6).
 * **Crisp Canvas Zoom Architecture (`CorkboardCanvas`)**:
   * **One Transform for Pan & Zoom**: Cards keep one fixed layout size. Pan and zoom use one GPU transform (`translate3d(...) scale(...)`) on the card plane and on the board surface. Never use CSS `zoom` here: it lays out every card again, so the zoom pauses and text lines wrap differently. During movement the plane holds `will-change: transform`. At rest the hint is removed, so the browser redraws the text sharply at the new size.
