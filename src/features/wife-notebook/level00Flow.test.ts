@@ -39,8 +39,8 @@ describe('Level 0 suggested clues & confrontation flow', () => {
     ({ zolaRecordId, phoneRecordId, phoneSnippet }) => {
       const taggedSuspects: TaggedEvidenceItem[] = [
         {
-          suspectId: 'Tùng Gara',
-          displayName: 'Tùng Gara',
+          suspectId: 'Tùng Sửa Xe',
+          displayName: 'Tùng Sửa Xe',
           sourceApp: 'messages',
           timestamp: 1000,
           conversationId: 'thread_l0_001',
@@ -49,20 +49,20 @@ describe('Level 0 suggested clues & confrontation flow', () => {
             recordId: zolaRecordId,
             conversationId: 'thread_l0_001',
             clueRefId: 'CLUE-ZOLA-01',
-            title: 'Tùng Gara',
-            snippet: 'Nhắn với Tùng Gara',
+            title: 'Tùng Sửa Xe',
+            snippet: 'Nhắn với Tùng Sửa Xe',
           },
         },
         {
-          suspectId: 'Tùng Gara',
-          displayName: 'Tùng Gara',
+          suspectId: 'Tùng Sửa Xe',
+          displayName: 'Tùng Sửa Xe',
           sourceApp: 'phone',
           timestamp: 2000,
           evidence: {
             caseId: 'case_00',
             recordId: phoneRecordId,
             clueRefId: 'CLUE-PHONE-02',
-            title: 'Tùng Gara',
+            title: 'Tùng Sửa Xe',
             snippet: phoneSnippet,
           },
         },
@@ -142,7 +142,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ index: 28 });
       const masked = getSuspectsOnBoard({ placedNodes, caseConfig: case00, knowledgeGraph: kg })
         .find(s => s.id === 'suspect_01');
-      expect(masked?.displayName).toBe('Tùng Gara');
+      expect(masked?.displayName).toBe('Tùng Sửa Xe');
       expect(resolveContactAvatar(masked!.avatarName!)).toMatchObject({ index: 11 });
 
       const partialPreflight = calculateConfrontationPreflight({

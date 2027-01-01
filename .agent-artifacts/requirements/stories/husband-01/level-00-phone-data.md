@@ -13,15 +13,15 @@ level: 0
 
 Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_016`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
 
-### 1.1. `thread_l0_001` - Tùng Gara (`contact_l0_001`, SĐT `0933112244`) [MANH MỐI CHÍNH]
+### 1.1. `thread_l0_001` - Tùng Sửa Xe (`contact_l0_001`, SĐT `0933112244`) [MANH MỐI CHÍNH]
 *Chồng (31t) nhắn với Lê Ngọc Vy (24t) - xưng hô `anh - em`. Lời thoại cố tình giữ trung tính như trao đổi lấy đồ sửa xe, không nhắc quán cà phê hay đồ uống.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
 |---|---|---|---|---|
 | `msg_l0_001_01` | 12/09 19:50 | Thịnh (outgoing) | Tối nay xong sớm ko? Qua chỗ cũ lấy đồ nha. | Trung tính, dễ tưởng lấy phụ tùng xe |
-| `msg_l0_001_02` | 12/09 19:52 | Tùng Gara | 8h em xong ca rồi anh. Mưa nhẹ nên cũng vắng. | Khớp cả vỏ bọc thợ phụ trẻ tuổi |
-| `msg_l0_001_03` | 12/09 20:15 | Tùng Gara | Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
-| `msg_l0_001_04` | 12/09 22:10 | Tùng Gara | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
+| `msg_l0_001_02` | 12/09 19:52 | Tùng Sửa Xe | 8h em xong ca rồi anh. Mưa nhẹ nên cũng vắng. | Khớp cả vỏ bọc thợ phụ trẻ tuổi |
+| `msg_l0_001_03` | 12/09 20:15 | Tùng Sửa Xe | Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
+| `msg_l0_001_04` | 12/09 22:10 | Tùng Sửa Xe | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
 
 ### 1.2. `thread_016` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
 *Chồng (31t) nhắn với vợ Trần Minh Thư (28t) - xưng hô `anh - em`.*
@@ -85,7 +85,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 
 | Contact ID | Tên hiển thị (`displayName`) | Số điện thoại (`primaryPhone`) | Ghi chú (`notesField`) | Ghi chú pháp y |
 |---|---|---|---|---|
-| `contact_l0_001` | Tùng Gara | `0933112244` | `Lê Ngọc Vy - 45 Nguyễn Khang` | **`CLUE-PHONE-02`** (Ghi chú cũ quên xóa, lộ tên thật & địa chỉ) |
+| `contact_l0_001` | Tùng Sửa Xe | `0933112244` | `Lê Ngọc Vy - 45 Nguyễn Khang` | **`CLUE-PHONE-02`** (Ghi chú cũ quên xóa, lộ tên thật & địa chỉ) |
 | `contact_l0_002` | Chị Hằng In Ấn | `0944556611` | `In thẻ nhân viên Technosoft` | Giải oan Chị Hằng |
 | `contact_010` | Vợ | `0900112233` | `Nóc nhà` | Mỏ neo |
 | `contact_001` | Mẹ | `0915220011` | `` | Sinh hoạt |
@@ -98,7 +98,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 
 | Call ID | Liên hệ (`contactId`) | Thời điểm (`timestamp`) | Chiều (`direction`) | Thời lượng (`durationSeconds`) | Ghi chú pháp y |
 |---|---|---|---|---|---|
-| `call_l0_001` | `contact_l0_001` (Tùng Gara) | `12/09 20:12` | `outgoing` | `42` | **`CLUE-PHONE-01`** (Gọi ngay sau khi nhắn nói dối vợ lúc 20:10) |
+| `call_l0_001` | `contact_l0_001` (Tùng Sửa Xe) | `12/09 20:12` | `outgoing` | `42` | **`CLUE-PHONE-01`** (Gọi ngay sau khi nhắn nói dối vợ lúc 20:10) |
 | `call_l0_002` | `contact_l0_002` (Chị Hằng In Ấn) | `12/09 17:40` | `incoming` | `20` | Giải oan (gọi nhắc file PDF in thẻ) |
 | `call_l0_003` | `contact_010` (Vợ) | `12/09 11:55` | `incoming` | `35` | Sinh hoạt (hỏi về ăn cơm trưa) |
 | `call_l0_004` | `contact_006` (Tuấn Chó) | `11/09 18:25` | `incoming` | `64` | Sinh hoạt (rủ đá bóng) |

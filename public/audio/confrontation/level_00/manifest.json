@@ -11,7 +11,7 @@
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2027-01-01T03:48:24.797Z",
+  "generatedAt": "2027-01-01T06:49:14.896Z",
   "totalClips": 22,
   "expectedClips": 22,
   "items": [
@@ -85,10 +85,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 6.56,
-      "bytes": 52992,
-      "sourceText": "Tùng Gara sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
-      "spokenText": "[coldly] Tùng Gara... sao lại tên là Lê Ngọc Vy... ở bốn mươi lăm Nguyễn Khang?"
+      "durationSec": 6.96,
+      "bytes": 56064,
+      "sourceText": "Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
+      "spokenText": "[coldly] Tùng Sửa Xe... sao lại tên là Lê Ngọc Vy... ở bốn mươi lăm Nguyễn Khang?"
     },
     {
       "id": "choice_l0_03_wife_unverified",
@@ -100,10 +100,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.96,
-      "bytes": 40128,
-      "sourceText": "Tùng Gara là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
-      "spokenText": "[quietly] Tùng Gara là ai... mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"
+      "durationSec": 5.52,
+      "bytes": 44544,
+      "sourceText": "Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
+      "spokenText": "[quietly] Tùng Sửa Xe là ai... mà mười giờ đêm còn nhắn giữ áo khoác cho anh?"
     },
     {
       "id": "choice_l0_03_husband_true",
@@ -115,10 +115,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.64,
-      "bytes": 37632,
-      "sourceText": "...À thì, Vy là chủ gara. Anh lưu tên gara cho dễ nhớ. Anh vẫn ở công ty mà.",
-      "spokenText": "[nervous] ...À thì... Vy là chủ gara. Anh lưu tên gara cho dễ nhớ. Anh vẫn ở công ty mà."
+      "durationSec": 5.44,
+      "bytes": 43968,
+      "sourceText": "...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà.",
+      "spokenText": "[nervous] ...À thì... Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà."
     },
     {
       "id": "choice_l0_03_husband_false",
@@ -220,10 +220,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.8,
-      "bytes": 38784,
-      "sourceText": "...Thì một cốc của anh, cốc kia của chủ gara. Thì sao? Nghe hợp lý vãi mà em.",
-      "spokenText": "[hesitates] ...Thì một cốc của anh, cốc kia của chủ gara. [confident] Thì sao? Nghe hợp lý vãi mà em."
+      "durationSec": 4.16,
+      "bytes": 33792,
+      "sourceText": "...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em.",
+      "spokenText": "[hesitates] ...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. [confident] Thì sao? Nghe hợp lý vãi mà em."
     },
     {
       "id": "choice_l0_05_husband_false",

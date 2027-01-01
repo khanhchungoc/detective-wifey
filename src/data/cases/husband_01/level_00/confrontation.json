@@ -18,17 +18,17 @@
   "beats": [
     {
       "beatId": "beat_l0_01",
-      "topic": "Tùng Gara là ai?",
+      "topic": "Tùng Sửa Xe là ai?",
       "choices": [
         {
           "choiceId": "choice_l0_03",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "wifeLine": "Tùng Gara sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
-          "unverifiedWifeLine": "Tùng Gara là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
+          "wifeLine": "Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
+          "unverifiedWifeLine": "Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "...À thì, Vy là chủ gara. Anh lưu tên gara cho dễ nhớ. Anh vẫn ở công ty mà.",
+            "husbandLine": "...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà.",
             "husbandMood": "nervous"
           },
           "onFalse": {
@@ -66,7 +66,7 @@
           "unverifiedWifeLine": "Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "...Thì một cốc của anh, cốc kia của chủ gara. Thì sao? Nghe hợp lý vãi mà em.",
+            "husbandLine": "...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em.",
             "husbandMood": "confident"
           },
           "onFalse": {

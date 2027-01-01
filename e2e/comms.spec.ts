@@ -47,7 +47,7 @@ test.describe('Comms (Phone & SMS) Apps', () => {
     await page.locator('[data-tutorial-step="goal"]').getByRole('button', { name: 'Bỏ qua' }).click();
     await launchApp(page, 'phone');
     await page.getByRole('button', { name: 'Danh bạ' }).click();
-    await page.locator('.phone-contact-row', { hasText: 'Tùng Gara' }).locator('.phone-info').click();
+    await page.locator('.phone-contact-row', { hasText: 'Tùng Sửa Xe' }).locator('.phone-info').click();
     const note = page.locator('.phone-notes-interactive');
     const header = note.getByRole('button', { name: 'Ghi chú' });
     await expect(header).toHaveAttribute('aria-expanded', 'true');
