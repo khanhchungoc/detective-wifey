@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { loadCase } from '../case-runtime';
-import { resolveContactAvatar } from '../../shared/ui/ContactAvatar';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
 import { createEdgeBetweenNodes, evaluateUnmaskedSuspects, getStringLinks } from './evidenceEngine';
 import { getSuspectsOnBoard } from './confrontationSuspects';
@@ -141,14 +140,8 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       const suspect01 = suspectsOnBoard.find(s => s.id === 'suspect_01');
       expect(suspect01?.isUnmasked).toBe(true);
       expect(suspect01?.displayName).toBe('Lê Ngọc Vy');
-      expect(resolveContactAvatar(suspect01!.avatarName!)).toMatchObject({ kind: 'photo' });
-      // Before the unmask the name stays. The face stays hidden until the laptop reflection is on the board.
-      const masked = (nodes: typeof placedNodes) => getSuspectsOnBoard({ placedNodes: nodes, caseConfig: case00, knowledgeGraph: kg })
-        .find(s => s.id === 'suspect_01')!;
-      expect(masked(placedNodes).displayName).toBe('Tùng Sửa Xe');
-      expect(masked(placedNodes).faceHidden).toBeUndefined();
-      expect(resolveContactAvatar(masked(placedNodes).avatarName!)).toMatchObject({ kind: 'photo' });
-      expect(masked(placedNodes.filter(n => n !== photoNode))).toMatchObject({ displayName: 'Tùng Sửa Xe', faceHidden: true });
+      // The guide level keeps the saved contact picture on the board person, also after the unmask.
+      expect(suspect01?.avatarName).toBe('Tùng Sửa Xe');
 
       const partialPreflight = calculateConfrontationPreflight({
         caseConfig: case00,

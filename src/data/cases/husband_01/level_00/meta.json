@@ -55,8 +55,7 @@
       "suspectId": "suspect_01",
       "personId": "person_027",
       "contactId": "contact_l0_001",
-      "initialDiscoveredApp": "messages",
-      "faceRevealRecordId": "photo_l0_007"
+      "initialDiscoveredApp": "messages"
     },
     {
       "suspectId": "suspect_02",

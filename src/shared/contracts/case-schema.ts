@@ -19,8 +19,6 @@ export interface Suspect {
   displayName: string;
   avatarUrl?: string;
   initialDiscoveredApp: string;
-  /** The face stays hidden on suspect cards until this record is pinned. */
-  faceRevealRecordId?: string;
 }
 
 /** One required clue, in hint order. Which app holds it comes from its graph node. */
@@ -271,6 +269,8 @@ export interface CaseConfig {
   allowedStrikes: number;
   groundTruth: GroundTruth;
   suspectPool: Suspect[];
+  /** The culprit's real name and photo slot, shown only on the winning screen. */
+  culprit?: { name: string; avatarIndex?: number };
   lockChallenges: LockChallenge[];
   deviceMetadata: DeviceMetadata;
   activeAppIds: string[];

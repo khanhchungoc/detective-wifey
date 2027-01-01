@@ -224,6 +224,14 @@ function suspectPool(meta: Row, ctx: Context): Row[] {
   });
 }
 
+function culprit(meta: Row, ctx: Context): CaseConfig['culprit'] {
+  const id = (meta.groundTruth as Row | undefined)?.culpritSuspectId;
+  const suspect = rows(meta.suspectPool).find(item => item.suspectId === id);
+  if (!suspect) return undefined;
+  const person = ctx.person(suspect.personId);
+  return { name: person.legalName, avatarIndex: person.avatarIndex };
+}
+
 const TOKEN = /\{\{\s*([^{}]*?)\s*\}\}/g;
 
 /** Replaces `{{husband.<field>}}` in every string. An unknown token fails loudly. */
@@ -280,6 +288,7 @@ export function resolveLevel(master: CaseMaster, authored: LevelParts): CaseConf
     ...without(parts.meta, 'suspectPool', 'catalog', 'voicePack'),
     husband: master.husband,
     suspectPool: suspectPool(parts.meta, ctx),
+    culprit: culprit(parts.meta, ctx),
     confrontationScript: parts.confrontationScript,
     appsData,
   };
