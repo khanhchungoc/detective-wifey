@@ -345,3 +345,34 @@ describe('save compatibility and ordering', () => {
     game.stop();
   });
 });
+
+describe('sixth sense in the session', () => {
+  it('keeps spent uses and cooldown through a reload, and clears them on replay', async () => {
+    vi.useFakeTimers();
+    const { game, repository } = setup(loadCaseByLevel(0));
+    game.useSixthSense('node_record_zola_tung');
+    const spent = game.getSnapshot().sixthSense;
+    expect(spent).toMatchObject({ used: 1, targetNodeId: 'node_record_zola_tung' });
+    await vi.runAllTimersAsync();
+
+    const reloaded = setup(loadCaseByLevel(0), { repository }).game;
+    await reloaded.initialize();
+    expect(reloaded.resumeOngoing()).toBe(true);
+    expect(reloaded.getSnapshot().sixthSense).toEqual(spent);
+
+    await reloaded.restart();
+    expect(reloaded.getSnapshot().sixthSense).toEqual({ used: 0, cooldownUntil: 0 });
+    game.useSixthSense('node_record_zola_tung', true);
+    game.selectLevel(0);
+    expect(game.getSnapshot().sixthSense).toEqual({ used: 0, cooldownUntil: 0 });
+    game.stop(); reloaded.stop();
+  });
+
+  it('marks the case solved on a verdict', () => {
+    vi.useFakeTimers();
+    const { game } = setup(loadCaseByLevel(0));
+    game.recordConfrontationVerdict(3);
+    expect(game.getSnapshot().sixthSense.solved).toBe(true);
+    game.stop();
+  });
+});

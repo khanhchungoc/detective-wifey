@@ -146,10 +146,11 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
 
     expect(level00.knowledgeGraph?.evidence.map(item => [item.beatId, item.strength, item.proofs])).toEqual([
       ['beat_l0_01', 'undeniable', [['node_record_zola_tung', 'node_record_phone_contact']]],
-      ['beat_l0_02', 'undeniable', [['node_record_zola_alibi', 'node_record_photo_cafe']]],
+      ['beat_l0_02', 'undeniable', [['node_record_zola_alibi', 'node_record_photo_laptop']]],
+      ['beat_l0_02', 'deniable', [['node_record_zola_alibi', 'node_record_photo_cafe']]],
     ]);
     const kgNodes = level00.knowledgeGraph?.nodes ?? [];
-    for (const nodeId of ['node_alias_tung', 'node_record_zola_tung', 'node_record_zola_alibi']) {
+    for (const nodeId of ['node_alias_tung', 'node_record_zola_tung', 'node_record_zola_alibi', 'node_record_photo_laptop']) {
       expect(kgNodes.find((node) => node.nodeId === nodeId)?.sourceAppId).toBe('messages');
     }
   });
