@@ -180,10 +180,13 @@ export function getSuspectsOnBoard({
       let displayName: string;
       let avatarName: string;
 
-      if (isUnmasked) {
+      // The guide level keeps the board's name and picture; the culprit shows only on the winning screen.
+      if (isUnmasked && !(caseConfig?.levelNumber === 0 && alias)) {
         displayName = cleanRealName;
-        // The guide level shows the culprit's face only on the winning screen.
-        avatarName = caseConfig?.levelNumber === 0 && alias ? alias : cleanRealName;
+        avatarName = cleanRealName;
+      } else if (isUnmasked && alias) {
+        displayName = alias;
+        avatarName = alias;
       } else if (!hasRealNameOnBoard && alias) {
         displayName = alias;
         avatarName = alias;
