@@ -6,7 +6,7 @@ const CASE_FILE_FACES = [
   '400 14px "IBM Plex Mono"',
   '700 14px "Bitter"',
   '800 14px "Bitter"',
-  '400 14px "Patrick Hand"',
+  '400 14px "Pangolin"',
 ];
 /** Only for devices without an Apple system font: they draw the plain text in Inter. */
 const INTER_FACES = ['400 14px "Inter"', '500 14px "Inter"', '600 14px "Inter"', '700 14px "Inter"'];

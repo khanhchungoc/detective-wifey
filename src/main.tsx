@@ -28,9 +28,9 @@ import '@fontsource/bitter/vietnamese-700.css';
 import '@fontsource/bitter/latin-800.css';
 import '@fontsource/bitter/vietnamese-800.css';
 
-// Self-hosted Patrick Hand for handwriting names and notes (one weight, supports Vietnamese).
-import '@fontsource/patrick-hand/latin-400.css';
-import '@fontsource/patrick-hand/vietnamese-400.css';
+// Self-hosted Pangolin for handwriting names and notes (one weight, supports Vietnamese).
+import '@fontsource/pangolin/latin-400.css';
+import '@fontsource/pangolin/vietnamese-400.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

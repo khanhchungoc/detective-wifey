@@ -146,7 +146,7 @@ export function EvidenceCard({
       data-node-id={node.nodeId}
       data-linking={isLinking || undefined}
       {...dragHandlers}
-      className={`corkboard-node-card board-card corkboard-paper-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-3 ${frame}`}
+      className={`corkboard-node-card board-card corkboard-paper-card font-handwriting absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-3 ${frame}`}
       style={{
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
@@ -177,7 +177,7 @@ export function EvidenceCard({
         <h4 className="min-w-0 flex-1 break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
       </div>
 
-      <div className="mt-2 font-sans text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
+      <div className="mt-2 font-handwriting text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
         {blocks.map(block => (
           <div
             key={block.id}
@@ -269,7 +269,7 @@ export function EvidenceCard({
           role="img"
           aria-label="Khớp danh tính"
           title="Khớp danh tính"
-          className="ml-auto mt-1 w-fit -rotate-[8deg] rounded-[2px] border-[1.5px] border-game-crimson-deep px-1.5 font-sans text-ios-caption-1 uppercase text-game-crimson-deep"
+          className="ml-auto mt-1 w-fit -rotate-[8deg] rounded-[2px] border-[1.5px] border-game-crimson-deep px-1.5 font-handwriting text-ios-caption-1 uppercase text-game-crimson-deep"
         >
           Khớp
         </div>
