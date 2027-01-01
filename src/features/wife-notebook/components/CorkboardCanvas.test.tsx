@@ -173,7 +173,7 @@ describe('CorkboardCanvas card double-click & drag ownership', () => {
     drag.card.props.onPointerDown?.(makePointerEvent(200, 300, drag.cardDom));
     drag.card.props.onPointerMove?.(makePointerEvent(260, 360, drag.cardDom));
     expect(stateSlots.slice(0, 2)).toEqual(['node_01', ['node_01']]);
-    expect(drag.cardDom.style.transform).toContain('translate3d');
+    expect(drag.cardDom.style.transform).toContain('translate(');
   });
 
   it('ignores pointerdown on cards in wall mode or mid-flight camera animation', () => {

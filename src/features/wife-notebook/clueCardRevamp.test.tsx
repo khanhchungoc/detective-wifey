@@ -661,7 +661,7 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
         />,
       );
 
-      expect(html.split('transform:translate3d(-875px, -1050px, 0) scale(1.75)')).toHaveLength(3);
+      expect(html.split('transform:translate(-875px, -1050px) scale(1.75)')).toHaveLength(3);
       expect(html).not.toContain('will-change:transform');
       expect(html).toContain('transform-origin:0 0');
       expect(html).not.toMatch(/[^-]zoom:/);

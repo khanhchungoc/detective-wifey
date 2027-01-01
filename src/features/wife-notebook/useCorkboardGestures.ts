@@ -7,11 +7,13 @@ import type { CorkboardViewport } from './types';
  * so zooming never measures text again and never changes where a line wraps.
  * Always 3D so each layer survives between gestures (2D <-> 3D swaps re-create the layer and flash).
  */
-export function formatBoardTransform(viewport: CorkboardViewport): string {
+/** 3D only while the board moves. At rest it is 2D, so Android Chrome does not keep it as a GPU layer it may leave partly unpainted. */
+export function formatBoardTransform(viewport: CorkboardViewport, moving = false): string {
   const tx = Math.round(-viewport.x * viewport.zoom * 100) / 100;
   const ty = Math.round(-viewport.y * viewport.zoom * 100) / 100;
   const scale = Math.round(viewport.zoom * 10000) / 10000;
-  return `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+  const translate = moving ? `translate3d(${tx}px, ${ty}px, 0)` : `translate(${tx}px, ${ty}px)`;
+  return `${translate} scale(${scale})`;
 }
 
 const DOUBLE_TAP_ZOOM = MAX_ZOOM;
@@ -79,7 +81,7 @@ export function useCorkboardGestures(options?: UseCorkboardGesturesOptions) {
    * redraws them sharply and does not keep large GPU layers that Android can leave partly unpainted.
    */
   const applyBoardTransform = useCallback((next: CorkboardViewport, moving: boolean) => {
-    const transform = formatBoardTransform(next);
+    const transform = formatBoardTransform(next, moving);
     if (planeRef?.current) {
       planeRef.current.style.willChange = moving ? 'transform' : '';
       planeRef.current.style.transform = transform;
