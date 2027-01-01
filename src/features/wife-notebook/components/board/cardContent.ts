@@ -5,7 +5,7 @@ import { extractPhotoMeta } from '../EvidenceMediaFrame';
 import { parseNodeToTimelineEntries, type ClueDirection, type TimelineEntryItem } from './timelineEntries';
 
 /** One content budget for every card: a time line counts one, the media row counts two. */
-const MAX_LINES = 5;
+const MAX_LINES = 7;
 const MEDIA_ROWS = 2;
 /** Characters per line of 13px text across the card and beside the 48px thumbnail (kept conservative). */
 const LINE_CHARS = 22;
@@ -63,8 +63,15 @@ function countRows(text: string, width: number): number {
 /** A cut text starts near its matching key, so the key is never what gets cut off. */
 function keepKeyVisible(text: string, rows: number, width: number): string {
   const key = MATCH_KEY.exec(text);
-  if (!key || countRows(text.slice(0, key.index + key[0].length), width) <= rows) return text;
-  const start = text.lastIndexOf(' ', Math.max(0, key.index - 10)) + 1;
+  if (!key) return text;
+  const end = key.index + key[0].length;
+  if (countRows(text.slice(0, end), width) <= rows) return text;
+  // The earliest word from which the key still fits, so the card fills all its lines.
+  let start = 0;
+  while (start < key.index && countRows(`…${text.slice(start, end)}`, width) > rows) {
+    const space = text.indexOf(' ', start);
+    start = space < 0 ? key.index : space + 1;
+  }
   return `…${text.slice(start)}`;
 }
 

@@ -71,7 +71,7 @@ function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sour
   );
 }
 
-const CLAMP = ['', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3', 'line-clamp-4', 'line-clamp-5'];
+const CLAMP = ['', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3', 'line-clamp-4', 'line-clamp-5', 'line-clamp-6', 'line-clamp-[7]'];
 
 function Line({ line }: { line: CardLine }) {
   return (
@@ -146,7 +146,7 @@ export function EvidenceCard({
       data-node-id={node.nodeId}
       data-linking={isLinking || undefined}
       {...dragHandlers}
-      className={`corkboard-node-card board-card corkboard-paper-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-4 ${frame}`}
+      className={`corkboard-node-card board-card corkboard-paper-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-3 ${frame}`}
       style={{
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
