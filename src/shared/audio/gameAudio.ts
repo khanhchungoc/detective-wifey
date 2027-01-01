@@ -11,7 +11,8 @@ const SFX = {
   keypad: 0.5,
   lose: 0.8,
   message: 0.7,
-  sense: 0.8,
+  // Above 1 on purpose, to stand out. The file peaks at -2.4 dB, so 1.3 does not clip.
+  sense: 1.3,
   star: 0.8,
   unlock: 1,
   win: 0.8,

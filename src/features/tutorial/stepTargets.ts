@@ -19,6 +19,16 @@ export const STEP_TARGETS: Partial<Record<TutorialStepId, readonly string[]>> = 
   start_confrontation: ['.corkboard-control-dock button[aria-label^="Đối chất"]', '[data-notebook-tab]'],
 };
 
+/** Steps where the target stays bright and tappable while the card is open. The others dim the whole screen. */
+export const SPOTLIGHT_STEPS: ReadonlySet<TutorialStepId> = new Set([
+  'sixth_sense',
+  'open_messages',
+  'find_contact',
+  'pin_contact_note',
+  'open_notebook',
+  'start_confrontation',
+]);
+
 /**
  * A style rule, not a measured overlay: the outline follows its element when the list
  * scrolls or the board pans, and also reaches an element that mounts later.
