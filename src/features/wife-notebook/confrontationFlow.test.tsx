@@ -10,7 +10,7 @@ import {
   hasConfrontationScript,
 } from './confrontationEngine';
 import { ConfrontationModal } from './components/ConfrontationModal';
-import { HUSBAND_COMIC_ASSETS, HusbandCharacterImage } from './components/HusbandCharacterImage';
+import { HUSBAND_MOOD_ASSETS, HusbandCharacterImage } from './components/HusbandCharacterImage';
 import {
   TYPEWRITER_CHAR_MS,
   TYPEWRITER_MAX_DURATION_MS,
@@ -537,15 +537,15 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(htmlL2).toContain('Lượt còn lại: 3/4');
   });
 
-  it('HusbandCharacterImage renders all 4 comic moods (confident, smug, nervous, broken) cleanly in framed and stage variants', () => {
+  it('HusbandCharacterImage renders all 4 moods (confident, smug, nervous, broken) cleanly in framed and stage variants', () => {
     for (const mood of ['confident', 'smug', 'nervous', 'broken'] as const) {
-      expect(HUSBAND_COMIC_ASSETS[mood]).toBeTruthy();
+      expect(HUSBAND_MOOD_ASSETS[mood]).toBeTruthy();
       const framedHtml = renderToStaticMarkup(
         <HusbandCharacterImage husbandName={husbandFixture.shortName} mood={mood} hitTrigger={1} size={172} />,
       );
       expect(framedHtml).toContain('<svg');
       expect(framedHtml).toContain(`url(#bg-${mood})`);
-      expect(framedHtml).toContain(HUSBAND_COMIC_ASSETS[mood]);
+      expect(framedHtml).toContain(HUSBAND_MOOD_ASSETS[mood]);
       expect(framedHtml).toContain('data-lamp-layer="wash"');
       expect(framedHtml).toContain('data-lamp-layer="dimmer"');
       expect(framedHtml).toContain('data-lamp-layer="source"');
@@ -559,7 +559,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       expect(stageHtml).not.toContain('rounded-2xl');
       expect(stageHtml).not.toContain('viewBox="0 0 200 200"');
       expect(stageHtml).not.toContain('data-lamp-layer=');
-      expect(stageHtml).toContain(HUSBAND_COMIC_ASSETS[mood]);
+      expect(stageHtml).toContain(HUSBAND_MOOD_ASSETS[mood]);
     }
   });
 });
