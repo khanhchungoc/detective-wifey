@@ -255,7 +255,7 @@ Bản ghi cuộc gọi cùng số có thể thay thẻ danh bạ (quy tắc số
 | Thảo PT California | 18:20 "A tới chưa? E đợi a nãy giờ 😤" | Luồng Thảo 13/10 chốt buổi đánh giá cột sống 18:00; SMS California Fitness 19:05 báo vắng mặt |
 | Mai Lễ Tân | Đơn lẵng hoa sáp người nhận "Đỗ Thị Mai" kèm thiệp sinh nhật | Luồng Lan Anh 14/10 dặn để tên Mai nhận; chat shop hoa: thiệp "Chúc mừng sinh nhật! - Team Dev"; luồng Mai: hoa cất kho tới thứ Hai |
 
-- **Thứ tự gợi ý Giác quan thứ 6**: theo `sixthSense` trong `src/data/cases/husband_01/level_01/meta.json`: đơn hàng Shopoo -> tin chào người mới (nhóm công ty) -> tin HR cảm ơn -> chat đồng nghiệp -> chat shop ghi thiệp -> tin nhắc một tháng -> tin hẹn ăn -> giao dịch ngân hàng. Không gợi ý luồng "Anh Tuấn Thợ Điện".
+- **Thứ tự gợi ý Giác quan thứ 6**: theo `sixthSense` trong `src/data/cases/husband_01/level_01/meta.json`: đơn hàng Shopoo -> tin HR cảm ơn (nhóm công ty) -> chat đồng nghiệp -> chat shop ghi thiệp -> tin nhắc một tháng -> tin hẹn ăn -> giao dịch ngân hàng. Không gợi ý luồng "Anh Tuấn Thợ Điện".
 - **Đặc tả bố cục Bảng Điều tra Nối dây**: Tuân thủ [US-015](../../output/epic-03-wife-notebook-verdict-social-sharing/us-015-wife-split-section-investigation-notebook-suspect-evidence-linkage-hub.md#corkboard-canvas-layout--swimlane-architecture).
 
 ---

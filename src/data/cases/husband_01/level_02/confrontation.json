@@ -12,6 +12,7 @@
     {
       "beatId": "l2_beat_001",
       "topic": "\"Lừa Đảo - Đừng Nghe\" là ai?",
+      "missingProof": "số \"Lừa Đảo\" thật ra là của ai",
       "choices": [
         {
           "choiceId": "l2_choice_002",
@@ -58,6 +59,7 @@
     {
       "beatId": "l2_beat_002",
       "topic": "Anh cắt đứt với cô ấy chưa?",
+      "missingProof": "anh ấy vẫn chưa cắt đứt với cô ấy",
       "choices": [
         {
           "choiceId": "l2_choice_004",
@@ -117,6 +119,7 @@
     {
       "beatId": "l2_beat_003",
       "topic": "Tối nay anh ở đâu?",
+      "missingProof": "tối nay anh ấy thật sự ở đâu",
       "choices": [
         {
           "choiceId": "l2_choice_007",

@@ -12,6 +12,7 @@
     {
       "beatId": "beat_001",
       "topic": "Khoa BE là ai?",
+      "missingProof": "Khoa BE thật ra là ai",
       "choices": [
         {
           "choiceId": "choice_003",
@@ -57,6 +58,7 @@
     {
       "beatId": "beat_002",
       "topic": "Chỉ là đồng nghiệp thôi à?",
+      "missingProof": "hẹn khao vì dịp gì",
       "choices": [
         {
           "choiceId": "choice_006",
@@ -107,6 +109,7 @@
     {
       "beatId": "beat_003",
       "topic": "Tối nay anh thật sự ở đâu?",
+      "missingProof": "tối nay anh ấy thật sự ở đâu",
       "choices": [
         {
           "choiceId": "choice_009",
