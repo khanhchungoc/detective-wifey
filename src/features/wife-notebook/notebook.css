@@ -336,11 +336,6 @@
 }
 
 /* Tactile archival evidence slip inside the pre-confrontation casefile */
-.dossier-evidence-card {
-  background-color: var(--game-paper);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
-}
-
 /* HMR-safe zero-specificity fallbacks for darkroom interrogation tokens */
 :where(.bg-darkroom-bg) {
   background-color: var(--notebook-bg, #080b0f);

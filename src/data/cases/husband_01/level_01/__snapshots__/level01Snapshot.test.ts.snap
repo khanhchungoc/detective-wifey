@@ -4240,15 +4240,6 @@ Văn phòng: Có thêm giấy in trong tủ chung.",
     ],
     "ending": [
       {
-        "cardLabel": "Ký đơn ly hôn",
-        "choiceId": "choice_011",
-        "husbandLine": "Vợ ơi... team lead ơi! Cho anh một cơ hội thôi!",
-        "husbandMood": "broken",
-        "outcome": "divorce",
-        "slot": "left",
-        "wifeLine": "Hôm nay tôi được lên team lead, định về khoe anh đầu tiên. Thôi, tôi tự khao mình. Ký đơn đi.",
-      },
-      {
         "cardLabel": "Cho anh một cơ hội cuối",
         "choiceId": "choice_012",
         "husbandLine": "Anh chặn ngay. Anh thề với em, không có lần sau.",

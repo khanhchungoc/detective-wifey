@@ -70,17 +70,15 @@
       "choice_l0_03_husband_unlinked": "[sarcastic] Thì sao? Em lục máy anh cả tối... mà chỉ được có thế thôi à?",
       "choice_l0_04_wife": "[quietly] Chị Hằng chiều nay vừa gọi vừa nhắn \"Em ơi\"... là sao?",
       "choice_l0_04_husband_false": "[chuckles] Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in... thì anh chịu thật.",
-      "choice_l0_05_wife": "[coldly] 8 giờ 10 anh bảo ở công ty... 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?",
+      "choice_l0_05_wife": "[coldly] Anh gửi ảnh bảo đang cày... Thế cô gái trong màn hình ôm anh... cũng đang fix lỗi à?",
       "choice_l0_05_wife_unverified": "[quietly] Anh nói thật đi... tối nay anh ngồi ở công ty hay ngồi chỗ khác?",
-      "choice_l0_05_husband_true": "[hesitates] ...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. [confident] Thì sao? Nghe hợp lý vãi mà em.",
+      "choice_l0_05_husband_true": "[hesitates] ...Anh định chụp mỗi cái laptop thôi. [sighs] Anh sai rồi... tối nay anh không ở công ty.",
       "choice_l0_05_husband_false": "[sighs] Công ty. Anh ngồi đến mỏi cả lưng. Em không tin thì anh buồn... mà anh buồn là anh đi ngủ.",
       "choice_l0_05_husband_unlinked": "[sarcastic] Thì sao? Có cái ảnh cốc nước... mà em làm như bắt được quả tang.",
-      "choice_l0_05_wife_bonus": "[coldly] Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh... Trùng hợp ghê nhỉ?",
+      "choice_l0_05_wife_bonus": "[coldly] Cô trong màn hình... cộng với quán đúng địa chỉ \"thợ sửa xe\". Trùng hợp ghê nhỉ?",
       "choice_l0_05_husband_bonus": "[sighs] ...Thôi, anh khai. Lỗi này hết fix được rồi.",
       "choice_l0_06_wife": "[coldly] Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy.",
-      "choice_l0_06_husband": "[resigned] Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp.",
-      "choice_l0_07_wife": "[quietly] Lần sau còn fix lỗi kiểu này... thì ôm laptop ra sofa mà ngủ.",
-      "choice_l0_07_husband": "[hesitates] Anh là chủ cái nhà này. Anh thích ngủ sofa... thì kệ anh."
+      "choice_l0_06_husband": "[resigned] Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."
     }
   },
   "husband_01": {

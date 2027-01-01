@@ -11,14 +11,3 @@ export const DivorcePapersArt: React.FC<{ className?: string }> = ({ className }
     <path d="M45 24L31 43l-3 5 5-3 15-19z" className="fill-game-ink stroke-game-ink" strokeWidth="1.5" />
   </svg>
 );
-
-/** Wedding ring with a small stone. */
-export const WeddingRingArt: React.FC<{ className?: string }> = ({ className }) => (
-  <svg aria-hidden="true" viewBox="0 0 48 56" fill="none" className={className} strokeLinecap="round" strokeLinejoin="round">
-    <ellipse cx="24" cy="51" rx="15" ry="2.5" className="fill-game-ink/15" />
-    <circle cx="24" cy="34" r="15" className="stroke-game-manila-edge" strokeWidth="6" />
-    <circle cx="24" cy="34" r="15" className="stroke-game-amber" strokeWidth="3.5" />
-    <path d="M17 13l4-6h6l4 6-7 8z" className="fill-game-paper-slip stroke-game-ink" strokeWidth="1.8" />
-    <path d="M17 13h14M21 7l3 14 3-14" className="stroke-game-ink-secondary" strokeWidth="1" />
-  </svg>
-);

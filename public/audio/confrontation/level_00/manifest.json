@@ -11,9 +11,9 @@
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2027-01-01T06:49:14.896Z",
-  "totalClips": 22,
-  "expectedClips": 22,
+  "generatedAt": "2027-01-01T14:28:19.725Z",
+  "totalClips": 20,
+  "expectedClips": 20,
   "items": [
     {
       "id": "choice_l0_01_wife",
@@ -190,10 +190,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 8.8,
-      "bytes": 70848,
-      "sourceText": "8 giờ 10 anh bảo ở công ty, 8 giờ 25 anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?",
-      "spokenText": "[coldly] tám giờ mười anh bảo ở công ty... tám giờ hai mươi lăm anh chụp hai ly nước ở quán. Anh mới chuyển sang làm phục vụ à?"
+      "durationSec": 6.16,
+      "bytes": 49728,
+      "sourceText": "Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?",
+      "spokenText": "[coldly] Anh gửi ảnh bảo đang cày... Thế cô gái trong màn hình ôm anh... cũng đang fix lỗi à?"
     },
     {
       "id": "choice_l0_05_wife_unverified",
@@ -220,10 +220,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 4.16,
-      "bytes": 33792,
-      "sourceText": "...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. Thì sao? Nghe hợp lý vãi mà em.",
-      "spokenText": "[hesitates] ...Thì một cốc của anh, cốc kia của chủ tiệm sửa xe. [confident] Thì sao? Nghe hợp lý vãi mà em."
+      "durationSec": 5.92,
+      "bytes": 47808,
+      "sourceText": "...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty.",
+      "spokenText": "[hesitates] ...Anh định chụp mỗi cái laptop thôi. [sighs] Anh sai rồi... tối nay anh không ở công ty."
     },
     {
       "id": "choice_l0_05_husband_false",
@@ -265,10 +265,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 6.48,
-      "bytes": 52224,
-      "sourceText": "Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh. Trùng hợp ghê nhỉ?",
-      "spokenText": "[coldly] Quán đấy ở đúng địa chỉ \"thợ sửa xe\" của anh... Trùng hợp ghê nhỉ?"
+      "durationSec": 6.8,
+      "bytes": 54912,
+      "sourceText": "Cô trong màn hình, cộng với quán đúng địa chỉ \"thợ sửa xe\". Trùng hợp ghê nhỉ?",
+      "spokenText": "[coldly] Cô trong màn hình... cộng với quán đúng địa chỉ \"thợ sửa xe\". Trùng hợp ghê nhỉ?"
     },
     {
       "id": "choice_l0_05_husband_bonus",
@@ -314,36 +314,6 @@
       "bytes": 32448,
       "sourceText": "Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp.",
       "spokenText": "[resigned] Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."
-    },
-    {
-      "id": "choice_l0_07_wife",
-      "file": "choice_l0_07_wife.mp3",
-      "phase": "ending",
-      "choiceId": "choice_l0_07",
-      "speaker": "wife",
-      "variant": "forgive",
-      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
-      "model": "eleven_v3",
-      "provider": "elevenlabs",
-      "durationSec": 4.56,
-      "bytes": 36864,
-      "sourceText": "Lần sau còn fix lỗi kiểu này thì ôm laptop ra sofa mà ngủ.",
-      "spokenText": "[quietly] Lần sau còn fix lỗi kiểu này... thì ôm laptop ra sofa mà ngủ."
-    },
-    {
-      "id": "choice_l0_07_husband",
-      "file": "choice_l0_07_husband.mp3",
-      "phase": "ending",
-      "choiceId": "choice_l0_07",
-      "speaker": "husband",
-      "variant": "forgive",
-      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
-      "model": "eleven_v3",
-      "provider": "elevenlabs",
-      "durationSec": 4.08,
-      "bytes": 33024,
-      "sourceText": "Anh là chủ cái nhà này. Anh thích ngủ sofa thì kệ anh.",
-      "spokenText": "[hesitates] Anh là chủ cái nhà này. Anh thích ngủ sofa... thì kệ anh."
     }
   ]
 }

@@ -142,7 +142,7 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     const beat2Lead = script?.beats[1].choices.find((choice) => choice.choiceId === 'choice_l0_05');
     expect(beat1Lead?.isLead).toBe(true);
     expect(beat2Lead?.isLead).toBe(true);
-    expect(script?.ending).toHaveLength(2);
+    expect(script?.ending).toHaveLength(1);
 
     expect(level00.knowledgeGraph?.evidence.map(item => [item.beatId, item.strength, item.proofs])).toEqual([
       ['beat_l0_01', 'undeniable', [['node_record_zola_tung', 'node_record_phone_contact']]],

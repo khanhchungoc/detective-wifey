@@ -16,8 +16,16 @@ const MUSIC = {
   menu: { loop: 6.5, fade: 1.2 },
   lock: { loop: 28, fade: 1.5 },
   showdown: { loop: 28, fade: 1.5 },
+  drumroll: { loop: 6, fade: 0.4, boost: { db: 16.5, limit: 0.82, phone: true } },
 };
 const PAD_SEC = 0.25;
+
+/**
+ * Phone speakers drop deep bass. Lift 150 Hz to 3 kHz, compress, then soft-clip, so a low sound gets
+ * harmonics that a phone can play.
+ */
+const PHONE_TONE = 'highpass=f=50,equalizer=f=220:t=q:w=1:g=5,equalizer=f=600:t=q:w=0.9:g=7,'
+  + 'equalizer=f=1800:t=q:w=0.9:g=5,acompressor=threshold=-20dB:ratio=3:attack=10:release=200';
 
 const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 
@@ -25,14 +33,16 @@ const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 const MONO = 'aformat=channel_layouts=mono';
 
 /** Effects that must stand out. The extra gain is pressed into the limiter, which makes them louder, not clipped. */
-const SFX_BOOST = { sense: { db: 15, limit: 0.89 } };
+const SFX_BOOST = { sense: { db: 15, limit: 0.89 }, verdict: { db: 16, limit: 0.82, phone: true } };
 
 /** Gain to one loudness for all files, with a peak limiter so loud parts cannot clip. */
-function levelTo(file, lufs, { db = 0, limit = 0.84 } = {}) {
+function levelTo(file, lufs, { db = 0, limit = 0.84, phone = false } = {}) {
   const report = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `${MONO},ebur128`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const measured = Number([...report.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1]);
   if (!Number.isFinite(measured)) throw new Error(`${file}: loudness not measured`);
-  return `${MONO},volume=${(lufs - measured + db).toFixed(1)}dB,alimiter=limit=${limit}:level=false`;
+  const gain = `volume=${(lufs - measured + db).toFixed(1)}dB`;
+  const level = phone ? `${PHONE_TONE},${gain},asoftclip=type=tanh` : gain;
+  return `${MONO},${level},alimiter=limit=${limit}:level=false`;
 }
 
 function masters(kind) {
@@ -50,8 +60,8 @@ for (const { input, output } of masters('sfx')) ffmpeg(['-i', input, '-af', leve
 for (const { input, output } of masters('music')) {
   // Cross-fade the tail into the head, so the last sample leads into the first.
   const loop = path.join(tmp, 'loop.wav');
-  const { loop: LOOP_SEC, fade: FADE_SEC } = MUSIC[path.parse(input).name];
-  ffmpeg(['-i', input, '-filter_complex', `[0]${levelTo(input, -18)},asplit=3[a][b][c];`
+  const { loop: LOOP_SEC, fade: FADE_SEC, boost } = MUSIC[path.parse(input).name];
+  ffmpeg(['-i', input, '-filter_complex', `[0]${levelTo(input, -18, boost)},asplit=3[a][b][c];`
     + `[a]atrim=${LOOP_SEC}:${LOOP_SEC + FADE_SEC},asetpts=PTS-STARTPTS[tail];`
     + `[b]atrim=0:${FADE_SEC}[head];[c]atrim=${FADE_SEC}:${LOOP_SEC},asetpts=PTS-STARTPTS[body];`
     + `[tail]afade=t=out:d=${FADE_SEC}:curve=qsin[out];[head]afade=t=in:d=${FADE_SEC}:curve=qsin[in];`

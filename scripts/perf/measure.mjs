@@ -179,7 +179,7 @@ try {
   await page.getByRole('button', { name: /Đối chất/i }).click();
   await page.locator('[data-suspect-polaroid="suspect_01"]').click();
   await record(page, 'open confrontation', () =>
-    page.getByRole('dialog', { name: 'Xác nhận đối chất' }).getByRole('button', { name: /!/ }).click(), 1500);
+    page.getByTestId('confrontation-confirm-cta').click(), 1500);
   await record(page, 'confrontation talk', () => page.locator('.confrontation-choice').first().click(), 5000);
   console.table(rows);
   await context.close();
