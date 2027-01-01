@@ -280,6 +280,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               lastWifeLine={
                 turn.isLeaving ? turn.activeWifeLine : turn.displayPhase === 'resolved' ? null : session.lastWifeLine
               }
+              hideLastWifeOnShort={finale.turn.isDeckReady && ['beat', 'ending'].includes(finale.turn.displayPhase)}
               prefersReducedMotion={prefersReducedMotion}
             />
           </div>

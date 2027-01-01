@@ -79,7 +79,7 @@ As a Player (Wife), I want to initiate confrontation ("Đối chất") with the 
 | Requirement | Description |
 |---|---|
 | Platform | Follow existing [global NFRs](../vision-scope.md#4-key-constraints--non-functional-requirements-global); no new backend service. |
-| UI & Accessibility | WCAG AA contrast ($\ge 4.5:1$), interrogation subtitle font size $13\text{px}$ (`text-ios-footnote`, subdued contrast `#78889C` / `#94A3B8`) paired with $15\text{px}$ (`text-ios-subheadline`) interactive choice options, minimum $44\text{px} \times 44\text{px}$ touch targets, instant typewriter bypass under `prefers-reduced-motion`, canonical Ionicons/vector SVGs (no raw emojis). |
+| UI & Accessibility | WCAG AA contrast ($\ge 4.5:1$), interrogation subtitle font size $13\text{px}$ (`text-ios-footnote`, subdued contrast `#78889C` / `#94A3B8`) paired with $16\text{px}$ (`text-ios-callout`) interactive choice options (on short screens her previous line hides while the choice cards show), minimum $44\text{px} \times 44\text{px}$ touch targets, instant typewriter bypass under `prefers-reduced-motion`, canonical Ionicons/vector SVGs (no raw emojis). |
 | Performance | Graph evaluation and dialogue resolution complete in under 50ms upon tapping "Đối chất". |
 | Data Consistency | Star rating and completion status persist strictly to local storage (`PlaySession.stars`). |
 

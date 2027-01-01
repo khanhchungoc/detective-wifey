@@ -64,7 +64,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       >
         {index + 1}
       </span>
-      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-body short:text-ios-subheadline`}>{label}</span>
+      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-callout`}>{label}</span>
       {outcome === 'divorce' && (
         <span className="confrontation-chevron relative shrink-0" aria-hidden="true">
           <DivorcePapersArt className="h-8 w-7" />
