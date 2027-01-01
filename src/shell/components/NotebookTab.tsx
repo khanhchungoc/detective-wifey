@@ -54,7 +54,7 @@ export function NotebookTab({
   caseNumber?: number;
   onOpen: () => void;
   onClose?: () => void;
-  /** Control stacked below the tab. Both move as one block and keep separate taps. */
+  /** Control below the tab, a gap apart so a tap does not hit the wrong one. Both move as one block and keep separate taps. */
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -210,7 +210,7 @@ export function NotebookTab({
       data-edge="right"
       data-floating="false"
       onKeyDown={moveByKey}
-      className="absolute left-0 top-0 z-[80] flex cursor-grab flex-col active:cursor-grabbing transition-opacity duration-200"
+      className="absolute left-0 top-0 z-[80] flex cursor-grab flex-col gap-4 active:cursor-grabbing transition-opacity duration-200"
       style={{
         width: NOTEBOOK_TAB_WIDTH,
         touchAction: 'none',
@@ -298,7 +298,7 @@ export function NotebookTab({
         <span
           data-tab-surface
           aria-hidden="true"
-          className={`pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-game-backdrop/95 text-game-text shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95 ${children ? 'rounded-bl-none border-b-0' : ''}`}
+          className={`pointer-events-none relative flex h-full w-full items-center justify-center rounded-l-[12px] rounded-r-none border border-r-0 border-white/15 bg-game-backdrop/95 text-game-text shadow-[-4px_6px_20px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-95`}
         >
         <IoJournalOutline className="h-[22px] w-[22px]" />
         <span

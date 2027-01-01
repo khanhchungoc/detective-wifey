@@ -352,7 +352,7 @@ describe('sixth sense in the session', () => {
     const { game, repository } = setup(loadCaseByLevel(0));
     game.useSixthSense('node_record_zola_tung');
     const spent = game.getSnapshot().sixthSense;
-    expect(spent).toMatchObject({ used: 1, targetNodeId: 'node_record_zola_tung' });
+    expect(spent).toMatchObject({ used: 1, targetNodeId: 'node_record_zola_tung', history: ['node_record_zola_tung'] });
     await vi.runAllTimersAsync();
 
     const reloaded = setup(loadCaseByLevel(0), { repository }).game;

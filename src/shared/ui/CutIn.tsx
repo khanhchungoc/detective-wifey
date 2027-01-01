@@ -21,18 +21,26 @@ interface CutInProps {
   caption?: ReactNode;
   /** False shows the still picture and the caption at once. */
   animate?: boolean;
+  /** Called once, when the picture is on screen (or has failed to load). */
+  onShown?: () => void;
   /** Called once: at the end without a caption, or when the player closes a captioned cut-in. */
   onDone: () => void;
 }
 
 /** A full-phone picture band between a tap and its result. */
-export function CutIn({ name, src, still, aspectClass, caption, animate = true, onDone }: CutInProps) {
+export function CutIn({ name, src, still, aspectClass, caption, animate = true, onShown, onDone }: CutInProps) {
   const captioned = caption !== undefined;
   const [playing, setPlaying] = useState(animate);
   const done = useRef(onDone);
   done.current = onDone;
   const closed = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const pictureShown = useRef(false);
+  const showPicture = () => {
+    if (pictureShown.current) return;
+    pictureShown.current = true;
+    onShown?.();
+  };
   const close = () => {
     if (closed.current) return;
     closed.current = true;
@@ -83,7 +91,7 @@ export function CutIn({ name, src, still, aspectClass, caption, animate = true, 
         <div className="relative w-full">
           <picture className="block w-full">
             {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
-            <img src={playing ? src : still ?? src} alt="" draggable={false} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
+            <img src={playing ? src : still ?? src} alt="" draggable={false} onLoad={showPicture} onError={showPicture} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
           </picture>
           {captioned && (
             <div role="status" className="absolute inset-x-0 top-full px-6 pt-6 text-center">

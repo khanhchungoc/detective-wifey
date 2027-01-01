@@ -36,7 +36,7 @@ const CUT_SEC = 0.05;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
 const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'sense', 'verdict', 'win'];
-const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad'];
+const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad', 'sense'];
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;

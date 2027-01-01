@@ -31,7 +31,10 @@ export interface SixthSenseClue {
 export interface SixthSenseState {
   used: number;
   cooldownUntil: number;
+  /** The last clue hinted as new: it marks the app icon. */
   targetNodeId?: string;
+  /** Every clue hinted so far, oldest first. Saves older than this have only `targetNodeId`. */
+  history?: string[];
   solved?: boolean;
 }
 
