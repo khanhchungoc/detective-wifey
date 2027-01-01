@@ -279,7 +279,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
           </div>
         </section>
 
-        <footer className="relative z-20 shrink-0 px-4">
+        <footer className="relative z-20 shrink-0 px-4 pb-[8dvh] short:pb-0">
           {topicLabel && (
             <p className="truncate pt-3 font-sans text-ios-footnote font-semibold text-game-text-secondary">
               {topicLabel}

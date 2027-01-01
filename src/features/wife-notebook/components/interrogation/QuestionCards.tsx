@@ -52,16 +52,16 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
       }
       exit={{ opacity: 0, transition: prefersReducedMotion ? REDUCED_FADE : NARRATIVE_OUT }}
       whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      className="confrontation-choice interrogation-card relative flex w-full min-h-[44px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-2 text-left shadow-md outline-none"
+      className="confrontation-choice interrogation-card relative flex w-full min-h-[60px] shrink-0 cursor-pointer items-center gap-3 rounded-[3px] bg-game-paper px-4 py-3 text-left shadow-md outline-none"
     >
       <PaperSurface worn={false} />
       <span
         aria-hidden="true"
-        className="confrontation-keycap relative inline-flex w-4 shrink-0 items-center justify-center font-sans text-ios-callout font-semibold text-game-crimson-deep"
+        className="confrontation-keycap relative inline-flex w-4 shrink-0 items-center justify-center font-sans text-ios-body font-semibold text-game-crimson-deep"
       >
         {index + 1}
       </span>
-      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-subheadline`}>{label}</span>
+      <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-body`}>{label}</span>
       {isEnding && (
         <span className="confrontation-chevron relative shrink-0" aria-hidden="true">
           <EndingArt className="h-8 w-7" />

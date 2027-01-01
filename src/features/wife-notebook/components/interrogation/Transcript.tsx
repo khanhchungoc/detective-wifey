@@ -72,7 +72,7 @@ const Line: React.FC<{
 };
 
 const TranscriptLines: React.FC<TranscriptProps> = (props) => {
-  const wifeText = `${PAPER_TEXT_SOFT} text-ios-footnote`;
+  const wifeText = `${PAPER_TEXT_SOFT} text-ios-callout`;
   if (props.turnStage === 'wife' && props.activeWifeLine) {
     return (
       <Line
@@ -82,7 +82,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
         isTyping={props.isTyping}
         testId="confrontation-wife-line"
         boxClassName="max-h-[10rem] short:max-h-[8.75rem]"
-        textClassName={`${PAPER_TEXT} text-ios-subheadline`}
+        textClassName={`${PAPER_TEXT} text-ios-body`}
         speakerClassName="text-game-ink-secondary"
       />
     );
@@ -113,7 +113,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
         isTyping={props.isTyping}
         testId="confrontation-husband-line"
         boxClassName="max-h-[9.625rem] short:max-h-[6.875rem]"
-        textClassName={`${PAPER_TEXT} text-ios-subheadline`}
+        textClassName={`${PAPER_TEXT} text-ios-body`}
         speakerClassName="text-game-crimson-deep"
       />
     </>
