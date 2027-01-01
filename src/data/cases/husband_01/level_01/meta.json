@@ -472,7 +472,7 @@
   "sixthSense": [
     { "nodeId": "node_record_ecommerce_order", "line": "Dạo này Shopoo của anh ấy có món gì mà mình chưa thấy mặt nhỉ?" },
     { "nodeId": "node_record_hr_thanks", "line": "Trong nhóm công ty trên Zola, không biết mọi người gọi Khoa BE là gì nhỉ?" },
-    { "nodeId": "node_alias_01", "line": "Đồng nghiệp gì mà trên Zola nói mãi không hết chuyện nhỉ?" },
+    { "nodeId": "node_alias_01", "line": "Không biết trên Zola, anh ấy với Khoa BE nói gì mà nhiều thế nhỉ?" },
     { "nodeId": "node_record_gift_card", "line": "Không biết anh ấy dặn dò gì người bán trên Shopoo." },
     { "nodeId": "node_record_one_month", "line": "Ai trên Zola đang nhắc anh ấy vụ tròn 1 tháng nhỉ?" },
     { "nodeId": "node_record_booking", "line": "Tối nay ai rủ anh ấy đi ăn nhỉ? Chắc lại hẹn nhau trên Zola." },
