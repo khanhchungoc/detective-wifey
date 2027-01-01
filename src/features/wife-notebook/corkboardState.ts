@@ -24,10 +24,10 @@ export interface SavedCorkboardState {
 /** Screen gap (px) kept around the board in wall view so the detective office and lamp stay visible. */
 const WALL_VIEW_MARGIN_PX = 36;
 export const FOCUS_ZOOM = 1.0;
-/** Lowest zoom at which card text stays readable when a wall tap frames several cards. */
-const READABLE_MIN_ZOOM = 0.7;
+/** Lowest automatic zoom: the smallest card text (12px) still renders at 11px or more. */
+export const READABLE_MIN_ZOOM = 0.92;
 /** Screen space (px) covered by the status pill and pairing banner, the bottom dock, and the side gutters. */
-const FRAME_INSET = { top: 120, bottom: 110, side: 16 };
+export const FRAME_INSET = { top: 120, bottom: 110, side: 16 };
 
 export interface CardBox {
   nodeId: string;

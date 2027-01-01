@@ -49,7 +49,7 @@
   }
 }
 
-/* Cold War chalkboard surface: fixed 1800x1200 GPU-scaled layer (no CSS zoom)
+/* Plain dark board surface: fixed 1800x1200 GPU-scaled layer (no CSS zoom)
    wrapped in a physical 4-rail mitered dark walnut wooden frame. */
 .notebook-board-surface {
   position: relative;

@@ -302,7 +302,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   e.stopPropagation();
                   onDeleteItem(entry.id);
                 }}
-                className={`absolute right-0 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded text-game-ink-secondary hover:text-game-crimson-deep hover:bg-game-crimson-deep/10 transition-colors active:scale-90 cursor-pointer before:absolute before:-inset-1.5 ${
+                className={`absolute right-0 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded text-game-ink-secondary hover:text-game-crimson-deep hover:bg-game-crimson-deep/10 transition-colors active:scale-90 cursor-pointer before:absolute before:-inset-3 ${
                   isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
                 }`}
               >

@@ -513,7 +513,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
           onDeleteCard={vi.fn()}
-          onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
         />
       );
@@ -537,7 +536,6 @@ describe('Clue Card Revamp & Pinning Invariants Suite', () => {
           onMoveNode={vi.fn()}
           onSelectEdge={vi.fn()}
           onDeleteCard={vi.fn()}
-          onDeleteMessage={vi.fn()}
           onNavigateToSource={vi.fn()}
         />
       );

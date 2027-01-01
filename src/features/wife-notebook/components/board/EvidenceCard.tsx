@@ -1,25 +1,25 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, MouseEvent } from 'react';
 import {
   IoCallOutline,
   IoGlassesOutline,
-  IoLocationOutline,
   IoPersonOutline,
   IoReceiptOutline,
   IoTimeOutline,
 } from 'react-icons/io5';
 import type { AppDefinition } from '../../../../shared/contracts/app-contracts';
 import type { ResolvedRideRouteCardData } from '../../../../shared/map/tripRouteResolver';
-import { ContactAvatar } from '../../../../shared/ui/ContactAvatar';
+import { ContactAvatar, hasContactAvatarPhoto } from '../../../../shared/ui/ContactAvatar';
 import { CARD_WIDTH, PIN_OFFSET_Y } from '../../graphEngine';
 import type { PlacedNode } from '../../types';
-import { ClueTimelineRail, parseNodeToTimelineEntries } from '../ClueTimelineRail';
-import { EvidenceMediaFrame, extractPhotoMeta } from '../EvidenceMediaFrame';
+import { EvidenceMediaFrame } from '../EvidenceMediaFrame';
 import { CardActions } from './CardActions';
-import { PAPER_TEXT_NAME } from '../../paperText';
+import { planCardContent, type CardLine } from './cardContent';
 
 type SourceApp = Pick<AppDefinition, 'displayName' | 'icon' | 'iconAsset' | 'themeGradient'>;
 
 function getProfileName(node: PlacedNode): string | undefined {
+  // A bare phone number or account is not a person, unless a chat is pinned under it.
+  if (node.type === 'bridge_id' && !node.conversationId) return undefined;
   if (
     node.type === 'suspect' ||
     node.type === 'alias' ||
@@ -28,38 +28,58 @@ function getProfileName(node: PlacedNode): string | undefined {
   ) {
     return node.visibleAlias || node.label;
   }
-  return undefined;
+  // An order named after a contact shows their face.
+  return node.sourceAppId === 'ecommerce' && hasContactAvatarPhoto(node.label) ? node.label : undefined;
 }
 
-function TypeIcon({ type, isAlias, isUnmasked }: { type: string; isAlias: boolean; isUnmasked: boolean }) {
-  if (isAlias && !isUnmasked) return <IoGlassesOutline />;
+function TypeIcon({ type }: { type: string }) {
+  if (type === 'alias') return <IoGlassesOutline />;
   if (type === 'suspect') return <IoPersonOutline />;
   if (type === 'bridge_id') return <IoCallOutline />;
   if (type === 'timeline_slot') return <IoTimeOutline />;
   return <IoReceiptOutline />;
 }
 
-/** Source app shows as a small badge on the profile picture's top-right corner (alone when there is no picture). */
-function SourceBadge({ avatarName, sourceApp }: { avatarName?: string; sourceApp?: SourceApp }) {
-  if (!avatarName && !sourceApp) return null;
+/** 32px picture with the source app on its bottom-right corner, or the app alone when no person is known. */
+function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sourceApp?: SourceApp; type: string }) {
   const appIcon = sourceApp && (
     <span
-      className={`flex shrink-0 items-center justify-center overflow-hidden text-game-text ring-1 ring-game-ink/10 ${avatarName ? 'absolute -right-1.5 -top-1.5 z-10 h-4 w-4 rounded-[4px]' : 'h-5 w-5 rounded-[4px]'} ${sourceApp.iconAsset ? '' : `bg-gradient-to-br ${sourceApp.themeGradient}`}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden text-game-text ${
+        avatarName ? 'absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-[4px] ring-[1.5px] ring-game-paper' : 'h-8 w-8 rounded-lg ring-1 ring-game-ink/10'
+      } ${sourceApp.iconAsset ? '' : `bg-gradient-to-br ${sourceApp.themeGradient}`}`}
       title={sourceApp.displayName}
       role="img"
       aria-label={sourceApp.displayName}
     >
       {sourceApp.iconAsset ? (
         <img src={sourceApp.iconAsset} alt="" aria-hidden="true" draggable={false} className="h-full w-full" />
-      ) : <sourceApp.icon className={avatarName ? 'h-2.5 w-2.5' : 'h-3 w-3'} />}
+      ) : <sourceApp.icon className={avatarName ? 'h-2.5 w-2.5' : 'h-4 w-4'} />}
     </span>
   );
-  return avatarName ? (
-    <span className="corkboard-film-frame relative z-10 inline-flex shrink-0 flex-col items-center p-[2px] pb-[4px] rotate-2">
-      <ContactAvatar name={avatarName} size={26} shape="square" />
-      {appIcon}
+  if (avatarName) {
+    return (
+      <span className="relative h-8 w-8 shrink-0">
+        <ContactAvatar name={avatarName} size={32} shape="square" className="!rounded-lg" />
+        {appIcon}
+      </span>
+    );
+  }
+  return appIcon || (
+    <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-game-ink/10 text-ios-body text-game-ink-secondary">
+      <TypeIcon type={type} />
     </span>
-  ) : <>{appIcon}</>;
+  );
+}
+
+const CLAMP = ['', 'line-clamp-1', 'line-clamp-2', 'line-clamp-3', 'line-clamp-4', 'line-clamp-5'];
+
+function Line({ line }: { line: CardLine }) {
+  return (
+    <p className={`min-w-0 break-words ${CLAMP[line.rows]}`}>
+      {line.label && <span className="sr-only">{line.label}: </span>}
+      {line.text}
+    </p>
+  );
 }
 
 export interface EvidenceCardProps {
@@ -68,6 +88,8 @@ export interface EvidenceCardProps {
   isSelected: boolean;
   isDragging: boolean;
   isUnmasked: boolean;
+  /** Another card is waiting for its string: a tap on a picture links instead of opening it. */
+  isLinking?: boolean;
   sourceApp?: SourceApp;
   rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   dragHandlers: HTMLAttributes<HTMLDivElement>;
@@ -76,16 +98,16 @@ export interface EvidenceCardProps {
   onInspectNode?: (nodeId: string, entryId?: string) => void;
   onNavigateToSource: (sourceAppId?: string, recordRefId?: string) => void;
   onDelete: () => void;
-  onDeleteMessage?: (nodeId: string, messageRecordId: string) => void;
 }
 
-/** One pinned piece of evidence: the same cream paper for every source app. */
+/** One pinned piece of evidence: the same paper, header and five-line body for every source app. */
 export function EvidenceCard({
   node,
   tiltDeg,
   isSelected,
   isDragging,
   isUnmasked,
+  isLinking = false,
   sourceApp,
   rideRouteLookup,
   dragHandlers,
@@ -93,19 +115,23 @@ export function EvidenceCard({
   onInspectNode,
   onNavigateToSource,
   onDelete,
-  onDeleteMessage,
 }: EvidenceCardProps) {
   const isAlias = node.type === 'alias';
-  const avatarName = getProfileName(node);
-  const timelineEntries = node.imageSrc && (!node.messages || node.messages.length === 0)
-    ? []
-    : parseNodeToTimelineEntries(node, rideRouteLookup);
-  const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || timelineEntries.length === 0);
-  const photoMeta = isPureMediaCard ? extractPhotoMeta(node) : null;
-  const title = isAlias && isUnmasked ? `[BÓC TRẦN] ${node.label}` : node.label;
+  const { isPhoto, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
   const navigate = node.sourceAppId
     ? () => onNavigateToSource(node.sourceAppId, node.conversationId || node.recordRefId)
     : undefined;
+  const inspect = onInspectNode;
+
+  /** Pointer taps reach the drag handler through data-card-media; this click is the keyboard's. */
+  const mediaButton = (entryId?: string) => ({
+    'data-card-media': entryId ?? '',
+    type: 'button' as const,
+    onClick: (e: MouseEvent) => {
+      e.stopPropagation();
+      if (e.detail === 0) inspect?.(node.nodeId, entryId);
+    },
+  });
 
   const frame = isDragging
     ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
@@ -118,12 +144,9 @@ export function EvidenceCard({
   return (
     <div
       data-node-id={node.nodeId}
+      data-linking={isLinking || undefined}
       {...dragHandlers}
-      className={`corkboard-node-card board-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
-        isPureMediaCard
-          ? 'board-card--photo rounded-[2px] border bg-game-film-frame p-1.5 pt-2.5 pb-1.5'
-          : 'corkboard-paper-card rounded-[3px] border p-2.5 pt-4'
-      } ${frame}`}
+      className={`corkboard-node-card board-card corkboard-paper-card absolute cursor-grab active:cursor-grabbing transition-shadow duration-150 rounded-[3px] border px-2.5 pb-2.5 pt-4 ${frame}`}
       style={{
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
@@ -135,7 +158,7 @@ export function EvidenceCard({
       {/* A sibling of the card's own buttons, not their parent. Pointers pass through to the card. */}
       <button
         type="button"
-        aria-label={`Thẻ manh mối: ${title}`}
+        aria-label={`Thẻ manh mối: ${node.label}`}
         aria-pressed={isSelected}
         onClick={event => {
           event.stopPropagation();
@@ -144,25 +167,75 @@ export function EvidenceCard({
         className="pointer-events-none absolute inset-0 z-[25] rounded-[3px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-game-paper"
       />
 
-      {/* Masking tape and crimson marker pin at top centre; strings knot around this pin. */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none flex flex-col items-center" style={{ top: PIN_OFFSET_Y - 10 }}>
-        <div aria-hidden="true" className="absolute top-1.5 h-2.5 w-10 -rotate-2 rounded-[1px] bg-game-tape/75" />
-        <div className={`board-pin relative h-5 w-5 rounded-full transition-transform duration-150 ${isDragging ? 'scale-110' : ''}`} />
+      {/* Marker pin at top centre; strings knot around it. */}
+      <div className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none" style={{ top: PIN_OFFSET_Y - 10 }}>
+        <div className={`board-pin h-5 w-5 rounded-full transition-transform duration-150 ${isDragging ? 'scale-110' : ''}`} />
       </div>
 
-      {isPureMediaCard ? (
-        /* Polaroid photo/video pin in a compact 4:3 frame; conversation-pinned media without messages includes a header */
-        <div data-pinned-photo={node.nodeId} className="relative">
-          {node.conversationId && (
-            <div className="relative mb-1.5 -ml-2.5 flex min-w-0 items-center justify-between gap-1.5 w-[calc(100%+10px)]">
-              <div className="corkboard-sticky-note relative flex min-w-0 items-center gap-1 py-0.5 pl-2 pr-2 -rotate-[1.5deg]">
-                <h4 className={`${PAPER_TEXT_NAME} text-ios-footnote break-words`}>{title}</h4>
-              </div>
-              <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
-            </div>
-          )}
+      <div className="flex min-h-8 min-w-0 items-center gap-2.5">
+        <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} />
+        <h4 className="min-w-0 flex-1 break-words font-sans text-ios-footnote font-medium text-game-ink line-clamp-2">{node.label}</h4>
+      </div>
 
-          <div data-media-aspect="4:3" className="relative aspect-[4/3] w-full overflow-hidden rounded-[1px] bg-game-backdrop">
+      <div className="mt-2 font-sans text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
+        {blocks.map(block => (
+          <div
+            key={block.id}
+            data-timeline-entry-id={isPhoto ? undefined : block.id}
+            {...(isPhoto ? { 'data-pinned-photo-meta': node.nodeId } : {})}
+          >
+            {(block.time || block.direction) && (
+              <div className="flex items-center gap-1 text-ios-caption-1 font-normal text-game-ink-secondary">
+                {block.time && <span>{block.time}</span>}
+                {block.time && block.direction && (
+                  <>
+                    <span aria-hidden="true">{block.direction === 'incoming' ? '↙' : '↗'}</span>
+                    <span className="sr-only">
+                      {node.sourceAppId === 'phone'
+                        ? block.direction === 'incoming' ? 'Gọi đến' : 'Gọi đi'
+                        : block.direction === 'incoming' ? 'Tin đến' : 'Tin đi'}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+            {block.media && (
+              <div className="my-0.5 flex min-h-9 items-center gap-2">
+                <button
+                  {...mediaButton(block.id)}
+                  data-inline-media={block.id}
+                  aria-label={block.media.isVideo ? `Xem video: ${block.media.videoDuration || 'Video'}` : 'Xem ảnh đính kèm'}
+                  className="relative h-9 w-12 shrink-0 cursor-pointer before:absolute before:-inset-1"
+                >
+                  <span className="block h-full w-full overflow-hidden rounded-[3px] bg-game-backdrop">
+                    <EvidenceMediaFrame
+                      {...block.media}
+                      label={block.caption?.text || 'Tệp đính kèm'}
+                      clipIdPrefix={`inline-${block.id}`}
+                      fit="cover"
+                      compactBadge
+                    />
+                  </span>
+                  {extraMedia > 0 && (
+                    <span className="absolute bottom-0 right-0 rounded-[3px] bg-game-backdrop px-1 text-ios-caption-1 text-game-text">
+                      +{extraMedia}
+                    </span>
+                  )}
+                </button>
+                {block.caption && <Line line={block.caption} />}
+              </div>
+            )}
+            {block.lines.map((line, i) => <Line key={i} line={line} />)}
+          </div>
+        ))}
+
+        {isPhoto && (
+          <button
+            {...mediaButton()}
+            aria-label={`Xem ảnh: ${node.label}`}
+            data-media-aspect="4:3"
+            className="relative mt-1.5 block aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[2px] bg-game-backdrop"
+          >
             <EvidenceMediaFrame
               imageSrc={node.imageSrc}
               imagePosition={node.imagePosition}
@@ -174,67 +247,42 @@ export function EvidenceCard({
               clipIdPrefix={`polaroid-${node.nodeId}`}
               fit="cover"
             />
-          </div>
+          </button>
+        )}
 
-          {photoMeta && (
-            <div data-pinned-photo-meta={node.nodeId} className="mt-1.5 space-y-0.5 px-0.5 font-sans text-ios-caption-1 text-game-ink-secondary">
-              {photoMeta.dateTimeText && (
-                <div className="flex items-start gap-1">
-                  <IoTimeOutline className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 break-words">{photoMeta.dateTimeText}</span>
-                </div>
-              )}
-              {photoMeta.locationText && (
-                <div className="flex items-start gap-1">
-                  <IoLocationOutline className="mt-0.5 h-3 w-3 shrink-0 text-game-crimson-deep" aria-hidden="true" />
-                  <span className={`min-w-0 break-words ${isSelected ? '' : 'line-clamp-2'}`}>{photoMeta.locationText}</span>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className={`relative flex min-h-[32px] min-w-0 items-start justify-between gap-1.5 -ml-3 -mt-1 w-[calc(100%+12px)] ${timelineEntries.length > 0 ? 'mb-1.5' : ''}`}>
-          <div className="corkboard-sticky-note relative flex min-w-0 items-center gap-1 py-0.5 pl-2 pr-2 -rotate-[1.5deg]">
-            {!avatarName && !sourceApp && (
-              <span aria-hidden="true" className="shrink-0 text-ios-caption-1 text-game-ink-secondary">
-                <TypeIcon type={node.type} isAlias={isAlias} isUnmasked={isUnmasked} />
-              </span>
-            )}
-            <h4 className={`${PAPER_TEXT_NAME} min-w-0 text-ios-footnote break-words`}>{title}</h4>
-          </div>
-          <SourceBadge avatarName={avatarName} sourceApp={sourceApp} />
+        {hidden > 0 && inspect && (
+          <button
+            type="button"
+            onClick={event => {
+              event.stopPropagation();
+              inspect(node.nodeId, hiddenEntryId);
+            }}
+            className="relative mt-1 block cursor-pointer text-left text-ios-caption-1 text-game-crimson-deep before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-[''] active:opacity-60"
+          >
+            +{hidden} chi tiết
+          </button>
+        )}
+      </div>
+
+      {isAlias && isUnmasked && (
+        <div
+          role="img"
+          aria-label="Khớp danh tính"
+          title="Khớp danh tính"
+          className="ml-auto mt-1 w-fit -rotate-[8deg] rounded-[2px] border-[1.5px] border-game-crimson-deep px-1.5 font-sans text-ios-caption-1 uppercase text-game-crimson-deep"
+        >
+          Khớp
         </div>
       )}
 
       <CardActions
         visible={isSelected}
-        onInspect={isPureMediaCard && onInspectNode ? () => onInspectNode(node.nodeId) : undefined}
+        onInspect={inspect ? () => inspect(node.nodeId) : undefined}
         onNavigate={navigate}
         onDelete={onDelete}
-        navigateTitle={isPureMediaCard ? 'Đến nguồn ảnh' : 'Đến chat'}
-        deleteTitle={isPureMediaCard ? 'Xóa ảnh' : 'Xóa thẻ'}
+        navigateTitle={isPhoto ? 'Đến nguồn ảnh' : 'Đến chat'}
+        deleteTitle={isPhoto ? 'Xóa ảnh' : 'Xóa thẻ'}
       />
-
-      {timelineEntries.length > 0 && (
-        <div className="pt-0.5">
-          <ClueTimelineRail
-            entries={timelineEntries}
-            isSelected={isSelected}
-            truncateLongEntries
-            hideEntryMedia={isPureMediaCard}
-            onInspectEntry={onInspectNode ? entryId => onInspectNode(node.nodeId, entryId) : undefined}
-            className="font-sans"
-            onDeleteItem={onDeleteMessage ? msgId => onDeleteMessage(node.nodeId, msgId) : undefined}
-          />
-        </div>
-      )}
-
-      {isAlias && isUnmasked && (
-        <div className="mt-1.5 inline-flex items-center gap-1 rounded-[2px] border border-game-crimson-deep bg-game-film-frame px-1.5 py-0.5 font-sans text-ios-caption-1 uppercase text-game-ink">
-          <span>Khớp danh tính</span>
-        </div>
-      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { IoChevronBackOutline, IoCloseOutline, IoWarningOutline } from 'react-ic
 import { playSfx, preloadSfx } from '../../../shared/audio/gameAudio';
 import { CutIn } from '../../../shared/ui/CutIn';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
+import { useDialogFocus } from '../../../shared/ui/useDialogFocus';
 import { STRIKE_LABEL, strikesLeftText } from '../../../shared/strikes';
 import wifePoint from '../assets/wife-point-cut-in.webp';
 import wifePointStill from '../assets/wife-point-still.webp';
@@ -55,6 +56,7 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
   }, [selectedSuspectId]);
 
   const [cutIn, setCutIn] = useState(false);
+  const handleDialogKeys = useDialogFocus(isOpen, dialogRef, onCancel);
 
   // Fetched while the player reads the case file, so the cut-in starts without a wait.
   useEffect(() => {
@@ -121,7 +123,11 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
         tabIndex={-1}
         className="relative w-full max-w-[560px] max-h-full flex flex-col animate-scaleUp outline-none"
         onClick={e => e.stopPropagation()}
-        onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
+        onKeyDown={e => {
+          // The notebook overlay behind has its own trap: these keys stay in this sheet.
+          if (e.key === 'Escape' || e.key === 'Tab') e.stopPropagation();
+          handleDialogKeys(e);
+        }}
       >
         {/* Header and buttons stay in place; only the case file between them scrolls. */}
         <div className="dossier-folder-sheet relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 text-game-text">

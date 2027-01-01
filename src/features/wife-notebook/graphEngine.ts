@@ -1,5 +1,6 @@
 import type { BoardString, CaseGraphNode } from '../../shared/contracts/knowledge-graph';
 import type { PlacedNode } from './types';
+import { planCardContent } from './components/board/cardContent';
 
 /** Wide 3:2 evidence board (world units). Sized for the 20-30 clue ceiling of a level. */
 export const CANVAS_WIDTH = 1800;
@@ -55,37 +56,22 @@ export function getRowColumnPositions(count: number, clusterCenterX: number): nu
   return positions;
 }
 
-const CHARS_PER_LINE = 18;
 const LINE_HEIGHT = 18;
-
-/** Visual lines that one evidence text needs at the card's 13px text size. */
-function estimateTextHeight(text: string): number {
-  const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0);
-  // Long entries clamp to 3 lines plus an ellipsis line and "Xem thêm".
-  return lines > 4 ? 4 * LINE_HEIGHT + 20 : lines * LINE_HEIGHT;
-}
+/** Pin room, 32px header, paddings and border. */
+const CARD_CHROME_HEIGHT = 70;
 
 /**
  * Computes an estimated card height to prevent row overlap.
  */
 export function getEstimatedCardHeight(node: CaseGraphNode): number {
-  const msgCount = node.messages?.length ?? 0;
-  const isPureMediaCard = Boolean(node.imageSrc) && (!node.conversationId || msgCount === 0);
-  if (isPureMediaCard) {
-    const headerHeight = node.conversationId ? 34 : 0;
-    const metaHeight = node.subtitle || node.eventDate || node.eventTime ? 52 : 8;
-    const captionExtra = msgCount > 0 ? Math.min(msgCount, 2) * 40 : 0;
-    // Polaroid media frame uses a compact 4:3 crop (~122px tall inside CARD_WIDTH = 176px).
-    return 20 + headerHeight + 122 + metaHeight + captionExtra;
-  }
-  const texts = msgCount > 0 ? node.messages!.map(message => message.text) : node.subtitle ? [node.subtitle] : [];
-  if (texts.length === 0) return 80;
-  // Pin, title and padding, plus a wrapped title.
-  const chrome = 78 + (node.label.length > CHARS_PER_LINE ? 16 : 0);
-  const body = texts.slice(0, 4).reduce((sum, text) => sum + 18 + estimateTextHeight(text), (Math.min(texts.length, 4) - 1) * 10);
-  const mediaCount = node.messages?.filter(m => Boolean(m.imageSrc)).length || (node.imageSrc ? 1 : 0);
-  const rideMap = node.sourceAppId === 'ride-hailing' ? 90 : 0;
-  return Math.max(120, chrome + body + Math.min(mediaCount, 3) * 56 + rideMap);
+  const { isPhoto, blocks, hidden } = planCardContent(node);
+  const rows = blocks.reduce((sum, block) => sum
+    + (block.time ? 1 : 0)
+    + (block.media && !isPhoto ? 2.2 : 0)
+    + block.lines.reduce((total, line) => total + line.rows, 0), 0);
+  // A 4:3 picture across the card, or the "+N chi tiết" line.
+  const extra = isPhoto ? 125 : hidden > 0 ? 24 : 0;
+  return Math.round(CARD_CHROME_HEIGHT + rows * LINE_HEIGHT + extra);
 }
 
 /**

@@ -1,18 +1,12 @@
 import { calculateClueCardsCenter } from '../../graphEngine';
-import { FOCUS_ZOOM } from '../../corkboardState';
+import { FOCUS_ZOOM, FRAME_INSET, READABLE_MIN_ZOOM } from '../../corkboardState';
 import type { CorkboardViewport, PlacedNode } from '../../types';
 
 /** How long the whole wall stays on screen before the camera flies to the clues. */
 export const OPENING_BEAT_MS = 700;
 /** Share of the board that must be on screen: it is mounted off-screen and slides in. */
 const VISIBLE_RATIO = 0.98;
-/** Card text stays near 12px at this zoom; a wider cluster is panned, not shrunk further. */
-const MIN_READABLE_ZOOM = 0.9;
 const CARD = { width: 210, height: 150 };
-/** Screen space kept free around the centred cluster: twice the taller side (status bar plus the tools pill). */
-const CHROME = { x: 24, y: 220 };
-/** Board height under the status bar and the top pill: a card above this line is covered. */
-const TOP_CHROME = 112;
 /** Left strip owned by the swipe-back gesture. */
 const SWIPE_BACK_EDGE_PX = 44;
 
@@ -34,13 +28,15 @@ export function frameClueCluster(
   });
   const width = Math.max(...boxes.map(b => b.right)) - Math.min(...boxes.map(b => b.left));
   const height = Math.max(...boxes.map(b => b.bottom)) - Math.min(...boxes.map(b => b.top));
-  const fit = Math.min((board.width - CHROME.x) / width, (board.height - CHROME.y) / height);
-  const zoom = Math.min(FOCUS_ZOOM, Math.max(MIN_READABLE_ZOOM, fit));
+  const free = board.height - FRAME_INSET.top - FRAME_INSET.bottom;
+  const fit = Math.min((board.width - FRAME_INSET.side * 2) / width, free / height);
+  // A wider or taller cluster is panned, not shrunk further.
+  const zoom = Math.min(FOCUS_ZOOM, Math.max(READABLE_MIN_ZOOM, fit));
   const center = calculateClueCardsCenter(nodes, getSize);
-  // A cluster too tall to centre starts under the top pill; the rest is reached by panning down.
-  const y = height * zoom > board.height - TOP_CHROME * 2
-    ? Math.min(...boxes.map(b => b.top)) + (board.height / 2 - TOP_CHROME) / zoom
-    : center.y;
+  // A cluster too tall to fit starts under the top pill; the rest is reached by panning down.
+  const y = height * zoom > free
+    ? Math.min(...boxes.map(b => b.top)) + (board.height / 2 - FRAME_INSET.top) / zoom
+    : center.y - (FRAME_INSET.top - FRAME_INSET.bottom) / 2 / zoom;
   return { x: center.x, y, zoom };
 }
 
