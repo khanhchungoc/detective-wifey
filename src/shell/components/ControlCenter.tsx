@@ -8,6 +8,8 @@ import {
   IoHomeOutline,
   IoLayersOutline,
   IoRefreshOutline,
+  IoVolumeHighOutline,
+  IoVolumeMuteOutline,
 } from 'react-icons/io5';
 import { useDialogFocus } from '../../shared/ui/useDialogFocus';
 
@@ -59,6 +61,8 @@ export function ControlCenter({
   onOpenLevels,
   onOpenBriefing,
   onRestartLevel,
+  isMuted = false,
+  onToggleMute,
   open: controlledOpen,
   onOpenChange,
 }: {
@@ -72,6 +76,8 @@ export function ControlCenter({
   onOpenLevels: () => void;
   onOpenBriefing?: () => void;
   onRestartLevel?: () => void;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
   open?: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -131,6 +137,7 @@ export function ControlCenter({
 
   const actions = [
     { label: isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', icon: isFullscreen ? IoContractOutline : IoExpandOutline, run: onToggleFullscreen, opensOverlayOrNavigates: false },
+    ...(onToggleMute ? [{ label: isMuted ? 'Bật tiếng' : 'Tắt tiếng', icon: isMuted ? IoVolumeMuteOutline : IoVolumeHighOutline, run: onToggleMute, opensOverlayOrNavigates: false }] : []),
     ...(onOpenBriefing ? [{ label: 'Hồ sơ vụ án', icon: IoDocumentTextOutline, run: onOpenBriefing, opensOverlayOrNavigates: true }] : []),
     { label: 'Chọn màn chơi', icon: IoLayersOutline, run: onOpenLevels, opensOverlayOrNavigates: true },
     ...(onRestartLevel ? [{ label: 'Chơi lại', icon: IoRefreshOutline, run: onRestartLevel, opensOverlayOrNavigates: true }] : []),
@@ -293,7 +300,7 @@ export function ControlCenter({
                   aria-busy={isPending || undefined}
                   className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-[transform,background-color] duration-150 ease-out active:scale-[0.94] data-[pressed=true]:scale-[0.94] data-[pressed=true]:bg-white/25 motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:data-[pressed=true]:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                     isPending ? 'bg-white/25' : ''
-                  } ${index === 0 ? 'col-span-2' : ''}`}
+                  } ${index === 0 && actions.length % 2 ? 'col-span-2' : ''}`}
                   onClick={() => handleActionClick(index, run, opensOverlayOrNavigates)}
                 >
                   {isPending ? (

@@ -26,6 +26,8 @@ const MUSIC_LOOP_LENGTH: Record<MusicTrack, number> = { menu: 6.5, lock: 28, sho
 const MUSIC_VOLUME: Record<MusicTrack, number> = { menu: 0.6, lock: 0.6, showdown: 0.3 };
 /** Share of the music volume that stays while a voice or a stinger plays. */
 const DUCK_RATIO = 0.3;
+/** Share of the menu theme volume that stays on the phone. The showdown theme is not softened. */
+const SOFT_RATIO = 0.4;
 const FADE_SEC = 0.4;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
@@ -37,6 +39,7 @@ let master: GainNode | null = null;
 let musicGain: GainNode | null = null;
 let muted = false;
 let speaking = false;
+let soft = false;
 let sfxRequests = 0;
 let music: { track: MusicTrack; source: AudioBufferSourceNode; gain: GainNode } | null = null;
 let loadingTrack: MusicTrack | null = null;
@@ -70,7 +73,8 @@ function wantedTrack(): MusicTrack | null {
 
 function duck() {
   if (!context || !musicGain) return;
-  const volume = speaking || stingers.size > 0 ? DUCK_RATIO : 1;
+  const busy = speaking || stingers.size > 0 ? DUCK_RATIO : 1;
+  const volume = soft && wantedTrack() !== 'showdown' ? busy * SOFT_RATIO : busy;
   musicGain.gain.setTargetAtTime(volume, context.currentTime, 0.12);
 }
 
@@ -89,6 +93,7 @@ function syncMusic() {
   const ctx = context;
   if (!ctx || !musicGain) return;
   const track = wantedTrack();
+  duck();
   if (music && music.track !== track) stopMusic(FADE_SEC);
   if (!track || music || loadingTrack === track) return;
   loadingTrack = track;
@@ -182,13 +187,20 @@ export function requestMusic(track: MusicTrack): () => void {
   };
 }
 
-/** Ends a theme with a slow fade. The pending release of its requests then does nothing. */
-export function fadeOutMusic(track: MusicTrack, seconds: number) {
-  musicRequests.forEach(request => {
-    if (request.track === track) musicRequests.delete(request);
-  });
-  if (music?.track === track) stopMusic(seconds);
-  syncMusic();
+/** Keeps the music low, as under a voice, until the returned function is called. */
+export function holdMusicLow(): () => void {
+  const handle = {};
+  stingers.add(handle);
+  duck();
+  return () => {
+    if (stingers.delete(handle)) duck();
+  };
+}
+
+/** Turns the menu theme down while the player is on the phone. */
+export function setMusicSoft(next: boolean) {
+  soft = next;
+  duck();
 }
 
 export function setGameAudioMuted(next: boolean) {

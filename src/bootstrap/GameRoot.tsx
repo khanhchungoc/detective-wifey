@@ -50,7 +50,7 @@ import {
   type TutorialProgressState,
 } from '../features/tutorial';
 import { RetainedApp } from './RetainedAppView';
-import { fadeOutMusic, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
+import { setMusicSoft, installGameAudio, playSfx, requestMusic, setGameAudioMuted } from '../shared/audio/gameAudio';
 
 const getSourceApp = (id: string) => APP_REGISTRY[id];
 
@@ -87,10 +87,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   }, [game]);
   useEffect(installGameAudio, []);
   useEffect(() => setGameAudioMuted(isMuted), [isMuted]);
-  const onMenu = flowStage === 'startup' || flowStage === 'level-selector';
-  useEffect(() => (onMenu ? requestMusic('menu') : undefined), [onMenu]);
-  const onLockscreen = flowStage === 'phone-lockscreen';
-  useEffect(() => (onLockscreen ? requestMusic('lock') : undefined), [onLockscreen]);
+  // One theme for the whole game, softer on the phone. The confrontation swaps in the showdown theme.
+  // shortcut: the 'lock' theme is parked on trial, request it on 'phone-lockscreen' to bring it back.
+  useEffect(() => requestMusic('menu'), []);
+  const onPhone = flowStage === 'phone-lockscreen' || flowStage === 'phone-home';
+  useEffect(() => setMusicSoft(onPhone), [onPhone]);
   const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
@@ -460,6 +461,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 if (state.taggedSuspects.length > 0 || state.unlockedChallenges.size > 0) setRestartConfirmOpen(true);
                 else replayLevel();
               }}
+              isMuted={isMuted}
+              onToggleMute={handleToggleMute}
               onOpenNotebook={() => setOpenNotebookCase(caseConfig.caseId)}
               onCloseNotebook={() => setOpenNotebookCase(null)}
               notebookOpen={notebookOpen}
@@ -472,7 +475,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId) => {
                 playSfx('unlock');
-                fadeOutMusic('lock', 4);
                 setFlowStage('phone-home');
                 if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);
