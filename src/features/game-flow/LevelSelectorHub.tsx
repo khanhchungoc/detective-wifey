@@ -1,7 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { playSfx } from '../../shared/audio/gameAudio';
-import { IoChevronBackOutline } from 'react-icons/io5';
+import { IoChevronBackOutline, IoTrashOutline } from 'react-icons/io5';
+import { clearSavedData } from '../../shared/data/clearSavedData';
+import { ConfirmDialog } from '../../shared/ui/ConfirmDialog';
 import type { HusbandProfile, LevelCardItem } from '../../shared/contracts/game-flow';
 import { InkFilterDefs } from './case-files/FolderParts';
 import { HusbandStage } from './case-files/HusbandStage';
@@ -53,6 +55,7 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
   const [stage, setStage] = useState<SelectorStage>('husbands');
   const [closing, setClosing] = useState(false);
   const [openFrom, setOpenFrom] = useState<FolderRect | null>(null);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [husbandIndex, setHusbandIndex] = useState(() =>
     resolveInitialHusbandIndex(husbands, initialHusbandId),
   );
@@ -85,6 +88,13 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
     setClosing(false);
     setStage('husbands');
   }, []);
+
+  // Nothing writes a save on this screen or on page hide, so the removed data stays removed.
+  // The reload drops the state in memory and opens the title screen.
+  const clearAndReload = () => {
+    clearSavedData();
+    window.location.reload();
+  };
 
   return (
     <div
@@ -143,7 +153,25 @@ export const LevelSelectorHub: React.FC<LevelSelectorHubProps> = ({
             onSelectLevel={onSelectLevel}
           />
         )}
+        {/* Pulled up into the bottom padding of the stage, so the folders lose little height. */}
+        <button
+          type="button"
+          onClick={() => setClearConfirmOpen(true)}
+          className="touch-target-min relative -mt-4 mb-[env(safe-area-inset-bottom,0px)] inline-flex shrink-0 items-center justify-center gap-1.5 self-center rounded-lg px-4 text-ios-footnote font-medium text-game-text-secondary hover:text-game-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-game-crimson/70"
+        >
+          <IoTrashOutline aria-hidden="true" className="h-4 w-4" />
+          Xoá dữ liệu
+        </button>
       </div>
+      <ConfirmDialog
+        isOpen={clearConfirmOpen}
+        title="Xoá dữ liệu?"
+        message="Xoá toàn bộ tiến trình? Không khôi phục được."
+        stayLabel="Huỷ"
+        confirmLabel="Xoá"
+        onStay={() => setClearConfirmOpen(false)}
+        onConfirm={clearAndReload}
+      />
     </div>
   );
 };
