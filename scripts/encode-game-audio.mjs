@@ -24,12 +24,15 @@ const ffmpeg = args => execFileSync('ffmpeg', ['-v', 'error', '-y', ...args]);
 /** Mono first, so the loudness measured is the loudness shipped. */
 const MONO = 'aformat=channel_layouts=mono';
 
+/** Effects that must stand out. The extra gain is pressed into the limiter, which makes them louder, not clipped. */
+const SFX_BOOST = { sense: { db: 15, limit: 0.89 } };
+
 /** Gain to one loudness for all files, with a peak limiter so loud parts cannot clip. */
-function levelTo(file, lufs) {
+function levelTo(file, lufs, { db = 0, limit = 0.84 } = {}) {
   const report = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `${MONO},ebur128`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const measured = Number([...report.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].at(-1)?.[1]);
   if (!Number.isFinite(measured)) throw new Error(`${file}: loudness not measured`);
-  return `${MONO},volume=${(lufs - measured).toFixed(1)}dB,alimiter=limit=0.84:level=false`;
+  return `${MONO},volume=${(lufs - measured + db).toFixed(1)}dB,alimiter=limit=${limit}:level=false`;
 }
 
 function masters(kind) {
@@ -42,7 +45,7 @@ function masters(kind) {
 
 const mp3 = bitrate => ['-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', bitrate, '-map_metadata', '-1'];
 
-for (const { input, output } of masters('sfx')) ffmpeg(['-i', input, '-af', levelTo(input, -16), ...mp3('96k'), output]);
+for (const { input, output } of masters('sfx')) ffmpeg(['-i', input, '-af', levelTo(input, -16, SFX_BOOST[path.parse(input).name]), ...mp3('96k'), output]);
 
 for (const { input, output } of masters('music')) {
   // Cross-fade the tail into the head, so the last sample leads into the first.
