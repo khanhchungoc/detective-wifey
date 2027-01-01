@@ -191,7 +191,7 @@ describe('ExitConfirmModal Component', () => {
     expect(html).toContain('role="alertdialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toMatch(/aria-labelledby="([^"]+)".*<h2 id="\1"/);
-    expect(html).toMatch(/aria-describedby="([^"]+)".*<p id="\1"/);
+    expect(html).toMatch(/aria-describedby="([^"]+)".*<div id="\1"/);
     expect(html).toContain('Bạn có chắc muốn thoát game?');
     expect(html).toContain('Các manh mối đã ghim được lưu trên máy này');
     expect(html).toContain('Tiếp tục chơi');

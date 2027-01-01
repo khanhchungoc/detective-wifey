@@ -208,15 +208,6 @@
       "cardLabel": "Mời anh dọn ra ngoài",
       "husbandLine": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!",
       "husbandMood": "broken"
-    },
-    {
-      "choiceId": "l3_choice_013",
-      "outcome": "forgive",
-      "slot": "right",
-      "wifeLine": "Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh.",
-      "cardLabel": "Cho anh một cơ hội cuối",
-      "husbandLine": "Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!",
-      "husbandMood": "broken"
     }
   ]
 }

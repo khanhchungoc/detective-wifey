@@ -64,7 +64,8 @@ export interface UseConfrontationDialogueTurnResult {
 
 const SKIP_TAP_GUARD_MS = 180;
 export const CHOICE_TAP_GUARD_MS = 450;
-const WIFE_TO_HUSBAND_BEAT_MS = 110;
+/** Silence after the wife's voice or typing ends, before he answers. Only a tap by the player skips it. */
+export const WIFE_TO_HUSBAND_BEAT_MS = 1200;
 /** Time to read the last reply before the room closes. */
 const LEAVE_HOLD_MS = 900;
 const GATHER_CLIP_IDS = {
@@ -216,7 +217,6 @@ export function useConfrontationDialogueTurn({
       session.caseId,
       session.lastHusbandAudioId,
       seq,
-      true,
       () => {
         if (seq !== turnSeqRef.current) return;
         setTurnStage('ready');
@@ -258,23 +258,8 @@ export function useConfrontationDialogueTurn({
 
     const targetCaseId = session.caseId;
     const wifeAudioId = choice.wifeAudioId ?? null;
-    const hasManifest = hasConfrontationAudioManifest(targetCaseId);
-    const cachedManifest = hasManifest ? audioPlayer.getCachedManifest(targetCaseId) : null;
-    const definitelyHasNoWifeAudio =
-      !hasManifest ||
-      !wifeAudioId ||
-      (cachedManifest !== null && !cachedManifest.has(wifeAudioId));
-
     // Advance engine state immediately so strikes/victory persist cleanly.
     onSelectChoice(choice.choiceId);
-
-    if (definitelyHasNoWifeAudio) {
-      // No wife audio for this level/clip: let the husband effect run as soon as session updates.
-      setWifeTurn(null);
-      setRevealedCount(0);
-      setTurnStage('husband');
-      return;
-    }
 
     setWifeTurn({
       text: choice.wifeLine,
@@ -289,7 +274,6 @@ export function useConfrontationDialogueTurn({
       targetCaseId,
       wifeAudioId,
       seq,
-      false,
       () => {
         if (seq !== turnSeqRef.current) return;
         timerRef.current = setTimeout(() => {
@@ -326,7 +310,6 @@ export function useConfrontationDialogueTurn({
       gatherMore.audioKey,
       GATHER_CLIP_IDS.husband,
       seq,
-      true,
       () => {
         if (seq === turnSeqRef.current) holdThenLeave(seq);
       },
@@ -353,7 +336,6 @@ export function useConfrontationDialogueTurn({
       gatherMore.audioKey,
       GATHER_CLIP_IDS.wife,
       seq,
-      true,
       () => {
         if (seq !== turnSeqRef.current) return;
         timerRef.current = setTimeout(() => {

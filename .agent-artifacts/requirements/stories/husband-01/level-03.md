@@ -81,7 +81,6 @@ level: 3
 | `l3_beat_002` bẫy | `l3_choice_008` / `right` | *"Linh Yoyo chuyển 2 triệu ghi 'Chị cho cưng nè' là sao?"* | `smug`: *"Linh Yoyo trả tiền bàn nhậu nhóm 95 hôm qua anh ứng trước, bà ấy hay đùa nhây thế trong nhóm chat đấy thôi!"* |
 | `l3_beat_003` bẫy | `l3_choice_010` / `left` | *"Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?"* | `smug`: *"Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!"* |
 | `ending` | `l3_choice_012` / `left` (`divorce`) | *"Anh giấu tôi đi làm Sugar Baby. Cầm chiếc đồng hồ 18 triệu rưỡi mà sang Indochina Plaza ở luôn với phú bà đi."* | `broken`: *"Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!"* |
-| `ending` | `l3_choice_013` / `right` (`forgive`) | *"Đóng ngay cái Thẻ phụ trả lại từng đồng cho bà ta, cắt đứt hợp đồng bình phong và nộp toàn bộ tài khoản cho tôi quản lý. Đây là cơ hội cuối cùng của anh."* | `broken`: *"Anh chuyển trả và hủy thẻ phụ ngay trước mặt em. Anh thề không bao giờ dám mờ mắt vì tiền nữa!"* |
 | `epilogue` | - | - | InkedLin: *"Bạn có 1 lời mời kết nối mới từ một tài khoản ẩn danh cùng công ty..."* |
 
 Thắng cả 4 câu là 3 sao với danh hiệu "Khắc tinh Sugar Baby", thiếu một câu thì không thắng.

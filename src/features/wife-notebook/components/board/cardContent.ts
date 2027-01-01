@@ -31,6 +31,8 @@ export interface CardBlock {
   /** Empty when the block above already shows this time. */
   time: string;
   direction?: ClueDirection;
+  /** Group chats only. */
+  sender?: string;
   caption?: CardLine;
   media?: EvidenceMediaFields;
   lines: CardLine[];
@@ -166,12 +168,13 @@ export function planCardContent(
     const media = entry === picture ? entry.media : undefined;
     const first = media ? sources.shift() : undefined;
     const timeRows = entry.timestampText ? 1 : 0;
-    const needed = timeRows + (media ? MEDIA_ROWS : sources.length ? 1 : 0);
+    const senderRows = entry.senderName ? 1 : 0;
+    const needed = timeRows + senderRows + (media ? MEDIA_ROWS : sources.length ? 1 : 0);
     if (needed > left) {
       hidden++;
       continue;
     }
-    left -= timeRows + (media ? MEDIA_ROWS : 0);
+    left -= timeRows + senderRows + (media ? MEDIA_ROWS : 0);
 
     const fit = (source: Source, max: number, width: number): CardLine => {
       const need = countRows(source.text, width);
@@ -201,6 +204,7 @@ export function planCardContent(
       id: entry.id,
       time: entry.timestampText,
       direction: showArrow ? entry.direction : undefined,
+      sender: entry.senderName,
       media,
       caption,
       lines: sources.flatMap(source => shown.get(source) ?? []),

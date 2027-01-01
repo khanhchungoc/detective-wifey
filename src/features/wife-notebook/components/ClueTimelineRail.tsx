@@ -63,6 +63,9 @@ interface ClueTimelineRailProps {
  * - Optional clamping for long entries with a click-to-inspect trigger
  * - Item delete buttons only when more than one item remains
  */
+/** The time line and the sender name of a group message. */
+const META_TEXT = 'text-ios-caption-1 text-game-ink-secondary';
+
 export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
   entries,
   isSelected = false,
@@ -109,7 +112,7 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
             {/* Tier 1: Timestamp & Direction Arrow */}
             {entry.timestampText && (
               <div className="flex items-center gap-1 leading-none mb-0.5">
-                <span className="text-ios-caption-1 text-game-ink-secondary">
+                <span className={META_TEXT}>
                   {entry.timestampText}
                 </span>
                 <span
@@ -120,6 +123,10 @@ export const ClueTimelineRail: React.FC<ClueTimelineRailProps> = ({
                   {arrow}
                 </span>
               </div>
+            )}
+
+            {entry.senderName && (
+              <div className={META_TEXT}>{entry.senderName}</div>
             )}
 
             {/* Inline Media Preview (compact 4:3 thumbnail on board, full playable/uncropped media in relaxed modal) */}

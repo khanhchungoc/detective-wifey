@@ -40,6 +40,8 @@ export interface PinnedMessageEntry extends EvidenceMediaFields {
   rawTimestamp?: string | number;
   clueRefId?: string;
   sender?: string;
+  /** Group chats only: who wrote the message. The card is titled by the group. */
+  senderName?: string;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
 }
 
@@ -60,6 +62,7 @@ export interface EvidenceSource extends EvidenceMediaFields {
   isExplicitConversationPin?: boolean;
   direction?: 'incoming' | 'outgoing' | 'inflow' | 'outflow';
   sender?: string;
+  senderName?: string;
 }
 
 export interface UniversalEvidenceItem extends EvidenceMediaFields {

@@ -4,7 +4,7 @@ import { PaperSurface } from '../../../../shared/ui/DossierFolderParts';
 import { PAPER_TEXT } from '../../paperText';
 import { CHOICE_STAGGER_S, NARRATIVE_OUT, REDUCED_FADE, SNAP } from '../../confrontationMotion';
 import type { ConfrontationSlot } from '../../../../shared/contracts/case-schema';
-import { DivorcePapersArt, WeddingRingArt } from './EndingIllustrations';
+import { DivorcePapersArt } from './EndingIllustrations';
 
 interface QuestionCardProps {
   label: string;
@@ -13,7 +13,8 @@ interface QuestionCardProps {
   slot?: ConfrontationSlot;
   testId?: string;
   index: number;
-  isEnding: boolean;
+  /** Set on a closing card. Only a divorce has a picture. */
+  outcome?: 'divorce' | 'forgive';
   isDeckReady: boolean;
   prefersReducedMotion: boolean;
   onSelect: () => void;
@@ -25,12 +26,11 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   slot,
   testId,
   index,
-  isEnding,
+  outcome,
   isDeckReady,
   prefersReducedMotion,
   onSelect,
 }) => {
-  const EndingArt = slot === 'left' ? DivorcePapersArt : WeddingRingArt;
   const restY = prefersReducedMotion ? 0 : 8;
 
   return (
@@ -69,9 +69,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         {index + 1}
       </span>
       <span className={`${PAPER_TEXT} relative min-w-0 flex-1 text-ios-body`}>{label}</span>
-      {isEnding && (
+      {outcome === 'divorce' && (
         <span className="confrontation-chevron relative shrink-0" aria-hidden="true">
-          <EndingArt className="h-8 w-7" />
+          <DivorcePapersArt className="h-8 w-7" />
         </span>
       )}
     </motion.button>

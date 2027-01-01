@@ -40,8 +40,11 @@ function TypeIcon({ type }: { type: string }) {
   return <IoReceiptOutline />;
 }
 
+/** The time line and the sender name of a group message. */
+const META_TEXT = 'text-ios-caption-3 font-normal text-game-ink-secondary';
+
 /** 32px picture with the source app on its bottom-right corner, or the app alone when no person is known. */
-function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sourceApp?: SourceApp; type: string }) {
+function CardAvatar({ avatarName, sourceApp, type, isGroup }: { avatarName?: string; sourceApp?: SourceApp; type: string; isGroup?: boolean }) {
   const appIcon = sourceApp && (
     <span
       className={`flex shrink-0 items-center justify-center overflow-hidden text-game-text ${
@@ -59,7 +62,7 @@ function CardAvatar({ avatarName, sourceApp, type }: { avatarName?: string; sour
   if (avatarName) {
     return (
       <span className="relative h-8 w-8 shrink-0">
-        <ContactAvatar name={avatarName} size={32} shape="square" className="!rounded-lg" />
+        <ContactAvatar name={avatarName} isGroup={isGroup} size={32} shape="square" className="!rounded-lg" />
         {appIcon}
       </span>
     );
@@ -87,6 +90,8 @@ export interface EvidenceCardProps {
   tiltDeg: number;
   isSelected: boolean;
   isDragging: boolean;
+  /** Place among resting cards once it has been dragged. Lifted cards use their class. */
+  stackZ?: number;
   isUnmasked: boolean;
   /** Another card is waiting for its string: a tap on a picture links instead of opening it. */
   isLinking?: boolean;
@@ -116,6 +121,7 @@ export function EvidenceCard({
   tiltDeg,
   isSelected,
   isDragging,
+  stackZ,
   isUnmasked,
   isLinking = false,
   sourceApp,
@@ -145,7 +151,7 @@ export function EvidenceCard({
   });
 
   const frame = isDragging
-    ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
+    ? 'z-[32] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
     : isSelected
     ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/85'
     : isUnmasked && isAlias
@@ -162,6 +168,7 @@ export function EvidenceCard({
         width: `${CARD_WIDTH}px`,
         left: `${node.x}px`,
         top: `${node.y}px`,
+        zIndex: isDragging || isSelected ? undefined : stackZ,
         transform: isDragging ? 'scale(1.04)' : `rotate(${tiltDeg}deg)`,
         touchAction: 'none',
       }}
@@ -184,8 +191,8 @@ export function EvidenceCard({
       </div>
 
       <div className="flex min-h-8 min-w-0 items-center gap-2.5">
-        <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} />
-        <h4 className="min-w-0 flex-1 break-words font-handwriting text-ios-subheadline font-normal text-game-ink line-clamp-2">{node.label}</h4>
+        <CardAvatar avatarName={getProfileName(node)} sourceApp={sourceApp} type={node.type} isGroup={node.messages?.some(message => message.senderName)} />
+        <h4 className="min-w-0 flex-1 break-words font-handwriting text-card-title font-normal text-game-ink line-clamp-2">{node.label}</h4>
       </div>
 
       <div className="mt-2 font-handwriting text-ios-footnote text-game-ink" {...(isPhoto ? { 'data-pinned-photo': node.nodeId } : {})}>
@@ -196,7 +203,7 @@ export function EvidenceCard({
             {...(isPhoto ? { 'data-pinned-photo-meta': node.nodeId } : {})}
           >
             {(block.time || block.direction) && (
-              <div className="flex items-center gap-1 text-ios-caption-2 font-normal text-game-ink-secondary">
+              <div className={`flex items-center gap-1 ${META_TEXT}`}>
                 {block.time && <span>{block.time}</span>}
                 {block.time && block.direction && (
                   <>
@@ -209,6 +216,9 @@ export function EvidenceCard({
                   </>
                 )}
               </div>
+            )}
+            {block.sender && (
+              <p data-testid="card-sender" className={`truncate ${META_TEXT}`}>{block.sender}</p>
             )}
             {block.media && (
               <div className="my-0.5 flex min-h-9 items-center gap-2">

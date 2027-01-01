@@ -38,7 +38,6 @@ export function useSpokenLine({
     targetCaseId: string,
     clipId: string | null,
     seq: number,
-    fallbackTypewriterWhenNoAudio: boolean,
     onDone: () => void,
   ) => {
     const chars = Array.from(text);
@@ -53,12 +52,6 @@ export function useSpokenLine({
 
     const startFallbackTypewriter = () => {
       if (seq !== turnSeqRef.current) return;
-      if (!fallbackTypewriterWhenNoAudio) {
-        setRevealedCount(totalChars);
-        setIsAudioActive(false);
-        onDone();
-        return;
-      }
       setIsAudioActive(false);
       if (prefersReducedMotion) {
         setRevealedCount(totalChars);
