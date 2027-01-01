@@ -66,7 +66,7 @@ const FaceOff: React.FC<{ husbandName: string; suspect: SuspectOnBoard }> = ({ h
           role="img"
           aria-label={husbandName}
           className="aspect-square w-full bg-game-backdrop"
-          style={{ backgroundImage: `url(${husbandPortrait})`, backgroundSize: '160%', backgroundPosition: '51% 25%' }}
+          style={{ backgroundImage: `url(${husbandPortrait})`, backgroundSize: '160%', backgroundPosition: '67% 31%' }}
         />
         <PolaroidCaption name={husbandName} />
       </figure>

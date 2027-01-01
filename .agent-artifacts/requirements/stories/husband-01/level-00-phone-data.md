@@ -34,7 +34,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_002_04` | 12/09 18:15 | Thịnh (outgoing) | Chắc hơi muộn tí vợ ơi, nay có vài việc phát sinh. | Sinh hoạt |
 | `msg_l0_002_05` | 12/09 20:10 | Thịnh (outgoing) | Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️ | **`CLUE-ZOLA-07`** (Lời khai ngoại phạm giả) |
 | `msg_l0_002_06` | 12/09 20:12 | Vợ | Vâng, anh nhớ ăn tạm gì cho đỡ đói nhé. | Sinh hoạt |
-| `msg_l0_002_07` | 12/09 20:30 | Thịnh (outgoing) | Đang cày đây này. (kèm ảnh `photo_l0_007`: laptop mở code, mảng tối phản chiếu Vy mặc tạp dề "Góc Phố") | **`CLUE-PHOT-07`** (chứng cứ không chối được) |
+| `msg_l0_002_07` | 12/09 20:30 | Thịnh (outgoing) | Đang cày đây này. (kèm ảnh `photo_l0_007`: laptop mở code, mảng tối phản chiếu anh ôm một cô gái) | **`CLUE-PHOT-07`** (chứng cứ không chối được) |
 
 ### 1.3. `thread_l0_003` - Chị Hằng In Ấn (`contact_l0_002`, SĐT `0944556611`) [BẪY NGHI NGỜ - GIẢI OAN]
 *Chồng (31t) nhắn với Đỗ Thanh Hằng (32t, lớn hơn 1 tuổi) - Thịnh bắt buộc xưng `em`, gọi `chị`.*

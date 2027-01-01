@@ -56,13 +56,6 @@
     "prompt": "Square realistic portrait of a Vietnamese woman about 32, owner of a small printing business, shoulder-length hair with thin glasses, plain smart-casual blouse, friendly relaxed smile, standing in a bright print shop with blurred paper stacks. Head and shoulders, centred, natural light, same photographic look as the other contact avatars. Distinct from the other female contacts. No text."
   },
   {
-    "file": "src/apps/comms/assets/l0-photo-laptop-reflection.webp",
-    "name": "Ảnh laptop phản chiếu Vy",
-    "shownIn": "Messages, Vợ thread 12/09 20:30 (Level 0 and later)",
-    "size": "896x1200",
-    "prompt": "Vertical 3:4 casual iPhone snapshot of an open laptop with code on a cafe table at night, Góc Phố Coffee, warm lamp light. In the large dark area of the screen, a clear reflection of a young Vietnamese woman (about 25) in a cafe apron with the lettering \"Góc Phố\", leaning in behind the man. Realistic, slight handheld framing, no other text, no watermark."
-  },
-  {
     "file": "src/features/sixth-sense/assets/l0-wife-eyes-sketch.webp",
     "name": "Dải mắt vợ (cắt cảnh Giác quan thứ 6)",
     "shownIn": "Sixth sense cut-in, all levels",
