@@ -11,7 +11,7 @@
   "briefing": {
     "hookQuestion": "Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?",
     "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
-    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc trong phòng ngủ, anh đang tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
+    "suspicionHook": "Hơn một tháng sau vụ chiếc áo khoác. 23:45 thứ Năm 15/10. Điện thoại cắm sạc trong phòng ngủ, anh đang tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
     "introBeats": [
       {
         "beatId": "intro_l1_1",

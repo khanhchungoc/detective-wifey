@@ -33,6 +33,14 @@
           "timestamp": "17/10/2026 08:41"
         },
         {
+          "id": "msg_005_m2_01",
+          "sender": "them",
+          "text": "Lần này em tin. Anh nhớ câu 'không có lần sau' của anh đấy.",
+          "time": "17/10/2026 08:45",
+          "timestamp": "17/10/2026 08:45",
+          "isRead": true
+        },
+        {
           "id": "msg_l2_wife_05",
           "sender": "them",
           "text": "Anh nhớ cầm quà sinh nhật mẹ nhé, đừng quên đấy.",
@@ -321,7 +329,7 @@
     },
     {
       "threadId": "thread_046",
-      "timestamp": "16/10/2026 19:07",
+      "timestamp": "05/03/2027 20:05",
       "messages": [
         {
           "id": "msg_l2_poker_01",
@@ -337,12 +345,29 @@
           "time": "16/10/2026 19:07",
           "timestamp": "16/10/2026 19:07",
           "senderContactId": "contact_024"
+        },
+        {
+          "id": "msg_046_m2_01",
+          "sender": "me",
+          "text": "Em trả anh 2 phỉnh rồi nhé, lãi em xin khất.",
+          "time": "05/03/2027 20:00",
+          "timestamp": "05/03/2027 20:00",
+          "isRead": true
+        },
+        {
+          "id": "msg_046_m2_02",
+          "sender": "them",
+          "text": "Lãi anh cộng dồn, sang năm đòi bằng một chầu bia.",
+          "time": "05/03/2027 20:05",
+          "timestamp": "05/03/2027 20:05",
+          "senderContactId": "contact_024",
+          "isRead": true
         }
       ]
     },
     {
       "threadId": "thread_004",
-      "timestamp": "16/10/2026 09:20",
+      "timestamp": "28/01/2027 19:05",
       "messages": [
         {
           "id": "msg_l2_tuan_01",
@@ -350,8 +375,172 @@
           "text": "Anh lắp xong rồi nhé. Bà ấy cười suốt.",
           "time": "16/10/2026 09:20",
           "timestamp": "16/10/2026 09:20"
+        },
+        {
+          "id": "msg_004_m2_01",
+          "sender": "them",
+          "text": "Bình nóng lạnh nhà mẹ dùng ổn không em?",
+          "time": "28/01/2027 19:00",
+          "timestamp": "28/01/2027 19:00",
+          "isRead": true
+        },
+        {
+          "id": "msg_004_m2_02",
+          "sender": "me",
+          "text": "Ổn lắm anh, mẹ em khen suốt. Khen anh nhiều hơn khen em.",
+          "time": "28/01/2027 19:05",
+          "timestamp": "28/01/2027 19:05",
+          "isRead": true
         }
       ]
+    },
+    {
+      "threadId": "thread_006",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_006_m2_01",
+          "sender": "them",
+          "text": "Cn này đá không ông? Thiếu đúng một chân gỗ.",
+          "time": "06/03/2027 18:20",
+          "timestamp": "06/03/2027 18:20",
+          "isRead": true
+        },
+        {
+          "id": "msg_006_m2_02",
+          "sender": "me",
+          "text": "Chân gỗ thì có tôi. Giữ chỗ nhé.",
+          "time": "06/03/2027 18:25",
+          "timestamp": "06/03/2027 18:25",
+          "isRead": true
+        }
+      ],
+      "timestamp": "06/03/2027 18:25"
+    },
+    {
+      "threadId": "thread_048",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_048_m2_01",
+          "sender": "them",
+          "text": "Qua nhà anh làm ván Switch không?",
+          "time": "25/02/2027 20:10",
+          "timestamp": "25/02/2027 20:10",
+          "isRead": true
+        },
+        {
+          "id": "msg_048_m2_02",
+          "sender": "me",
+          "text": "Tối thứ 7 em qua. Em mang mồm đi thôi nhé.",
+          "time": "25/02/2027 20:14",
+          "timestamp": "25/02/2027 20:14",
+          "isRead": true
+        }
+      ],
+      "timestamp": "25/02/2027 20:14"
+    },
+    {
+      "threadId": "thread_l3_vuong",
+      "contactId": "contact_031",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_vuong_m2_01",
+          "sender": "them",
+          "text": "Em ơi con này x5 được đấy, all in không?",
+          "time": "07/03/2027 12:10",
+          "timestamp": "07/03/2027 12:10",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_vuong_m2_02",
+          "sender": "me",
+          "text": "Vợ em giữ lương rồi anh, em chỉ all in được cơm trưa.",
+          "time": "07/03/2027 12:15",
+          "timestamp": "07/03/2027 12:15",
+          "isRead": true
+        }
+      ],
+      "timestamp": "07/03/2027 12:15"
+    },
+    {
+      "threadId": "thread_l3_phong",
+      "contactId": "contact_029",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_phong_m2_01",
+          "sender": "them",
+          "text": "Thịnh ơi anh có mã ngon, vào nhẹ vài triệu thử không?",
+          "time": "02/03/2027 09:15",
+          "timestamp": "02/03/2027 09:15",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_phong_m2_02",
+          "sender": "me",
+          "text": "Để em ngó đã anh, em sợ mã ngon mà em không ngon.",
+          "time": "02/03/2027 09:20",
+          "timestamp": "02/03/2027 09:20",
+          "isRead": true
+        }
+      ],
+      "timestamp": "02/03/2027 09:20"
+    },
+    {
+      "threadId": "thread_l3_nhom95",
+      "contactName": "Nhóm Bạn 95",
+      "isGroup": true,
+      "memberCount": 6,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_nhom95_m2_01",
+          "sender": "them",
+          "text": "Bữa tân niên tôi bao, ai vắng tự chịu.",
+          "time": "27/02/2027 11:00",
+          "timestamp": "27/02/2027 11:00",
+          "senderContactId": "contact_033",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_nhom95_m2_02",
+          "sender": "me",
+          "text": "Tôi có mặt. Vắng gì chứ vắng bữa miễn phí là không.",
+          "time": "27/02/2027 11:05",
+          "timestamp": "27/02/2027 11:05",
+          "isRead": true
+        }
+      ],
+      "timestamp": "27/02/2027 11:05"
+    },
+    {
+      "threadId": "thread_l3_laptop",
+      "contactName": "Hội Tư Vấn Laptop",
+      "isGroup": true,
+      "memberCount": 3,
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l3_laptop_m2_01",
+          "sender": "them",
+          "text": "Bao giờ anh tư vấn cho em cái laptop? Em chờ ny 500 tỷ mua hộ mà chưa thấy ny đâu.",
+          "time": "06/03/2027 15:00",
+          "timestamp": "06/03/2027 15:00",
+          "senderContactId": "contact_026",
+          "isRead": true
+        },
+        {
+          "id": "msg_l3_laptop_m2_02",
+          "sender": "me",
+          "text": "Em kiếm ny trước đi, anh tư vấn sau.",
+          "time": "06/03/2027 15:05",
+          "timestamp": "06/03/2027 15:05",
+          "isRead": true
+        }
+      ],
+      "timestamp": "06/03/2027 15:05"
     }
   ],
   "otherThreads": [

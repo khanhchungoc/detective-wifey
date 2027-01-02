@@ -335,6 +335,27 @@
       "historyPriority": "high",
       "messages": [
         {
+          "id": "msg_005_m1_01",
+          "sender": "them",
+          "text": "Áo khoác em không cần nữa, còn số kia thì em cần anh chặn. Chặn chưa?",
+          "time": "13/09/2026 08:10",
+          "timestamp": "13/09/2026 08:10"
+        },
+        {
+          "id": "msg_005_m1_02",
+          "sender": "me",
+          "text": "Chặn từ tối qua rồi vợ. Máy anh đây, em kiểm tra lúc nào cũng được.",
+          "time": "13/09/2026 08:12",
+          "timestamp": "13/09/2026 08:12"
+        },
+        {
+          "id": "msg_005_m1_03",
+          "sender": "them",
+          "text": "Ừ. Lúc nào cũng được, em nhớ câu đấy rồi.",
+          "time": "13/09/2026 08:13",
+          "timestamp": "13/09/2026 08:13"
+        },
+        {
           "id": "msg_005_0070",
           "sender": "them",
           "text": "Thứ 5 anh về sớm đi ăn với em được không?",
