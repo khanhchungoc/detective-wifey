@@ -64,7 +64,8 @@ function buildContext(master: CaseMaster, contacts: LevelContact[]): Context {
       id: found.contactId,
       name: found.savedName,
       phone: found.phone ?? owner?.phones?.[0],
-      avatarIndex: found.avatarIndex ?? owner?.avatarIndex,
+      // `null` hides the owner's photo, so a disguised contact shows only its initial.
+      avatarIndex: found.avatarIndex === null ? undefined : found.avatarIndex ?? owner?.avatarIndex,
     };
   };
   return { master, contact, person, org };

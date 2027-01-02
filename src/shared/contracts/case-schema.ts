@@ -249,8 +249,8 @@ export interface LevelContact {
   orgId?: string;
   savedName: string;
   phone?: string;
-  /** Overrides the person's avatar, e.g. a disguised contact with a landscape photo. */
-  avatarIndex?: number;
+  /** Overrides the person's avatar, e.g. a disguised contact with a landscape photo. `null` shows only the initial. */
+  avatarIndex?: number | null;
 }
 
 export interface CaseMaster {

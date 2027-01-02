@@ -16,8 +16,6 @@ export interface TranscriptProps {
   activeHusbandLine: string;
   visibleHusbandLine: string;
   lastWifeLine: string | null;
-  /** Short screens only: her previous line gives its room to the question cards. */
-  hideLastWifeOnShort?: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -99,7 +97,7 @@ const TranscriptLines: React.FC<TranscriptProps> = (props) => {
   return (
     <>
       {props.lastWifeLine && (
-        <div className={`border-b border-game-ink/15 pb-2 ${props.hideLastWifeOnShort ? 'short:hidden' : ''}`}>
+        <div className="border-b border-game-ink/15 pb-2">
           <ScrollBox className="max-h-[7.5rem] short:max-h-[4rem]">
             <p className={`${wifeText} select-text`}>
               <span>Vợ : </span>
