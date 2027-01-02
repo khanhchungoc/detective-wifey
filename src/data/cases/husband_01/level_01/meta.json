@@ -363,7 +363,7 @@
         "sourceNodeId": "node_record_wife_alibi",
         "targetNodeId": "node_record_bank_receipt",
         "relationship": "contradicts_alibi",
-        "explanationRoastHint": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
+        "explanationRoastHint": "Anh... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi... Anh sai rồi."
       },
       {
         "edgeId": "edge_alibi_1855_receipt",

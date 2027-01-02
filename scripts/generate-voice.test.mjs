@@ -164,3 +164,21 @@ test('delivery text reads the same words as the story line', () => {
     }
   }
 });
+
+test('moodSettings override voiceSettings only for that mood and keep clips current', async (t) => {
+  const root = sandbox(t);
+  edit(root, 'audio-masters/voice-profiles.json', (p) => {
+    p.husband_01.husband.voiceSettings = { stability: 0.5, speed: 1 };
+    p.husband_01.husband.moodSettings = { broken: { stability: 0 } };
+  });
+  assert.deepEqual(plan({ root }).filter(({ status }) => status === 'outdated'), plan().filter(({ status }) => status === 'outdated'));
+  const settings = [];
+  const fetchFn = async (url, init) => {
+    settings.push(JSON.parse(init.body).voice_settings);
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(48000) };
+  };
+  const options = { root, fetchFn, env: {}, log: quiet };
+  await main(['--run', '--ids', 'choice_009_husband_true'], options);
+  await main(['--run', '--ids', 'intro_l0_1'], options);
+  assert.deepEqual(settings, [{ stability: 0, speed: 1 }, { stability: 0.5, speed: 1 }]);
+});

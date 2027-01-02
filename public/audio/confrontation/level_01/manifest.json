@@ -11,7 +11,7 @@
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2027-01-02T01:58:21.621Z",
+  "generatedAt": "2027-01-02T07:26:49.257Z",
   "totalClips": 46,
   "expectedClips": 46,
   "pendingClips": [],
@@ -467,21 +467,6 @@
       "spokenText": "[mischievously] Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."
     },
     {
-      "id": "choice_009_wife",
-      "file": "choice_009_wife.mp3",
-      "phase": "beat_003",
-      "choiceId": "choice_009",
-      "speaker": "wife",
-      "variant": "onTrue_lead",
-      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
-      "model": "eleven_v3",
-      "provider": "elevenlabs",
-      "durationSec": 9.52,
-      "bytes": 76608,
-      "sourceText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
-      "spokenText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt sáu trăm bốn mươi nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"
-    },
-    {
       "id": "choice_009_wife_unverified",
       "file": "choice_009_wife_unverified.mp3",
       "phase": "beat_003",
@@ -510,21 +495,6 @@
       "bytes": 54144,
       "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?",
       "spokenText": "Cơm Niêu Phố Cổ, sáu trăm bốn mươi nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?"
-    },
-    {
-      "id": "choice_009_husband_true",
-      "file": "choice_009_husband_true.mp3",
-      "phase": "beat_003",
-      "choiceId": "choice_009",
-      "speaker": "husband",
-      "variant": "onTrue",
-      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
-      "model": "eleven_v3",
-      "provider": "elevenlabs",
-      "durationSec": 5.68,
-      "bytes": 45888,
-      "sourceText": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
-      "spokenText": "[crying] Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
     },
     {
       "id": "choice_009_husband_false",
@@ -677,6 +647,36 @@
       "spokenText": "[mischievously] Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."
     },
     {
+      "id": "choice_009_wife",
+      "file": "choice_009_wife.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 9.92,
+      "bytes": 79872,
+      "sourceText": "Họp sprint tới tối mịt? Thế 640 nghìn ở Cơm Niêu Phố Cổ là ai quẹt? Công ty anh họp trong niêu cơm à?",
+      "spokenText": "[coldly] Họp sprint tới tối mịt? [pause] Thế sáu trăm bốn mươi nghìn ở Cơm Niêu Phố Cổ là ai quẹt? [firmly] Công ty anh họp trong niêu cơm à?"
+    },
+    {
+      "id": "choice_009_husband_true",
+      "file": "choice_009_husband_true.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "husband",
+      "variant": "onTrue",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 7.04,
+      "bytes": 56832,
+      "sourceText": "Anh... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi... Anh sai rồi.",
+      "spokenText": "[voice breaking] Anh... không có họp nào cả. [sniffs] Anh đi ăn với Hương. [crying] Mới một tháng thôi... [voice breaking] Anh sai rồi."
+    },
+    {
       "id": "choice_012_wife",
       "file": "choice_012_wife.mp3",
       "phase": "ending",
@@ -686,10 +686,10 @@
       "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 10.56,
-      "bytes": 84864,
-      "sourceText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
-      "spokenText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa Bê E' ngay trước mặt tôi."
+      "durationSec": 10.48,
+      "bytes": 84288,
+      "sourceText": "Hôm nay tôi lên team lead, đang vui, nên anh còn đúng một lần. Một. Chặn 'Khoa BE' ngay trước mặt tôi.",
+      "spokenText": "[coldly] Hôm nay tôi lên team lead, đang vui, nên anh còn đúng một lần. [pause] Một. [firmly] Chặn 'Khoa Bê E' ngay trước mặt tôi."
     },
     {
       "id": "choice_012_husband",
@@ -701,10 +701,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 3.36,
-      "bytes": 27264,
-      "sourceText": "Anh chặn ngay. Anh thề với em, không có lần sau.",
-      "spokenText": "[crying] Anh chặn ngay. Anh thề với em, không có lần sau."
+      "durationSec": 5.52,
+      "bytes": 44544,
+      "sourceText": "Anh chặn... anh chặn ngay. Anh thề, không có lần sau đâu em.",
+      "spokenText": "[crying] Anh chặn... [voice breaking] anh chặn ngay. [sniffs] Anh thề, không có lần sau đâu em."
     }
   ]
 }

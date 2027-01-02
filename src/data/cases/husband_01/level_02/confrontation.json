@@ -172,7 +172,7 @@
           "choiceId": "l2_choice_007",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, em ăn hết rồi.",
+          "wifeLine": "Kẹt xe mà kẹt đúng vào nồi lẩu hai người của cô ta à? Phần cơm của anh, tôi ăn hết rồi.",
           "unverifiedWifeLine": "Vâng, anh kẹt xe. Thế kẹt ở đường hay kẹt ở đâu?",
           "unlinkedWifeLine": "Lẩu Nấm Ngõ Nhỏ em thấy trong máy anh rồi. Kẹt xe mà kẹt được vào tận quán lẩu à?",
           "unlinkedReply": {
@@ -181,7 +181,7 @@
           },
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Anh sai rồi... Cô ấy sắp cưới, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối...",
+            "husbandLine": "Anh sai rồi... Cô ấy sắp cưới, anh định ăn nốt bữa cuối. Anh sợ em buồn... nên anh nói dối...",
             "husbandMood": "broken"
           },
           "onFalse": {
@@ -236,21 +236,12 @@
   ],
   "ending": [
     {
-      "choiceId": "l2_choice_009",
-      "outcome": "divorce",
-      "slot": "left",
-      "cardLabel": "Mời anh dọn ra ngoài",
-      "wifeLine": "Cô ta tháng 4 đi lấy chồng, còn tôi tháng 3 này bỏ chồng. Anh dọn đồ đi.",
-      "husbandLine": "Đừng em... người ta đi lấy chồng, em lại bỏ chồng, thì anh ở với ai?",
-      "husbandMood": "broken"
-    },
-    {
       "choiceId": "l2_choice_010",
       "outcome": "forgive",
       "slot": "right",
       "cardLabel": "Cho anh một cơ hội cuối",
-      "wifeLine": "Xóa số, xóa chat, ngay trước mặt tôi. Tôi cần một người chồng, không cần một diễn viên.",
-      "husbandLine": "Anh xóa hết, anh xóa ngay! Từ nay anh không diễn nữa, anh thề.",
+      "wifeLine": "Tháng 4 cô ta đi lấy chồng. Còn anh, tôi cho đúng một cơ hội cuối. Xóa số, xóa chat ngay trước mặt tôi. Nộp thẻ lương, rửa bát ba tháng, về muộn thì quay video báo cáo. Tôi lấy chồng, không lấy diễn viên.",
+      "husbandLine": "Anh xóa, anh nộp, anh rửa... Rửa cả năm cũng được. Em đừng bỏ anh. Anh không diễn nữa, anh thề...",
       "husbandMood": "broken"
     }
   ]
