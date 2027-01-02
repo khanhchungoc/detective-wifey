@@ -184,6 +184,16 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(isLockscreenSwipeUp(80, -50)).toBe(false);
   });
 
+  it('keeps the tapped notification conversation until unlock', () => {
+    const state = lockscreenReducer(createInitialLockscreenState(), {
+      type: 'REQUEST_UNLOCK',
+      hasPasscode: false,
+      targetAppId: 'internet-messaging',
+      targetThreadId: 'thread_004',
+    });
+    expect(state.pendingThreadId).toBe('thread_004');
+  });
+
   it('opens passcode pad on Level 2-3 and unlocks with correct 4-digit PIN preserving targetAppId', () => {
     const onUnlock = vi.fn();
     const onPasscodeFailStrike = vi.fn();

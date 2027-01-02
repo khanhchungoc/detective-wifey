@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { readMessagingData } from './data';
 import { isHiddenThread, threadLockId } from '../../shared/data/hiddenThread';
@@ -29,6 +29,8 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   onReturnHome,
   onTryUnlock,
   unlockedChallenges,
+  initialThreadId,
+  onRequestUnlock,
 }) => {
   const messagingData = readMessagingData(
     caseData.appsData?.['internet-messaging'],
@@ -43,12 +45,20 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<MessagingTab>('messages');
-  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(initialThreadId ?? null);
   const [showCloudDrawer, setShowCloudDrawer] = useState(false);
 
   const isHidden = (thread: MessagingThread) => isHiddenThread(thread, caseData.lockChallenges, unlockedChallenges);
   const shownThreads = threads.filter((t) => !isHidden(t));
   const shownOtherThreads = otherThreads.filter((t) => !isHidden(t));
+
+  // Routed to a hidden chat: ask for its PIN. It stays out of every list and view until solved.
+  useEffect(() => {
+    const target = [...threads, ...otherThreads].find((t) => t.threadId === initialThreadId);
+    const lockId = target && isHidden(target) ? threadLockId(target, caseData.lockChallenges) : undefined;
+    if (lockId) onRequestUnlock?.(lockId);
+    // Once per mount: a cancelled PIN pad must not come back.
+  }, []);
 
   /** A code typed in the search box opens the hidden chat it unlocks. */
   const openByCode = (code: string): boolean => {

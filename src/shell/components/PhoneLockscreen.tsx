@@ -27,7 +27,7 @@ export interface PhoneLockscreenProps {
   config: PhoneLockscreenConfig;
   currentStrikes: number;
   maxStrikes: number;
-  onUnlock: (targetAppId?: string) => void;
+  onUnlock: (targetAppId?: string, targetThreadId?: string) => void;
   onBack?: () => void;
   onPasscodeFailStrike: () => void;
 }
@@ -37,13 +37,14 @@ export type LockscreenMode = 'lockscreen' | 'scanning' | 'passcode';
 export interface LockscreenState {
   mode: LockscreenMode;
   pendingAppId?: string;
+  pendingThreadId?: string;
   enteredPin: string;
   errorMessage: string | null;
   isShaking: boolean;
 }
 
 export type LockscreenAction =
-  | { type: 'REQUEST_UNLOCK'; hasPasscode: boolean; targetAppId?: string }
+  | { type: 'REQUEST_UNLOCK'; hasPasscode: boolean; targetAppId?: string; targetThreadId?: string }
   | { type: 'DIGIT_PRESS'; digit: string; expectedPasscode: string }
   | { type: 'DELETE_DIGIT' }
   | { type: 'CANCEL_PASSCODE' }
@@ -80,6 +81,7 @@ export function createInitialLockscreenState(): LockscreenState {
   return {
     mode: 'lockscreen',
     pendingAppId: undefined,
+    pendingThreadId: undefined,
     enteredPin: '',
     errorMessage: null,
     isShaking: false,
@@ -123,6 +125,7 @@ export function lockscreenReducer(
       return {
         mode: action.hasPasscode ? 'passcode' : 'scanning',
         pendingAppId: action.targetAppId,
+        pendingThreadId: action.targetThreadId,
         enteredPin: '',
         errorMessage: null,
         isShaking: false,
@@ -450,14 +453,14 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
     if (state.mode !== 'scanning') return;
     const delay = shouldReduceMotion || prefersReducedMotion() ? 0 : FACEID_SCAN_DELAY_MS;
     if (delay === 0) {
-      onUnlock(state.pendingAppId);
+      onUnlock(state.pendingAppId, state.pendingThreadId);
       return;
     }
     const timer = setTimeout(() => {
-      onUnlock(state.pendingAppId);
+      onUnlock(state.pendingAppId, state.pendingThreadId);
     }, delay);
     return () => clearTimeout(timer);
-  }, [state.mode, state.pendingAppId, onUnlock, shouldReduceMotion]);
+  }, [state.mode, state.pendingAppId, state.pendingThreadId, onUnlock, shouldReduceMotion]);
 
   useEffect(() => {
     if (!state.isShaking) return;
@@ -469,8 +472,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   }, [state.isShaking, shouldReduceMotion]);
 
   const handleRequestUnlock = useCallback(
-    (targetAppId?: string) => {
-      dispatch({ type: 'REQUEST_UNLOCK', hasPasscode, targetAppId });
+    (targetAppId?: string, targetThreadId?: string) => {
+      dispatch({ type: 'REQUEST_UNLOCK', hasPasscode, targetAppId, targetThreadId });
     },
     [hasPasscode],
   );
@@ -488,7 +491,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
 
       if (nextPin.length === 4) {
         if (nextPin === config.passcode) {
-          onUnlock(state.pendingAppId);
+          onUnlock(state.pendingAppId, state.pendingThreadId);
         } else {
           onPasscodeFailStrike();
         }
@@ -499,6 +502,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
       state.mode,
       state.enteredPin,
       state.pendingAppId,
+      state.pendingThreadId,
       onUnlock,
       onPasscodeFailStrike,
     ],
@@ -810,7 +814,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                           type="button"
                           data-lockscreen-notification={notif.appId}
                           disabled={isScanning}
-                          onClick={() => handleRequestUnlock(notif.appId)}
+                          onClick={() => handleRequestUnlock(notif.appId, notif.targetThreadId)}
                           initial={shouldReduceMotion ? false : { y: 10 }}
                           animate={{ y: 0 }}
                           transition={{

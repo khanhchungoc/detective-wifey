@@ -69,7 +69,11 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const [epilogue, setEpilogue] = useState<EpilogueNotification | null>(null);
   const clearEpilogue = useCallback(() => setEpilogue(null), []);
   const [openNotebookCase, setOpenNotebookCase] = useState<string | null>(null);
-  const [messageRoute, setMessageRoute] = useState<{ sessionId: number; threadId: string; request: number } | null>(null);
+  // Per app, so routing one app never remounts another. A new request remounts that app on the thread, once.
+  const [threadRoutes, setThreadRoutes] = useState<{
+    sessionId: number;
+    apps: Partial<Record<AppId, { threadId: string; request: number }>>;
+  } | null>(null);
   const [game] = useState(() => new PlaySession({
     repository: repository ?? new LocalStorageAdapter(), loadCaseByLevel, getAvailableLevels, getAppDefinition,
     now: Date.now,
@@ -94,7 +98,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const onPhone = flowStage === 'phone-lockscreen' || flowStage === 'phone-home';
   useEffect(() => requestMusic(onPhone ? 'lock' : 'menu'), [onPhone]);
   useEffect(() => setMusicSoft(onPhone), [onPhone]);
-  const currentMessageRoute = messageRoute?.sessionId === state.appSessionId ? messageRoute : null;
+  const currentRoutes = threadRoutes?.sessionId === state.appSessionId ? threadRoutes.apps : undefined;
   const notebookOpen = openNotebookCase === caseConfig.caseId;
   const caseTitle = useMemo(() => {
     const match = getAvailableLevels(caseConfig.husbandId).find(lvl => lvl.caseId === caseConfig.caseId);
@@ -184,15 +188,19 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     appTransition('open', id, () => game.launch(id));
   }, [game, disabledAppIds]);
   const requestUnlock = useCallback((id: string) => transition('sheet-in', () => game.requestUnlock(id)), [game]);
-  const openMessages = useCallback((threadId: string) => {
-    if (!enabledAppIds.has('messages')) return false;
+  const openThread = useCallback((appId: AppId, threadId: string) => {
+    if (!enabledAppIds.has(appId)) return false;
     transition('push', () => {
       const sessionId = game.getSnapshot().appSessionId;
-      setMessageRoute(route => ({ sessionId, threadId, request: (route?.request ?? 0) + 1 }));
-      game.launch('messages');
+      setThreadRoutes(routes => {
+        const apps = routes?.sessionId === sessionId ? routes.apps : {};
+        return { sessionId, apps: { ...apps, [appId]: { threadId, request: (apps[appId]?.request ?? 0) + 1 } } };
+      });
+      game.launch(appId);
     });
     return true;
   }, [game, enabledAppIds]);
+  const openMessages = useCallback((threadId: string) => openThread('messages', threadId), [openThread]);
   const closeNotebook = useCallback(() => setOpenNotebookCase(null), []);
   const navigateToSource = useCallback((appId: AppId) => {
     setOpenNotebookCase(null);
@@ -489,10 +497,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               lockscreenConfig={lockscreenConfig}
               currentStrikes={state.strikes}
               maxStrikes={caseConfig.allowedStrikes}
-              onUnlockPhone={(targetAppId) => {
+              onUnlockPhone={(targetAppId, targetThreadId) => {
                 playSfx('unlock');
                 setFlowStage('phone-home');
-                if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
+                // The tutorial starts on the home screen, so a Level 0 notification opens no app.
+                if (isLevel0) return;
+                if (targetAppId && targetThreadId) {
+                  openThread(targetAppId as AppId, targetThreadId);
+                } else if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {
                   launch(targetAppId as AppId);
                 }
               }}
@@ -650,14 +662,14 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 key={appId}
                 appId={appId}
                 active={activeAppId === appId}
-                instanceKey={appId === 'messages' ? currentMessageRoute?.request : undefined}
+                instanceKey={currentRoutes?.[appId]?.request}
                 caseData={contexts[appId]}
                 onTagSuspect={game.tag}
                 onReturnHome={returnHome}
                 onRequestUnlock={requestUnlock}
                 onTryUnlock={game.tryUnlock}
                 unlockedChallenges={state.unlockedChallenges}
-                initialThreadId={appId === 'messages' ? currentMessageRoute?.threadId : undefined}
+                initialThreadId={currentRoutes?.[appId]?.threadId}
                 onViewChange={isLevel0 ? viewChangeHandlers[appId as keyof typeof viewChangeHandlers] : undefined}
                 onOpenMessages={openMessages}
               />)}

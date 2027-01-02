@@ -42,12 +42,14 @@ export function EcommerceApp(props: VirtualAppProps) {
 }
 
 /** Navigation/filter state is transient; narrative records remain immutable. */
-function EcommerceSession({ caseData, onReturnHome, onTagSuspect }: VirtualAppProps) {
+function EcommerceSession({ caseData, onReturnHome, onTagSuspect, initialThreadId }: VirtualAppProps) {
   const data = useMemo(
     () => resolveMarketplaceData(caseData.appsData?.ecommerce),
     [caseData]
   );
-  const [stack, setStack] = useState<EcommerceView[]>([{ screen: 'home' }]);
+  const [stack, setStack] = useState<EcommerceView[]>(initialThreadId
+    ? [{ screen: 'home' }, { screen: 'inbox' }, { screen: 'thread', shopId: initialThreadId }]
+    : [{ screen: 'home' }]);
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('all');
   const [notificationFilter, setNotificationFilter] = useState<NotificationFilter>('all');
   const [activeChatsOnly, setActiveChatsOnly] = useState(false);
@@ -61,7 +63,7 @@ function EcommerceSession({ caseData, onReturnHome, onTagSuspect }: VirtualAppPr
   const swipeDisplacementRef = useRef(0);
   const closingRef = useRef(false);
   const activeAnimsRef = useRef<Animation[]>([]);
-  const prevDepthRef = useRef(1);
+  const prevDepthRef = useRef(stack.length);
 
   const view = stack[stack.length - 1];
   const prevView = stack.length > 1 ? stack[stack.length - 2] : null;

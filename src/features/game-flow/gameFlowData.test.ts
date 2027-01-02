@@ -47,6 +47,16 @@ describe('buildLockscreenConfig notification text', () => {
   });
 });
 
+describe('buildLockscreenConfig notification targets', () => {
+  it('passes the conversation of each notification through, and none in the Level 0 tutorial', () => {
+    const targets = (caseId: string) => buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.targetThreadId);
+    expect(targets('case_00')).toEqual([undefined]);
+    expect(targets('case_01')).toEqual(['thread_004', 'thread_046']);
+    expect(targets('case_02')).toEqual(['shopchat_l2_flower', 'thread_l0_001']);
+    expect(targets('case_03')).toEqual(['thread_l3_oanh', undefined]);
+  });
+});
+
 describe('buildLockscreenConfig narrative clock', () => {
   it('derives the story start and short date label from one source', () => {
     const config = buildLockscreenConfig(loadCase('case_01'));
