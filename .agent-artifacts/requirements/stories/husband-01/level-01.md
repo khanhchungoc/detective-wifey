@@ -111,9 +111,9 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 
 | beatId | unlinkedWifeLine (`wife`) | unlinkedReply (`nervous`) |
 |---|---|---|
-| `beat_001` | *"Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."* | *"Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã."* |
-| `beat_002` | *"Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"* | *"Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã."* |
-| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"* | *"Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?"* |
+| `beat_001` | *"Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."* | *"Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?"* |
+| `beat_002` | *"Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"* | *"Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế."* |
+| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"* | *"Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?"* |
 
 | beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
 |---|---|---|---|
