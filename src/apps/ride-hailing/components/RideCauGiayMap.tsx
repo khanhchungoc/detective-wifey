@@ -196,15 +196,15 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
     const mapLayer = mapLayerRef.current;
     const overlayLayer = overlayLayerRef.current;
     if (mapLayer) {
-      mapLayer.style.transform = `translate3d(${next.panX.toFixed(2)}px, ${next.panY.toFixed(2)}px, 0) scale(${next.zoom.toFixed(4)})`;
+      mapLayer.style.transform = `translate(${next.panX.toFixed(2)}px, ${next.panY.toFixed(2)}px) scale(${next.zoom.toFixed(4)})`;
     }
     if (overlayLayer) {
-      overlayLayer.style.transform = `translate3d(${next.panX.toFixed(2)}px, ${next.panY.toFixed(2)}px, 0)`;
+      overlayLayer.style.transform = `translate(${next.panX.toFixed(2)}px, ${next.panY.toFixed(2)}px)`;
       const markers = overlayLayer.querySelectorAll<HTMLElement>('[data-world-x]');
       for (const el of markers) {
         const wx = Number(el.dataset.worldX || 0);
         const wy = Number(el.dataset.worldY || 0);
-        el.style.transform = `translate3d(${(wx * next.zoom).toFixed(2)}px, ${(wy * next.zoom).toFixed(2)}px, 0)`;
+        el.style.transform = `translate(${(wx * next.zoom).toFixed(2)}px, ${(wy * next.zoom).toFixed(2)}px)`;
       }
     }
   }, []);
@@ -470,7 +470,9 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
     }
   };
 
-  // Precompute road geometries once so map panning stays completely static inside the GPU layer.
+  // Road geometries are computed once, so panning only moves the finished map.
+  // The map gets its own GPU layers only during a drag or pinch. Permanent layers (also through
+  // translate3d) make the swipe-home animation stutter on phones.
   const roadSegments = useMemo(
     () =>
       CAU_GIAY_EDGES.map((edge, idx) => {
@@ -586,10 +588,9 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
           width: MAP_WIDTH,
           height: MAP_HEIGHT,
           transformOrigin: '0 0',
-          transform: `translate3d(${camera.panX.toFixed(2)}px, ${camera.panY.toFixed(2)}px, 0) scale(${camera.zoom.toFixed(4)})`,
-          backfaceVisibility: 'hidden',
+          transform: `translate(${camera.panX.toFixed(2)}px, ${camera.panY.toFixed(2)}px) scale(${camera.zoom.toFixed(4)})`,
         }}
-        className="absolute left-0 top-0 pointer-events-none will-change-transform"
+        className={`absolute left-0 top-0 pointer-events-none ${isGesturing ? 'will-change-transform' : ''}`}
       >
         <svg
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
@@ -844,10 +845,9 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
       <div
         ref={overlayLayerRef}
         style={{
-          transform: `translate3d(${camera.panX.toFixed(2)}px, ${camera.panY.toFixed(2)}px, 0)`,
-          backfaceVisibility: 'hidden',
+          transform: `translate(${camera.panX.toFixed(2)}px, ${camera.panY.toFixed(2)}px)`,
         }}
-        className="pointer-events-none absolute left-0 top-0 z-10 will-change-transform"
+        className={`pointer-events-none absolute left-0 top-0 z-10 ${isGesturing ? 'will-change-transform' : ''}`}
       >
         {/* Directional Navigation Disc (matching Ref Image) */}
         {navOrigin.showSeparateDisc && (
@@ -855,7 +855,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
             data-world-x={navOrigin.x}
             data-world-y={navOrigin.y}
             style={{
-              transform: `translate3d(${(navOrigin.x * camera.zoom).toFixed(2)}px, ${(navOrigin.y * camera.zoom).toFixed(2)}px, 0)`,
+              transform: `translate(${(navOrigin.x * camera.zoom).toFixed(2)}px, ${(navOrigin.y * camera.zoom).toFixed(2)}px)`,
             }}
             className="absolute left-0 top-0"
           >
@@ -875,7 +875,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
             data-world-x={trip.route.approachLeg.pillAnchor.x}
             data-world-y={trip.route.approachLeg.pillAnchor.y}
             style={{
-              transform: `translate3d(${(trip.route.approachLeg.pillAnchor.x * camera.zoom).toFixed(2)}px, ${(trip.route.approachLeg.pillAnchor.y * camera.zoom).toFixed(2)}px, 0)`,
+              transform: `translate(${(trip.route.approachLeg.pillAnchor.x * camera.zoom).toFixed(2)}px, ${(trip.route.approachLeg.pillAnchor.y * camera.zoom).toFixed(2)}px)`,
             }}
             className="absolute left-0 top-0"
           >
@@ -892,7 +892,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
           data-world-x={trip.route.primaryLeg.pillAnchor.x}
           data-world-y={trip.route.primaryLeg.pillAnchor.y}
           style={{
-            transform: `translate3d(${(trip.route.primaryLeg.pillAnchor.x * camera.zoom).toFixed(2)}px, ${(trip.route.primaryLeg.pillAnchor.y * camera.zoom).toFixed(2)}px, 0)`,
+            transform: `translate(${(trip.route.primaryLeg.pillAnchor.x * camera.zoom).toFixed(2)}px, ${(trip.route.primaryLeg.pillAnchor.y * camera.zoom).toFixed(2)}px)`,
           }}
           className="pointer-events-auto absolute left-0 top-0"
         >
@@ -934,7 +934,7 @@ export const RideCauGiayMap: React.FC<RideCauGiayMapProps> = ({
               data-world-x={stop.x}
               data-world-y={stop.y}
               style={{
-                transform: `translate3d(${(stop.x * camera.zoom).toFixed(2)}px, ${(stop.y * camera.zoom).toFixed(2)}px, 0)`,
+                transform: `translate(${(stop.x * camera.zoom).toFixed(2)}px, ${(stop.y * camera.zoom).toFixed(2)}px)`,
                 zIndex: stop.kind === 'dropoff' ? 25 : 20,
               }}
               className="pointer-events-auto absolute left-0 top-0"
