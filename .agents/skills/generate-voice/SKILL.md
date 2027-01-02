@@ -70,4 +70,6 @@ The script creates the folders and the manifest. The game does not play the clip
 
 To set pauses and tags for one line, add `delivery.<level>.<id>` to the voice sheet file. It replaces the mood tag. Keep the words of the story line.
 
+To change voice settings for one mood, add `moodSettings.<mood>` to a voice sheet. It is merged over `voiceSettings` and does not mark saved clips outdated.
+
 Folders use only the level number. A second husband with the same level number needs a new folder layout first.

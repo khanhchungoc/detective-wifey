@@ -164,12 +164,13 @@ async function call(fetchFn, env, url, body) {
   return response;
 }
 
-async function speak(fetchFn, env, voiceId, profile, text) {
+/** `moodSettings.<mood>` of the voice sheet overrides `voiceSettings` for lines with that mood. */
+async function speak(fetchFn, env, voiceId, profile, text, mood) {
   const response = await call(fetchFn, env, `/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=pcm_${RATE}`, {
     text,
     model_id: profile.model,
     language_code: profile.languageCode,
-    voice_settings: profile.voiceSettings,
+    voice_settings: { ...profile.voiceSettings, ...profile.moodSettings?.[mood] },
     seed: profile.seed,
   });
   return Buffer.from(await response.arrayBuffer());
@@ -316,7 +317,7 @@ export async function main(argv, { root = repo, fetchFn = fetch, env = process.e
   const derived = deriveLines(root);
   const make = of('make');
   for (const line of make) {
-    const pcm = await speak(fetchFn, env, line.profile.voiceId, line.profile, line.spokenText);
+    const pcm = await speak(fetchFn, env, line.profile.voiceId, line.profile, line.spokenText, line.mood);
     save(root, line, pcm, derived.filter(({ folder }) => folder === line.folder).length);
     log(`Saved ${line.folder}/${line.id}`);
   }
