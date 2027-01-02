@@ -94,7 +94,7 @@ test.describe('Wife Notebook & Confrontation @smoke', () => {
     await picker.locator('[data-suspect-polaroid="suspect_01"]').click();
     const confirm = page.getByRole('alertdialog', { name: /^Đối chất / });
     await expect(confirm).toBeVisible();
-    await expect(confirm.getByRole('alert')).toContainText('Đối chất thất bại');
+    await expect(confirm.getByRole('alert')).toContainText('Mỗi lần đối chất hụt bị trừ 1 sao');
 
     // Confirming opens the scripted interrogation with the opening line.
     await confirm.getByRole('button', { name: /!/ }).click();
