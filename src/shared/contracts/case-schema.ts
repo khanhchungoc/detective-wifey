@@ -73,7 +73,6 @@ export interface LevelMetadata {
   levelTitle: string;
   storySnippet: string;
   thumbnailAsset?: string;
-  allowedStrikes: number;
   unlockRequirementLevel: number;
   /** Apps the player can open, shown on the level file. */
   activeAppCount?: number;
@@ -118,7 +117,7 @@ export type ConfrontationBeatChoice =
       unverifiedWifeLine?: string;
       /**
        * Names the clues found but not how they connect. Its presence makes the beat "graded": up to 3 cards with
-       * weak questions, and no strike while the board already holds a proof.
+       * weak questions, and no star lost while the board already holds a proof.
        */
       unlinkedWifeLine?: string;
       onTrue: ConfrontationReply<'nervous' | 'broken'>;
@@ -284,7 +283,6 @@ export interface CaseConfig {
   /** Story calendar date (YYYY-MM-DD) used for lockscreen and OS narrative clocks. */
   narrativeDate?: string;
   briefing?: CaseBriefingConfig;
-  allowedStrikes: number;
   groundTruth: GroundTruth;
   suspectPool: Suspect[];
   /** The culprit's real name and photo slot, shown only on the winning screen. */
@@ -298,7 +296,7 @@ export interface CaseConfig {
   /** Notification shown once after the confrontation ending (hook into the next level). */
   epilogueNotification?: EpilogueNotification;
   /** A note from the wife on the board once mistakes pile up and this lock is still closed. */
-  wifeHint?: { lockChallengeId: string; afterStrikesLost: number; text: string };
+  wifeHint?: { lockChallengeId: string; afterMistakes: number; text: string };
   sixthSense?: SixthSenseClue[];
   knowledgeGraph?: import('./knowledge-graph').CaseKnowledgeGraph;
   confrontationScript?: ConfrontationScript;

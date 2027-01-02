@@ -7,6 +7,8 @@ tags: [wireframe, tutorial, level-0, popup-guide, us-034]
 timestamp: "2026-11-28"
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # Wireframe - Màn 0 (Hướng dẫn): Popup Hướng dẫn Từng bước
 
 > **Liên kết User Story**: [US-034 - Level 0 Tutorial: Bữa cà phê tăng ca](../us-034-level-0-tutorial.md)

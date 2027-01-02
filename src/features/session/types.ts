@@ -8,7 +8,8 @@ export interface ActiveSessionState {
   caseId: string;
   levelNumber: 0 | 1 | 2 | 3;
   activeApp: AppId | 'home';
-  suspicionStrikes: number;
+  /** Wrong confrontation answers. Missing in older saves. */
+  mistakes?: number;
   taggedSuspects: Array<{
     suspectId: string;
     displayName: string;

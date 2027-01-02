@@ -5,7 +5,6 @@ import { playSfx, preloadSfx } from '../../../shared/audio/gameAudio';
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { useDialogFocus } from '../../../shared/ui/useDialogFocus';
-import { STRIKE_LABEL, strikesLeftText } from '../../../shared/strikes';
 import '../notebook.css';
 import type { ConfrontationPreflightInfo, SuspectOnBoard } from '../confrontationEngine';
 import { ActionButton } from '../../../shared/ui/ActionButton';
@@ -72,15 +71,11 @@ export const ConfrontationConfirmModal: React.FC<ConfrontationConfirmModalProps>
 
   if (!isOpen) return null;
 
-  const { strikesLeft, maxStrikes, needsStrings } = preflight;
-  const isLastLife = levelNumber !== 0 && strikesLeft === 1;
-  const count = strikesLeft !== undefined && maxStrikes !== undefined
-    ? `${STRIKE_LABEL}: ${strikesLeftText(strikesLeft, maxStrikes)}.`
-    : null;
+  const { needsStrings } = preflight;
   // Always shown, whatever the board holds, so it never hints whether the accusation will win.
-  let warning = count ? `Đối chất thất bại: mất 1 lượt. ${count}` : 'Đối chất thất bại: mất 1 lượt.';
-  if (levelNumber === 0) warning = 'Màn hướng dẫn: sai không mất lượt.';
-  else if (isLastLife) warning = `${count ?? ''} Thất bại lần này là hết màn, mọi manh mối đã ghim sẽ mất.`.trim();
+  const warning = levelNumber === 0
+    ? 'Màn hướng dẫn: sai không bị trừ sao.'
+    : 'Mỗi lần đối chất hụt bị trừ 1 sao, thấp nhất còn 1 sao.';
 
   const handleSelectSuspect = (id: string) => {
     setInternalSelectedId(id);

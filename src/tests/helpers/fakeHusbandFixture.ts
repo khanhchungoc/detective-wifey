@@ -14,7 +14,6 @@ const meta = (caseId: string, levelNumber: number, narrativeDate: string) => ({
   levelNumber,
   narrativeDate,
   catalog: { title: caseId, snippet: caseId },
-  allowedStrikes: 5,
   deviceMetadata: { narrativeTime: '22:00' },
   activeAppIds: ['messages', 'photos', 'banking'],
   grayedOutAppIds: ['banking'],

@@ -9,7 +9,6 @@ export interface ConfrontationModalProps {
   isOpen: boolean;
   session?: ScriptedConfrontationState | null;
   evaluation?: ConfrontationEvaluationResult | null;
-  maxStrikes: number;
   isMuted?: boolean;
   onToggleMute?: () => void;
   onSelectChoice?: (choiceId: string) => void;
@@ -34,9 +33,7 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const isLockedCaught = !session && Boolean(evaluation?.isMaxStrikesReached);
   const handleBack = () => {
-    if (isLockedCaught) return;
     onContinueInvestigation();
     onClose();
   };
@@ -48,7 +45,6 @@ export const ConfrontationModal: React.FC<ConfrontationModalProps> = ({
   return (
     <LegacyConfrontation
       evaluation={evaluation}
-      maxStrikes={rest.maxStrikes}
       onContinueInvestigation={onContinueInvestigation}
       onForgiveAndAdvance={rest.onForgiveAndAdvance}
       onShareRoastCard={rest.onShareRoastCard}

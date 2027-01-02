@@ -27,7 +27,7 @@ export const ResumeSessionModal: React.FC<ResumeSessionModalProps> = ({
             Tiếp Tục Điều Tra?
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Phát hiện phiên chơi Màn {session.levelNumber} với {session.taggedSuspects.length} manh mối đã ghim và {session.suspicionStrikes} điểm nghi ngờ.
+            Phát hiện phiên chơi Màn {session.levelNumber} với {session.taggedSuspects.length} manh mối đã ghim.
           </p>
         </div>
 

@@ -9,7 +9,7 @@ export const LeaveDialog: React.FC<{ isOpen: boolean; onStay: () => void; onLeav
   <ConfirmDialog
     isOpen={isOpen}
     title="Dừng đối chất?"
-    message="Không mất lượt, nhưng lần sau phải hỏi lại từ đầu."
+    message="Không bị trừ sao, nhưng lần sau phải hỏi lại từ đầu."
     stayLabel="Hỏi tiếp"
     confirmLabel="Dừng lại"
     onStay={onStay}

@@ -14,7 +14,7 @@ import { useSwipeBack } from '../../../../shared/gestures/useSwipeBack';
 import type { ConfrontationEvaluationResult } from '../../confrontationEngine';
 import { HusbandCharacterImage, type HusbandMood } from '../HusbandCharacterImage';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
-import { StrikeSlip } from './StrikeSlip';
+import { WarningSlip } from './WarningSlip';
 import { NO_NEXT_LEVEL_NOTE } from './verdictLabels';
 
 const MOOD_LABELS: Record<HusbandMood, string> = {
@@ -27,7 +27,6 @@ const MOOD_LABELS: Record<HusbandMood, string> = {
 
 interface LegacyProps {
   evaluation: ConfrontationEvaluationResult;
-  maxStrikes: number;
   onContinueInvestigation: () => void;
   onForgiveAndAdvance?: () => void;
   onShareRoastCard?: () => void;
@@ -97,7 +96,7 @@ const LegacyActions: React.FC<LegacyProps> = (props) => {
       </ActionButton>
       {stars < 3 && (
         <ActionButton variant="secondary" icon={IoSearchOutline} onClick={props.onContinueInvestigation}>
-          Điều tra tiếp để đạt 3 sao
+          Tiếp tục điều tra
         </ActionButton>
       )}
     </>
@@ -106,10 +105,10 @@ const LegacyActions: React.FC<LegacyProps> = (props) => {
 
 /** Fallback for levels without a confrontation script. */
 export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
-  const { evaluation, maxStrikes } = props;
-  const { husbandName, husbandMood, isMaxStrikesReached } = evaluation;
+  const { evaluation } = props;
+  const { husbandName, husbandMood } = evaluation;
   const dialogRef = useRef<HTMLDivElement>(null);
-  const swipeHandlers = useSwipeBack({ onBack: props.onBack, enabled: !isMaxStrikesReached });
+  const swipeHandlers = useSwipeBack({ onBack: props.onBack, enabled: true });
   useEffect(() => {
     dialogRef.current?.focus({ preventScroll: true });
   }, []);
@@ -125,16 +124,14 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
     >
       <div ref={dialogRef} tabIndex={-1} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col justify-between p-4 outline-none">
         <header className="relative flex flex-col items-center gap-2 border-b border-game-paper/20 pt-2 pb-3">
-          {!isMaxStrikesReached && (
-            <button
-              type="button"
-              onClick={props.onBack}
-              aria-label="Đóng đối chất"
-              className="touch-target-min absolute left-0 top-2 flex items-center justify-center rounded-xl border border-game-paper/25 text-game-paper cursor-pointer"
-            >
-              <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={props.onBack}
+            aria-label="Đóng đối chất"
+            className="touch-target-min absolute left-0 top-2 flex items-center justify-center rounded-xl border border-game-paper/25 text-game-paper cursor-pointer"
+          >
+            <IoCloseOutline className="h-5 w-5" aria-hidden="true" />
+          </button>
           <h2 id="confrontation-title" className="px-12 text-center font-sans text-ios-headline uppercase text-game-paper">
             Đối chất chồng {husbandName}
           </h2>
@@ -166,11 +163,7 @@ export const LegacyConfrontation: React.FC<LegacyProps> = (props) => {
 
           {evaluation.stars === 0 ? (
             <div className="w-full">
-              <StrikeSlip
-                message="Mất 1 lượt."
-                strikesLeft={evaluation.newStrikesRemaining}
-                maxStrikes={maxStrikes}
-              />
+              <WarningSlip message="Đối chất hụt: khi thắng sẽ bị trừ sao." />
             </div>
           ) : (
             <LegacyVerdict evaluation={evaluation} />

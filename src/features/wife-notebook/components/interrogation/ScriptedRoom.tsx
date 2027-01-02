@@ -24,7 +24,6 @@ import { VerdictPanel } from './VerdictPanel';
 
 export interface ScriptedRoomProps {
   session: ScriptedConfrontationState;
-  maxStrikes: number;
   isMuted: boolean;
   onToggleMute?: () => void;
   onSelectChoice?: (choiceId: string) => void;
@@ -54,7 +53,6 @@ const Deck: React.FC<
   ScriptedRoomProps & {
     turn: Turn;
     choices: readonly ActiveConfrontationChoice[];
-    strikesLeft: number;
     stampLanded?: boolean;
     prefersReducedMotion: boolean;
     onSelect: (choice: ActiveConfrontationChoice) => void;
@@ -120,8 +118,6 @@ const Deck: React.FC<
               isSafePractice={Boolean(session.isSafePractice)}
               cause={session.failureCause}
               missingProof={session.missingProof}
-              strikesLeft={props.strikesLeft}
-              maxStrikes={props.maxStrikes}
               isDeckReady={isDeckReady}
               onBack={props.onBack}
             />
@@ -165,7 +161,7 @@ function getTurnKey(session: ScriptedConfrontationState, turn: Turn): string {
 
 /** Scripted interrogation: lamp stage, evidence table, typed transcript and paper question cards. */
 export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
-  const { session, maxStrikes } = props;
+  const { session } = props;
   const prefersReducedMotion = Boolean(useReducedMotion());
   const turn = useConfrontationDialogueTurn({
     isOpen: true,
@@ -200,14 +196,9 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   const stampLanded = useStampLanded(turn.displayPhase === 'resolved' && turn.isDeckReady, prefersReducedMotion);
 
   const failed = turn.displayPhase === 'failed';
-  const outOfLives = failed && !session.isSafePractice && session.newStrikesRemaining <= 0;
   useEffect(() => {
     if (failed) playSfx('wrong');
   }, [failed]);
-  // Waits for the husband to finish. The game-over sound keeps playing after the room closes.
-  useEffect(() => {
-    if (outOfLives && turn.isDeckReady) playSfx('lose');
-  }, [outOfLives, turn.isDeckReady]);
   const won = turn.displayPhase === 'resolved' && turn.isDeckReady;
   useEffect(() => {
     if (!won) return undefined;
@@ -215,8 +206,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
     return () => stops.forEach(stop => stop());
   }, [won]);
 
-  // The new count shows only once the husband's deflection is on screen.
-  const strikesLeft = turn.displayPhase === 'failed' ? session.newStrikesRemaining : session.currentStrikes;
   const topicLabel = getTopicLabel(turn);
   const areCardsShown = finale.turn.isDeckReady && ['beat', 'ending'].includes(finale.turn.displayPhase);
   const isBusy = !turn.isDeckReady;
@@ -251,9 +240,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
           <RoomLamp mood={turn.displayMood} />
           <RoomHeader
             husbandName={session.husbandName}
-            strikesLeft={strikesLeft}
-            maxStrikes={maxStrikes}
-            isSafePractice={Boolean(session.isSafePractice)}
             isMuted={props.isMuted}
             onToggleMute={props.onToggleMute}
             onBack={requestBack}
@@ -309,7 +295,6 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               {...props}
               turn={finale.turn}
               choices={choices}
-              strikesLeft={strikesLeft}
               stampLanded={stampLanded}
               prefersReducedMotion={prefersReducedMotion}
               onSelect={finale.turn.handleChoiceSelect}

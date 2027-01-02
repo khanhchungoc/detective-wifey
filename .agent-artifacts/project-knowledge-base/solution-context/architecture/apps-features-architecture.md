@@ -42,8 +42,8 @@ The application is architected as an **Event-Driven, Client-Side Modular Single-
 ├────────────────────────────────────────────────────────────────────────┤
 │                     CORE SYSTEMIC ENGINE PLATFORM                      │
 │ ┌──────────────────────┐ ┌──────────────────────┐ ┌──────────────────┐ │
-│ │ Suspicion & Strike   │ │ Polymorphic Lock &   │ │ Wife's Notebook  │ │
-│ │ Engine (3-5 Strikes) │ │ Puzzle Engine (PIN)  │ │ & Sixth Sense    │ │
+│ │ Mistakes & Stars     │ │ Polymorphic Lock &   │ │ Wife's Notebook  │ │
+│ │ (no game over)       │ │ Puzzle Engine (PIN)  │ │ & Sixth Sense    │ │
 │ └──────────────────────┘ ┌──────────────────────┐ └──────────────────┘ │
 │ ┌──────────────────────┐ │ Level 0 Coaching &   │ ┌──────────────────┐ │
 │ │ Declarative Content  │ │ Verdict Evaluation   │ │ Shareable Roast  │ │
@@ -131,18 +131,13 @@ Individual visual identity, view hierarchies, and clue integrations are document
   * `SecurityQuestionLock`: Text input or choice challenge verified against declarative answers.
 * **Suspicion Hook**: Dispatches failed verification events to the Suspicion Engine.
 
-### 3.3. Suspicion & Lockout Engine
-* **Architectural Role**: Global tension manager enforcing game stakes.
-* **Escalating Strike Thresholds**:
-  $$\text{Max Strikes} = \begin{cases} 5, & \text{Level 1} \\ 4, & \text{Level 2} \\ 3, & \text{Level 3} \end{cases}$$
-* **Failure Penalty Loop**:
-  * Each failed PIN/answer triggers a skippable $\sim 60\text{s}$ lockout animation timer.
-  * Reaching the strike limit triggers the "Bị giật lại máy" (Caught snooping) fail screen with instant case reset routing.
+### 3.3. Mistakes and Stars
+* PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. `PlaySession` counts the mistakes and saves them with the session.
 
 ### 3.4. Verdict Evaluation & Beat-by-Beat Interrogation Engine
 * **Architectural Role**: Pure functional rules evaluator and beat-by-beat interrogation state machine (`src/features/wife-notebook/confrontationEngine.ts`) executed from the Wife's Notebook.
 * **Evaluation Pipeline**:
-  1. When `caseConfig.confrontationScript` is defined, drives a multi-beat interrogation state machine (`createScriptedConfrontation` -> `advanceScriptedConfrontation`): Beat 1 (`opening`) -> Beats 2..N (`beat` choices checked against canonical corkboard edges `requiredEdgeIds` and `accusedSuspectId`) -> False branch (`smug`, `canAccuse = false`, +1 strike on exit) or True chain (`nervous` -> `broken` -> `ending` -> `resolved` 3-star verdict). A won run gets 3 stars with no life lost in the level run, 2 with one lost, 1 with two or more lost (wrong PINs count too; Level 0 is always 3).
+  1. When `caseConfig.confrontationScript` is defined, drives a multi-beat interrogation state machine (`createScriptedConfrontation` -> `advanceScriptedConfrontation`): Beat 1 (`opening`) -> Beats 2..N (`beat` choices checked against canonical corkboard edges `requiredEdgeIds` and `accusedSuspectId`) -> False branch (`smug`, `canAccuse = false`, 1 mistake) or True chain (`nervous` -> `broken` -> `ending` -> `resolved` 3-star verdict). A won run gets 3 stars with no mistake in the level, 2 with one, 1 with two or more (wrong PINs do not count; Level 0 is always 3).
   2. When `confrontationScript` is omitted (legacy/fallback levels), `evaluateConfrontation` evaluates active smoking-gun edges and `accusedSuspectId` against `caseConfig.groundTruth` to yield 0-3 stars.
   3. Formulates the comedic roast narrative and custom Wife Title aligned with `groundTruth.verdict`.
 
@@ -159,7 +154,6 @@ export interface CaseConfig {
   caseId: string;
   husbandId: string;
   levelNumber: 1 | 2 | 3;
-  allowedStrikes: number; // L1: 5, L2: 4, L3: 3
   groundTruth: {
     verdict: 'innocent' | 'cheating' | 'sugar_relationship';
     culpritSuspectId: string; // Human or non-human entity
@@ -221,7 +215,7 @@ export interface ActiveSessionState {
   caseId: string;
   levelNumber: 1 | 2 | 3;
   activeApp: string; // 'home' | 'zola' | 'techcornbank' | ...
-  suspicionStrikes: number;
+  mistakes?: number;
   taggedSuspects: Array<{
     suspectId: string;
     displayName: string;
@@ -260,11 +254,11 @@ export interface GameStateRepository {
 
 ### 5.2. Active Session Auto-Save & Resumption Workflow
 To support long play sessions and prevent progress loss across page refreshes or mobile tab terminations:
-1. **Continuous Auto-Save**: Any state-mutating action (tagging a suspect, solving a lock, incurring a strike, or switching apps) calls `repository.saveActiveSession()`.
+1. **Continuous Auto-Save**: Any state-mutating action (tagging a suspect, solving a lock, making a mistake, or switching apps) calls `repository.saveActiveSession()`.
 2. **Mount & Resume Hook**: On initial shell load, the container checks `repository.getActiveSession(gameId)`:
    - If a valid session is found: The shell displays a modal offering **"Tiếp tục điều tra"** (Resume Investigation) or **"Bắt đầu lại màn này"** (Restart Level).
-   - Resuming instantly restores strikes, suspect tags, unlocked locks, and mounts the player's last active app.
-3. **Session Cleardown**: The active session is purged (`clearActiveSession`) only upon verdict submission or level failure (caught snooping).
+   - Resuming instantly restores mistakes, suspect tags, unlocked locks, and mounts the player's last active app.
+3. **Session Cleardown**: The active session is purged (`clearActiveSession`) only upon verdict submission
 
 ### 5.3. Multi-Game Namespacing & Migration Invariants
 * **Key Namespacing**: All storage keys are prefixed and namespaced: `detective:v{schemaVersion}:{gameId}:{entity}` (e.g. `detective:v1:jealous_wife:session`).

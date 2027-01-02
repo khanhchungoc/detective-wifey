@@ -40,10 +40,7 @@ A unified security challenge component shared across all applications that requi
 * **Challenge Modes**:
   * `NumericPinLock`: 4-digit PIN pad ($0\text{--}9$, delete button, 4 visual dot indicators).
   * `SecurityQuestionLock`: Prompt question with text input or multiple-choice verification.
-* **Suspicion Meter & Strike Escalation Hook**:
-  * Entering an incorrect PIN/answer triggers a shake animation and increments the husband's suspicion strike counter (+1 strike).
-  * Triggers a skippable $\sim 60\text{s}$ lockout animation timer.
-  * Reaching the strike limit (L1: 5, L2: 4, L3: 3) triggers the *"Bị giật lại máy"* (Caught snooping) fail state modal with instant retry.
+* **Wrong Answers**: A wrong PIN shakes the pad and shows "Sai mã PIN". PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over.
 * **Session Unlock Cache**: Once successfully unlocked during an active playthrough, the target remains unlocked until case reset.
 
 ### 2.4. Notification System (Current & Dynamic Roadmap)
@@ -66,10 +63,7 @@ export interface PhoneOSState {
   batteryLevel: number; // e.g. 42
   notificationBadges: Record<string, number>; // { zola: 3, messages: 4, techcornbank: 1 }
   unlockedChallenges: string[]; // List of challengeIds unlocked in current session
-  suspicionStrikes: number; // 0 to maxStrikes
-  maxStrikes: number; // 5 (L1), 4 (L2), 3 (L3)
-  isLockoutActive: boolean;
-  lockoutRemainingSeconds: number;
+  mistakes: number; // wrong confrontation answers in the level
 }
 
 export interface LockChallengeConfig {

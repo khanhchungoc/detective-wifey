@@ -140,11 +140,7 @@ export const LevelSelectorSheet: React.FC<LevelSelectorSheetProps> = ({
                   {level.storySnippet}
                 </p>
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/10 text-ios-caption-1">
-                  <span className="text-ios-caption-2 text-slate-400">
-                    Sai {level.allowedStrikes} lần là bị lộ
-                  </span>
-
+                <div className="flex items-center justify-end pt-2 border-t border-white/10 text-ios-caption-1">
                   {isUnlocked ? (
                     <button
                       type="button"

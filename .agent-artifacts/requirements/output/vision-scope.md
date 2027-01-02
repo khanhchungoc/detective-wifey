@@ -5,6 +5,8 @@ description: "Free, comedic, mobile-first web detective game where the player in
 tags: [requirement, vision, scope]
 timestamp: "2026-10-13T13:45:00+07:00"
 ---
+
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
 # Vision & Scope - Jealous Wife Detective Game (*Bắt được Tiểu tam*)
 
 ## 1. Product Vision

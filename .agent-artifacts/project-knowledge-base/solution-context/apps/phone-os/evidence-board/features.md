@@ -46,9 +46,9 @@ timestamp: "2026-12-15"
   1. **Beat 1 (`opening`)**: Presents exactly 1 opening question in the vertical numbered choice list. The husband returns a `confident` denial and the game advances to Beat 2.
   2. **Beats 2..N (`beat`)**: Types out the husband's reply (`13px` muted subtitle with tap/key-to-skip) before revealing and enabling up to 4 numbered vertical choices (`1`-`4` keys, touch, or `ArrowUp`/`ArrowDown`). `isBeatChoiceSatisfied` checks whether the selected option is the lead of a won beat (undeniable evidence or a combined pair, and the accused suspect matches `groundTruth.culpritSuspectId`). Rules are in US-016, criterion 4:
      - **Relevant questions only**: `getVisibleBeatChoices` keeps the questions that match evidence on the board. The rules are in US-016, criterion 4.
-     - **False Branch (`failed` / `smug`)**: Missing evidence, red herring choices, or wrong-suspect accusations trigger the husband's `smug` rebuttal (a `deniedReplies` entry can replace the default), lock `canAccuse = false` (hiding all accusation/verdict actions), show only `[Quay lại điều tra]`, and cost **1 life at once**, so a reload cannot refund it. When no life is left, the game over screen opens after the player leaves the result.
+     - **False Branch (`failed` / `smug`)**: Missing evidence, red herring choices, or wrong-suspect accusations trigger the husband's `smug` rebuttal (a `deniedReplies` entry can replace the default), lock `canAccuse = false` (hiding all accusation/verdict actions), show only `[Quay lại điều tra]`, and count **1 mistake at once**, so a reload cannot take it back. The player can retry right away with all pins and unlocked locks.
      - **True Branch (`nervous` -> `broken`)**: Advances progress along the `- • -` rail, shifts mood through `nervous` on intermediate beats to `broken` on the final key evidence beat, and unlocks `ending` (`canAccuse = true`).
-  3. **Step `End` (`ending` -> `resolved`)**: Unlocks the single closing card of `script.ending` (divorce or forgive) after the breakdown reply finishes typing. The closing run is the same for every level with an `ending`. After the confession finishes, a short pause leads to a second cut-in of the wife pointing, with a dark guilty sting (`verdict`). A tap skips it. Then the background music gives way to a looping drumroll (`drumroll`) and the single closing card shows. A tap on the card stops the drumroll with a hit. The husband replies and the verdict panel opens. Both wife cut-ins stay animated under reduced motion. The card picture follows the `outcome` of the choice. Then it stamps the case verdict matching `groundTruth.verdict`, awards stars (3 stars with no life lost in the level run, 2 with one lost, 1 with two or more lost (wrong PINs count too; Level 0 is always 3)), Wife Title, comedic roast summary, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
+  3. **Step `End` (`ending` -> `resolved`)**: Unlocks the single closing card of `script.ending` (divorce or forgive) after the breakdown reply finishes typing. The closing run is the same for every level with an `ending`. After the confession finishes, a short pause leads to a second cut-in of the wife pointing, with a dark guilty sting (`verdict`). A tap skips it. Then the background music gives way to a looping drumroll (`drumroll`) and the single closing card shows. A tap on the card stops the drumroll with a hit. The husband replies and the verdict panel opens. Both wife cut-ins stay animated under reduced motion. The card picture follows the `outcome` of the choice. Then it stamps the case verdict matching `groundTruth.verdict`, awards stars (3 stars with no mistake in the level, 2 with one, 1 with two or more; wrong PINs do not count; Level 0 is always 3), Wife Title, comedic roast summary, `[Tạo thẻ Roast khoe MXH]`, and level progression CTA.
 
 ---
 
@@ -79,9 +79,7 @@ export interface ScriptedConfrontationState {
   stars: 0 | 1 | 2 | 3;
   wifeTitle?: string;
   narrativeRoast?: string;
-  currentStrikes: number;
-  newStrikesRemaining: number;
-  isMaxStrikesReached: boolean;
+  mistakes: number;
   isWrongSuspect: boolean;
 }
 ```

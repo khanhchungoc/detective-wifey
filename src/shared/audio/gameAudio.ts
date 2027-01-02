@@ -9,7 +9,6 @@ const SFX = {
   click: 0.5,
   folder: 1,
   keypad: 0.5,
-  lose: 1,
   message: 1,
   sense: 1,
   star: 1,
@@ -35,7 +34,7 @@ const FADE_SEC = 0.4;
 const CUT_SEC = 0.05;
 /** A sound that arrives this late no longer belongs to its moment. */
 const LATE_LIMIT_MS = 1500;
-const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'lose', 'sense', 'verdict', 'win'];
+const DUCKING_SFX: readonly GameSfx[] = ['accusation', 'sense', 'verdict', 'win'];
 const WARM_SFX: readonly GameSfx[] = ['click', 'folder', 'keypad', 'sense'];
 
 let context: AudioContext | null = null;

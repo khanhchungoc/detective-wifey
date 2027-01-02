@@ -5,10 +5,7 @@ import { NEW_SIXTH_SENSE, spendSixthSense } from '../sixth-sense';
 import type { EvidenceSource } from '../../shared/contracts/evidence';
 import { tagSuspect, normalizeTaggedSuspects, removePinnedMessage, removePinnedCard, restorePinnedEvidence, type TaggedSuspect, type PinnedMessageItem } from '../investigation';
 import { findAppChallenge } from '../locks';
-import { applyStrike } from '../suspicion';
 import { SessionWriter, type ActiveSessionState, type GameStateRepository, type PlayerProgress } from '../session';
-
-export type CaughtReason = 'confrontation' | 'passcode';
 
 export interface PlaySessionDependencies {
   repository: GameStateRepository;
@@ -17,7 +14,6 @@ export interface PlaySessionDependencies {
   getAppDefinition: (appId: AppId) => AppDefinition | undefined;
   now: () => number;
   schedule: (callback: () => void, delay: number) => () => void;
-  onCaught: () => void;
 }
 
 export interface PendingChallenge {
@@ -31,15 +27,14 @@ export interface PlaySessionState {
   caseConfig: CaseConfig;
   activeAppId: AppId | 'home';
   unlockedChallenges: Set<string>;
-  strikes: number;
+  /** Wrong confrontation answers in this level. Each one lowers the stars of the win. */
+  mistakes: number;
   taggedSuspects: ActiveSessionState['taggedSuspects'];
   playerProgress: PlayerProgress;
   pendingChallenge: PendingChallenge | null;
   resumableSession: ActiveSessionState | null;
   ongoingSession: ActiveSessionState | null;
   systemAlertToast: string | null;
-  isCaught: boolean;
-  caughtReason: CaughtReason | null;
   sixthSense: SixthSenseState;
 }
 
@@ -51,7 +46,6 @@ export class PlaySession {
   private revision = 0;
   private initialization = 0;
   private cancelToast?: () => void;
-  private cancelFailure?: () => void;
   /** Unfinished save loaded at startup, offered again when the player picks its level. */
   private savedSession: ActiveSessionState | null = null;
 
@@ -60,8 +54,8 @@ export class PlaySession {
     this.writer = new SessionWriter(dependencies.repository, 'jealous_wife');
     this.state = {
       appSessionId: 0, caseConfig, activeAppId: 'home', unlockedChallenges: new Set(),
-      strikes: caseConfig.allowedStrikes, taggedSuspects: [], pendingChallenge: null,
-      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
+      mistakes: 0, taggedSuspects: [], pendingChallenge: null,
+      resumableSession: null, ongoingSession: null, systemAlertToast: null,
       sixthSense: NEW_SIXTH_SENSE,
       playerProgress: {
         schemaVersion: SAVE_VERSION, unlockedHusbandId: 'husband_01', unlockedLevel: 1,
@@ -104,7 +98,6 @@ export class PlaySession {
   stop = () => {
     this.initialization++;
     this.cancelToast?.();
-    this.cancelFailure?.();
   };
 
   availableLevels = () => this.dependencies.getAvailableLevels(this.state.caseConfig.husbandId);
@@ -124,13 +117,12 @@ export class PlaySession {
     this.savedSession = null;
     this.revision++;
     const normalizedTags = normalizeTaggedSuspects(session.taggedSuspects || []);
-    this.update({ strikes: session.suspicionStrikes, taggedSuspects: normalizedTags,
+    this.update({ mistakes: session.mistakes ?? 0, taggedSuspects: normalizedTags,
       unlockedChallenges: new Set(session.unlockedChallenges), activeAppId: session.activeApp,
-      resumableSession: null, ongoingSession: null, isCaught: false, caughtReason: null,
+      resumableSession: null, ongoingSession: null,
       sixthSense: session.sixthSense ?? NEW_SIXTH_SENSE });
     this.save();
     this.notify('Đã khôi phục');
-    this.catchInConfrontation();
   };
 
   resumeOngoing = (): boolean => {
@@ -146,20 +138,17 @@ export class PlaySession {
       this.update({
         appSessionId: this.state.appSessionId + 1,
         caseConfig: targetCase,
-        strikes: session.suspicionStrikes,
+        mistakes: session.mistakes ?? 0,
         taggedSuspects: normalizedTags,
         unlockedChallenges: new Set(session.unlockedChallenges),
         activeAppId: session.activeApp,
         pendingChallenge: null,
         resumableSession: null,
         ongoingSession: null,
-        isCaught: false,
-        caughtReason: null,
         sixthSense: session.sixthSense ?? NEW_SIXTH_SENSE,
       });
       this.save();
       this.notify('Đã khôi phục');
-      this.catchInConfrontation();
       return true;
     } catch {
       this.notify('Chưa tải được');
@@ -201,15 +190,11 @@ export class PlaySession {
     this.notify(result.added ? 'Đã ghim' : 'Đã ghim rồi', 2000);
   };
 
-  /** Saves the lost life at once, so a reload cannot refund it. The player reads the result before game over. */
-  applyConfrontationPenalty = () => {
+  /** Saved at once, so a reload cannot take the mistake back. */
+  recordMistake = () => {
     this.revision++;
-    this.update({ strikes: applyStrike(this.state.strikes) });
+    this.update({ mistakes: this.state.mistakes + 1 });
     this.save();
-  };
-
-  catchInConfrontation = () => {
-    if (this.state.strikes === 0) this.triggerCaught('confrontation');
   };
 
   /** Spends one hint on a new target. The guided press of the tutorial is free. */
@@ -353,36 +338,13 @@ export class PlaySession {
     return true;
   };
 
-  failChallenge = () => {
-    this.revision++;
-    const strikes = applyStrike(this.state.strikes);
-    this.update({ strikes });
-    this.save();
-    if (strikes === 0) {
-      this.triggerCaught('passcode');
-    }
-  };
-
-  private triggerCaught(reason: CaughtReason) {
-    if (this.state.isCaught) return;
-    this.cancelFailure?.();
-    this.cancelFailure = this.dependencies.schedule(() => {
-      if (this.state.isCaught) return;
-      this.revision++;
-      this.update({ isCaught: true, caughtReason: reason, pendingChallenge: null });
-      void this.clearSavedSession(this.state.caseConfig.caseId);
-      this.dependencies.onCaught();
-    }, 500);
-  }
-
   private reset(caseConfig: CaseConfig) {
     this.revision++;
     this.initialization++;
-    this.cancelFailure?.();
     this.cancelToast?.();
-    this.update({ appSessionId: this.state.appSessionId + 1, caseConfig, activeAppId: 'home', strikes: caseConfig.allowedStrikes,
+    this.update({ appSessionId: this.state.appSessionId + 1, caseConfig, activeAppId: 'home', mistakes: 0,
       taggedSuspects: [], unlockedChallenges: new Set(), pendingChallenge: null,
-      resumableSession: null, ongoingSession: null, systemAlertToast: null, isCaught: false, caughtReason: null,
+      resumableSession: null, ongoingSession: null, systemAlertToast: null,
       sixthSense: NEW_SIXTH_SENSE });
   }
 
@@ -399,7 +361,7 @@ export class PlaySession {
     return {
       schemaVersion: SAVE_VERSION, gameId: 'jealous_wife', caseId: state.caseConfig.caseId,
       levelNumber: state.caseConfig.levelNumber, activeApp: state.activeAppId,
-      suspicionStrikes: state.strikes, taggedSuspects: state.taggedSuspects,
+      mistakes: state.mistakes, taggedSuspects: state.taggedSuspects,
       unlockedChallenges: [...state.unlockedChallenges], elapsedSeconds: 0,
       lastSavedAt: this.dependencies.now(), sixthSense: state.sixthSense,
     };

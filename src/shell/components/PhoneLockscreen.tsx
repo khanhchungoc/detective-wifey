@@ -18,18 +18,15 @@ import type {
   LockscreenNotificationItem,
   PhoneLockscreenConfig,
 } from '../../shared/contracts/game-flow';
-import { PIN_ERROR_MESSAGE } from '../../shared/strikes';
+import { PIN_ERROR_MESSAGE } from '../../shared/pinError';
 import { PasscodeScreen } from '../../shared/ui/PasscodeScreen';
 import { playSfx } from '../../shared/audio/gameAudio';
 import { AppIconVisual } from './AppIconSquircle';
 
 export interface PhoneLockscreenProps {
   config: PhoneLockscreenConfig;
-  currentStrikes: number;
-  maxStrikes: number;
   onUnlock: (targetAppId?: string, targetThreadId?: string) => void;
   onBack?: () => void;
-  onPasscodeFailStrike: () => void;
 }
 
 export type LockscreenMode = 'lockscreen' | 'scanning' | 'passcode';
@@ -209,8 +206,6 @@ interface PasscodePadViewProps {
   enteredPin: string;
   errorMessage: string | null;
   isShaking: boolean;
-  currentStrikes: number;
-  maxStrikes: number;
   onDigitPress: (digit: string) => void;
   onDelete: () => void;
   onCancel: () => void;
@@ -221,8 +216,6 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
   enteredPin,
   errorMessage,
   isShaking,
-  currentStrikes,
-  maxStrikes,
   onDigitPress,
   onDelete,
   onCancel,
@@ -244,8 +237,6 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
         enteredLength={enteredPin.length}
         errorMessage={errorMessage}
         isShaking={isShaking}
-        triesLeft={currentStrikes}
-        maxTries={maxStrikes}
         onDigit={onDigitPress}
         onDelete={onDelete}
         onCancel={onCancel}
@@ -256,11 +247,8 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
 
 export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   config,
-  currentStrikes,
-  maxStrikes,
   onUnlock,
   onBack,
-  onPasscodeFailStrike,
 }) => {
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [state, dispatch] = useReducer(
@@ -340,12 +328,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
         expectedPasscode: config.passcode,
       });
 
-      if (nextPin.length === 4) {
-        if (nextPin === config.passcode) {
-          onUnlock(state.pendingAppId, state.pendingThreadId);
-        } else {
-          onPasscodeFailStrike();
-        }
+      if (nextPin === config.passcode) {
+        onUnlock(state.pendingAppId, state.pendingThreadId);
       }
     },
     [
@@ -355,7 +339,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
       state.pendingAppId,
       state.pendingThreadId,
       onUnlock,
-      onPasscodeFailStrike,
     ],
   );
 
@@ -468,8 +451,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
             enteredPin={state.enteredPin}
             errorMessage={state.errorMessage}
             isShaking={state.isShaking}
-            currentStrikes={currentStrikes}
-            maxStrikes={maxStrikes}
             onDigitPress={handleDigitPress}
             onDelete={handleDeleteDigit}
             onCancel={handleCancelPasscode}

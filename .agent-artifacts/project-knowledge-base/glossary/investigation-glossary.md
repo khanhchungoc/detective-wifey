@@ -73,11 +73,11 @@ A contradiction is a **type of relation**. Evidence describes **strength**. A co
 |---|---|---|---|
 | **Đối chất** | Confrontation | Vợ hỏi chồng lần lượt từng câu | The wife asks the husband one question at a time |
 | **Câu hỏi chính** | Main question (lead) | Câu hỏi giúp đi tiếp. Mỗi câu cần một chứng cứ không thể chối cãi | The question that moves the case forward. Each one needs one undeniable item |
-| **Câu hỏi bẫy** | Trap question | Câu hỏi về một người vô tội. Chọn câu này thì mất lượt | A question about an innocent person. The player loses a life if they choose it |
+| **Câu hỏi bẫy** | Trap question | Câu hỏi về một người vô tội. Chọn câu này thì bị trừ sao | A question about an innocent person. The player loses a star if they choose it |
 | **Lời chối** | Excuse (denial) | Câu chồng nói để thoát khi thiếu chứng cứ | What the husband says to escape when evidence is missing |
 | **Đổi cớ** | Changed excuse | Chồng thừa nhận phần đã bị chứng minh, rồi đưa ra cớ khác | The husband admits the proven part, then gives a different excuse |
 | **Nhận tội** | Confession | Chồng hết đường chối ở câu hỏi cuối | The husband has no excuse left at the last question |
-| **Lượt** | Life (strike) | Số lần được sai. Đối chất hụt hoặc nhập sai mã PIN đều mất 1 lượt. Màn 0 không trừ lượt khi đối chất hụt | The number of allowed mistakes. A failed confrontation or a wrong PIN costs 1 life. Level 0 does not charge for a failed confrontation |
+| **Trừ sao** | Star penalty | Mỗi lần đối chất hụt, khi thắng được ít sao hơn (thấp nhất 1). Nhập sai mã PIN không bị trừ. Màn 0 không trừ | Each failed confrontation lowers the stars of the win (never below 1). A wrong PIN costs nothing. Level 0 has no penalty |
 
 ## 6. Từ nên tránh / Words to avoid
 

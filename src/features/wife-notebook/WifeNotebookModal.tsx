@@ -40,8 +40,7 @@ export interface WifeNotebookModalProps {
   caseConfig?: CaseConfig;
   knowledgeGraph?: CaseKnowledgeGraph;
   taggedSuspects?: TaggedEvidenceItem[];
-  currentStrikes?: number;
-  maxStrikes?: number;
+  mistakes?: number;
   wifeHint?: string;
   isMuted?: boolean;
   onToggleMute?: () => void;
@@ -51,13 +50,12 @@ export interface WifeNotebookModalProps {
   onConfrontationActiveChange?: (active: boolean) => void;
   onReturnHome?: () => void;
   onUpdateTaggedSuspects?: (suspects: TaggedEvidenceItem[]) => void;
-  onApplyConfrontationStrike?: () => void;
+  onMistake?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
   onWonBeatsChange?: (beatIds: string[]) => void;
   /** Phone message held during the confrontation, released when the player leaves a won one. */
   onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
-  onCaught?: () => void;
   hasNextLevel?: boolean;
 }
 
@@ -69,8 +67,7 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   getSourceApp,
   knowledgeGraph = caseConfig?.knowledgeGraph ?? EMPTY_GRAPH,
   taggedSuspects,
-  currentStrikes,
-  maxStrikes,
+  mistakes,
   wifeHint,
   isMuted = false,
   onToggleMute,
@@ -79,12 +76,11 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
   onConfrontationActiveChange,
   onReturnHome: _onReturnHome,
   onUpdateTaggedSuspects,
-  onApplyConfrontationStrike,
+  onMistake,
   onConfrontationVictory,
   onWonBeatsChange,
   onEpilogue,
   onNextLevel,
-  onCaught,
   hasNextLevel = true,
 }) => {
   // All tagged evidence derived from PlaySession
@@ -269,14 +265,12 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
     edges,
     taggedSuspects,
     unmaskedSuspectIds,
-    currentStrikes,
-    maxStrikes,
+    mistakes,
     onClose,
-    onApplyConfrontationStrike,
+    onMistake,
     onConfrontationVictory,
     onEpilogue,
     onNextLevel,
-    onCaught,
   });
 
   const confrontationActive = confrontation.isConfirmingConfrontation || confrontation.isConfronting;
@@ -512,7 +506,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           isOpen={confrontation.isConfronting}
           session={confrontation.scriptedConfrontation}
           evaluation={confrontation.confrontationEvaluation}
-          maxStrikes={maxStrikes || caseConfig?.allowedStrikes || 5}
           hasNextLevel={hasNextLevel}
           isMuted={isMuted}
           onToggleMute={onToggleMute}

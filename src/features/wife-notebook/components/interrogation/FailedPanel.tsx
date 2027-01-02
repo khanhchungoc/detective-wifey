@@ -2,7 +2,7 @@ import React from 'react';
 import { IoSearchOutline } from 'react-icons/io5';
 import type { ConfrontationFailureCause } from '../../confrontationEngine';
 import { ActionButton } from '../../../../shared/ui/ActionButton';
-import { StrikeSlip } from './StrikeSlip';
+import { WarningSlip } from './WarningSlip';
 
 export const FAILURE_REASONS: Record<Exclude<ConfrontationFailureCause, 'unlinked'>, string> = {
   wrong_suspect: 'Nhầm người rồi. Xem lại ai mới là nghi phạm.',
@@ -16,28 +16,22 @@ export const FailedPanel: React.FC<{
   isSafePractice: boolean;
   cause?: ConfrontationFailureCause;
   missingProof?: string;
-  strikesLeft: number;
-  maxStrikes: number;
   isDeckReady: boolean;
   onBack: () => void;
-}> = ({ isSafePractice, cause, missingProof, strikesLeft, maxStrikes, isDeckReady, onBack }) => {
-  const isOutOfLives = !isSafePractice && strikesLeft <= 0;
-  let cost = 'Mất 1 lượt.';
-  if (isSafePractice) cost = 'Màn hướng dẫn: Chưa mất lượt, quay lại nối thêm chứng cứ.';
-  else if (isOutOfLives) cost = 'Hết lượt. Mọi manh mối đã ghim sẽ mất.';
+}> = ({ isSafePractice, cause, missingProof, isDeckReady, onBack }) => {
+  const cost = isSafePractice
+    ? 'Màn hướng dẫn: không bị trừ sao, quay lại nối thêm chứng cứ.'
+    : 'Đối chất hụt: khi thắng sẽ bị trừ sao.';
 
   return (
     <div className="space-y-3 pt-2">
       {/* An unlinked miss costs nothing, so there is no slip: only the way back. */}
       {cause !== 'unlinked' && (
-        <StrikeSlip
+        <WarningSlip
           reason={missingProof
             ? `Hướng này đúng, nhưng còn thiếu bằng chứng: ${missingProof}. Quay lại bảng và nối thêm thẻ.`
             : cause && FAILURE_REASONS[cause]}
           message={cost}
-          strikesLeft={strikesLeft}
-          maxStrikes={maxStrikes}
-          showBoxes={!isSafePractice}
         />
       )}
       <ActionButton
@@ -46,7 +40,7 @@ export const FailedPanel: React.FC<{
         disabled={!isDeckReady}
         onClick={onBack}
       >
-        {isOutOfLives ? 'Xem kết cục' : 'Quay lại điều tra'}
+        Quay lại điều tra
       </ActionButton>
     </div>
   );

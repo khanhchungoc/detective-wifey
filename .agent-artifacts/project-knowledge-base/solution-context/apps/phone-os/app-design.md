@@ -225,7 +225,7 @@ Slides down over any currently open app screen when a simulated real-time event 
 └────────────────────────────────────────────────────────┘
 ```
 
-### 3.5. Level 0 Tutorial Entry, Guided Coaching Bar & Caught Snooping Fail Screen
+### 3.5. Level 0 Tutorial Entry, Guided Coaching Bar
 
 #### Level 0 Entry Prompt (`Level0EntryModal` - US-031)
 Offered on first play (and accessible anytime via the Level Selector as *"Màn 0 · Chưa học / Đã bỏ qua / Đã hoàn thành"*):
@@ -256,22 +256,6 @@ Docked at the bottom of the viewport outside the interactive target area (never 
 └────────────────────────────────────────────────────────┘
 ```
 * **Visual Coaching Rules**: SVG gesture illustration runs at most 2 loops then rests (`prefers-reduced-motion` shows static step sequence). Stops immediately when the player performs the real interaction.
-
-#### Caught Snooping Fail Screen (`CaughtSnoopingModal` - Strike Limit Reached)
-Triggered in normal levels (L1-L3) when suspicion strikes reach `maxStrikes`:
-```
-┌────────────────────────────────────────────────────────┐
-│                   [Warning] BỊ GIẬT LẠI MÁY!           │
-│                                                        │
-│        "Em làm gì mà bấm sai mật khẩu máy anh          │
-│               liên tục thế? Đưa máy đây!"              │
-│                                                        │
-│             Thước đo nghi ngờ đã chạm đỉnh!            │
-│                                                        │
-│              [ [Refresh] Chơi lại màn này ]            │
-│                 [ [Home] Chọn màn khác ]               │
-└────────────────────────────────────────────────────────┘
-```
 
 ---
 

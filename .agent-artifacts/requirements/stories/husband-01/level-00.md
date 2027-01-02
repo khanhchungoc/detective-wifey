@@ -3,6 +3,8 @@ husband: husband_01
 level: 0
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # Hồ sơ Đặc tả Cốt truyện - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
 > **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 4 ứng dụng sẵn có (`internet-messaging`, `messages`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.

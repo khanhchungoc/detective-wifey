@@ -356,7 +356,7 @@ Accessible from the **Sinh lời tự động** shortcut or **Tiết kiệm** / 
 ### 5.6. App & Vault PIN Keypad Gate (`TechcornbankPinGate`)
 
 * Full-screen bank security challenge requiring a 4-digit PIN upon app launch or when accessing secured vaults on Level 2/3.
-* Utilizes the shared game PIN pad with numeric keypad ($1$–$9$, $0$, backspace), strike accounting, and case-defined unlock challenge references (`CLUE-NOTE-01`).
+* Utilizes the shared game PIN pad with numeric keypad ($1$–$9$, $0$, backspace), and case-defined unlock challenge references (`CLUE-NOTE-01`).
 
 ---
 

@@ -7,6 +7,8 @@ tags: [requirement, user-story, schema-engine, architecture]
 timestamp: "2026-10-13T18:00:00+07:00"
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # US-001 - Declarative Case & Content Schema Engine
 
 ### Epic: [Epic 01: Virtual Phone Shell & Modular Parody App Suite](./epic.md)

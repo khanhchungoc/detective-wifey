@@ -26,14 +26,12 @@ interface UseConfrontationFlowParams {
   edges: BoardString[];
   taggedSuspects?: TaggedEvidenceItem[];
   unmaskedSuspectIds: string[];
-  currentStrikes?: number;
-  maxStrikes?: number;
+  mistakes?: number;
   onClose: () => void;
-  onApplyConfrontationStrike?: () => void;
+  onMistake?: () => void;
   onConfrontationVictory?: (stars: 1 | 2 | 3, wifeTitle?: string) => void;
   onEpilogue?: (notification: EpilogueNotification) => void;
   onNextLevel?: () => void;
-  onCaught?: () => void;
 }
 
 export function useConfrontationFlow({
@@ -44,14 +42,12 @@ export function useConfrontationFlow({
   edges,
   taggedSuspects,
   unmaskedSuspectIds,
-  currentStrikes,
-  maxStrikes,
+  mistakes,
   onClose,
-  onApplyConfrontationStrike,
+  onMistake,
   onConfrontationVictory,
   onEpilogue,
   onNextLevel,
-  onCaught,
 }: UseConfrontationFlowParams) {
   const [isConfirmingConfrontation, setIsConfirmingConfrontation] = useState(false);
   const [confrontationPreflight, setConfrontationPreflight] = useState<ConfrontationPreflightInfo | null>(null);
@@ -59,25 +55,22 @@ export function useConfrontationFlow({
   const [isConfronting, setIsConfronting] = useState(false);
   const [confrontationEvaluation, setConfrontationEvaluation] = useState<ConfrontationEvaluationResult | null>(null);
   const [scriptedConfrontation, setScriptedConfrontation] = useState<ScriptedConfrontationState | null>(null);
-  const scriptedPenaltyAppliedRef = useRef(false);
+  const scriptedMistakeCountedRef = useRef(false);
   const scriptedVictoryRecordedRef = useRef(false);
-  const caughtRef = useRef(false);
 
-  // The life is saved as soon as the run fails, so a reload cannot refund it. The ref charges once.
+  // The mistake is saved as soon as the run fails, so a reload cannot take it back. The ref counts once.
   useEffect(() => {
     if (scriptedConfrontation?.phase !== 'failed' || scriptedConfrontation.isSafePractice) return;
     if (scriptedConfrontation.failureCause === 'unlinked') return;
-    if (scriptedPenaltyAppliedRef.current) return;
-    scriptedPenaltyAppliedRef.current = true;
-    onApplyConfrontationStrike?.();
-  }, [scriptedConfrontation, onApplyConfrontationStrike]);
+    if (scriptedMistakeCountedRef.current) return;
+    scriptedMistakeCountedRef.current = true;
+    onMistake?.();
+  }, [scriptedConfrontation, onMistake]);
 
   const confirmPreflight = useMemo(() => confrontationPreflight && {
     ...confrontationPreflight,
-    strikesLeft: currentStrikes,
-    maxStrikes,
     needsStrings: edges.length === 0 && placedNodes.length > 1,
-  }, [confrontationPreflight, currentStrikes, maxStrikes, edges, placedNodes]);
+  }, [confrontationPreflight, edges, placedNodes]);
 
   // All suspects placed or tagged on the corkboard (only needed when confirming confrontation)
   const suspectsOnBoard = useMemo(() => {
@@ -110,7 +103,7 @@ export function useConfrontationFlow({
 
     setConfrontationPreflight(preflight);
     setIsConfirmingConfrontation(true);
-    preloadSfx('accusation', 'wrong', 'win', 'lose', 'star');
+    preloadSfx('accusation', 'wrong', 'win', 'star');
   }, [caseConfig, edges, knowledgeGraph, placedNodes, taggedSuspects]);
 
   const handleSelectConfrontationSuspect = useCallback((suspectId: string | null) => {
@@ -137,12 +130,10 @@ export function useConfrontationFlow({
     setIsConfirmingConfrontation(false);
     const resolvedConfig = caseConfig;
     if (!resolvedConfig) return;
-    const activeStrikes = currentStrikes ?? (maxStrikes || 5);
     playSfx('accusation');
 
     if (hasConfrontationScript(resolvedConfig)) {
-      scriptedPenaltyAppliedRef.current = false;
-      caughtRef.current = false;
+      scriptedMistakeCountedRef.current = false;
       scriptedVictoryRecordedRef.current = false;
       const initialSession = createScriptedConfrontation({
         caseConfig: resolvedConfig,
@@ -150,7 +141,7 @@ export function useConfrontationFlow({
         activeEdges: edges,
         placedNodes,
         accusedSuspectId: targetSuspectId,
-        currentStrikes: activeStrikes,
+        mistakes,
       });
       setConfrontationEvaluation(null);
       setScriptedConfrontation(initialSession);
@@ -163,7 +154,7 @@ export function useConfrontationFlow({
       knowledgeGraph,
       activeEdges: edges,
       unmaskedSuspectIds,
-      currentStrikes: activeStrikes,
+      mistakes,
       accusedSuspectId: targetSuspectId,
       placedNodes,
       taggedSuspects,
@@ -176,12 +167,8 @@ export function useConfrontationFlow({
 
     // A level without a script has its verdict at once, so the outcome sound waits for the accusation.
     if (evalResult.stars === 0) {
-      playSfx(evalResult.isMaxStrikesReached ? 'lose' : 'wrong', ACCUSATION_MS);
-      onApplyConfrontationStrike?.();
-      if (evalResult.isMaxStrikesReached) {
-        onCaught?.();
-        onClose();
-      }
+      playSfx('wrong', ACCUSATION_MS);
+      onMistake?.();
     } else {
       playSfx('win', ACCUSATION_MS);
       playSfx('star', ACCUSATION_MS + STAR_AFTER_WIN_MS);
@@ -190,13 +177,10 @@ export function useConfrontationFlow({
   }, [
     caseConfig,
     caseId,
-    currentStrikes,
     edges,
     knowledgeGraph,
-    maxStrikes,
-    onApplyConfrontationStrike,
-    onCaught,
-    onClose,
+    mistakes,
+    onMistake,
     onConfrontationVictory,
     placedNodes,
     selectedConfrontationSuspectId,
@@ -229,21 +213,10 @@ export function useConfrontationFlow({
   }, [caseConfig, onEpilogue, scriptedConfrontation]);
 
   const handleCloseConfrontation = useCallback(() => {
-    // The room calls this twice for one close, so the game-over screen is guarded.
-    if (
-      scriptedConfrontation?.phase === 'failed' &&
-      !scriptedConfrontation.isSafePractice &&
-      scriptedConfrontation.isMaxStrikesReached &&
-      !caughtRef.current
-    ) {
-      caughtRef.current = true;
-      onCaught?.();
-      onClose();
-    }
     releaseEpilogue();
     setIsConfronting(false);
     setScriptedConfrontation(null);
-  }, [onCaught, onClose, releaseEpilogue, scriptedConfrontation]);
+  }, [releaseEpilogue]);
 
   const handleCancelConfrontation = useCallback(() => {
     setIsConfirmingConfrontation(false);

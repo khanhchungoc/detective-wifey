@@ -1,7 +1,7 @@
 {
   "wifeHint": {
     "lockChallengeId": "lock_zola_chat",
-    "afterStrikesLost": 2,
+    "afterMistakes": 2,
     "text": "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
   },
   "caseId": "case_02",
@@ -9,7 +9,7 @@
   "levelNumber": 2,
   "catalog": {
     "title": "MÀN 2: Bó hoa thứ hai",
-    "snippet": "Độ khó: Vừa (4 lượt nghi ngờ • 1 khóa PIN). Tối 8/3, chồng về muộn, tay ôm bó hoa hơi héo."
+    "snippet": "Độ khó: Vừa (1 khóa PIN). Tối 8/3, chồng về muộn, tay ôm bó hoa hơi héo."
   },
   "narrativeDate": "2027-03-08",
   "briefing": {
@@ -54,7 +54,6 @@
       }
     ]
   },
-  "allowedStrikes": 4,
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",

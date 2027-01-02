@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { playSfx } from '../../../shared/audio/gameAudio';
-import { PIN_ERROR_MESSAGE } from '../../../shared/strikes';
+import { PIN_ERROR_MESSAGE } from '../../../shared/pinError';
 import { PasscodeScreen } from '../../../shared/ui/PasscodeScreen';
 
 interface SharedPinLockpadProps {
@@ -10,10 +10,7 @@ interface SharedPinLockpadProps {
   clueAppName?: string;
   targetChallengeId: string;
   expectedPin: string;
-  currentStrikes: number;
-  maxStrikes: number;
   onSuccess: (challengeId: string) => void;
-  onFailStrike: () => void;
   onCancel: () => void;
 }
 
@@ -22,10 +19,7 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
   clueAppName,
   targetChallengeId,
   expectedPin,
-  currentStrikes,
-  maxStrikes,
   onSuccess,
-  onFailStrike,
   onCancel,
 }) => {
   const [digits, setDigits] = useState<string[]>([]);
@@ -52,10 +46,9 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
           onSuccess(targetChallengeId);
         }, 150);
       } else {
-        // Incorrect PIN: Trigger 400ms shake, decrement strike, show alert (AC 7)
+        // Incorrect PIN: 400ms shake and alert, then try again (AC 7)
         schedule(() => {
           setIsShaking(true);
-          onFailStrike();
           setAlertMessage(PIN_ERROR_MESSAGE);
 
           schedule(() => {
@@ -85,8 +78,6 @@ export const SharedPinLockpad: React.FC<SharedPinLockpadProps> = ({
       enteredLength={digits.length}
       errorMessage={alertMessage}
       isShaking={isShaking}
-      triesLeft={currentStrikes}
-      maxTries={maxStrikes}
       onDigit={handleDigitPress}
       onDelete={handleDelete}
       onCancel={onCancel}

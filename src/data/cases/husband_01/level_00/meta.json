@@ -43,7 +43,6 @@
       }
     ]
   },
-  "allowedStrikes": 5,
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",

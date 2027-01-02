@@ -1,6 +1,5 @@
 import { useRef, type ComponentPropsWithoutRef, type MouseEvent, type PointerEvent } from 'react';
 import { IoLockClosed } from 'react-icons/io5';
-import { STRIKE_LABEL, STRIKE_SHARED_NOTE, strikesLeftText } from '../strikes';
 
 const KEYS = [
   ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
@@ -18,8 +17,6 @@ interface PasscodeScreenProps extends ComponentPropsWithoutRef<'div'> {
   enteredLength: number;
   errorMessage: string | null;
   isShaking: boolean;
-  triesLeft: number;
-  maxTries: number;
   onDigit: (digit: string) => void;
   onDelete: () => void;
   onCancel: () => void;
@@ -27,7 +24,7 @@ interface PasscodeScreenProps extends ComponentPropsWithoutRef<'div'> {
 
 /** iOS passcode screen with four digits, shared by the phone lock screen and in-app locks. */
 export function PasscodeScreen({
-  hint, enteredLength, errorMessage, isShaking, triesLeft, maxTries,
+  hint, enteredLength, errorMessage, isShaking,
   onDigit, onDelete, onCancel, className = '', ...rest
 }: PasscodeScreenProps) {
   // Digits react when the finger lands: a quick first tap can arrive without a click event.
@@ -102,10 +99,6 @@ export function PasscodeScreen({
         >
           {deleting ? 'Xóa' : 'Hủy'}
         </button>
-        <p data-passcode-strikes="true" className="text-ios-caption-1 tabular-nums text-rose-200">
-          {STRIKE_LABEL}: {strikesLeftText(triesLeft, maxTries)}
-        </p>
-        <p className="text-ios-caption-1 text-white/70">{STRIKE_SHARED_NOTE}</p>
       </div>
     </div>
   );

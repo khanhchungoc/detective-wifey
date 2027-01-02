@@ -1,6 +1,5 @@
 import React from 'react';
 import { IoAlertCircleOutline, IoArrowForwardOutline, IoCheckmarkCircleOutline, IoRefreshOutline } from 'react-icons/io5';
-import { STRIKE_SHARED_NOTE } from '../../shared/strikes';
 
 interface CompleteCardProps {
   titleId: string;
@@ -26,7 +25,7 @@ export const CompleteCard: React.FC<CompleteCardProps> = ({ titleId, onEnterLeve
         <span className="text-ios-footnote font-semibold">Từ Màn 1</span>
       </div>
       <p className="text-ios-footnote text-game-text-secondary">
-        {STRIKE_SHARED_NOTE}
+        Đối chất hụt sẽ bị trừ sao. Nhập sai mã PIN thì không.
       </p>
     </div>
 

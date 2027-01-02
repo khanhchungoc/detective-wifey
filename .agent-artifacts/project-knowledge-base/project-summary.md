@@ -50,7 +50,7 @@ tags: [project, scope, system]
   - Anytime confrontation ("Đối chất") & dynamic excuse engine (*"chối bay chối biến"* gaslighting dialogue on premature accusation).
   - "Giác Quan Thứ 6" (Sixth Sense) hint button (free, 3 per level with cooldown in MVP; paywall deferred to Phase 2).
   - Unlock mechanics (4-digit PINs, security questions, cross-app clues).
-  - Suspicion & lockout engine (L1: 5 strikes, L2: 4, L3: 3; skippable ~60s lockout; caught-snooping fail screen).
+  - Mistakes only lower stars: PIN tries are unlimited and there is no game over.
   - Scaled deduction evaluation (attached evidence cards determine 1–3 stars, Wife Title, and viral roast narrative).
   - Client-rendered vertical share card (HTML/Canvas).
   - Progression & retry loop with local storage persistence.

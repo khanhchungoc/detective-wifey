@@ -4,7 +4,7 @@
   "levelNumber": 3,
   "catalog": {
     "title": "MÀN 3: Chiếc đồng hồ 300k",
-    "snippet": "Độ khó: Trung bình (3 lượt nghi ngờ • khóa PIN bảo mật). Chồng OT một mình, gửi clip làm bằng. Về nhà lại đeo đồng hồ mới."
+    "snippet": "Độ khó: Trung bình (khóa PIN bảo mật). Chồng OT một mình, gửi clip làm bằng. Về nhà lại đeo đồng hồ mới."
   },
   "voicePack": "level_03",
   "narrativeDate": "2027-10-30",
@@ -51,7 +51,6 @@
       }
     ]
   },
-  "allowedStrikes": 3,
   "groundTruth": {
     "verdict": "sugar_relationship",
     "culpritSuspectId": "suspect_01",
