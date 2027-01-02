@@ -3,184 +3,18 @@
   "levelNumber": 1,
   "voices": {
     "wife": {
-      "id": "voice_cnqeyenrfoah",
-      "name": "Minh Thu Wife 28F Hanoi"
+      "id": "dh0m9nWK0wtn3nKkk5Qr",
+      "name": "Trần Minh Thư, nữ 28 tuổi, Hà Nội"
     },
     "husband": {
-      "id": "voice_hcbdongew3sc",
-      "name": "Hoang IT 29M Hanoi (Thinh)"
+      "id": "K7ewtjKRNtwwt3lKQ6M0",
+      "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2026-12-21T12:13:47.095Z",
-  "totalClips": 13,
+  "generatedAt": "2027-01-02T01:58:21.621Z",
+  "totalClips": 46,
   "expectedClips": 46,
-  "pendingClips": [
-    {
-      "id": "choice_003_wife",
-      "speaker": "wife",
-      "sourceText": "'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"
-    },
-    {
-      "id": "choice_003_husband_true",
-      "speaker": "husband",
-      "sourceText": "Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"
-    },
-    {
-      "id": "choice_006_wife",
-      "speaker": "wife",
-      "sourceText": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
-    },
-    {
-      "id": "choice_006_wife_unverified",
-      "speaker": "wife",
-      "sourceText": "Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?"
-    },
-    {
-      "id": "choice_006_husband_true",
-      "speaker": "husband",
-      "sourceText": "Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"
-    },
-    {
-      "id": "choice_006_husband_false",
-      "speaker": "husband",
-      "sourceText": "Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"
-    },
-    {
-      "id": "choice_009_wife",
-      "speaker": "wife",
-      "sourceText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"
-    },
-    {
-      "id": "choice_009_husband_false",
-      "speaker": "husband",
-      "sourceText": "Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"
-    },
-    {
-      "id": "choice_009_husband_denied_evidence_meeting_cancelled",
-      "speaker": "husband",
-      "sourceText": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
-    },
-    {
-      "id": "choice_012_wife",
-      "speaker": "wife",
-      "sourceText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."
-    },
-    {
-      "id": "choice_012_husband",
-      "speaker": "husband",
-      "sourceText": "Anh chặn ngay. Anh thề với em, không có lần sau."
-    },
-    {
-      "id": "choice_003_wife_unlinked",
-      "speaker": "wife",
-      "sourceText": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."
-    },
-    {
-      "id": "choice_003_husband_unlinked",
-      "speaker": "husband",
-      "sourceText": "Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?"
-    },
-    {
-      "id": "choice_013_wife",
-      "speaker": "wife",
-      "sourceText": "Khoa BE là cậu nào? Đám cưới mình em đếm đủ bạn anh rồi, sao không thấy cậu này đi phong bì?"
-    },
-    {
-      "id": "choice_013_husband_false",
-      "speaker": "husband",
-      "sourceText": "Người ta mới vào công ty. Em muốn thì anh bảo cậu ấy mừng bù."
-    },
-    {
-      "id": "choice_014_wife",
-      "speaker": "wife",
-      "sourceText": "Danh bạ anh ai cũng 'anh', 'chị' đàng hoàng, riêng cậu Khoa này cộc lốc mỗi chữ BE. Cậu ấy không có họ à?"
-    },
-    {
-      "id": "choice_014_husband_false",
-      "speaker": "husband",
-      "sourceText": "Có chứ. Họ Back, đệm End. Em tra sổ hộ khẩu không ra đâu."
-    },
-    {
-      "id": "choice_006_wife_unlinked",
-      "speaker": "wife",
-      "sourceText": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"
-    },
-    {
-      "id": "choice_006_husband_unlinked",
-      "speaker": "husband",
-      "sourceText": "Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế."
-    },
-    {
-      "id": "choice_015_wife",
-      "speaker": "wife",
-      "sourceText": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?"
-    },
-    {
-      "id": "choice_015_husband_false",
-      "speaker": "husband",
-      "sourceText": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"
-    },
-    {
-      "id": "choice_016_wife",
-      "speaker": "wife",
-      "sourceText": "Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?"
-    },
-    {
-      "id": "choice_016_husband_false",
-      "speaker": "husband",
-      "sourceText": "Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."
-    },
-    {
-      "id": "choice_009_wife_unlinked",
-      "speaker": "wife",
-      "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?"
-    },
-    {
-      "id": "choice_009_husband_unlinked",
-      "speaker": "husband",
-      "sourceText": "Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?"
-    },
-    {
-      "id": "choice_017_wife",
-      "speaker": "wife",
-      "sourceText": "Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?"
-    },
-    {
-      "id": "choice_017_husband_false",
-      "speaker": "husband",
-      "sourceText": "Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy."
-    },
-    {
-      "id": "choice_018_wife",
-      "speaker": "wife",
-      "sourceText": "Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?"
-    },
-    {
-      "id": "choice_018_husband_false",
-      "speaker": "husband",
-      "sourceText": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."
-    },
-    {
-      "id": "choice_009_wife_denied_evidence_meeting_cancelled",
-      "speaker": "wife",
-      "sourceText": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"
-    },
-    {
-      "id": "choice_004_wife",
-      "speaker": "wife",
-      "sourceText": "Thợ điện nhà mình chu đáo nhỉ, nửa đêm còn dặn 'không để bà ấy biết'. Bà ấy là ai đấy?"
-    },
-    {
-      "id": "choice_005_wife",
-      "speaker": "wife",
-      "sourceText": "Gớm, có người đợi anh tối nay cơ đấy. Thảo PT là ai?"
-    },
-    {
-      "id": "choice_007_wife",
-      "speaker": "wife",
-      "sourceText": "Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?"
-    }
-  ],
+  "pendingClips": [],
   "items": [
     {
       "id": "choice_001_wife",
@@ -189,12 +23,13 @@
       "choiceId": "choice_001",
       "speaker": "wife",
       "variant": "default",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 8.79,
-      "bytes": 70848,
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.76,
+      "bytes": 46464,
       "sourceText": "Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?",
-      "spokenText": "Thịnh... <short pause> nếu tôi nói anh đang lừa dối tôi thêm một lần nữa, anh có cãi tới cùng không?"
+      "spokenText": "Thịnh, nếu tôi nói anh đang lừa dối tôi thêm một lần nữa, anh có cãi tới cùng không?"
     },
     {
       "id": "choice_001_husband",
@@ -203,12 +38,28 @@
       "choiceId": "choice_001",
       "speaker": "husband",
       "variant": "default",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 6.46,
-      "bytes": 52224,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.2,
+      "bytes": 42048,
       "sourceText": "Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?",
-      "spokenText": "Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"
+      "spokenText": "[confident] Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"
+    },
+    {
+      "id": "choice_003_wife",
+      "file": "choice_003_wife.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_003",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.84,
+      "bytes": 31104,
+      "sourceText": "'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?",
+      "spokenText": "'Khoa Bê E' thật ra là Nguyễn Thị Thu Hương, đúng không?"
     },
     {
       "id": "choice_003_wife_unverified",
@@ -217,12 +68,43 @@
       "choiceId": "choice_003",
       "speaker": "wife",
       "variant": "unverified",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 5.68,
-      "bytes": 45888,
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.28,
+      "bytes": 42624,
       "sourceText": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
       "spokenText": "Khoa Bê E là ai mà nhắn tin suốt, mười một giờ rưỡi đêm anh còn gọi điện?"
+    },
+    {
+      "id": "choice_003_wife_unlinked",
+      "file": "choice_003_wife_unlinked.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_003",
+      "speaker": "wife",
+      "variant": "unlinked",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.92,
+      "bytes": 47808,
+      "sourceText": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy.",
+      "spokenText": "Khoa Bê E, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."
+    },
+    {
+      "id": "choice_003_husband_true",
+      "file": "choice_003_husband_true.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_003",
+      "speaker": "husband",
+      "variant": "onTrue",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 7.04,
+      "bytes": 56832,
+      "sourceText": "Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!",
+      "spokenText": "[nervous] Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"
     },
     {
       "id": "choice_003_husband_false",
@@ -231,12 +113,43 @@
       "choiceId": "choice_003",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 4.38,
-      "bytes": 35520,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.2,
+      "bytes": 26112,
       "sourceText": "Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?",
-      "spokenText": "Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"
+      "spokenText": "[mischievously] Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"
+    },
+    {
+      "id": "choice_003_husband_unlinked",
+      "file": "choice_003_husband_unlinked.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_003",
+      "speaker": "husband",
+      "variant": "unlinked",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.16,
+      "bytes": 33792,
+      "sourceText": "Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?",
+      "spokenText": "[nervous] Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?"
+    },
+    {
+      "id": "choice_004_wife",
+      "file": "choice_004_wife.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_004",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6.64,
+      "bytes": 53568,
+      "sourceText": "Thợ điện nhà mình chu đáo nhỉ, nửa đêm còn dặn 'không để bà ấy biết'. Bà ấy là ai đấy?",
+      "spokenText": "Thợ điện nhà mình chu đáo nhỉ, nửa đêm còn dặn 'không để bà ấy biết'. Bà ấy là ai đấy?"
     },
     {
       "id": "choice_004_husband_false",
@@ -245,12 +158,28 @@
       "choiceId": "choice_004",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 6.83,
-      "bytes": 55104,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.76,
+      "bytes": 46464,
       "sourceText": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?",
-      "spokenText": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"
+      "spokenText": "[mischievously] Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"
+    },
+    {
+      "id": "choice_005_wife",
+      "file": "choice_005_wife.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_005",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.72,
+      "bytes": 38208,
+      "sourceText": "Gớm, có người đợi anh tối nay cơ đấy. Thảo PT là ai?",
+      "spokenText": "Gớm, có người đợi anh tối nay cơ đấy. Thảo Pê Tê là ai?"
     },
     {
       "id": "choice_005_husband_false",
@@ -259,12 +188,178 @@
       "choiceId": "choice_005",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 6.42,
-      "bytes": 51840,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.88,
+      "bytes": 39552,
       "sourceText": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình.",
-      "spokenText": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."
+      "spokenText": "[mischievously] Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."
+    },
+    {
+      "id": "choice_013_wife",
+      "file": "choice_013_wife.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_013",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 8.24,
+      "bytes": 66432,
+      "sourceText": "Khoa BE là cậu nào? Đám cưới mình em đếm đủ bạn anh rồi, sao không thấy cậu này đi phong bì?",
+      "spokenText": "Khoa Bê E là cậu nào? Đám cưới mình em đếm đủ bạn anh rồi, sao không thấy cậu này đi phong bì?"
+    },
+    {
+      "id": "choice_013_husband_false",
+      "file": "choice_013_husband_false.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_013",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.6,
+      "bytes": 29184,
+      "sourceText": "Người ta mới vào công ty. Em muốn thì anh bảo cậu ấy mừng bù.",
+      "spokenText": "[mischievously] Người ta mới vào công ty. Em muốn thì anh bảo cậu ấy mừng bù."
+    },
+    {
+      "id": "choice_014_wife",
+      "file": "choice_014_wife.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_014",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 8.88,
+      "bytes": 71424,
+      "sourceText": "Danh bạ anh ai cũng 'anh', 'chị' đàng hoàng, riêng cậu Khoa này cộc lốc mỗi chữ BE. Cậu ấy không có họ à?",
+      "spokenText": "Danh bạ anh ai cũng 'anh', 'chị' đàng hoàng, riêng cậu Khoa này cộc lốc mỗi chữ Bê E. Cậu ấy không có họ à?"
+    },
+    {
+      "id": "choice_014_husband_false",
+      "file": "choice_014_husband_false.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_014",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.72,
+      "bytes": 38208,
+      "sourceText": "Có chứ. Họ Back, đệm End. Em tra sổ hộ khẩu không ra đâu.",
+      "spokenText": "[mischievously] Có chứ. Họ Back, đệm End. Em tra sổ hộ khẩu không ra đâu."
+    },
+    {
+      "id": "choice_006_wife",
+      "file": "choice_006_wife.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 11.92,
+      "bytes": 95808,
+      "sourceText": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
+      "spokenText": "Thiệp anh ghi mười lăm tháng chín, mười lăm tháng mười kèm trái tim. Cô ta nhắn 'Ngày mười lăm này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"
+    },
+    {
+      "id": "choice_006_wife_unverified",
+      "file": "choice_006_wife_unverified.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "wife",
+      "variant": "unverified",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.8,
+      "bytes": 38784,
+      "sourceText": "Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?",
+      "spokenText": "Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?"
+    },
+    {
+      "id": "choice_006_wife_unlinked",
+      "file": "choice_006_wife_unlinked.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "wife",
+      "variant": "unlinked",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6.24,
+      "bytes": 50304,
+      "sourceText": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?",
+      "spokenText": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"
+    },
+    {
+      "id": "choice_006_husband_true",
+      "file": "choice_006_husband_true.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "husband",
+      "variant": "onTrue",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.6,
+      "bytes": 45312,
+      "sourceText": "Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!",
+      "spokenText": "[nervous] Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"
+    },
+    {
+      "id": "choice_006_husband_false",
+      "file": "choice_006_husband_false.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.84,
+      "bytes": 31104,
+      "sourceText": "Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!",
+      "spokenText": "[mischievously] Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"
+    },
+    {
+      "id": "choice_006_husband_unlinked",
+      "file": "choice_006_husband_unlinked.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_006",
+      "speaker": "husband",
+      "variant": "unlinked",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4,
+      "bytes": 32448,
+      "sourceText": "Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế.",
+      "spokenText": "[nervous] Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế."
+    },
+    {
+      "id": "choice_007_wife",
+      "file": "choice_007_wife.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_007",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6,
+      "bytes": 48384,
+      "sourceText": "Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?",
+      "spokenText": "Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?"
     },
     {
       "id": "choice_007_husband_false",
@@ -273,12 +368,13 @@
       "choiceId": "choice_007",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 5.8,
-      "bytes": 46848,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6.32,
+      "bytes": 51072,
       "sourceText": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình.",
-      "spokenText": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."
+      "spokenText": "[mischievously] Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."
     },
     {
       "id": "choice_008_wife",
@@ -287,12 +383,13 @@
       "choiceId": "choice_008",
       "speaker": "wife",
       "variant": "red_herring",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 3.86,
-      "bytes": 31296,
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.12,
+      "bytes": 25344,
       "sourceText": "Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?",
-      "spokenText": "Bé Ngọc dặn anh, đừng kể gì, là chuyện gì?"
+      "spokenText": "Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?"
     },
     {
       "id": "choice_008_husband_false",
@@ -301,12 +398,88 @@
       "choiceId": "choice_008",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 4.57,
-      "bytes": 37056,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 1.44,
+      "bytes": 11904,
       "sourceText": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?",
-      "spokenText": "Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"
+      "spokenText": "[mischievously] Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"
+    },
+    {
+      "id": "choice_015_wife",
+      "file": "choice_015_wife.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_015",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 8.32,
+      "bytes": 67008,
+      "sourceText": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?",
+      "spokenText": "Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?"
+    },
+    {
+      "id": "choice_015_husband_false",
+      "file": "choice_015_husband_false.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_015",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.08,
+      "bytes": 33024,
+      "sourceText": "Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?",
+      "spokenText": "[mischievously] Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"
+    },
+    {
+      "id": "choice_016_wife",
+      "file": "choice_016_wife.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_016",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4.48,
+      "bytes": 36288,
+      "sourceText": "Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?",
+      "spokenText": "Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?"
+    },
+    {
+      "id": "choice_016_husband_false",
+      "file": "choice_016_husband_false.mp3",
+      "phase": "beat_002",
+      "choiceId": "choice_016",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.36,
+      "bytes": 27264,
+      "sourceText": "Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng.",
+      "spokenText": "[mischievously] Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."
+    },
+    {
+      "id": "choice_009_wife",
+      "file": "choice_009_wife.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "wife",
+      "variant": "onTrue_lead",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 9.52,
+      "bytes": 76608,
+      "sourceText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
+      "spokenText": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt sáu trăm bốn mươi nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"
     },
     {
       "id": "choice_009_wife_unverified",
@@ -315,12 +488,28 @@
       "choiceId": "choice_009",
       "speaker": "wife",
       "variant": "unverified",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 6.28,
-      "bytes": 50688,
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6.64,
+      "bytes": 53568,
       "sourceText": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
       "spokenText": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"
+    },
+    {
+      "id": "choice_009_wife_unlinked",
+      "file": "choice_009_wife_unlinked.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "wife",
+      "variant": "unlinked",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 6.72,
+      "bytes": 54144,
+      "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?",
+      "spokenText": "Cơm Niêu Phố Cổ, sáu trăm bốn mươi nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?"
     },
     {
       "id": "choice_009_husband_true",
@@ -329,12 +518,73 @@
       "choiceId": "choice_009",
       "speaker": "husband",
       "variant": "onTrue",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-tts",
-      "durationSec": 13.69,
-      "bytes": 110016,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.68,
+      "bytes": 45888,
       "sourceText": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
-      "spokenText": "Anh xin lỗi... <short pause> không có họp nào cả. <sigh> Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
+      "spokenText": "[crying] Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."
+    },
+    {
+      "id": "choice_009_husband_false",
+      "file": "choice_009_husband_false.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 2.32,
+      "bytes": 19008,
+      "sourceText": "Anh họp suốt ở công ty, có đi ăn ở đâu đâu!",
+      "spokenText": "[mischievously] Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"
+    },
+    {
+      "id": "choice_009_husband_unlinked",
+      "file": "choice_009_husband_unlinked.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "husband",
+      "variant": "unlinked",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.6,
+      "bytes": 29184,
+      "sourceText": "Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?",
+      "spokenText": "[nervous] Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?"
+    },
+    {
+      "id": "choice_009_wife_denied_evidence_meeting_cancelled",
+      "file": "choice_009_wife_denied_evidence_meeting_cancelled.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "wife",
+      "variant": "denied",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.44,
+      "bytes": 43968,
+      "sourceText": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?",
+      "spokenText": "Họp dời sang thứ Hai rồi, em đọc được. Thế mười tám giờ năm mươi lăm anh họp với ai?"
+    },
+    {
+      "id": "choice_009_husband_denied_evidence_meeting_cancelled",
+      "file": "choice_009_husband_denied_evidence_meeting_cancelled.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_009",
+      "speaker": "husband",
+      "variant": "denied",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.76,
+      "bytes": 30528,
+      "sourceText": "Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!",
+      "spokenText": "[mischievously] Thì... lịch dời nhưng anh với Nam vẫn ngồi lại làm tiếp mà!"
     },
     {
       "id": "choice_010_wife",
@@ -343,12 +593,13 @@
       "choiceId": "choice_010",
       "speaker": "wife",
       "variant": "red_herring",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 2.84,
-      "bytes": 23232,
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.2,
+      "bytes": 26112,
       "sourceText": "8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?",
-      "spokenText": "Tám rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"
+      "spokenText": "tám rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"
     },
     {
       "id": "choice_010_husband_false",
@@ -357,12 +608,103 @@
       "choiceId": "choice_010",
       "speaker": "husband",
       "variant": "onFalse",
-      "voiceId": "voice_hcbdongew3sc",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 4.94,
-      "bytes": 39936,
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.44,
+      "bytes": 28032,
       "sourceText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi.",
-      "spokenText": "Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."
+      "spokenText": "[mischievously] Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."
+    },
+    {
+      "id": "choice_017_wife",
+      "file": "choice_017_wife.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_017",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 4,
+      "bytes": 32448,
+      "sourceText": "Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?",
+      "spokenText": "Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?"
+    },
+    {
+      "id": "choice_017_husband_false",
+      "file": "choice_017_husband_false.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_017",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 2.96,
+      "bytes": 24192,
+      "sourceText": "Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy.",
+      "spokenText": "[mischievously] Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy."
+    },
+    {
+      "id": "choice_018_wife",
+      "file": "choice_018_wife.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_018",
+      "speaker": "wife",
+      "variant": "red_herring",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 5.36,
+      "bytes": 43392,
+      "sourceText": "Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?",
+      "spokenText": "Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?"
+    },
+    {
+      "id": "choice_018_husband_false",
+      "file": "choice_018_husband_false.mp3",
+      "phase": "beat_003",
+      "choiceId": "choice_018",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.92,
+      "bytes": 31872,
+      "sourceText": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng.",
+      "spokenText": "[mischievously] Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."
+    },
+    {
+      "id": "choice_012_wife",
+      "file": "choice_012_wife.mp3",
+      "phase": "ending",
+      "choiceId": "choice_012",
+      "speaker": "wife",
+      "variant": "forgive",
+      "voiceId": "dh0m9nWK0wtn3nKkk5Qr",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 10.56,
+      "bytes": 84864,
+      "sourceText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
+      "spokenText": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa Bê E' ngay trước mặt tôi."
+    },
+    {
+      "id": "choice_012_husband",
+      "file": "choice_012_husband.mp3",
+      "phase": "ending",
+      "choiceId": "choice_012",
+      "speaker": "husband",
+      "variant": "forgive",
+      "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
+      "model": "eleven_v3",
+      "provider": "elevenlabs",
+      "durationSec": 3.36,
+      "bytes": 27264,
+      "sourceText": "Anh chặn ngay. Anh thề với em, không có lần sau.",
+      "spokenText": "[crying] Anh chặn ngay. Anh thề với em, không có lần sau."
     }
   ]
 }
