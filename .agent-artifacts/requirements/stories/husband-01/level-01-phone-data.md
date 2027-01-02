@@ -244,7 +244,7 @@ Mỏ neo đối chiếu: vợ mặc size M ([husband-profile.md](husband-profile
 
 | ID | Ngày giờ | Liên hệ | Hướng | Giây kết nối |
 |---|---|---|---|---:|
-| `call_014` | 12/10 18:05 | Mẹ | Đến | 320 |
+| `call_014` | 12/10 18:05 | Mẹ | Đi | 320 |
 | `call_012` | 13/10 09:15 | Bé Ngọc KTX | Đến | 186 |
 | `call_013` | 13/10 08:40 | Anh Tuấn Thợ Điện | Đi | 132 |
 | `call_011` | 13/10 11:40 | Nam Dev | Đi | 95 |

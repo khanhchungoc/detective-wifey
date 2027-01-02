@@ -159,9 +159,9 @@
   "vaults": [
     {
       "vaultId": "vault_001",
-      "vaultName": "Tiết kiệm online • 6 tháng",
+      "vaultName": "Tiết kiệm online • 24 tháng",
       "currentAmount": "30.000.000 đ",
-      "details": "Kỳ hạn: 6 tháng · Lãi suất: 4,5%/năm\nNgày mở: 01/08/2026\nNgày đáo hạn: 01/02/2027\nTrả lãi cuối kỳ",
+      "details": "Kỳ hạn: 24 tháng · Lãi suất: 5,5%/năm\nNgày mở: 01/08/2026\nNgày đáo hạn: 01/08/2028\nTrả lãi cuối kỳ",
       "depositHistory": [
         {
           "id": "dep_001",
@@ -173,9 +173,9 @@
     },
     {
       "vaultId": "vault_002",
-      "vaultName": "Tiết kiệm online • 12 tháng",
+      "vaultName": "Tiết kiệm online • 24 tháng",
       "currentAmount": "50.000.000 đ",
-      "details": "Kỳ hạn: 12 tháng · Lãi suất: 5,2%/năm\nNgày mở: 15/09/2026\nNgày đáo hạn: 15/09/2027\nTrả lãi cuối kỳ",
+      "details": "Kỳ hạn: 24 tháng · Lãi suất: 5,5%/năm\nNgày mở: 15/09/2026\nNgày đáo hạn: 15/09/2028\nTrả lãi cuối kỳ",
       "depositHistory": [
         {
           "id": "dep_002",

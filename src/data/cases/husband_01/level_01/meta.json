@@ -11,7 +11,7 @@
   "briefing": {
     "hookQuestion": "Máy còn 8% pin. Ai đang nhắn cho chồng bạn lúc gần nửa đêm?",
     "statedAlibi": "Anh họp sprint với cả team tới tối muộn, sếp Tuấn Anh đang chốt nốt.",
-    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc ngoài phòng tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
+    "suspicionHook": "23:45 thứ Năm 15/10. Điện thoại cắm sạc trong phòng ngủ, anh đang tắm, màn hình khóa còn hai tin nhắn chưa đọc.",
     "introBeats": [
       {
         "beatId": "intro_l1_1",
@@ -55,7 +55,7 @@
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",
     "wifeTitle": "Khoa nào mặc váy?",
-    "narrativeRoast": "Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp hủy họp! Anh fix bug hay fix luôn lời khai?",
+    "narrativeRoast": "Khoa BE gì mà mặc váy size S, hẹn khao đúng hôm tròn một tháng, lại đúng hôm sếp dời họp! Anh fix bug hay fix luôn lời khai?",
     "overJealousRoast": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"
   },
   "suspectPool": [
@@ -250,7 +250,7 @@
         "nodeId": "node_record_dev_cancel",
         "type": "record_clue",
         "label": "Team Dev 17:30: họp dời sang T2",
-        "subtitle": "Họp sprint đã bị hủy",
+        "subtitle": "Họp sprint đã dời",
         "sourceAppId": "internet-messaging",
         "recordRefId": "msg_002_0012",
         "clueRefId": "CLUE-ZOLA-09",

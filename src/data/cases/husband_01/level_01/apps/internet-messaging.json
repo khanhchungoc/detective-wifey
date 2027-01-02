@@ -266,7 +266,7 @@
         {
           "id": "msg_004_0002",
           "sender": "them",
-          "text": "Được em. Bình em đặt về thẳng nhà bà ấy à?",
+          "text": "Để anh xem lịch đã em. Bình em đặt về thẳng nhà bà ấy à?",
           "time": "13/10/2026 08:25",
           "timestamp": "13/10/2026 08:25"
         },
@@ -305,7 +305,7 @@
         {
           "id": "msg_048_0003",
           "sender": "them",
-          "text": "Chủ nhật qua nhà anh đua xe không em? Rủ cả vợ em.",
+          "text": "Tối thứ 7 qua nhà anh đua xe không em? Rủ cả vợ em.",
           "time": "15/10/2026 22:41",
           "timestamp": "15/10/2026 22:41"
         },
@@ -682,8 +682,8 @@
           "id": "msg_008_0030",
           "sender": "me",
           "text": "Học hành kiểu gì thế. A chuyển rồi đấy.",
-          "time": "15/10/2026 20:02",
-          "timestamp": "15/10/2026 20:02"
+          "time": "15/10/2026 20:11",
+          "timestamp": "15/10/2026 20:11"
         },
         {
           "id": "msg_008_0031",

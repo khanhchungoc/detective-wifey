@@ -25,7 +25,7 @@ level: 3
 
 | Suspect ID | Tên hiển thị ban đầu | Danh tính thật | App phát hiện đầu tiên | Vai trò |
 |---|---|---|---|---|
-| `suspect_01` | Số lạ 0909 888 999 | Trần Kiều Oanh (43t, sinh `30/10/1983`, Phó TGĐ An Phát Holdings, SĐT `0909 888 999`) | `internet-messaging` | **Kẻ chủ mưu (Sugar Mommy)** |
+| `suspect_01` | Số lạ 0909 888 999 | Trần Kiều Oanh (44t, sinh `30/10/1983`, Phó TGĐ An Phát Holdings, SĐT `0909 888 999`) | `internet-messaging` | **Kẻ chủ mưu (Sugar Mommy)** |
 | `suspect_02` | Hồng Emerald | Ngọc Bích Hồng (34t, chủ chuỗi Cafe & Spa) | `banking` | Bẫy (vô tội) |
 | `suspect_03` | Nguyễn Thị Thu Hương | Nguyễn Thị Thu Hương (26t, Marketing, đã chuyển chi nhánh) | `banking` | Bẫy người cũ Màn 1 (vô tội) |
 | `suspect_04` | Trang Bịp | Hồng Trang (27t, bạn bè) | `internet-messaging` | Bẫy (vô tội) |

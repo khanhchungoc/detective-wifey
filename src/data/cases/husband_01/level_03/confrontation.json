@@ -75,7 +75,7 @@
           "unverifiedWifeLine": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
+            "husbandLine": "Thì... dạo này anh thua lỗ coin với chứng khoán mất gần 15 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
             "husbandMood": "nervous"
           },
           "onFalse": {
@@ -148,7 +148,7 @@
             },
             {
               "evidenceId": "evidence_l3_watch_search",
-              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandLine": "Anh tra xem hàng fake giống thật đến đâu... Thôi được, đồng hồ thật, anh mua bằng tiền thưởng dự án.",
               "husbandMood": "smug"
             }
           ]
@@ -163,7 +163,7 @@
           "cardLabel": "Trang Bịp bảo anh 'ngoan' là sao?",
           "wifeLine": "Còn Trang Bịp bảo 'anh {{husband.shortName}} chỉ cần ngoan' là có ý gì?",
           "onFalse": {
-            "husbandLine": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
+            "husbandLine": "Nó đùa câu cửa miệng 'cần ny 500 tỷ, anh {{husband.shortName}} chỉ cần ngoan' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
             "husbandMood": "smug"
           }
         }
@@ -181,7 +181,7 @@
           ],
           "slot": "up",
           "cardLabel": "Tối đó anh có ở công ty thật không?",
-          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
+          "wifeLine": "21:25 anh vẫn quay video gửi cho em, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Em đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối em hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với em thế nào đây?!",
           "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
           "isLead": true,
           "onTrue": {

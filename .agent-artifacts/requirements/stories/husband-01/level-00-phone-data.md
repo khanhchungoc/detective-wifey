@@ -5,11 +5,11 @@ level: 0
 
 # Kịch bản Dữ liệu Điện thoại - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Dữ liệu chi tiết cho 3 ứng dụng hoạt động ở Màn 0 (`internet-messaging`, `phone`, `photos`) trong phạm vi D-Day +/- 2 ngày (10/09/2026 - 12/09/2026 22:15). Đảm bảo >= 75% bản ghi là sinh hoạt đời thường / giải oan và tuân thủ tuyệt đối chuẩn xưng hô tiếng Việt theo độ tuổi nhân khẩu học trong [husband-profile.md](husband-profile.md) và [level-00-storyboard.md](level-00-storyboard.md).
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Dữ liệu chi tiết cho 3 ứng dụng hoạt động ở Màn 0 (`messages`, `phone`, `photos`) trong phạm vi D-Day +/- 2 ngày (10/09/2026 - 12/09/2026 22:15). Đảm bảo >= 75% bản ghi là sinh hoạt đời thường / giải oan và tuân thủ tuyệt đối chuẩn xưng hô tiếng Việt theo độ tuổi nhân khẩu học trong [husband-profile.md](husband-profile.md) và [level-00-storyboard.md](level-00-storyboard.md).
 
 ---
 
-## 1. Ứng dụng `internet-messaging` (Zola)
+## 1. Ứng dụng `messages` (SMS)
 
 Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_016`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
 
@@ -24,7 +24,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_001_04` | 12/09 22:10 | Tùng Sửa Xe | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
 
 ### 1.2. `thread_016` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
-*Chồng (31t) nhắn với vợ Trần Minh Thư (28t) - xưng hô `anh - em`.*
+*Chồng (31t) nhắn với vợ Trần Minh Thư (25t) - xưng hô `anh - em`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 ## 2. Ứng dụng `phone` (Điện thoại - Danh bạ & Nhật ký cuộc gọi)
 
 ### 2.1. Danh bạ (`contacts[]`)
-*7 liên hệ đồng bộ 100% tên hiển thị và số điện thoại với `internet-messaging`.*
+*7 liên hệ đồng bộ 100% tên hiển thị và số điện thoại với `messages`.*
 
 | Contact ID | Tên hiển thị (`displayName`) | Số điện thoại (`primaryPhone`) | Ghi chú (`notesField`) | Ghi chú pháp y |
 |---|---|---|---|---|

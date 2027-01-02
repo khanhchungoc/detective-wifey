@@ -5,7 +5,7 @@ level: 0
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 3 ứng dụng sẵn có (`internet-messaging`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 3 ứng dụng sẵn có (`messages`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.
 
 ---
 
@@ -28,7 +28,7 @@ level: 0
 
 | Suspect ID | Tên Hiển thị | Thân phận Thật / Nghề nghiệp | App Phát hiện Đầu tiên | Vỏ bọc Danh bạ / Biệt danh | Vai trò |
 |---|---|---|---|---|---|
-| `suspect_01` | Tùng Sửa Xe (trên bảng) / Lê Ngọc Vy (tên thật) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `internet-messaging` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
+| `suspect_01` | Tùng Sửa Xe (trên bảng) / Lê Ngọc Vy (tên thật) | Nữ, 24 tuổi, Quản lý ca quán Góc Phố | `messages` | `"Tùng Sửa Xe"` | **Kẻ chủ mưu (Culprit)** |
 | `suspect_02` | Chị Hằng In Ấn | Nữ, 32 tuổi, Đối tác in thẻ nhân viên Technosoft | `phone` | `"Chị Hằng In Ấn"` | Bẫy nghi ngờ (Red Herring - Vô tội) |
 
 > **Ràng buộc hiển thị**: Tên và ảnh của nghi phạm trong đối chất luôn lấy từ thẻ người của họ trên bảng (nhiều thẻ thì thẻ ghim sau cùng). Chứng minh được danh tính chỉ thêm dấu lột mặt nạ và manh mối, không đổi tên hay ảnh. Thẻ bằng chứng (đơn hàng, ảnh, SĐT, ngoại phạm) không đặt tên cho nghi phạm. Ảnh và tên thật của thủ phạm chỉ hiện trên màn thắng (mọi màn).
@@ -37,13 +37,13 @@ level: 0
 
 | ID liên hệ / hội thoại | Loại (người / bí danh / nhóm / dịch vụ) | App | Tên nhìn thấy | Điều kiện vào bộ chọn nghi phạm / lý do loại trừ | Khóa gộp | Danh tính tác giả (không hiển thị) |
 |---|---|---|---|---|---|---|
-| `thread_l0_001` / `contact_l0_001` | bí danh | `internet-messaging`, `phone` | Tùng Sửa Xe | Vào bộ chọn (vỏ bọc tiểu tam) | `contact_l0_001` | `suspect_01` |
-| `thread_l0_003` / `contact_l0_002` | người | `internet-messaging`, `phone` | Chị Hằng In Ấn | Vào bộ chọn (bẫy nghi ngờ vô tội) | `contact_l0_002` | `suspect_02` |
-| `thread_016` / `contact_010` | người | `internet-messaging`, `phone` | Vợ | Mỏ neo người chơi, loại trừ | `contact_010` | `char_wife` |
-| `thread_024` / `contact_001` | người | `internet-messaging`, `phone` | Mẹ | Bề trên, loại trừ | `contact_001` | `char_mom` |
-| `thread_017` / `contact_006` | người | `internet-messaging`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
-| `thread_021` / `contact_004` | người | `internet-messaging`, `phone` | Nam Dev | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
-| `thread_018` / `contact_012` | dịch vụ | `internet-messaging`, `phone` | BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
+| `thread_l0_001` / `contact_l0_001` | bí danh | `messages`, `phone` | Tùng Sửa Xe | Vào bộ chọn (vỏ bọc tiểu tam) | `contact_l0_001` | `suspect_01` |
+| `thread_l0_003` / `contact_l0_002` | người | `messages`, `phone` | Chị Hằng In Ấn | Vào bộ chọn (bẫy nghi ngờ vô tội) | `contact_l0_002` | `suspect_02` |
+| `thread_016` / `contact_010` | người | `messages`, `phone` | Vợ | Mỏ neo người chơi, loại trừ | `contact_010` | `char_wife` |
+| `thread_024` / `contact_001` | người | `messages`, `phone` | Mẹ | Bề trên, loại trừ | `contact_001` | `char_mom` |
+| `thread_017` / `contact_006` | người | `messages`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
+| `thread_021` / `contact_004` | người | `messages`, `phone` | Nam Dev | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
+| `thread_018` / `contact_012` | dịch vụ | `messages`, `phone` | BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
 
 ---
 
@@ -130,7 +130,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 ### 4.1. Phân cấp Độ khó
 - **Phân bậc Màn chơi**: Màn 0 (Tutorial / Hướng dẫn)
 - **Số lượt nghi ngờ tối đa (`allowedStrikes`)**: Chế độ tập luyện an toàn (không thua màn khi đối chất sai; giữ nguyên toàn bộ thẻ và dây đã tạo)
-- **Số app hoạt động (`activeAppIds` không bị khóa xám)**: Đúng **3 apps** (`internet-messaging`, `phone`, `photos`). Toàn bộ 9 apps còn lại (`banking`, `ecommerce`, `messages`, `ride-hailing`, `web-browser`, `personal-notes`, `email`, `professional-network`, `team-collaboration`) nằm trong `grayedOutAppIds`.
+- **Số app hoạt động (`activeAppIds` không bị khóa xám)**: Đúng **3 apps** (`messages`, `phone`, `photos`). Toàn bộ 9 apps còn lại (`banking`, `ecommerce`, `messages`, `ride-hailing`, `web-browser`, `personal-notes`, `email`, `professional-network`, `team-collaboration`) nằm trong `grayedOutAppIds`.
 - **Số câu đố mã khóa (`lockChallenges`)**: `0` (`lockChallenges: []`)
 - **Thời gian giải án mục tiêu**: 2-3 phút.
 
@@ -138,7 +138,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 
 | App ID | Có clue / chỉ sinh hoạt | Event / Activity ID nguồn (từ Storyboard) | Màn / trường hiện có | Khoảng trống hợp đồng nếu có |
 |---|---|---|---|---|
-| `internet-messaging` | Có clue chính + sinh hoạt | `EVT-01`, `EVT-02`, `EVT-04`, `EVT-06`, `ACT-01..06` | `threads[]`, `messages[]`, nhấn giữ bong bóng tin nhắn để ghim | Không |
+| `messages` | Có clue chính + sinh hoạt | `EVT-01`, `EVT-02`, `EVT-04`, `EVT-06`, `ACT-01..06` | `threads[]`, `messages[]`, nhấn giữ bong bóng tin nhắn để ghim | Không |
 | `phone` | Có clue chính + sinh hoạt | `EVT-03`, `ACT-06` | `contacts[]` (`displayName`, `primaryPhone`, `notesField`), `calls[]` | Không |
 | `photos` | Có clue chính + sinh hoạt | `EVT-05`, `ACT-01`, `ACT-02`, `ACT-04`, `ACT-05` | `albums[]`, `photos[]` (`title`, `description`, `date`, `timestamp`, `exif.locationName`), nhấn giữ ảnh để ghim | Cần 1 asset ảnh bàn 2 ly nước (`photo_l0_001`) sau khi duyệt cốt truyện |
 
@@ -150,7 +150,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 
 **Thông báo Đẩy Khởi phát (Tuyệt đối không spoil):**
 - **Toast ID**: `toast_001`
-- **Ứng dụng Nguồn**: `internet-messaging`
+- **Ứng dụng Nguồn**: `messages`
 - **Tiêu đề Người gửi**: `Tin nhắn • 22:10`
 - **Nội dung Rút gọn**: `"Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé."`
 - **Thời gian Trì hoãn**: `2 giây`
@@ -235,7 +235,7 @@ Nút **Xem lại gợi ý** mở lại thẻ của bước hiện tại, kể c�
 ## 7. Bàn giao Kỹ thuật cho Lead Dev Agent
 
 ### 7.1. File Cấu hình Đích
-`src/data/cases/husband_01/level_00/` (cấu trúc chuẩn hóa giống `level_01/`: `meta.json`, `contacts.json`, `confrontation.json`, `apps/internet-messaging.json`, `apps/phone.json`, `apps/photos.json`).
+`src/data/cases/husband_01/level_00/` (cấu trúc chuẩn hóa giống `level_01/`: `meta.json`, `contacts.json`, `confrontation.json`, `apps/messages.json`, `apps/phone.json`, `apps/photos.json`).
 
 ### 7.2. Yêu cầu Cấu trúc Mock Data & Chuẩn Gói 3 File
 - Tái sử dụng `husband-profile.md` và master data `src/data/cases/husband_01/master/` (bổ sung 2 nhân vật mới `suspect_01` Lê Ngọc Vy và `suspect_02` Đỗ Thanh Hằng vào phạm vi Màn 0).

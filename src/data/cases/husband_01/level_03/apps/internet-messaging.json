@@ -172,7 +172,7 @@
         {
           "id": "msg_l3_phong_02",
           "sender": "me",
-          "text": "Dạ thôi toang thật rồi anh Phòng ơi, tổng lỗ gần 18 củ tháng này mà em không dám nói vợ.",
+          "text": "Dạ thôi toang thật rồi anh Phòng ơi, tổng lỗ gần 15 củ tháng này mà em không dám nói vợ.",
           "time": "26/10/2027 14:15",
           "isRead": true
         }
@@ -193,7 +193,7 @@
         {
           "id": "msg_l3_oanh_01",
           "sender": "them",
-          "text": "Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món hôm trước để tối nay đeo cho hợp đồ.",
+          "text": "Chị chuyển thêm vào tài khoản phụ rồi nhé. Chiều ghé lấy món chị đặt để tối nay đeo cho hợp đồ.",
           "time": "30/10/2027 15:45",
           "isRead": true,
           "clueRefId": "CLUE-ZOLA-12"
