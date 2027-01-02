@@ -47,6 +47,7 @@ export interface PhoneShellProps {
   onRestartLevel: () => void;
   isMuted?: boolean;
   onToggleMute?: () => void;
+  onLockPhone?: () => void;
   onOpenNotebook: () => void;
   onCloseNotebook?: () => void;
   notebookOpen?: boolean;
@@ -81,7 +82,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   deviceMetadata, activeAppId, activeAppDefinition, activeUpperApps, activeDockApps,
   grayedOutAppIds, appBadgeCounts, hintedAppId, notebookAddon,
   systemAlertToast, incomingNotification, children, overlays, renderLevelSelector,
-  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel, isMuted, onToggleMute,
+  onLaunchApp: handleLaunchApp, onReturnHome: requestHome, onGoToStartScreen, onRestartLevel, isMuted, onToggleMute, onLockPhone,
   onOpenNotebook, onCloseNotebook, notebookOpen = false, notebookEvidenceCount = 0, notebookCaseNumber = 1, onNotify,
   enableNavigationGuard = true,
   isLocked = false,
@@ -98,8 +99,10 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
 }) => {
   const shellRef = useRef<HTMLDivElement>(null);
   const homeChrome = deviceMetadata.pwaThemeColor || '#0f172a';
-  const topChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.themeColor || homeChrome;
-  const bottomChrome = notebookOpen ? '#080b0f' : activeAppDefinition?.bottomBarColor || activeAppDefinition?.themeColor || HOME_BOTTOM_CHROME;
+  // The lock screen covers the open app, so the system bars drop its colors.
+  const chromeApp = isLocked ? null : activeAppDefinition;
+  const topChrome = notebookOpen ? '#080b0f' : chromeApp?.themeColor || homeChrome;
+  const bottomChrome = notebookOpen ? '#080b0f' : chromeApp?.bottomBarColor || chromeApp?.themeColor || HOME_BOTTOM_CHROME;
   /** The bars belong to the home screen as soon as the app card leaves its place, before the app has closed. */
   const showHomeBars = (leaving: boolean) => {
     shellRef.current?.toggleAttribute('data-app-leaving', leaving);
@@ -112,11 +115,12 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   const { showExitConfirm, handleStay, handleLeave } = useNavigationGuard({
     enabled: enableNavigationGuard,
     onBack: () => {
-      if (runTopBackLayer()) return true;
-      if (isLocked && onLockscreenBack) {
+      // While locked, the layers of the open app stay untouched behind the lock screen.
+      if (isLocked && !hasBlockingOverlay && onLockscreenBack) {
         onLockscreenBack();
         return true;
       }
+      if (runTopBackLayer()) return true;
       if (activeAppId === 'home') return false;
       onReturnHome();
       return true;
@@ -267,7 +271,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
     }
   }, [incomingNotification]);
 
-  const shellGesturesEnabled = activeAppId !== 'home' && !notebookOpen && !controlCenterOpen && !sheetOpen;
+  const shellGesturesEnabled = !isLocked && activeAppId !== 'home' && !notebookOpen && !controlCenterOpen && !sheetOpen;
   const shellHomeSwipeHandlers = useSwipeHome({
     onHome: onReturnHome,
     onLift: showHomeBars,
@@ -293,8 +297,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       <div
         data-phone-screen
         data-notebook-open={notebookOpen}
-        inert={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
-        aria-hidden={notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
+        inert={isLocked || notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
+        aria-hidden={isLocked || notebookOpen || controlCenterOpen || sheetOpen || hasBlockingOverlay}
         className="phone-screen-canvas flex-1 flex flex-col relative min-h-0 w-full h-full overflow-hidden"
         style={{
           ...systemInsets,
@@ -506,6 +510,7 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
         onRestartLevel={onRestartLevel}
         isMuted={isMuted}
         onToggleMute={onToggleMute}
+        onLockPhone={lockscreenConfig && onUnlockPhone ? onLockPhone : undefined}
         onOpenChange={setControlCenterOpen}
       />
 

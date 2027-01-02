@@ -1,7 +1,39 @@
 import { expect, test } from '@playwright/test';
-import { clearStorageOnFirstLoad, collectErrors, openLevelToLockscreen, touchSwipe, unlockBySwipeUp } from './helpers/phone';
+import {
+  clearStorageOnFirstLoad, collectErrors, launchApp, openedChatBubble, openLevelToLockscreen,
+  startCleanPhone, touchSwipe, unlockBySwipeUp,
+} from './helpers/phone';
 
 test.describe('Lock screen @smoke', () => {
+  test('locks from the Control Center and returns to the same chat', async ({ page }) => {
+    const errors = await startCleanPhone(page);
+    await launchApp(page, 'internet-messaging');
+    await page.locator('[data-app-viewport]').getByText('Vợ', { exact: true }).first().click();
+    await openedChatBubble(page);
+
+    const lock = page.locator('[data-phone-lockscreen]');
+    const trigger = page.locator('[data-control-center-trigger]');
+    const lockPhone = async () => {
+      await trigger.click();
+      await page.getByRole('button', { name: 'Khóa màn hình' }).click();
+      await expect(lock).toBeVisible();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    };
+
+    // The swipe starts at the bottom edge, which must not send the hidden app home.
+    await lockPhone();
+    await unlockBySwipeUp(page);
+    await openedChatBubble(page);
+
+    // Back belongs to the lock screen, not to the chat behind it.
+    await lockPhone();
+    await page.evaluate(() => window.history.back());
+    await expect(lock).toHaveCount(0);
+    await expect(page.locator('[data-briefing-phase]')).toBeVisible();
+
+    expect(errors).toEqual([]);
+  });
+
   test('shows no home bar, ignores a short swipe, and unlocks on a full swipe up', async ({ page }) => {
     const errors = collectErrors(page);
     await clearStorageOnFirstLoad(page);
