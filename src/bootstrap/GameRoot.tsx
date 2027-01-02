@@ -499,6 +499,8 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onUnlockPhone={(targetAppId, targetThreadId) => {
                 playSfx('unlock');
                 setFlowStage('phone-home');
+                // The tutorial starts on the home screen, so a Level 0 notification opens no app.
+                if (isLevel0) return;
                 if (targetAppId && targetThreadId) {
                   openThread(targetAppId as AppId, targetThreadId);
                 } else if (targetAppId && enabledAppIds.has(targetAppId as AppId)) {

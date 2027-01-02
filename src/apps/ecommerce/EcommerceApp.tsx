@@ -47,7 +47,7 @@ function EcommerceSession({ caseData, onReturnHome, onTagSuspect, initialThreadI
     () => resolveMarketplaceData(caseData.appsData?.ecommerce),
     [caseData]
   );
-  const [stack, setStack] = useState<EcommerceView[]>(() => initialThreadId
+  const [stack, setStack] = useState<EcommerceView[]>(initialThreadId
     ? [{ screen: 'home' }, { screen: 'inbox' }, { screen: 'thread', shopId: initialThreadId }]
     : [{ screen: 'home' }]);
   const [orderFilter, setOrderFilter] = useState<OrderFilter>('all');
