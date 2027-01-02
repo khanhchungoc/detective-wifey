@@ -1,6 +1,6 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React, { useState } from 'react';
-import { IoAdd, IoCloudOutline, IoNotificationsOffOutline, IoPin, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
+import { IoAdd, IoChevronBack, IoCloudOutline, IoNotificationsOffOutline, IoPin, IoQrCodeOutline, IoSearchOutline } from 'react-icons/io5';
 import { MessagingThread, MessagingCloudDocument, MessagingContact } from '../types';
 import { contactEvidence } from '../contactEvidence';
 import { threadPreview } from '../groupChat';
@@ -19,6 +19,8 @@ interface MessagingInboxViewProps {
   onSelectThread: (threadId: string) => void;
   /** Offers a typed 4-digit code to the hidden chats. True when one opened. */
   onSearchCode?: (code: string) => boolean;
+  /** Set while `threads` is the hidden chat list. Closes it. */
+  onCloseHidden?: () => void;
   onTagSuspect: (suspectName: string, source?: EvidenceSource) => void;
   onReturnHome: () => void;
   onOpenMyDocuments?: () => void;
@@ -33,6 +35,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   cloudDocuments = [],
   onSelectThread,
   onSearchCode,
+  onCloseHidden,
   onTagSuspect,
   onReturnHome: _onReturnHome,
   onOpenMyDocuments,
@@ -42,7 +45,7 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [evidenceSheetThread, setEvidenceSheetThread] = useMotionState<MessagingThread | null>(null, 'sheet');
 
-  const currentList = activeTab === 'priority' ? threads : otherThreads;
+  const currentList = onCloseHidden || activeTab === 'priority' ? threads : otherThreads;
   const threadSource = (thread: MessagingThread): EvidenceSource | undefined => {
     if (!caseId) return undefined;
     const contact = contacts.find(contact => contact.name === thread.contactName);
@@ -71,77 +74,91 @@ export const MessagingInboxView: React.FC<MessagingInboxViewProps> = ({
 
   return (
     <div className="flex flex-col h-full w-full bg-[#FFFFFF] text-[#0F172A] select-none font-sans overflow-hidden">
-      {/* 1. Header (Electric Blue #0088FF) */}
-      <header className="h-14 px-3 bg-[#0088FF] text-white flex items-center gap-2 shrink-0 shadow-sm z-10">
-        <div className="flex-1 h-11 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
-          <IoSearchOutline className="w-4 h-4 text-white/85 shrink-0" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              const value = e.target.value;
-              const code = value.trim();
-              setSearchQuery(/^\d{4}$/.test(code) && onSearchCode?.(code) ? '' : value);
-            }}
-            placeholder="Tìm kiếm"
-            className="w-full h-full bg-transparent text-ios-subheadline text-white placeholder-white/85 outline-hidden"
-          />
-        </div>
-        <button
-          type="button"
-          className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
-          aria-label="Quét mã QR"
-        >
-          <IoQrCodeOutline className="w-5 h-5" />
-        </button>
-        <button
-          type="button"
-          className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
-          aria-label="Thêm cuộc trò chuyện mới"
-        >
-          <IoAdd className="w-5 h-5" />
-        </button>
-      </header>
-
-      {/* 2. Sub-Header Filter Tabs (Ưu tiên / Khác) */}
-      <div className="flex border-b border-slate-200 bg-white h-11 shrink-0">
-        <button
-          type="button"
-          onClick={() => setActiveTab('priority')}
-          className={`flex-1 flex items-center justify-center text-ios-subheadline transition-all relative ${
-            activeTab === 'priority'
-              ? 'font-bold text-[#0F172A]'
-              : 'font-normal text-[#666666] hover:text-[#0F172A]'
-          }`}
-        >
-          <span>Ưu tiên</span>
-          {activeTab === 'priority' && (
-            <div className="absolute bottom-0 left-6 right-6 h-[2px] bg-[#000000]" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('other')}
-          className={`flex-1 flex items-center justify-center text-ios-subheadline transition-all relative ${
-            activeTab === 'other'
-              ? 'font-bold text-[#0F172A]'
-              : 'font-normal text-[#666666] hover:text-[#0F172A]'
-          }`}
-        >
-          <div className="flex items-center gap-1.5">
-            <span>Khác</span>
+      {onCloseHidden ? (
+        <header className="h-14 px-1.5 bg-[#0088FF] text-white flex items-center gap-1 shrink-0 shadow-sm z-10">
+          <button
+            type="button"
+            onClick={onCloseHidden}
+            className="w-11 h-11 flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
+            aria-label="Quay lại"
+          >
+            <IoChevronBack className="w-6 h-6" />
+          </button>
+          <h1 className="text-ios-headline font-semibold">Trò chuyện đã ẩn</h1>
+        </header>
+      ) : (<>
+        {/* 1. Header (Electric Blue #0088FF) */}
+        <header className="h-14 px-3 bg-[#0088FF] text-white flex items-center gap-2 shrink-0 shadow-sm z-10">
+          <div className="flex-1 h-11 bg-white/20 rounded-lg flex items-center px-2.5 gap-2 text-white">
+            <IoSearchOutline className="w-4 h-4 text-white/85 shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                const value = e.target.value;
+                const code = value.trim();
+                setSearchQuery(/^\d{4}$/.test(code) && onSearchCode?.(code) ? '' : value);
+              }}
+              placeholder="Tìm kiếm"
+              className="w-full h-full bg-transparent text-ios-subheadline text-white placeholder-white/85 outline-hidden"
+            />
           </div>
-          {activeTab === 'other' && (
-            <div className="absolute bottom-0 left-6 right-6 h-[2px] bg-[#000000]" />
-          )}
-        </button>
-      </div>
+          <button
+            type="button"
+            className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
+            aria-label="Quét mã QR"
+          >
+            <IoQrCodeOutline className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            className="w-11 h-11 flex items-center justify-center text-white hover:bg-white/10 active:scale-95 transition-all rounded-lg shrink-0"
+            aria-label="Thêm cuộc trò chuyện mới"
+          >
+            <IoAdd className="w-5 h-5" />
+          </button>
+        </header>
+
+        {/* 2. Sub-Header Filter Tabs (Ưu tiên / Khác) */}
+        <div className="flex border-b border-slate-200 bg-white h-11 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('priority')}
+            className={`flex-1 flex items-center justify-center text-ios-subheadline transition-all relative ${
+              activeTab === 'priority'
+                ? 'font-bold text-[#0F172A]'
+                : 'font-normal text-[#666666] hover:text-[#0F172A]'
+            }`}
+          >
+            <span>Ưu tiên</span>
+            {activeTab === 'priority' && (
+              <div className="absolute bottom-0 left-6 right-6 h-[2px] bg-[#000000]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('other')}
+            className={`flex-1 flex items-center justify-center text-ios-subheadline transition-all relative ${
+              activeTab === 'other'
+                ? 'font-bold text-[#0F172A]'
+                : 'font-normal text-[#666666] hover:text-[#0F172A]'
+            }`}
+          >
+            <div className="flex items-center gap-1.5">
+              <span>Khác</span>
+            </div>
+            {activeTab === 'other' && (
+              <div className="absolute bottom-0 left-6 right-6 h-[2px] bg-[#000000]" />
+            )}
+          </button>
+        </div>
+      </>)}
 
       {/* 3. Main Chat Feed */}
       <main className="flex-1 overflow-y-auto overflow-x-hidden divide-y divide-slate-100 pb-24">
         {/* Pinned Cloud của tôi (My Documents) entry item (Navigation link - zero long-press overlay) */}
-        {activeTab === 'priority' && !searchQuery && onOpenMyDocuments && (
+        {!onCloseHidden && activeTab === 'priority' && !searchQuery && onOpenMyDocuments && (
           <div
             onClick={onOpenMyDocuments}
             className="flex items-center gap-3 px-3.5 py-3 hover:bg-sky-50/70 active:bg-sky-100/70 transition-all cursor-pointer min-h-[72px] bg-sky-50/40"

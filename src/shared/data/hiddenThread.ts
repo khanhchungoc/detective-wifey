@@ -1,4 +1,4 @@
-/** A chat behind a lock is hidden from every list and count until its challenge is solved. */
+/** A chat behind a lock is hidden from every list and count, even after its challenge is solved. */
 export interface LockableThread {
   threadId?: unknown;
   lockChallengeId?: unknown;
@@ -15,11 +15,6 @@ export function threadLockId(thread: LockableThread, locks: readonly ThreadLock[
   return locks.find((lock) => lock.targetType === 'chat' && lock.targetId === thread.threadId)?.challengeId;
 }
 
-export function isHiddenThread(
-  thread: LockableThread,
-  locks: readonly ThreadLock[] = [],
-  unlocked: ReadonlySet<string> = new Set(),
-): boolean {
-  const lockId = threadLockId(thread, locks);
-  return Boolean(lockId && !unlocked.has(lockId));
+export function isHiddenThread(thread: LockableThread, locks: readonly ThreadLock[] = []): boolean {
+  return Boolean(threadLockId(thread, locks));
 }
