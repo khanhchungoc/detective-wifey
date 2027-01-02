@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   clearStorageOnFirstLoad, collectErrors, launchApp, openedChatBubble, openLevelToLockscreen,
-  startCleanPhone, touchSwipe, unlockBySwipeUp,
+  startCleanPhone, swipeDownControlCenter, touchSwipe, unlockBySwipeUp,
 } from './helpers/phone';
 
 test.describe('Lock screen @smoke', () => {
@@ -14,7 +14,7 @@ test.describe('Lock screen @smoke', () => {
     const lock = page.locator('[data-phone-lockscreen]');
     const trigger = page.locator('[data-control-center-trigger]');
     const lockPhone = async () => {
-      await trigger.click();
+      await swipeDownControlCenter(page);
       await page.getByRole('button', { name: 'Khóa màn hình' }).click();
       await expect(lock).toBeVisible();
       await expect(trigger).toHaveAttribute('aria-expanded', 'false');
