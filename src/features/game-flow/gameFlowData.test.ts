@@ -15,7 +15,7 @@ describe('buildLockscreenConfig for Level 1', () => {
       ['internet-messaging', '23:42'],
     ]);
     // Masked bodies never reveal sender names or text.
-    expect(config.notifications.every((n) => n.maskedBody === 'Bạn có 1 tin nhắn mới')).toBe(true);
+    expect(config.notifications.every((n) => n.body === 'Bạn có 1 tin nhắn mới')).toBe(true);
     expect(config.passcode).toBeUndefined();
   });
 });
@@ -23,7 +23,7 @@ describe('buildLockscreenConfig for Level 1', () => {
 describe('buildLockscreenConfig story text', () => {
   it('shows lockscreenBody when set and masks the other notifications', () => {
     const bodies = (caseId: string) =>
-      buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.maskedBody);
+      buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.body);
     const masked = 'Bạn có 1 tin nhắn mới';
     expect(bodies('case_00')).toEqual(['Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.']);
     expect(bodies('case_01')).toEqual([masked, masked]);

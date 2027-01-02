@@ -97,8 +97,8 @@ export interface LockscreenNotificationItem {
   /** Real parody app icon asset URL from APP_REGISTRY. */
   iconAsset?: string;
   themeGradient?: string;
-  /** Privacy-masked text, or the toast's story-approved `lockscreenBody`. */
-  maskedBody: string;
+  /** Sender and message, the toast's `snippetBody`. */
+  body: string;
   timeLabel: string;
 }
 

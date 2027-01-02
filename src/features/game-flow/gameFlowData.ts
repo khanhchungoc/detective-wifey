@@ -192,11 +192,10 @@ export function buildLockscreenConfig(
   const lockscreenChallenge = caseConfig.lockChallenges.find(
     (challenge) => challenge.targetType === 'app' && challenge.targetId === 'lockscreen',
   );
-  // Lock screen mirrors the case's own notification hooks, privacy-masked unless the story sets `lockscreenBody`.
+  // Lock screen mirrors the case's own notification hooks, in full.
   const notifications: LockscreenNotificationItem[] = (caseConfig.notifications ?? []).map((toast) => {
     const meta = resolveAppIcon?.(toast.sourceAppId);
     const time = toast.senderTitle.match(/\b\d{1,2}:\d{2}\b/)?.[0];
-    const isMessage = toast.sourceAppId === 'internet-messaging' || toast.sourceAppId === 'messages';
     return {
       id: `lock_${toast.toastId}`,
       appId: toast.sourceAppId,
@@ -204,7 +203,7 @@ export function buildLockscreenConfig(
       icon: meta?.icon,
       iconAsset: meta?.iconAsset,
       themeGradient: meta?.themeGradient,
-      maskedBody: toast.lockscreenBody ?? (isMessage ? 'Bạn có 1 tin nhắn mới' : 'Có 1 thông báo mới'),
+      body: toast.snippetBody,
       timeLabel: time ?? 'Vừa xong',
     };
   });

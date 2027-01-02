@@ -800,7 +800,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                       overflowY: isNotifScrollable ? 'auto' : 'visible',
                       WebkitOverflowScrolling: 'touch',
                     }}
-                    className="relative z-10 flex flex-col gap-2.5 -mx-5 px-5 -mt-4 pt-4 max-h-[calc(min(248px,34dvh)+1rem)] overflow-y-auto overscroll-y-contain"
+                    className="relative z-10 flex flex-col gap-2.5 -mx-5 px-5 -mt-4 pt-4 max-h-[calc(min(340px,100dvh-430px)+1rem)] overflow-y-auto overscroll-y-contain"
                   >
                     {visibleNotifications.map((notif, index) => {
                       const iconComponent = notif.icon ?? getFallbackNotificationIcon(notif.appId);
@@ -837,8 +837,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                                 {notif.timeLabel}
                               </span>
                             </span>
-                            <span className="mt-0.5 line-clamp-2 text-ios-footnote text-white/90 leading-snug">
-                              {notif.maskedBody}
+                            <span className="mt-0.5 block break-words text-ios-footnote text-white/90 leading-snug">
+                              {notif.body}
                             </span>
                           </span>
                         </motion.button>
