@@ -21,6 +21,7 @@ function message(data: Record<string, unknown>): MessagingMessage {
       'imageAsset',
       'imageAlt',
       'photoId',
+      'galleryId',
       'videoAsset',
       'videoThumb',
       'videoDuration',

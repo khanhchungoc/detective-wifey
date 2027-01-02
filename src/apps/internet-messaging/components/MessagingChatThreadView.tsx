@@ -3,7 +3,7 @@ import React from 'react';
 import { IoCallOutline, IoCheckmark, IoCheckmarkDone, IoChevronBack, IoCloseOutline, IoEllipsisHorizontal, IoEllipsisVertical, IoHappyOutline, IoImageOutline, IoLocation, IoMicOutline, IoPlay, IoPushOutline, IoTimeOutline, IoVideocamOutline } from 'react-icons/io5';
 import { MessagingThread, PHOTO_CARD_NAME, type MessagingContact, type MessagingMessage } from '../types';
 import { groupSenderAvatarIndex, groupSenderLabel } from '../groupChat';
-import { chatImage, chatVideo, chatVideoThumb } from '../assets/chatImages';
+import { chatImage, chatVideo, chatVideoThumb } from '../../../shared/content/chatMedia';
 import { MessagingImageViewer } from './MessagingImageViewer';
 import { MessagingLocationModal } from './MessagingLocationModal';
 import { MessagingEvidenceSheet } from './MessagingEvidenceSheet';

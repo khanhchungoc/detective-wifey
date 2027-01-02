@@ -549,6 +549,7 @@
           "text": "Giày giặt xong rùi, chờ khô thôi.",
           "type": "image",
           "imageAsset": "football-boots",
+          "photoTitle": "Giày đá bóng đang phơi",
           "imageAlt": "Đôi giày bóng đá màu xanh đang phơi cạnh ban công.",
           "timestamp": "05/10/2026 09:15"
         },
@@ -850,6 +851,7 @@
           "text": "Mẹ gửi ảnh bữa trưa ở nhà.",
           "type": "image",
           "imageAsset": "family-meal",
+          "photoTitle": "Bữa trưa mẹ gửi",
           "imageAlt": "Mâm cơm ở quê với canh rau, gà luộc và cơm trắng.",
           "timestamp": "29/09/2026 11:09"
         },
