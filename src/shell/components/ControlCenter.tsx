@@ -137,6 +137,38 @@ export function ControlCenter({
     };
   }, []);
 
+  // Without a status bar the pull zone lies over app content, so taps must pass through it.
+  // Read the swipe from the document instead. Touch events, not pointer events: Android Chrome
+  // cancels a pointer as soon as it treats the drag as a scroll.
+  useEffect(() => {
+    if (showStatusBar || disabled || open) return;
+    let from: { x: number; y: number } | null = null;
+    const begin = (x: number, y: number) => {
+      const zone = document.querySelector('[data-control-center-trigger]')?.getBoundingClientRect();
+      from = zone && x >= zone.left && x <= zone.right && y >= zone.top && y <= zone.bottom ? { x, y } : null;
+    };
+    const end = (x: number, y: number) => {
+      if (from && isControlSwipe(x - from.x, y - from.y, 'down')) change(true);
+      from = null;
+    };
+    const touchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) begin(e.touches[0].clientX, e.touches[0].clientY);
+      else from = null;
+    };
+    const touchMove = (e: TouchEvent) => {
+      // Keep the browser from scrolling or refreshing during the pull.
+      if (from && e.cancelable && e.touches[0].clientY > from.y) e.preventDefault();
+    };
+    const touchEnd = (e: TouchEvent) => end(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    const cancel = () => { from = null; };
+    const mouseDown = (e: PointerEvent) => { if (e.pointerType !== 'touch' && e.button === 0) begin(e.clientX, e.clientY); };
+    const mouseUp = (e: PointerEvent) => { if (e.pointerType !== 'touch') end(e.clientX, e.clientY); };
+    const listeners = [['touchstart', touchStart], ['touchmove', touchMove], ['touchend', touchEnd],
+      ['touchcancel', cancel], ['pointerdown', mouseDown], ['pointerup', mouseUp]] as [string, EventListener][];
+    for (const [type, listener] of listeners) document.addEventListener(type, listener, { capture: true, passive: type !== 'touchmove' });
+    return () => { for (const [type, listener] of listeners) document.removeEventListener(type, listener, true); };
+  }, [showStatusBar, disabled, open]);
+
   const onKeyDown = useDialogFocus(open, dialogRef, () => change(false));
 
   const headingId = useId();
@@ -183,7 +215,7 @@ export function ControlCenter({
       className={`absolute top-0 z-40 flex h-[var(--phone-system-top,59px)] min-h-[44px] items-start justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 ${
         showStatusBar ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-28'
       }`}
-      style={{ touchAction: 'none', top: 'env(safe-area-inset-top, 0px)', pointerEvents: disabled || open ? 'none' : 'auto' }}
+      style={{ touchAction: 'none', top: 'env(safe-area-inset-top, 0px)', pointerEvents: disabled || open || !showStatusBar ? 'none' : 'auto' }}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
         event.stopPropagation(); suppressClick.current = false;

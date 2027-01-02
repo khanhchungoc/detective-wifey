@@ -14,7 +14,12 @@
       "url": "https://hotro-zola.vn/an-tro-chuyen",
       "time": "04/03/2027 22:40",
       "timestamp": "04/03/2027 22:40",
-      "content": "Gõ mã PIN của bạn vào ô tìm kiếm để mở lại trò chuyện đã ẩn."
+      "content": "Gõ mã PIN 4 số vào ô tìm kiếm để mở lại trò chuyện đã ẩn. Nhiều người lấy ngày và tháng kỷ niệm làm mã.",
+      "siteName": "Trung tâm trợ giúp Zola",
+      "category": "Quyền riêng tư",
+      "subtitle": "Giữ riêng những cuộc trò chuyện không muốn ai lướt thấy.",
+      "sections": [{"heading": "Cách ẩn một trò chuyện", "items": ["Nhấn giữ cuộc trò chuyện trong danh sách.", "Chọn \"Ẩn trò chuyện\".", "Đặt mã PIN gồm 4 chữ số."]}, {"heading": "Sau khi ẩn", "body": "Trò chuyện không còn nằm trong mục Ưu tiên hay Khác, và không hiện số tin chưa đọc."}, {"heading": "Chọn mã PIN dễ nhớ", "body": "Nhiều người lấy ngày và tháng của một kỷ niệm làm mã. Ví dụ ngày 5 tháng 6 là 0506."}],
+      "reviews": [{"author": "Anh Tú", "text": "Làm được rồi. Giờ chỉ còn lo quên mã."}, {"author": "Chị Hạnh", "text": "Chồng mình đọc bài này làm gì thế nhỉ?"}]
     },
     {
       "id": "hist_l2_01",

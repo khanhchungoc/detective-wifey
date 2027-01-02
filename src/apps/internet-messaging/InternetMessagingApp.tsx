@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
+import { AppVisibilityContext } from '../../shared/ui/AppVisibilityContext';
 import { readMessagingData } from './data';
 import { isHiddenThread, threadLockId } from '../../shared/data/hiddenThread';
 import { VirtualAppProps, AppDefinition } from '../../shared/contracts/app-contracts';
@@ -48,29 +49,42 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(initialThreadId ?? null);
   const [showCloudDrawer, setShowCloudDrawer] = useState(false);
 
-  const isHidden = (thread: MessagingThread) => isHiddenThread(thread, caseData.lockChallenges, unlockedChallenges);
+  const allThreads = [...threads, ...otherThreads];
+  const isHidden = (thread: MessagingThread) => isHiddenThread(thread, caseData.lockChallenges);
+  const isLocked = (thread: MessagingThread) => {
+    const lockId = threadLockId(thread, caseData.lockChallenges);
+    return Boolean(lockId && !unlockedChallenges.has(lockId));
+  };
   const shownThreads = threads.filter((t) => !isHidden(t));
   const shownOtherThreads = otherThreads.filter((t) => !isHidden(t));
+  /** Thread ids of the hidden list opened by a code in the search box. Null while it is closed. */
+  const [hiddenListIds, setHiddenListIds] = useState<string[] | null>(null);
 
-  // Routed to a hidden chat: ask for its PIN. It stays out of every list and view until solved.
+  // Routed to a hidden chat: ask for its PIN. It stays out of every view until solved.
   useEffect(() => {
-    const target = [...threads, ...otherThreads].find((t) => t.threadId === initialThreadId);
-    const lockId = target && isHidden(target) ? threadLockId(target, caseData.lockChallenges) : undefined;
-    if (lockId) onRequestUnlock?.(lockId);
+    const target = allThreads.find((t) => t.threadId === initialThreadId);
+    if (target && isLocked(target)) onRequestUnlock?.(threadLockId(target, caseData.lockChallenges)!);
     // Once per mount: a cancelled PIN pad must not come back.
   }, []);
 
-  /** A code typed in the search box opens the hidden chat it unlocks. */
+  // Leaving the app hides the hidden chats again.
+  const isAppVisible = useContext(AppVisibilityContext);
+  useEffect(() => {
+    if (isAppVisible) return;
+    setHiddenListIds(null);
+    setSelectedThreadId((id) => (allThreads.some((t) => t.threadId === id && isHidden(t)) ? null : id));
+  }, [isAppVisible]);
+
+  /** A code typed in the search box opens the list of hidden chats it unlocks. */
   const openByCode = (code: string): boolean => {
-    for (const thread of [...threads, ...otherThreads].filter(isHidden)) {
+    const ids = allThreads.filter((thread) => {
       const lockId = threadLockId(thread, caseData.lockChallenges);
-      if (lockId && onTryUnlock?.(lockId, code)) {
-        swipeProgressRef.current = 0;
-        setSelectedThreadId(thread.threadId);
-        return true;
-      }
-    }
-    return false;
+      return Boolean(lockId && onTryUnlock?.(lockId, code));
+    }).map((thread) => thread.threadId);
+    if (!ids.length) return false;
+    setSelectedThreadId(null);
+    setHiddenListIds(ids);
+    return true;
   };
   const [avatarPreview, setAvatarPreview] = useState<{
     name: string;
@@ -97,7 +111,7 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   };
 
   // Active chat thread if any
-  const activeThread = [...shownThreads, ...shownOtherThreads].find((t) => t.threadId === selectedThreadId);
+  const activeThread = allThreads.find((t) => t.threadId === selectedThreadId && !isLocked(t));
 
   const isDetailActive = Boolean((selectedThreadId && activeThread) || showCloudDrawer);
   const detailKey = selectedThreadId && activeThread ? `thread-${activeThread.threadId}` : showCloudDrawer ? 'cloud' : null;
@@ -242,8 +256,9 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
               <MessagingInboxView
                 caseId={caseData.caseId}
                 contacts={contacts}
-                threads={shownThreads}
+                threads={hiddenListIds ? allThreads.filter((t) => hiddenListIds.includes(t.threadId)) : shownThreads}
                 otherThreads={shownOtherThreads}
+                onCloseHidden={hiddenListIds ? () => setHiddenListIds(null) : undefined}
                 cloudDocuments={cloudDocuments}
                 onSelectThread={(id) => {
                   swipeProgressRef.current = 0;
@@ -301,7 +316,10 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
           {/* Bottom 5-Tab Bar (kept mounted in base layer behind detail views for flicker-free push/pop) */}
           <MessagingBottomNav
             activeTab={activeTab}
-            onTabChange={setActiveTab}
+            onTabChange={(tab) => {
+              setHiddenListIds(null);
+              setActiveTab(tab);
+            }}
             messageBadgeCount={[...shownThreads, ...shownOtherThreads].reduce((total, thread) => total + (thread.unreadCount ?? 0), 0)}
           />
 

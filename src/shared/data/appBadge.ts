@@ -12,13 +12,12 @@ export function getAppBadgeCount(
   appId: string,
   appsData: Record<string, unknown>,
   locks: readonly ThreadLock[] = [],
-  unlocked: ReadonlySet<string> = new Set(),
 ): number {
   switch (appId) {
     case 'internet-messaging': {
       const data = record(appsData['internet-messaging']);
       return sumUnread([...records(data.threads), ...records(data.otherThreads)]
-        .filter((thread) => !isHiddenThread(thread as LockableThread, locks, unlocked)));
+        .filter((thread) => !isHiddenThread(thread as LockableThread, locks)));
     }
     case 'messages': {
       const messages = record(appsData.messages);
