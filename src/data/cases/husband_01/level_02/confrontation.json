@@ -19,7 +19,7 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "wifeLine": "Số 'Lừa Đảo' này in ngay trên thiệp cưới của Vy. Anh lưu tên cũng thật thà đấy chứ?",
-          "unverifiedWifeLine": "Số lừa đảo nào mà anh gọi hẳn 14 phút?",
+          "unverifiedWifeLine": "Lừa đảo mà anh tiếp chuyện hẳn 14 phút. Chồng em lịch sự quá, sao gọi với em toàn 30 giây?",
           "unlinkedWifeLine": "Thiệp cưới kẹp trong áo em thấy rồi, số 'Lừa Đảo' trong máy em cũng xem rồi. Anh giải thích đi.",
           "unlinkedReply": {
             "husbandLine": "Thiệp người quen mời, anh nhét túi quên đưa em. Còn số kia gọi mời vay vốn suốt, liên quan gì nhau?",
@@ -52,7 +52,7 @@
             "node_l2_order_roses"
           ],
           "slot": "left",
-          "wifeLine": "Mai Lễ Tân ký nhận bó hồng to đùng là sao?",
+          "wifeLine": "Mai Lễ Tân ký nhận bó hồng to đùng. Lễ tân công ty anh đãi ngộ tốt nhỉ?",
           "onFalse": {
             "husbandLine": "Mai ký nhận đồ cho cả tòa nhà! Em ghen với lễ tân thì ghen luôn với bác bảo vệ đi.",
             "husbandMood": "smug"
@@ -90,7 +90,7 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "wifeLine": "Cắt đứt kiểu gì mà hai người vẫn nhắn nhau trong chat ẩn? Anh diễn cho tôi xem đấy à?",
-          "unverifiedWifeLine": "Anh cắt đứt với cô ta thật chưa?",
+          "unverifiedWifeLine": "Giá mà anh cắt đứt thật thì thích. Cắt chưa đấy?",
           "unlinkedWifeLine": "Chat ẩn của hai người em mở ra đọc rồi đấy. Cắt đứt mà nói chuyện thế à?",
           "unlinkedReply": {
             "husbandLine": "Nhắn vài câu cho xong chuyện cũ thôi. Anh khóa vì sợ em đọc câu được câu chăng rồi nghĩ ngợi.",
@@ -135,7 +135,7 @@
             "tx_l2_quatang"
           ],
           "slot": "right",
-          "wifeLine": "Quà 1 triệu 850 gửi chị Oanh là quà gì?",
+          "wifeLine": "Chị Oanh nào mà được quà 1 triệu 850? Khéo em cũng phải đổi tên thành Oanh.",
           "onFalse": {
             "husbandLine": "Khách hàng mới của anh. 8/3 không tặng khách thì lấy đâu ra tiền nộp cho vợ?",
             "husbandMood": "smug"
@@ -173,7 +173,7 @@
           "aboutSuspectId": "suspect_01",
           "slot": "up",
           "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi.",
-          "unverifiedWifeLine": "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?",
+          "unverifiedWifeLine": "Vâng, anh kẹt xe. Thế kẹt ở đường hay kẹt ở đâu?",
           "unlinkedWifeLine": "Lẩu Nấm Ngõ Nhỏ em thấy trong máy anh rồi. Kẹt xe mà kẹt được vào tận quán lẩu à?",
           "unlinkedReply": {
             "husbandLine": "Quán đấy đồng nghiệp khen, anh lưu lại để bữa nào dẫn em đi. Lưu quán ăn cũng bị hỏi cung à?",
@@ -225,7 +225,7 @@
           "choiceId": "l2_choice_016",
           "isWeak": true,
           "slot": "right",
-          "wifeLine": "Kẹt lâu thế mà không gọi em than câu nào?",
+          "wifeLine": "Kẹt cả tối mà không gọi than câu nào. Kẹt xe dạo này dễ chịu thế à?",
           "onFalse": {
             "husbandLine": "Gọi thì em lại bảo đang đi đường còn nghịch điện thoại.",
             "husbandMood": "smug"

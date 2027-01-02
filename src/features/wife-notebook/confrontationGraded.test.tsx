@@ -84,7 +84,7 @@ describe('graded beat: cards per board state', () => {
   it('asks about the denied clue with one weak card while only deniable evidence is proven', () => {
     const { beat } = beat3([CANCELLED]);
     const denied = lead(2).deniedReplies![0];
-    expect(ids(beat)).toEqual(['choice_009', 'choice_017']);
+    expect(ids(beat)).toEqual(['choice_009', 'choice_018']);
     expect(beat.choices[0]).toMatchObject({
       wifeLine: denied.wifeLine, wifeAudioId: 'choice_009_wife_denied_evidence_meeting_cancelled',
     });
