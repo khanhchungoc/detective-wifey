@@ -8,6 +8,8 @@ Dùng khi viết hoặc sửa lời thoại của game. Nguồn: ảnh và ghi c
 - Câu có dấu **[thô]** chỉ để tham khảo nhịp, không đưa vào game.
 - Tránh kiểu chơi chữ lãng mạn. Người dùng đã chê câu "Sửa xe hay sửa tim?" là sến.
 - Ưu tiên lời vợ chồng nói hằng ngày, sau đó mới bẻ lái.
+- Mục 1 đến 5 dùng cho mọi nhân vật.
+- Mục 6 chỉ dùng cho nhân vật người Bắc (xem `region` trong `audio-masters/voice-profiles.json`). Trộn mục 6 với mục 1 đến 5, không viết cả loạt câu cùng một kiểu.
 
 ## 1. Cách nói cần nhớ
 
@@ -125,3 +127,31 @@ Câu mẫu là câu mới, dùng để minh họa giọng, chưa đưa vào game
 | Người có lỗi dỗi ngược | Chồng: "Em không tin anh thì thôi, anh buồn đấy." |
 | Giọng oai, thế yếu | Chồng: "Anh là trụ cột nhà này! Anh... xin phép giải thích ạ." |
 | Nghiêm túc rồi sụp ở câu cuối | Chồng: "Anh thề danh dự lập trình viên, nhân phẩm mười năm đi làm, là anh quên mất mình đã nói dối câu nào rồi." |
+
+## 6. Nói ý kiểu miền Bắc (chỉ cho nhân vật người Bắc)
+
+Nguồn: ảnh bài đăng và bình luận người dùng gửi ngày 02/01/2027. Không chê thẳng, nói vòng sang chuyện khác để người nghe tự thấm. Giọng nhẹ, mặt tỉnh, không chửi. Câu mẫu là câu mới, chưa đưa vào game.
+
+| Kiểu | Ví dụ gốc | Câu mẫu đối chất |
+|---|---|---|
+| Hỏi một chuyện khác hẳn | "Nay muối rẻ à", "Đường đang sale à?" | "Dạo này lẩu nấm giảm giá à anh?" |
+| Khen như khen sáng chế | "món chè thịt kho mới" | "Anh phát minh ra kiểu họp có nến à? Hay đấy." |
+| Giả vờ hiểu tử tế | "cái đèn chỉ để trang trí hả" | "À, cái thiệp này chắc để kê cốc hả anh?" |
+| Bảo cứ làm tiếp | "Con cứ ăn kem đi, không cần ăn cơm" | "Anh cứ đi họp tiếp đi, không cần về đâu." |
+| Quan tâm giả | "Cậu ăn từ từ kẻo nghẹn" | "Anh bịa từ từ thôi, kẻo nghẹn." |
+| Phóng đại bằng con số | "Mỗi gắp được hai bát cơm" | "Một bó hoa này đủ xin lỗi đến Tết." |
+| "Giá mà..." | "Giá mà dài hơn thì thích hơn đấy" | "Giá mà anh kẹt xe thật thì thích hơn đấy." |
+| Thương đồ vật thay người | đôi đũa làm cây tre xấu hổ | "Tội bó hoa, được mua để làm bằng chứng ngoại phạm." |
+
+Từ mở và đóng câu (phần phụ, chủ yếu từ hiểu biết chung, nguồn mạng yếu):
+
+| Cách dùng | Ý | Câu mẫu |
+|---|---|---|
+| "Gớm, ..." | bĩu môi trước khi vặn | "Gớm, bận thế. Bận đến thơm cả người." |
+| "... cơ đấy" | khen mà là chê | "Chăm làm thế cơ đấy, tối 8/3 còn đi họp." |
+| "... nhỉ" | giả vờ đồng tình | "Công ty anh vui nhỉ, sửa lỗi cũng cần hai ly nước." |
+| "Vâng, ..." | lễ phép giả | "Vâng, em tin. Em tin cái ảnh." |
+| "Có mà ..." | gạt phăng rồi nói thẳng | "Kẹt xe à? Có mà kẹt trong nồi lẩu." |
+| "Khéo ..." | đoán đểu | "Chăm thế này khéo cuối năm được bằng khen." |
+| "Khổ thân, ..." | thương hại giả | "Khổ thân, tăng ca mà bụng no căng." |
+| "Thế cơ à?" | mời nói để tự lộ | "Sếp giữ lại thế cơ à? Kể tiếp đi, em đang thích nghe." |
