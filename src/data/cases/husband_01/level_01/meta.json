@@ -131,6 +131,7 @@
       "sourceAppId": "internet-messaging",
       "senderTitle": "Tin nhắn • 22:58",
       "snippetBody": "Anh Tuấn Thợ Điện: Sáng mai anh vào lắp sớm. Em yên tâm, không để bà ấy biết đâu.",
+      "targetThreadId": "thread_004",
       "triggerDelaySeconds": 3
     },
     {
@@ -138,6 +139,7 @@
       "sourceAppId": "internet-messaging",
       "senderTitle": "Tin nhắn • 23:42",
       "snippetBody": "Hội Poker Tối Thứ 6: A9: {{husband.shortName}} còn nợ anh 2 phỉnh tuần trước đấy nhé, đừng có lặn 😏",
+      "targetThreadId": "thread_046",
       "triggerDelaySeconds": 5
     }
   ],

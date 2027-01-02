@@ -131,6 +131,7 @@
       "sourceAppId": "ecommerce",
       "senderTitle": "Shopoo • 21:48",
       "snippetBody": "Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.",
+      "targetThreadId": "shopchat_l2_flower",
       "triggerDelaySeconds": 3
     },
     {
@@ -138,6 +139,7 @@
       "sourceAppId": "messages",
       "senderTitle": "Tin nhắn • 17:05",
       "snippetBody": "Vy Góc Phố - Đừng Nghe: Áo khoác em gửi lễ tân công ty anh rồi nhé.",
+      "targetThreadId": "thread_l0_001",
       "triggerDelaySeconds": 5
     }
   ],
