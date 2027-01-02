@@ -11,7 +11,7 @@
       "name": "Nguyễn Huy Thịnh, nam 31 tuổi, Hà Nội"
     }
   },
-  "generatedAt": "2027-01-01T17:56:26.465Z",
+  "generatedAt": "2027-01-02T01:14:14.909Z",
   "totalClips": 32,
   "expectedClips": 32,
   "items": [
@@ -145,10 +145,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 5.2,
-      "bytes": 42048,
-      "sourceText": "Em đọc kỹ thế... Anh buồn ngủ quá, mai nói được không?",
-      "spokenText": "[hesitates] Em đọc kỹ thế... [sighs] Anh buồn ngủ quá... mai nói được không?"
+      "durationSec": 6.16,
+      "bytes": 49728,
+      "sourceText": "Anh sửa xe, nóng quá cởi áo để đấy. Người ta tốt bụng cất hộ, thế cũng là tội à?",
+      "spokenText": "[hesitates] Anh sửa xe, nóng quá cởi áo để đấy. [sighs] Người ta tốt bụng cất hộ... thế cũng là tội à?"
     },
     {
       "id": "choice_l0_04_wife",
@@ -250,10 +250,10 @@
       "voiceId": "K7ewtjKRNtwwt3lKQ6M0",
       "model": "eleven_v3",
       "provider": "elevenlabs",
-      "durationSec": 2.64,
-      "bytes": 21504,
-      "sourceText": "Em phóng to thật à... Để anh đi đổ rác đã.",
-      "spokenText": "[hesitates] Em phóng to thật à... Để anh đi đổ rác đã."
+      "durationSec": 4.64,
+      "bytes": 37632,
+      "sourceText": "Ảnh màn hình làm việc chứ có gì đâu. Anh chụp cho em yên tâm, giờ lại thành có tội.",
+      "spokenText": "[hesitates] Ảnh màn hình làm việc chứ có gì đâu. [sighs] Anh chụp cho em yên tâm, giờ lại thành có tội."
     },
     {
       "id": "choice_l0_05_wife_bonus",

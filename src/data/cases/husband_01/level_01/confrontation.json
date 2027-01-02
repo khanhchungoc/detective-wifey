@@ -22,7 +22,7 @@
           "unverifiedWifeLine": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
           "unlinkedWifeLine": "Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy.",
           "unlinkedReply": {
-            "husbandLine": "Ơ... em nhớ tên dai thế. Anh đau bụng quá, vào nhà vệ sinh cái đã.",
+            "husbandLine": "Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?",
             "husbandMood": "nervous"
           },
           "isLead": true,
@@ -89,7 +89,7 @@
           "unverifiedWifeLine": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?",
           "unlinkedWifeLine": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?",
           "unlinkedReply": {
-            "husbandLine": "Em đọc kỹ thế... Anh khát quá, để anh đi rót cốc nước đã.",
+            "husbandLine": "Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế.",
             "husbandMood": "nervous"
           },
           "isLead": true,
@@ -166,7 +166,7 @@
           "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
           "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?",
           "unlinkedReply": {
-            "husbandLine": "Vợ ăn gì chưa? Để anh đi nấu mì cho. Có trứng hay không trứng?",
+            "husbandLine": "Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?",
             "husbandMood": "nervous"
           },
           "isLead": true,
