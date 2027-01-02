@@ -20,6 +20,7 @@ function message(data: Record<string, unknown>): MessagingMessage {
       'reaction',
       'imageAsset',
       'imageAlt',
+      'photoId',
       'videoAsset',
       'videoThumb',
       'videoDuration',

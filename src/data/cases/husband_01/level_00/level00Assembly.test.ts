@@ -16,7 +16,7 @@ const ALL_12_LAUNCHER_APP_IDS = [
   'team-collaboration',
 ] as const;
 
-const ACTIVE_LEVEL_0_APP_IDS = ['phone', 'messages', 'photos'] as const;
+const ACTIVE_LEVEL_0_APP_IDS = ['internet-messaging', 'phone', 'messages', 'photos'] as const;
 
 interface MessagesAppPayload {
   unreadBadge: number;
@@ -102,11 +102,11 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     });
   });
 
-  it('keeps exactly 3 active apps and 9 grayed-out apps out of 12 launcher apps', () => {
+  it('keeps exactly 4 active apps and 8 grayed-out apps out of 12 launcher apps', () => {
     expect(level00.activeAppIds).toEqual([...ALL_12_LAUNCHER_APP_IDS]);
     const grayedSet = new Set(level00.grayedOutAppIds ?? []);
-    expect(grayedSet.size).toBe(9);
-    expect(grayedSet.has('internet-messaging')).toBe(true);
+    expect(grayedSet.size).toBe(8);
+    expect(grayedSet.has('internet-messaging')).toBe(false);
     expect(grayedSet.has('messages')).toBe(false);
 
     const enabledApps = level00.activeAppIds.filter((appId) => !grayedSet.has(appId));
@@ -151,21 +151,26 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
       ['beat_l0_02', 'deniable', [['node_record_zola_alibi', 'node_record_photo_cafe']]],
     ]);
     const kgNodes = level00.knowledgeGraph?.nodes ?? [];
-    for (const nodeId of ['node_alias_tung', 'node_record_zola_tung', 'node_record_zola_alibi', 'node_record_photo_laptop']) {
-      expect(kgNodes.find((node) => node.nodeId === nodeId)?.sourceAppId).toBe('messages');
+    for (const [nodeId, appId] of [
+      ['node_alias_tung', 'messages'], ['node_record_zola_tung', 'messages'],
+      ['node_record_zola_alibi', 'internet-messaging'], ['node_record_photo_laptop', 'internet-messaging'],
+    ]) {
+      expect(kgNodes.find((node) => node.nodeId === nodeId)?.sourceAppId).toBe(appId);
     }
   });
 
-  it('resolves messages, phone, and photos payloads with forensic clues intact', () => {
+  it('resolves Zola, messages, phone, and photos payloads with forensic clues intact', () => {
     const messages = level00.appsData.messages as MessagesAppPayload;
     expect(messages.unreadBadge).toBe(1);
-    expect(messages.threads).toHaveLength(7);
+    expect(messages.threads).toHaveLength(3);
     const tungThread = messages.threads.find((thread) => thread.threadId === 'thread_l0_001');
-    const wifeThread = messages.threads.find((thread) => thread.threadId === 'thread_016');
+    const zola = level00.appsData['internet-messaging'] as { threads: Array<{ threadId: string; contactName: string; messages: Array<{ id: string; clueRefId?: string; photoId?: string }> }> };
+    const wifeThread = zola.threads.find((thread) => thread.threadId === 'thread_005');
     expect(tungThread?.senderTitle).toBe('Tùng Sửa Xe');
     expect(tungThread?.messages.find((msg) => msg.messageId === 'msg_l0_001_04')?.clueRefId).toBe('CLUE-ZOLA-01');
-    expect(wifeThread?.senderTitle).toBe('Vợ');
-    expect(wifeThread?.messages.find((msg) => msg.messageId === 'msg_l0_002_05')?.clueRefId).toBe('CLUE-ZOLA-07');
+    expect(wifeThread?.contactName).toBe('Vợ');
+    expect(wifeThread?.messages.find((msg) => msg.id === 'msg_l0_002_05')?.clueRefId).toBe('CLUE-ZOLA-07');
+    expect(wifeThread?.messages.find((msg) => msg.id === 'msg_l0_002_07')).toMatchObject({ photoId: 'photo_l0_007', clueRefId: 'CLUE-PHOT-07' });
 
     const phone = level00.appsData.phone as PhoneAppPayload;
     expect(phone.contacts).toHaveLength(7);

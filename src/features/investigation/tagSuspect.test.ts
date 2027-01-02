@@ -195,3 +195,20 @@ describe('tagSuspect aggregation, removal, and restore', () => {
     expect(step2.suspects[0].evidence?.imageSrc).toBe('/office-thumb.webp');
   });
 });
+
+describe('saves made before SMS chats moved to Zola', () => {
+  const old = (recordId: string, conversationId?: string): TaggedSuspect => ({
+    suspectId: recordId, displayName: 'Vợ', sourceApp: 'messages', timestamp: 1, conversationId,
+    evidence: { caseId: 'case_00', recordId, conversationId, title: 'Vợ', snippet: 'x' },
+  });
+
+  it('points moved clues at the Zola chat and keeps the message ids', () => {
+    const [card, photo] = normalizeTaggedSuspects([old('msg_l0_002_05', 'thread_016'), old('photo_l0_007')]);
+    expect(card).toMatchObject({ sourceApp: 'internet-messaging', conversationId: 'thread_005', messages: [{ recordId: 'msg_l0_002_05' }] });
+    expect(photo).toMatchObject({ sourceApp: 'internet-messaging', evidence: { recordId: 'photo_l0_007' } });
+  });
+
+  it('leaves clues of chats that stayed in SMS', () => {
+    expect(normalizeTaggedSuspects([old('msg_l0_001_04', 'thread_l0_001')])[0].sourceApp).toBe('messages');
+  });
+});

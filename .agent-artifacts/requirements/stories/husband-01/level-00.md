@@ -5,7 +5,7 @@ level: 0
 
 # Hồ sơ Đặc tả Cốt truyện - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 3 ứng dụng sẵn có (`messages`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Là căn cứ cốt truyện pháp y (SSOT) cho Màn 0 (Tutorial) với 4 ứng dụng sẵn có (`internet-messaging`, `messages`, `phone`, `photos`), 0 khóa bảo mật và popup hướng dẫn từng bước. Dùng đồng bộ cùng [husband-profile.md](husband-profile.md), [level-00-storyboard.md](level-00-storyboard.md) và [level-00-phone-data.md](level-00-phone-data.md). Bàn giao cho `@frontend-game-developer` để hiện thực hóa `src/data/cases/husband_01/level_00/`.
 
 ---
 
@@ -39,10 +39,10 @@ level: 0
 |---|---|---|---|---|---|---|
 | `thread_l0_001` / `contact_l0_001` | bí danh | `messages`, `phone` | Tùng Sửa Xe | Vào bộ chọn (vỏ bọc tiểu tam) | `contact_l0_001` | `suspect_01` |
 | `thread_l0_003` / `contact_l0_002` | người | `messages`, `phone` | Chị Hằng In Ấn | Vào bộ chọn (bẫy nghi ngờ vô tội) | `contact_l0_002` | `suspect_02` |
-| `thread_016` / `contact_010` | người | `messages`, `phone` | Vợ | Mỏ neo người chơi, loại trừ | `contact_010` | `char_wife` |
-| `thread_024` / `contact_001` | người | `messages`, `phone` | Mẹ | Bề trên, loại trừ | `contact_001` | `char_mom` |
-| `thread_017` / `contact_006` | người | `messages`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
-| `thread_021` / `contact_004` | người | `messages`, `phone` | Nam Dev | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
+| `thread_005` / `contact_010` | người | `internet-messaging`, `phone` | Vợ | Mỏ neo người chơi, loại trừ | `contact_010` | `char_wife` |
+| `thread_010` / `contact_001` | người | `internet-messaging`, `phone` | Mẹ | Bề trên, loại trừ | `contact_001` | `char_mom` |
+| `thread_006` / `contact_006` | người | `internet-messaging`, `phone` | Tuấn Chó | Bạn thân, loại trừ | `contact_006` | `char_best_friend` |
+| `thread_l2_nam` / `contact_004` | người | `internet-messaging`, `phone` | Nam Dev | Đồng nghiệp, loại trừ | `contact_004` | `char_boss` |
 | `thread_018` / `contact_012` | dịch vụ | `messages`, `phone` | BQL CT2 An Bình | Dịch vụ tòa nhà, loại trừ | `contact_012` | Ban quản lý |
 
 ---
@@ -130,7 +130,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 ### 4.1. Phân cấp Độ khó
 - **Phân bậc Màn chơi**: Màn 0 (Tutorial / Hướng dẫn)
 - **Số lượt nghi ngờ tối đa (`allowedStrikes`)**: Chế độ tập luyện an toàn (không thua màn khi đối chất sai; giữ nguyên toàn bộ thẻ và dây đã tạo)
-- **Số app hoạt động (`activeAppIds` không bị khóa xám)**: Đúng **3 apps** (`messages`, `phone`, `photos`). Toàn bộ 9 apps còn lại (`banking`, `ecommerce`, `messages`, `ride-hailing`, `web-browser`, `personal-notes`, `email`, `professional-network`, `team-collaboration`) nằm trong `grayedOutAppIds`.
+- **Số app hoạt động (`activeAppIds` không bị khóa xám)**: Đúng **4 apps** (`internet-messaging`, `messages`, `phone`, `photos`). Toàn bộ 8 apps còn lại (`banking`, `ecommerce`, `ride-hailing`, `web-browser`, `personal-notes`, `email`, `professional-network`, `team-collaboration`) nằm trong `grayedOutAppIds`.
 - **Số câu đố mã khóa (`lockChallenges`)**: `0` (`lockChallenges: []`)
 - **Thời gian giải án mục tiêu**: 2-3 phút.
 
@@ -138,6 +138,7 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 
 | App ID | Có clue / chỉ sinh hoạt | Event / Activity ID nguồn (từ Storyboard) | Màn / trường hiện có | Khoảng trống hợp đồng nếu có |
 |---|---|---|---|---|
+| `internet-messaging` | Có clue chính + sinh hoạt (chat Vợ, Mẹ, Tuấn Chó, Nam Dev) | `EVT-02`, `EVT-07`, `ACT-01..05` | `threads[]`, `messages[]`, ảnh `photoId` là thẻ riêng | Không |
 | `messages` | Có clue chính + sinh hoạt | `EVT-01`, `EVT-02`, `EVT-04`, `EVT-06`, `ACT-01..06` | `threads[]`, `messages[]`, nhấn giữ bong bóng tin nhắn để ghim | Không |
 | `phone` | Có clue chính + sinh hoạt | `EVT-03`, `ACT-06` | `contacts[]` (`displayName`, `primaryPhone`, `notesField`), `calls[]` | Không |
 | `photos` | Có clue chính + sinh hoạt | `EVT-05`, `ACT-01`, `ACT-02`, `ACT-04`, `ACT-05` | `albums[]`, `photos[]` (`title`, `description`, `date`, `timestamp`, `exif.locationName`), nhấn giữ ảnh để ghim | Cần 1 asset ảnh bàn 2 ly nước (`photo_l0_001`) sau khi duyệt cốt truyện |
@@ -174,9 +175,9 @@ Thắng cả 2 câu là 3 sao. Thiếu chứng cứ thì chồng thoát, Màn 0 
 | `node_bridge_phone_vy` | `bridge_id` | SĐT `0933112244` / Ghi chú `Lê Ngọc Vy - 45 Nguyễn Khang` | `phone` / `contact_l0_001` | `CLUE-PHONE-02` | `false` |
 | `node_record_zola_tung` | `record_clue` | Tin nhắn "Tùng Sửa Xe" hẹn ngồi tầng 2 & nhắc áo khoác để quên | `messages` / `msg_l0_001_03`, `msg_l0_001_04` | `CLUE-ZOLA-01` | `false` |
 | `node_record_phone_contact` | `record_clue` | Danh bạ "Tùng Sửa Xe" (`0933112244`) ghi chú "Lê Ngọc Vy - 45 Nguyễn Khang" & cuộc gọi 20:12 | `phone` / `contact_l0_001`, `call_l0_001` | `CLUE-PHONE-02` | `false` |
-| `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `messages` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
+| `node_record_zola_alibi` | `record_clue` | Tin nhắn 20:10 gửi Vợ: "Anh đang ngồi công ty fix lỗi gấp" | `internet-messaging` / `msg_l0_002_05` | `CLUE-ZOLA-07` | `false` |
 | `node_record_photo_cafe` | `record_clue` | Ảnh bàn 2 ly nước lúc 20:25 tại Góc Phố Coffee (45 Nguyễn Khang) | `photos` / `photo_l0_001` | `CLUE-PHOT-05` | `false` |
-| `node_record_photo_laptop` | `record_clue` | Ảnh laptop gửi Vợ 20:30, màn hình phản chiếu anh ôm một cô gái | `messages` / `photo_l0_007` | `CLUE-PHOT-07` | `false` |
+| `node_record_photo_laptop` | `record_clue` | Ảnh laptop gửi Vợ 20:30, màn hình phản chiếu anh ôm một cô gái | `internet-messaging` / `photo_l0_007` | `CLUE-PHOT-07` | `false` |
 | `node_timeline_2010_2025` | `timeline_slot` | Khung giờ 20:10 - 20:25 tối 12/09 | - | - | `false` |
 
 #### Edges (chỉ dây đúng)

@@ -11,6 +11,7 @@ import changes01 from './husband_01/level_01/changes.json';
 const CASES = ['case_00', 'case_01', 'case_02', 'case_03'];
 const CHAT_APPS = ['messages', 'internet-messaging', 'ecommerce'];
 
+type Thread = { senderTitle?: string; contactName?: string; isGroup?: boolean };
 type Row = { contactId?: string; personId?: string; avatarIndex?: number | null };
 
 /** Message bodies at any depth: chat apps use `text`, the SMS app `bodyText`. */
@@ -32,6 +33,14 @@ describe('all levels: identity and lock screen', () => {
       owners.set(avatarIndex, (owners.get(avatarIndex) ?? new Set()).add(personId));
     }
     expect([...owners].filter(([, ids]) => ids.size > 1).map(([index, ids]) => [index, [...ids]])).toEqual([]);
+  });
+
+  it.each(CASES)('%s: no contact chats in both SMS and Zola', caseId => {
+    const apps = loadCase(caseId).appsData as Record<string, { threads?: Thread[]; otherThreads?: Thread[] } | undefined>;
+    const names = (appId: string, key: 'senderTitle' | 'contactName') => [...(apps[appId]?.threads ?? []), ...(apps[appId]?.otherThreads ?? [])]
+      .filter(thread => !thread.isGroup).map(thread => thread[key]);
+    const zola = new Set(names('internet-messaging', 'contactName'));
+    expect(names('messages', 'senderTitle').filter(name => zola.has(name))).toEqual([]);
   });
 
   it('shows only an initial for the disguised Level 2 contact', () => {

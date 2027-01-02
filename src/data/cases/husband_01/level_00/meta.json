@@ -87,7 +87,6 @@
     "team-collaboration"
   ],
   "grayedOutAppIds": [
-    "internet-messaging",
     "banking",
     "ecommerce",
     "ride-hailing",
@@ -170,7 +169,7 @@
         "nodeId": "node_record_zola_alibi",
         "type": "record_clue",
         "label": "Tin nhắn 20:10 gửi Vợ: \"Anh đang ngồi công ty fix lỗi gấp\"",
-        "sourceAppId": "messages",
+        "sourceAppId": "internet-messaging",
         "recordRefId": "msg_l0_002_05",
         "clueRefId": "CLUE-ZOLA-07",
         "isInitialDisguise": false
@@ -188,7 +187,7 @@
         "nodeId": "node_record_photo_laptop",
         "type": "record_clue",
         "label": "Ảnh laptop gửi Vợ 20:30: màn hình phản chiếu anh ôm một cô gái",
-        "sourceAppId": "messages",
+        "sourceAppId": "internet-messaging",
         "recordRefId": "photo_l0_007",
         "clueRefId": "CLUE-PHOT-07",
         "isInitialDisguise": false

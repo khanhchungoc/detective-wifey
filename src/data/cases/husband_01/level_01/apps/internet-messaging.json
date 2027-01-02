@@ -257,6 +257,27 @@
       "historyPriority": "regular",
       "messages": [
         {
+          "id": "msg_023_0001",
+          "sender": "them",
+          "text": "Anh Tuấn đây. Chiều nay anh qua xem lại đường điện nhà bà ấy nhé.",
+          "time": "25/09/2026 10:00",
+          "timestamp": "25/09/2026 10:00"
+        },
+        {
+          "id": "msg_023_0002",
+          "sender": "me",
+          "text": "Em cảm ơn anh, mẹ em kêu điện bếp chập chờn mấy hôm nay.",
+          "time": "25/09/2026 10:05",
+          "timestamp": "25/09/2026 10:05"
+        },
+        {
+          "id": "msg_023_0005",
+          "sender": "them",
+          "text": "Bà ấy trả rồi, em yên tâm.",
+          "time": "25/09/2026 17:35",
+          "timestamp": "25/09/2026 17:35"
+        },
+        {
           "id": "msg_004_0001",
           "sender": "me",
           "text": "Anh Tuấn ơi, em nhờ anh lắp bình nóng lạnh nhà mẹ em trước chủ nhật được không ạ? Em muốn làm bất ngờ cho mẹ dịp sinh nhật.",
@@ -276,6 +297,13 @@
           "text": "Vâng, shop giao thứ 6. Anh lắp sáng thứ 6 lúc mẹ em đi chợ nhé.",
           "time": "13/10/2026 08:30",
           "timestamp": "13/10/2026 08:30"
+        },
+        {
+          "id": "msg_023_0006",
+          "sender": "them",
+          "text": "Anh xem lịch rồi, sáng thứ 6 anh rảnh.",
+          "time": "13/10/2026 09:00",
+          "timestamp": "13/10/2026 09:00"
         },
         {
           "id": "msg_004_0004",
@@ -356,6 +384,20 @@
           "timestamp": "13/09/2026 08:13"
         },
         {
+          "id": "msg_016_0005",
+          "sender": "them",
+          "text": "Anh để chìa khóa xe ở đâu nhỉ?",
+          "time": "28/09/2026 12:10",
+          "timestamp": "28/09/2026 12:10"
+        },
+        {
+          "id": "msg_016_0006",
+          "sender": "me",
+          "text": "Trong khay cạnh cửa, bên dưới tờ hóa đơn điện.",
+          "time": "28/09/2026 12:15",
+          "timestamp": "28/09/2026 12:15"
+        },
+        {
           "id": "msg_005_0070",
           "sender": "them",
           "text": "Thứ 5 anh về sớm đi ăn với em được không?",
@@ -412,6 +454,13 @@
           "timestamp": "15/10/2026 16:21"
         },
         {
+          "id": "msg_016_0007",
+          "sender": "them",
+          "text": "Tiện đường anh ghé mua giúp em túi hoa quả nhé.",
+          "time": "15/10/2026 17:45",
+          "timestamp": "15/10/2026 17:45"
+        },
+        {
           "id": "msg_005_0078",
           "sender": "them",
           "text": "Em nấu canh cua mồng tơi anh thích rồi. Mấy giờ anh về?",
@@ -466,6 +515,20 @@
       "historyPriority": "medium",
       "messages": [
         {
+          "id": "msg_017_0005",
+          "sender": "them",
+          "text": "Sau trận uống nước đầu ngõ nhé?",
+          "time": "28/09/2026 12:10",
+          "timestamp": "28/09/2026 12:10"
+        },
+        {
+          "id": "msg_017_0006",
+          "sender": "me",
+          "text": "Tôi uống nhanh rồi về ăn cơm.",
+          "time": "28/09/2026 12:15",
+          "timestamp": "28/09/2026 12:15"
+        },
+        {
           "id": "msg_006_0019",
           "time": "05/10/2026 09:05",
           "sender": "them",
@@ -511,6 +574,13 @@
           "timestamp": "14/10/2026 12:12"
         },
         {
+          "id": "msg_017_0007",
+          "sender": "them",
+          "text": "Chủ nhật tuần sau ông nhớ mang đôi tất dài nhé.",
+          "time": "15/10/2026 09:15",
+          "timestamp": "15/10/2026 09:15"
+        },
+        {
           "id": "msg_006_0025",
           "sender": "them",
           "text": "Tuần sau nhớ mang áo xanh, tuần trc lẫn đội suốt.",
@@ -534,6 +604,34 @@
       "unreadCount": 0,
       "historyPriority": "regular",
       "messages": [
+        {
+          "id": "msg_025_0004",
+          "sender": "them",
+          "text": "Buổi hướng dẫn tuần sau vẫn dùng phòng cũ ạ?",
+          "time": "28/09/2026 12:10",
+          "timestamp": "28/09/2026 12:10"
+        },
+        {
+          "id": "msg_025_0005",
+          "sender": "me",
+          "text": "Đúng rồi, tài liệu em để trong thư mục chung nhé.",
+          "time": "28/09/2026 12:15",
+          "timestamp": "28/09/2026 12:15"
+        },
+        {
+          "id": "msg_025_0006",
+          "sender": "them",
+          "text": "Vâng, em đã tải lên rồi.",
+          "time": "28/09/2026 12:20",
+          "timestamp": "28/09/2026 12:20"
+        },
+        {
+          "id": "msg_025_0007",
+          "sender": "them",
+          "text": "Mai e gửi lại a bản brief mới nhé.",
+          "time": "10/10/2026 15:25",
+          "timestamp": "10/10/2026 15:25"
+        },
         {
           "id": "msg_003_0001",
           "sender": "them",
@@ -732,6 +830,20 @@
       "historyPriority": "high",
       "messages": [
         {
+          "id": "msg_024_0004",
+          "sender": "them",
+          "text": "Mẹ đang ngoài vườn, lát mẹ gọi lại.",
+          "time": "28/09/2026 12:10",
+          "timestamp": "28/09/2026 12:10"
+        },
+        {
+          "id": "msg_024_0005",
+          "sender": "me",
+          "text": "Vâng mẹ, con gọi sau.",
+          "time": "28/09/2026 12:15",
+          "timestamp": "28/09/2026 12:15"
+        },
+        {
           "id": "msg_010_0053",
           "time": "29/09/2026 11:09",
           "sender": "them",
@@ -768,6 +880,20 @@
           "sender": "me",
           "text": "Mẹ nhớ uống thuốc đúng giờ, đừng đợi con gọi mới uống nhé.",
           "timestamp": "05/10/2026 18:40"
+        },
+        {
+          "id": "msg_024_0007",
+          "sender": "them",
+          "text": "Mẹ gọi không được, lát gọi lại nhé.",
+          "time": "12/10/2026 18:00",
+          "timestamp": "12/10/2026 18:00"
+        },
+        {
+          "id": "msg_024_0008",
+          "sender": "me",
+          "text": "Con gọi lại ngay.",
+          "time": "12/10/2026 18:04",
+          "timestamp": "12/10/2026 18:04"
         },
         {
           "id": "msg_010_0058",
@@ -834,6 +960,7 @@
         {
           "id": "msg_012_0001",
           "sender": "them",
+          "backdatedReason": "Tin cũ trong nhóm công ty, Màn 0 chưa cho xem nhóm này.",
           "text": "Chào mừng bạn Nguyễn Thị Thu Hương - Marketing Executive gia nhập Technosoft từ hôm nay 🎉 Mọi người nhớ hỗ trợ bạn nhé!",
           "time": "08/09/2026 09:00",
           "senderName": "HR Technosoft",
@@ -892,6 +1019,37 @@
         }
       ],
       "isMuted": true
+    },
+    {
+      "threadId": "thread_l2_nam",
+      "contactId": "contact_004",
+      "avatarGradient": "from-slate-400 to-slate-600",
+      "timestamp": "13/10/2026 18:30",
+      "unreadCount": 0,
+      "historyPriority": "regular",
+      "messages": [
+        {
+          "id": "msg_021_0005",
+          "sender": "them",
+          "text": "Chiều trả lại dây vào khay chung giúp tôi.",
+          "time": "28/09/2026 12:10",
+          "timestamp": "28/09/2026 12:10"
+        },
+        {
+          "id": "msg_021_0006",
+          "sender": "me",
+          "text": "Đã để lại, ông kiểm tra nhé.",
+          "time": "28/09/2026 12:15",
+          "timestamp": "28/09/2026 12:15"
+        },
+        {
+          "id": "msg_021_0007",
+          "sender": "them",
+          "text": "Tôi vừa gửi lại file tài liệu qua mail rồi nhé ông.",
+          "time": "13/10/2026 18:30",
+          "timestamp": "13/10/2026 18:30"
+        }
+      ]
     }
   ],
   "otherThreads": [

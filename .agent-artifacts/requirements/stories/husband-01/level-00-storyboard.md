@@ -5,7 +5,7 @@ level: 0
 
 # Storyboard & Sơ đồ Pháp y - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Tái sử dụng hồ sơ gốc tại [husband-profile.md](husband-profile.md). Đây là màn hướng dẫn (Tutorial) ngắn, dễ, dùng đúng 3 ứng dụng đã hoàn thiện (`messages`, `phone`, `photos`), không có khóa bảo mật, kết hợp popup hướng dẫn từng bước và tách biệt hoàn toàn với cốt truyện Màn 1 (Hương / "Khoa BE").
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Tái sử dụng hồ sơ gốc tại [husband-profile.md](husband-profile.md). Đây là màn hướng dẫn (Tutorial) ngắn, dễ, dùng đúng 4 ứng dụng đã hoàn thiện (`internet-messaging`, `messages`, `phone`, `photos`), không có khóa bảo mật, kết hợp popup hướng dẫn từng bước và tách biệt hoàn toàn với cốt truyện Màn 1 (Hương / "Khoa BE").
 
 ---
 
@@ -15,7 +15,7 @@ level: 0
 - **Bối cảnh tiền truyện (không spoil Màn 1)**: 22:09 thứ Bảy 12/09/2026 (trước Màn 1 hơn 1 tháng). Thịnh vừa về nhà sau khi báo vợ "ngồi công ty fix lỗi gấp". Anh ra bếp uống nước, để điện thoại trên bàn phòng khách. Màn hình hiện một thông báo ngắn gọn từ **"Tùng Sửa Xe"** nhắc chuyện để quên áo khoác.
 - **Cấu trúc 2 mối nối gọn gàng, gián tiếp**:
   1. **Mối nối 1 (Có popup hướng dẫn)**: Ghim tin nhắn từ **"Tùng Sửa Xe"** trong `messages` + ghim thẻ danh bạ **"Tùng Sửa Xe"** (còn sót ghi chú *"Lê Ngọc Vy - 45 Nguyễn Khang"*) trong `phone` -> nối dây để lột mặt nạ vỏ bọc.
-  2. **Mối nối 2 (Người chơi tự suy luận)**: Ghim lời khai ngoại phạm *"Anh đang ngồi công ty fix lỗi gấp"* (20:10) trong `messages` + ghim bức ảnh chụp bàn 2 ly nước tại **Góc Phố Coffee - 45 Nguyễn Khang** lúc `20:25` trong `photos` thì anh vẫn chối được. Chứng cứ không chối được là tấm ảnh laptop anh gửi "Vợ" lúc `20:30` trong `messages`: màn hình phản chiếu anh ôm một cô gái. Nối lời khai với ảnh này -> bấm **Đối chất**.
+  2. **Mối nối 2 (Người chơi tự suy luận)**: Ghim lời khai ngoại phạm *"Anh đang ngồi công ty fix lỗi gấp"* (20:10) trong `internet-messaging` + ghim bức ảnh chụp bàn 2 ly nước tại **Góc Phố Coffee - 45 Nguyễn Khang** lúc `20:25` trong `photos` thì anh vẫn chối được. Chứng cứ không chối được là tấm ảnh laptop anh gửi "Vợ" lúc `20:30` trong `internet-messaging`: màn hình phản chiếu anh ôm một cô gái. Nối lời khai với ảnh này -> bấm **Đối chất**.
 
 ---
 
@@ -41,18 +41,18 @@ level: 0
 
 | Thứ tự / ID | Thời điểm | Chồng tương tác với ai | Họ làm gì cùng nhau / cho nhau | Địa điểm & Vật phẩm trao tay (Ai giữ trước -> sau) | Qua Ứng dụng nào (`appId`) | Mã Bản ghi / Manh mối sinh ra (`Record ID` / `Clue ID`) | Sự thật ngầm vs Vỏ bọc hiển thị |
 |---|---|---|---|---|---|---|---|
-| `ACT-01` | 10/09 19:15 | Mẹ | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh cả nhà chụp ở quê | Nhà mẹ ở quê | `messages` + `photos` | `thread_024`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
-| `ACT-02` | 11/09 18:30 | Tuấn Chó | Rủ Chủ Nhật ra sân đá bóng và chụp ảnh đôi giày mới | Sân bóng Trung Kính | `messages` + `photos` | `thread_017`, `photo_l0_004` (Sinh hoạt) | Sinh hoạt bạn bè |
+| `ACT-01` | 10/09 19:15 | Mẹ | Mẹ nhắn dặn cuối tuần nhớ ăn uống đủ bữa, gửi ảnh cả nhà chụp ở quê | Nhà mẹ ở quê | `internet-messaging` + `photos` | `thread_010`, `photo_l0_005` (Sinh hoạt) | Sinh hoạt gia đình bình thường |
+| `ACT-02` | 11/09 18:30 | Tuấn Chó | Rủ Chủ Nhật ra sân đá bóng và chụp ảnh đôi giày mới | Sân bóng Trung Kính | `internet-messaging` + `photos` | `thread_006`, `photo_l0_004` (Sinh hoạt) | Sinh hoạt bạn bè |
 | `ACT-03` | 11/09 20:00 | BQL CT2 An Bình | Thông báo bảo trì nước sáng Chủ Nhật từ 8h đến 10h | Chung cư An Bình | `messages` | `thread_018` (Sinh hoạt) | Dịch vụ tòa nhà |
-| `ACT-04` | 12/09 10:20 | Vợ | Nhắn cơm trưa ở nhà và chụp mâm cơm | Căn hộ 1206 CT2 | `messages` + `photos` | `thread_016`, `photo_l0_003` (Sinh hoạt) | Mỏ neo gia đình |
-| `ACT-05` | 12/09 16:40 | Nam Dev | Nam nhắn bản vá xong rồi, nghỉ cuối tuần; Thịnh chụp ảnh góc bàn làm việc lúc sáng | Văn phòng Technosoft | `messages` + `photos` | `thread_021`, `photo_l0_002` (Sinh hoạt) | Sinh hoạt công việc bình thường |
+| `ACT-04` | 12/09 10:20 | Vợ | Nhắn cơm trưa ở nhà và chụp mâm cơm | Căn hộ 1206 CT2 | `internet-messaging` + `photos` | `thread_005`, `photo_l0_003` (Sinh hoạt) | Mỏ neo gia đình |
+| `ACT-05` | 12/09 16:40 | Nam Dev | Nam nhắn bản vá xong rồi, nghỉ cuối tuần; Thịnh chụp ảnh góc bàn làm việc lúc sáng | Văn phòng Technosoft | `internet-messaging` + `photos` | `thread_l2_nam`, `photo_l0_002` (Sinh hoạt) | Sinh hoạt công việc bình thường |
 | `ACT-06` | 12/09 17:40 - 17:45 | Chị Hằng In Ấn | Chị Hằng gọi 20s và nhắn xin file PDF in thẻ nhân viên Technosoft giao thứ Hai | Văn phòng | `phone` + `messages` | `call_l0_002`, `thread_l0_003` (Giải oan Hằng) | Bẫy nghi ngờ nữ giới nhưng 100% việc công ty |
 | `EVT-01` | 12/09 19:50 | Lê Ngọc Vy ("Tùng Sửa Xe") | Thịnh hỏi tối nay xong sớm không để qua lấy đồ; Vy báo 8h hết ca | - | `messages` | `thread_l0_001` / `msg_l0_001_01` | Lời thoại trung tính như lấy đồ sửa xe; lưu tên `"Tùng Sửa Xe"` để giấu vợ |
-| `EVT-02` | 12/09 20:10 | Vợ | Thịnh nhắn vợ: *"Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️"* | - | `messages` | `thread_016` / `msg_l0_002_05` (`CLUE-ZOLA-07`) | Lời khai ngoại phạm giả |
+| `EVT-02` | 12/09 20:10 | Vợ | Thịnh nhắn vợ: *"Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️"* | - | `internet-messaging` | `thread_005` / `msg_l0_002_05` (`CLUE-ZOLA-07`) | Lời khai ngoại phạm giả |
 | `EVT-03` | 12/09 20:12 | Lê Ngọc Vy ("Tùng Sửa Xe") | Thịnh gọi cho `"Tùng Sửa Xe"` (`0933112244`) 42 giây; thẻ danh bạ lưu sót ghi chú cũ *"Lê Ngọc Vy - 45 Nguyễn Khang"* | 45 Nguyễn Khang, Cầu Giấy | `phone` | `contact_l0_001`, `call_l0_001` (`CLUE-PHONE-02`, `CLUE-PHONE-01`) | SĐT khớp vỏ bọc, lộ tên thật và địa chỉ trong mục ghi chú danh bạ |
 | `EVT-04` | 12/09 20:15 | Lê Ngọc Vy ("Tùng Sửa Xe") | Vy nhắn: *"Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn."* | Tầng 2, quán 45 Nguyễn Khang | `messages` | `thread_l0_001` / `msg_l0_001_03` (`CLUE-ZOLA-01`) | Không nêu tên quán, chỉ gợi điểm lệch với lời khai "ngồi công ty" |
 | `EVT-05` | 12/09 20:25 | Lê Ngọc Vy | Thịnh chụp ảnh bàn 2 ly nước sát cửa sổ, góc ghế có áo khoác nam; EXIF ghi `12/09 20:25 - Góc Phố Coffee, 45 Nguyễn Khang` | Quán Góc Phố, 45 Nguyễn Khang (áo khoác Thịnh để quên) | `photos` | `photo_l0_001` (`CLUE-PHOT-05`) | Phá vỡ lời khai 20:10 và khớp địa chỉ `45 Nguyễn Khang` |
-| `EVT-07` | 12/09 20:30 | Vợ, Lê Ngọc Vy | Thịnh gửi Vợ ảnh laptop đang mở code kèm "Đang cày đây này."; màn hình phản chiếu anh ôm một cô gái (Vy) | Quán Góc Phố | `messages` | `thread_016` / `photo_l0_007` (`CLUE-PHOT-07`) | Ảnh làm bằng lại lộ cái ôm |
+| `EVT-07` | 12/09 20:30 | Vợ, Lê Ngọc Vy | Thịnh gửi Vợ ảnh laptop đang mở code kèm "Đang cày đây này."; màn hình phản chiếu anh ôm một cô gái (Vy) | Quán Góc Phố | `internet-messaging` | `thread_005` / `photo_l0_007` (`CLUE-PHOT-07`) | Ảnh làm bằng lại lộ cái ôm |
 | `EVT-06` | 12/09 22:10 | Lê Ngọc Vy ("Tùng Sửa Xe") | Vy nhắn: *"Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé."* | Áo khoác Thịnh -> Vy đang giữ | `messages` | `thread_l0_001` / `msg_l0_001_04`, `toast_001` (`CLUE-ZOLA-01`) | Mồi nhử khởi phát tự nhiên, không lộ giới tính hay mối quan hệ |
 | `ACT-07` | 12/09 22:10 | Thư (Vợ) | Thịnh ra bếp uống nước, để máy trên bàn; Thư thấy thông báo và bắt đầu điều tra | Căn hộ 1206 CT2 | - | `deviceMetadata` | Thời điểm kiểm tra máy |
 
@@ -63,21 +63,21 @@ level: 0
 ```mermaid
 flowchart TD
   subgraph PRE_D ["1. Sinh hoạt Trước D-Day (10/09 - 11/09)"]
-    T1["10/09 19:15 - ACT-01<br/>Mẹ gửi ảnh cả nhà và dặn ăn uống<br/>📱 messages + photos"]
-    T2["11/09 18:30 - ACT-02, ACT-03<br/>Tuấn Chó rủ đá bóng; BQL báo bảo trì nước<br/>📱 messages + photos"]
+    T1["10/09 19:15 - ACT-01<br/>Mẹ gửi ảnh cả nhà và dặn ăn uống<br/>📱 internet-messaging + photos"]
+    T2["11/09 18:30 - ACT-02, ACT-03<br/>Tuấn Chó rủ đá bóng; BQL báo bảo trì nước<br/>📱 internet-messaging + messages + photos"]
   end
 
   subgraph D_DAY_DAYTIME ["2. Ban ngày D-Day 12/09 (Sinh hoạt & Bẫy vô tội)"]
-    T3["10:20 - 16:40 - ACT-04, ACT-05<br/>Mâm cơm trưa với Vợ; Nam Dev báo nghỉ cuối tuần<br/>📱 messages + photos"]
+    T3["10:20 - 16:40 - ACT-04, ACT-05<br/>Mâm cơm trưa với Vợ; Nam Dev báo nghỉ cuối tuần<br/>📱 internet-messaging + photos"]
     T4["17:40 - 17:45 - ACT-06<br/>Chị Hằng In Ấn gọi 20s và xin file PDF thẻ nhân viên<br/>📱 phone + messages"]
   end
 
   subgraph D_DAY_NIGHT ["3. Tối D-Day 12/09 (Hẹn hò & Ngoại phạm giả)"]
-    T5["20:10 - EVT-02<br/>Thịnh nhắn Vợ: 'Anh đang ngồi công ty fix lỗi gấp'<br/>📱 messages (msg_l0_002_05)"]
+    T5["20:10 - EVT-02<br/>Thịnh nhắn Vợ: 'Anh đang ngồi công ty fix lỗi gấp'<br/>📱 internet-messaging (msg_l0_002_05)"]
     T6["20:12 - EVT-03<br/>Gọi 'Tùng Sửa Xe' (0933112244) 42s; danh bạ ghi chú 'Lê Ngọc Vy - 45 Nguyễn Khang'<br/>📱 phone (contact_l0_001, call_l0_001)"]
     T7["20:15 - EVT-04<br/>'Tùng Sửa Xe' nhắn: 'Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn'<br/>📱 messages (msg_l0_001_03)"]
     T8["20:25 - EVT-05<br/>Ảnh bàn 2 ly nước tại Góc Phố Coffee, 45 Nguyễn Khang<br/>📱 photos (photo_l0_001)"]
-    T8B["20:30 - EVT-07<br/>Ảnh laptop gửi Vợ, màn hình phản chiếu anh ôm một cô gái<br/>📱 messages (photo_l0_007)"]
+    T8B["20:30 - EVT-07<br/>Ảnh laptop gửi Vợ, màn hình phản chiếu anh ôm một cô gái<br/>📱 internet-messaging (photo_l0_007)"]
     T9["22:10 - EVT-06 (toast_001)<br/>'Tùng Sửa Xe' nhắn nhắc áo khoác để quên<br/>📱 messages (msg_l0_001_04)"]
   end
 
@@ -102,7 +102,7 @@ flowchart LR
   end
 
   subgraph APPS ["3. 📱 ỨNG DỤNG (APPS)"]
-    App_Zola["messages (SMS)"]
+    App_Zola["messages (SMS) + internet-messaging (Zola)"]
     App_Phone["phone (Điện thoại)"]
     App_Photos["photos (Thư viện ảnh)"]
   end

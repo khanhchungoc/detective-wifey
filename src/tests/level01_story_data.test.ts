@@ -49,7 +49,7 @@ describe('Level 1 story content through runtime adapters', () => {
     expect(messaging.threads!.map(item => item.threadId)).toEqual([
       // The wife is pinned first. Late friend and group chatter buries the alias thread mid-list (position #9).
       'thread_005', 'thread_001', 'thread_002', 'thread_046', 'thread_047', 'thread_004', 'thread_048',
-      'thread_006', 'thread_003', 'thread_008', 'thread_010', 'thread_012',
+      'thread_006', 'thread_003', 'thread_008', 'thread_010', 'thread_012', 'thread_l2_nam',
     ]);
     expect(messaging.otherThreads!.map(item => item.threadId)).toEqual(['thread_013']);
     expect(banking.transactions.filter(row => num(row.id) <= 15)).toHaveLength(15);
@@ -103,7 +103,7 @@ describe('Level 1 story content through runtime adapters', () => {
   it('keeps the culprit phone and legal name confined to the intended records', () => {
     const owners = (needle: string) => recordsContaining(data, needle)
       .map(row => String(row.callId ?? row.orderId ?? row.id ?? row.contactId ?? row.threadId)).sort();
-    expect(owners('0988886677')).toEqual(['call_001', 'call_003', 'contact_011', 'contact_011', 'contact_011', 'order_005']);
+    expect(owners('0988886677')).toEqual(['call_001', 'call_003', 'contact_011', 'contact_011', 'order_005']);
     expect(owners('Thu Hương')).toEqual(['msg_012_0001', 'order_005']);
     expect(JSON.stringify(data)).not.toMatch(/Marketing(?! Executive)/);
     const khoaContacts = messaging.contacts!.filter(contact => contact.id === 'contact_011');

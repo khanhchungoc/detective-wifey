@@ -63,60 +63,6 @@
       ]
     },
     {
-      "threadId": "thread_016",
-      "lastMessageTimestamp": "15/10 17:45",
-      "contactId": "contact_010",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_016_0005",
-          "timestamp": "28/09/2026 12:10",
-          "sender": "incoming",
-          "bodyText": "Anh để chìa khóa xe ở đâu nhỉ?"
-        },
-        {
-          "messageId": "msg_016_0006",
-          "timestamp": "28/09/2026 12:15",
-          "sender": "outgoing",
-          "bodyText": "Trong khay cạnh cửa, bên dưới tờ hóa đơn điện."
-        },
-        {
-          "messageId": "msg_016_0007",
-          "timestamp": "15/10/2026 17:45",
-          "sender": "incoming",
-          "bodyText": "Tiện đường anh ghé mua giúp em túi hoa quả nhé."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_017",
-      "lastMessageTimestamp": "15/10 09:15",
-      "contactId": "contact_006",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_017_0005",
-          "timestamp": "28/09/2026 12:10",
-          "sender": "incoming",
-          "bodyText": "Sau trận uống nước đầu ngõ nhé?"
-        },
-        {
-          "messageId": "msg_017_0006",
-          "timestamp": "28/09/2026 12:15",
-          "sender": "outgoing",
-          "bodyText": "Tôi uống nhanh rồi về ăn cơm."
-        },
-        {
-          "messageId": "msg_017_0007",
-          "timestamp": "15/10/2026 09:15",
-          "sender": "incoming",
-          "bodyText": "Chủ nhật tuần sau ông nhớ mang đôi tất dài nhé."
-        }
-      ]
-    },
-    {
       "threadId": "thread_018",
       "lastMessageTimestamp": "15/10 08:05",
       "contactId": "contact_012",
@@ -140,33 +86,6 @@
           "timestamp": "15/10/2026 08:05",
           "sender": "incoming",
           "bodyText": "Nhac lich bao tri thang B sang thu bay, 09h-11h."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_021",
-      "lastMessageTimestamp": "13/10 18:30",
-      "contactId": "contact_004",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_021_0005",
-          "timestamp": "28/09/2026 12:10",
-          "sender": "incoming",
-          "bodyText": "Chiều trả lại dây vào khay chung giúp tôi."
-        },
-        {
-          "messageId": "msg_021_0006",
-          "timestamp": "28/09/2026 12:15",
-          "sender": "outgoing",
-          "bodyText": "Đã để lại, ông kiểm tra nhé."
-        },
-        {
-          "messageId": "msg_021_0007",
-          "timestamp": "13/10/2026 18:30",
-          "sender": "incoming",
-          "bodyText": "Tôi vừa gửi lại file tài liệu qua mail rồi nhé ông."
         }
       ]
     },
@@ -200,105 +119,6 @@
           "timestamp": "13/10/2026 10:40",
           "sender": "incoming",
           "bodyText": "Don hang da giao thanh cong."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_023",
-      "lastMessageTimestamp": "13/10 09:00",
-      "contactId": "contact_013",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_023_0001",
-          "timestamp": "25/09/2026 10:00",
-          "sender": "incoming",
-          "bodyText": "Anh Tuấn đây. Chiều nay anh qua xem lại đường điện nhà bà ấy nhé."
-        },
-        {
-          "messageId": "msg_023_0002",
-          "timestamp": "25/09/2026 10:05",
-          "sender": "outgoing",
-          "bodyText": "Em cảm ơn anh, mẹ em kêu điện bếp chập chờn mấy hôm nay."
-        },
-        {
-          "messageId": "msg_023_0005",
-          "timestamp": "25/09/2026 17:35",
-          "sender": "incoming",
-          "bodyText": "Bà ấy trả rồi, em yên tâm."
-        },
-        {
-          "messageId": "msg_023_0006",
-          "timestamp": "13/10/2026 09:00",
-          "sender": "incoming",
-          "bodyText": "Anh xem lịch rồi, sáng thứ 6 anh rảnh."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_024",
-      "lastMessageTimestamp": "12/10 18:04",
-      "contactId": "contact_001",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_024_0004",
-          "timestamp": "28/09/2026 12:10",
-          "sender": "incoming",
-          "bodyText": "Mẹ đang ngoài vườn, lát mẹ gọi lại."
-        },
-        {
-          "messageId": "msg_024_0005",
-          "timestamp": "28/09/2026 12:15",
-          "sender": "outgoing",
-          "bodyText": "Vâng mẹ, con gọi sau."
-        },
-        {
-          "messageId": "msg_024_0007",
-          "timestamp": "12/10/2026 18:00",
-          "sender": "incoming",
-          "bodyText": "Mẹ gọi không được, lát gọi lại nhé."
-        },
-        {
-          "messageId": "msg_024_0008",
-          "timestamp": "12/10/2026 18:04",
-          "sender": "outgoing",
-          "bodyText": "Con gọi lại ngay."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_025",
-      "lastMessageTimestamp": "10/10 15:25",
-      "contactId": "contact_011",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_025_0004",
-          "timestamp": "28/09/2026 12:10",
-          "sender": "incoming",
-          "bodyText": "Buổi hướng dẫn tuần sau vẫn dùng phòng cũ ạ?"
-        },
-        {
-          "messageId": "msg_025_0005",
-          "timestamp": "28/09/2026 12:15",
-          "sender": "outgoing",
-          "bodyText": "Đúng rồi, tài liệu em để trong thư mục chung nhé."
-        },
-        {
-          "messageId": "msg_025_0006",
-          "timestamp": "28/09/2026 12:20",
-          "sender": "incoming",
-          "bodyText": "Vâng, em đã tải lên rồi."
-        },
-        {
-          "messageId": "msg_025_0007",
-          "timestamp": "10/10/2026 15:25",
-          "sender": "incoming",
-          "bodyText": "Mai e gửi lại a bản brief mới nhé."
         }
       ]
     },

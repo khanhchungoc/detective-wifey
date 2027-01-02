@@ -7,6 +7,7 @@ import confrontationScript from './confrontation.json';
 import messages from './apps/messages.json';
 import phone from './apps/phone.json';
 import photos from './apps/photos.json';
+import internetMessaging from './apps/internet-messaging.json';
 
 export const parts: LevelParts = {
   meta,
@@ -16,6 +17,7 @@ export const parts: LevelParts = {
     messages,
     phone,
     photos,
+    'internet-messaging': internetMessaging,
   },
 };
 
