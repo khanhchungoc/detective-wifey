@@ -225,7 +225,7 @@ export const PhotosApp: React.FC<VirtualAppProps> = ({
             isOpen={Boolean(evidenceItem)}
             item={evidenceItem}
             onPinEvidence={(suspect) => {
-              onTagSuspect(suspect, 'photos', evidenceItem.source);
+              onTagSuspect(suspect, evidenceItem.sourceApp ?? 'photos', evidenceItem.source);
               setEvidenceItem(null);
             }}
             onClose={() => setEvidenceItem(null)}

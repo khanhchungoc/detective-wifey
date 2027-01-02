@@ -1,5 +1,6 @@
 import { optionalNumber, record, records, text, textFields } from '../../shared/data/read';
 import type { UniversalEvidenceItem } from '../../shared/contracts/evidence';
+import { chatImage, chatMediaEvidence, chatVideo, chatVideoThumb } from '../../shared/content/chatMedia';
 import type {
   NormalizedPhotosState,
   PhotoAlbum,
@@ -354,7 +355,17 @@ function normalizeVideoSubtitles(rawPhoto: Record<string, unknown>): PhotoVideoS
   return normalized.sort((a, b) => a.startSec - b.startSec);
 }
 
-function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum = false): PhotoItem {
+/** A derived chat record takes its files from the chat message. */
+function withChatMedia(photo: Record<string, unknown>): Record<string, unknown> {
+  const message = record(record(photo.chat).message);
+  if (!photo.chat) return photo;
+  const videoUrl = chatVideo(text(message.videoAsset));
+  const url = videoUrl ? chatVideoThumb(text(message.videoThumb)) : chatImage(text(message.imageAsset));
+  return { ...photo, thumbnailUrl: url, highResUrl: url, videoUrl, duration: message.videoDuration };
+}
+
+function normalizeSinglePhoto(raw: Record<string, unknown>, isFromLockedAlbum = false): PhotoItem {
+  const photo = withChatMedia(raw);
   const id = text(photo.id) || text(photo.photoId) || 'photo';
   const clueRefId = text(photo.clueRefId) || undefined;
   const clueDefaults = clueRefId ? CLUE_FORENSIC_SPECS[clueRefId] : undefined;
@@ -405,6 +416,7 @@ function normalizeSinglePhoto(photo: Record<string, unknown>, isFromLockedAlbum 
     subtitles,
     videoUrl,
     exif: buildDefaultExif(photo, id, clueRefId),
+    chat: photo.chat as PhotoItem['chat'],
   };
 }
 
@@ -483,6 +495,7 @@ export function buildPhotoEvidenceItem(
   formattedDate?: string,
   options?: PhotoEvidenceOptions,
 ): UniversalEvidenceItem {
+  if (photo.chat) return { ...chatMediaEvidence(photo.chat.message, { ...photo.chat, caseId }), sourceApp: photo.chat.appId };
   const activeFrame = options?.frame;
   const frameImageUrl = activeFrame?.highResUrl || activeFrame?.thumbnailUrl;
   const fallbackImageUrl = photo.highResUrl || photo.thumbnailUrl;

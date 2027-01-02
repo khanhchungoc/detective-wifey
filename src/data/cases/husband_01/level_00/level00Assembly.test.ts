@@ -189,8 +189,8 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
 
     const photos = level00.appsData.photos as PhotosAppPayload;
     expect(photos.albums).toHaveLength(1);
-    expect(photos.albums[0].photos).toHaveLength(6);
-    expect(photos.albums[0].photos[0]).toMatchObject({
+    expect(photos.albums[0].photos).toHaveLength(7);
+    expect(photos.albums[0].photos[1]).toMatchObject({
       id: 'photo_l0_001',
       clueRefId: 'CLUE-PHOT-05',
       date: '12/09',

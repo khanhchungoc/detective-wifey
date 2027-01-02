@@ -321,7 +321,7 @@ const STEP_TEXT: Record<CoachStepId, string> = {
   pin_contact_note: 'Thợ sửa xe mà ghi chú tên con gái và địa chỉ? *Nhấn giữ* Ghi chú, chọn *Ghim*.',
   open_notebook: 'Hai manh mối này có liên quan không? Mở *cuốn sổ* ở mép phải để đặt cạnh nhau.',
   connect_alias: 'Nếu *"Tùng Sửa Xe"* chính là cô gái kia thì nối lại. Phóng to bảng, chọn 2 thẻ đang sáng.',
-  find_contradiction: 'Đọc lại tin anh nhắn *"Vợ"*, soi kỹ cả tấm ảnh anh gửi. Ghim tin nhắn, ghim ảnh rồi nối.',
+  find_contradiction: 'Đọc lại tin anh nhắn *"Vợ"*, soi kỹ cả tấm ảnh anh gửi (trong chat hoặc app *"Ảnh"*). Ghim tin nhắn, ghim ảnh rồi nối.',
   start_confrontation: 'Đủ bằng chứng rồi. Chọn *Đối chất*.',
   wrong_clue: 'Cái này chưa nói lên *"Tùng Sửa Xe"* là ai. Thử xem lại tin nhắn và danh bạ.',
   confrontation_rules: 'Hỏi khơi khơi là anh chối ngay. Chọn câu mình có bằng chứng. Màn 0 không tính thua.',

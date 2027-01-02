@@ -1,4 +1,4 @@
-import { chatImage, chatVideo, chatVideoThumb } from './assets/chatImages';
+import { chatImage, chatVideo, chatVideoThumb } from '../../shared/content/chatMedia';
 import { readMessagingData } from './data';
 
 /** Pictures and videos that this level's chats show. */

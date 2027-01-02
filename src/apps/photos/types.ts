@@ -1,4 +1,6 @@
 import type { PhotoArtwork } from './data';
+import type { AppId } from '../../shared/contracts/app-contracts';
+import type { ChatMediaContext, ChatMediaMessage } from '../../shared/content/chatMedia';
 
 export interface PhotoExif {
   device: string;
@@ -55,6 +57,8 @@ export interface PhotoItem {
   subtitles?: PhotoVideoSubtitle[];
   videoUrl?: string;
   exif: PhotoExif;
+  /** Set when the picture comes from a chat message. */
+  chat?: ChatMediaContext & { appId: AppId; message: ChatMediaMessage };
 }
 
 export interface PhotoAlbum {

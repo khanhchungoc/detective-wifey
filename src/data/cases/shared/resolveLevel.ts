@@ -2,6 +2,7 @@ import type { CaseConfig, CaseMaster, HusbandMaster, LevelContact, Org, Person }
 import { registerVoicePack } from '../../../shared/audio/voicePacks';
 import { registerAvatarNames } from '../../../shared/ui/avatarDirectory';
 import { composeLevel, type LevelParts } from './composeLevel';
+import { withChatPhotos } from './chatPhotos';
 
 /**
  * Joins master data (people, orgs, husband), level contacts and the transactional app JSON
@@ -291,7 +292,7 @@ export function resolveLevel(master: CaseMaster, authored: LevelParts): CaseConf
     suspectPool: suspectPool(parts.meta, ctx),
     culprit: culprit(parts.meta, ctx),
     confrontationScript: parts.confrontationScript,
-    appsData,
+    appsData: withChatPhotos(appsData, String(parts.meta.narrativeDate)),
   };
   registerAvatarNames(avatarNames(ctx, parts.contacts, rows(parts.meta.suspectPool)));
   return substituteTokens(level, master.husband) as unknown as CaseConfig;
