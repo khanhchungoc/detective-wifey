@@ -71,6 +71,7 @@ function checkContinuation(parts: LevelParts, previous: LevelParts, own: Entry[]
   const narrativeDate = String(parts.meta.narrativeDate);
   const wasOpen = new Set(openApps(before));
   for (const { path, app, record } of own) {
+    if (app === 'photos' && /\/photos\/[^/]+$/.test(path) && beforePaths.has(path)) report(`${path} overwrites a carried photo; give it a new ID`);
     if (beforePaths.has(path) || !wasOpen.has(app) || record.backdatedReason) continue;
     const moment = recordMoment(record, narrativeDate);
     // A date without a clock counts as the end of that day.

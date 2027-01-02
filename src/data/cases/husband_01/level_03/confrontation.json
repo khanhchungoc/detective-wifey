@@ -148,7 +148,7 @@
             },
             {
               "evidenceId": "evidence_l3_watch_search",
-              "husbandLine": "Thì... đồng hồ thật, anh mua bằng tiền thưởng dự án. Anh sợ em xót tiền nên mới giấu!",
+              "husbandLine": "Anh tra xem hàng fake giống thật đến đâu... Thôi được, đồng hồ thật, anh mua bằng tiền thưởng dự án.",
               "husbandMood": "smug"
             }
           ]
@@ -181,7 +181,7 @@
           ],
           "slot": "up",
           "cardLabel": "Tối đó anh có ở công ty thật không?",
-          "wifeLine": "21:25 anh vẫn quay video gửi cho tôi, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Tôi đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối tôi hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với tôi thế nào đây?!",
+          "wifeLine": "21:25 anh vẫn quay video gửi cho em, thề sống thề chết là đang ngồi tăng ca một mình ở công ty tới tận 11 giờ... Thế mà lịch sử Grap vẫn còn rành rành ra đây này! 19:00 anh rời Duy Tân, sang thẳng Indochina Plaza mừng sinh nhật bà Oanh! Em đã tin anh thêm một lần nữa rồi, mà sao anh vẫn nỡ lừa dối em hết lần này đến lần khác thế hả {{husband.shortName}}?! Anh định giải thích với em thế nào đây?!",
           "unverifiedWifeLine": "Anh chắc chắn lúc 21:25 tối nay anh đang ngồi ở công ty OT tới khuya chứ?",
           "isLead": true,
           "onTrue": {

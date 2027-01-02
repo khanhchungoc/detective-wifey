@@ -45,6 +45,20 @@ describe('composeLevel', () => {
     expect(first).toEqual(before);
   });
 
+  it('moves a carried suspect tag to the slot of the same person, or drops it', () => {
+    const [first, second] = fakeLevels();
+    const pool = (...people: string[]) => people.map((personId, i) => ({ suspectId: `suspect_0${i + 1}`, personId }));
+    first.meta.suspectPool = pool('person_a', 'person_b');
+    second.meta.suspectPool = pool('person_b');
+    first.apps = { mail: { items: ['suspect_01', 'suspect_02', 'husband_fake'].map((suspectId, i) => ({ id: `r${i}`, suspectId, suspectName: 'X' })) } };
+    second.apps = {};
+    expect((composeLevel(second).apps.mail as { items: unknown[] }).items).toEqual([
+      { id: 'r0' },
+      { id: 'r1', suspectId: 'suspect_01', suspectName: 'X' },
+      { id: 'r2', suspectId: 'husband_fake', suspectName: 'X' },
+    ]);
+  });
+
   it('stamps the earlier year on carried yearless dates only when the year changes', () => {
     const carriedDate = (narrativeDate: string) => {
       const [first, second] = fakeLevels();
@@ -83,6 +97,12 @@ describe('a second husband', () => {
 });
 
 describe('checkLevelChain', () => {
+  it('rejects a photo ID that overwrites a carried photo', () => {
+    const [first, second] = fakeLevels();
+    second.apps.photos = { albums: [{ id: 'album', photos: [{ id: 'p1', date: '20/02' }] }] };
+    expect(checkLevelChain([first, second]).join('\n')).toContain('overwrites a carried photo');
+  });
+
   const errorsFor = (break_: (second: LevelParts, first: LevelParts) => void) => {
     const [first, second] = fakeLevels();
     break_(second, first);

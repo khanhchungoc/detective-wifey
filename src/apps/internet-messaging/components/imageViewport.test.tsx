@@ -43,11 +43,11 @@ describe('Messaging image inspection', () => {
     const culprit = data.threads!.find(t => t.threadId === 'thread_003')!;
     expect(wife.historyPriority).toBe('high');
     expect(mother.historyPriority).toBe('high');
-    expect(wife.messages.length).toBe(14);
+    expect(wife.messages.length).toBe(17);
     expect(mother.messages.length).toBe(12);
     expect(culprit.historyPriority).toBe('regular');
     expect(data.threads!.findIndex(t => t.threadId === 'thread_003')).toBe(8);
-    expect(wife.messages[0].time).toContain('/10');
+    expect(wife.messages[0].time).toContain('13/09');
     expect(data.contacts!.every(c => c.historyPriority)).toBe(true);
     expect(culprit.isPinned ?? false).toBe(false);
   });

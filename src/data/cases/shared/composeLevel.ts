@@ -101,6 +101,28 @@ function stampYear(value: unknown, narrativeDate: string): unknown {
   }));
 }
 
+/**
+ * Suspect IDs are per-level slots. A carried record follows its person into the new pool,
+ * or loses the tag when that person is no suspect here. Other values (the husband) stay.
+ */
+function retagSuspects(value: unknown, slots: Map<unknown, unknown>): unknown {
+  if (Array.isArray(value)) return value.map((item) => retagSuspects(item, slots));
+  if (!isRow(value)) return value;
+  const row = Object.fromEntries(Object.entries(value).map(([key, item]) => [key, retagSuspects(item, slots)]));
+  if (!slots.has(row.suspectId)) return row;
+  const next = slots.get(row.suspectId);
+  if (next) return { ...row, suspectId: next };
+  delete row.suspectId;
+  delete row.suspectName;
+  return row;
+}
+
+function suspectSlots(before: Row, after: Row): Map<unknown, unknown> {
+  const pool = (meta: Row) => (Array.isArray(meta.suspectPool) ? (meta.suspectPool as Row[]) : []);
+  const now = new Map(pool(after).map((suspect) => [suspect.personId, suspect.suspectId]));
+  return new Map(pool(before).map((suspect) => [suspect.suspectId, now.get(suspect.personId)]));
+}
+
 /** Applies one `remove` or `update` to the carried phone. A missing target fails loudly. */
 function applyChange(phone: Row, change: LevelChange, level: string): void {
   const where = `${level}: ${change.action} "${change.path}"`;
@@ -127,6 +149,7 @@ export function composeLevel(parts: LevelParts): LevelParts {
   let carried = markRead(structuredClone({ contacts: earlier?.contacts ?? [], apps: earlier?.apps ?? {} })) as Row;
   const earlierDate = String(earlier?.meta.narrativeDate ?? narrativeDate);
   if (earlierDate.slice(0, 4) !== narrativeDate.slice(0, 4)) carried = stampYear(carried, earlierDate) as Row;
+  if (earlier) carried = retagSuspects(carried, suspectSlots(earlier.meta, parts.meta)) as Row;
   for (const change of parts.changes ?? []) applyChange(carried, change, String(parts.meta.caseId));
   return {
     meta: parts.meta,

@@ -21,7 +21,8 @@
 | 05/03 | HR: Hương đổi số (`0388 215 640`), 15/03 vào TP.HCM | Nhóm công ty (bẫy) |
 | 07/03 | Chồng hẹn bữa cuối, gọi 14 phút | Chat ẩn, Điện thoại, Safali |
 | 08/03 08:35 | Đặt hai bó hoa: cúc cho vợ, 20 hồng cho "Lừa Đảo" gọi số thứ hai | Shopoo, ngân hàng |
-| 08/03 16:09 | Vy lấy hoa ở lễ tân, gửi lại áo khoác kẹp thiệp cưới | Chat Mai: cô dâu Lê Ngọc Vy, `0377 482 916` |
+| 08/03 16:09 | Vy lấy hoa ở lễ tân | Chat Mai |
+| 08/03 17:05 | Vy gửi lại áo khoác kẹp thiệp cưới ở lễ tân | SMS số cũ, chat Mai 17:12: cô dâu Lê Ngọc Vy, `0377 482 916` |
 | 08/03 16:45 | Vy bàn trước: sẽ nhắn số cũ "đừng nhắn cho em nữa" cho vợ đọc | Chat ẩn |
 | 08/03 17:06 | Tin đuổi, báo tháng 4 cưới | SMS số cũ |
 | 08/03 18:20 - 21:25 | Grap đi và về từ Lẩu Nấm Ngõ Nhỏ, trả 520.000đ | Grap, ngân hàng |
