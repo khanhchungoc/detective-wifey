@@ -3,7 +3,7 @@ import { IoAdd, IoClose, IoRemove, IoRefreshOutline } from 'react-icons/io5';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { StoryEvidenceTarget, type UniversalEvidenceItem } from '../../../features/investigation';
 import { chatImage } from '../assets/chatImages';
-import type { MessagingMessage } from '../types';
+import { PHOTO_CARD_NAME, type MessagingMessage } from '../types';
 import { clampImage, fitImage, zoomImage, type ImageBounds, type ImageView } from './imageViewport';
 
 interface Props {
@@ -60,6 +60,10 @@ export function MessagingImageViewer({ message, contactName, onClose, onEvidence
     pointers.current.delete(id);
     if (!pointers.current.size) setManipulating(false);
   };
+
+  const cardName = message.photoId ? PHOTO_CARD_NAME : contactName;
+  const cardConversationId = message.photoId ? undefined : conversationId;
+  const imageAspect = message.photoId ? '3:4' as const : undefined;
 
   const viewer = <div {...swipe} ref={dialog} role="dialog" aria-label="Xem ảnh" aria-modal={!suspended} aria-hidden={suspended} inert={suspended}
     style={{ backfaceVisibility: 'hidden' }}
@@ -159,24 +163,26 @@ export function MessagingImageViewer({ message, contactName, onClose, onEvidence
       }}>
       <StoryEvidenceTarget disabled={manipulating || suspended} className="flex h-full w-full items-center justify-center"
         item={{
-          title: contactName,
+          title: cardName,
           snippet: message.imageAlt || message.text,
           subtitle: `${contactName} · ${message.time}`,
-          suspectToTag: contactName,
+          suspectToTag: cardName,
           kind: chatImage(message.imageAsset) ? 'photo' : 'message',
-          conversationId,
-          visibleAlias: contactName,
+          conversationId: cardConversationId,
+          imageAspect,
+          visibleAlias: cardName,
           eventTime: message.time,
           imageSrc: chatImage(message.imageAsset),
           source: caseId ? {
             caseId,
-            recordId: message.id,
+            recordId: message.photoId || message.id,
             clueRefId: message.clueRefId,
             kind: chatImage(message.imageAsset) ? 'photo' : 'message',
-            conversationId,
-            visibleAlias: contactName,
+            conversationId: cardConversationId,
+            imageAspect,
+            visibleAlias: cardName,
             eventTime: message.time,
-            title: contactName,
+            title: cardName,
             senderName,
             snippet: message.imageAlt || message.text,
             imageSrc: chatImage(message.imageAsset),

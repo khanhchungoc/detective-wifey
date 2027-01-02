@@ -8,13 +8,9 @@ import { BottomSheet } from '../../shared/ui/BottomSheet';
 import { readCommunicationData, searchThreads, type Message } from './data';
 import { CommunicationHeader, EmptyState, useCommunicationEvidence } from './components/CommunicationChrome';
 import { ContactAvatar } from '../../shared/ui/ContactAvatar';
-import { FullscreenImageViewer } from '../../shared/ui/FullscreenImageViewer';
-import { attachmentImage } from './attachments';
 import { DateDivider } from '../../shared/ui/DateDivider';
 import { formatDisplayTime } from '../../shared/contracts/evidence';
 import './communications.css';
-
-const PHOTO_CARD_NAME = 'Ảnh anh gửi';
 
 const reactions = { heart: IoHeart, like: IoThumbsUp, laugh: IoHappy, exclamation: IoAlert };
 const reactionLabels: Record<string, string> = { heart: 'Yêu thích', like: 'Thích', laugh: 'Cười', exclamation: 'Nhấn mạnh' };
@@ -25,7 +21,6 @@ export function MessagesApp(props: VirtualAppProps) {
   const [threadId, setThreadId] = useState<string | null>(props.initialThreadId ?? null);
   const [draft, setDraft] = useMotionState<Message | null>(null, 'sheet');
   const [reactionTime, setReactionTime] = useMotionState<string | null>(null, 'fade');
-  const [photo, setPhoto] = useState<Message | null>(null);
   const thread = data.threads.find(t => t.id === threadId);
   const evidence = useCommunicationEvidence(props.caseData.caseId, props.onTagSuspect, 'messages');
   const visible = searchThreads(data.threads, query);
@@ -142,7 +137,7 @@ export function MessagesApp(props: VirtualAppProps) {
         base={inboxView}
         detailKey={threadId}
         onDismissDetail={dismissThread}
-        swipeEnabled={!draft && !photo && !evidence.active}
+        swipeEnabled={!draft && !evidence.active}
         baseInert={Boolean(draft) || evidence.active}
         renderDetail={(requestClose) => (
           <div className="flex h-full min-h-0 w-full flex-col bg-white">
@@ -162,33 +157,18 @@ export function MessagesApp(props: VirtualAppProps) {
                     return <Fragment key={message.id}>
                       <DateDivider time={message.time} previous={sent[index - 1]?.time} />
                       <article className={`messages-message ${message.outgoing ? 'is-outgoing' : ''}`}>
-                      {message.attachment
-                        // A picture is its own card, so the board can link it to a message of the same thread.
-                        ? evidence.wrap(
-                          { ...message, id: message.attachment.id, clueRefId: message.attachment.clueRefId, suspectName: PHOTO_CARD_NAME },
-                          PHOTO_CARD_NAME,
-                          message.body,
-                          <div className="messages-bubble">
-                            <button type="button" className="messages-photo" aria-label={`Mở ảnh: ${message.attachment.alt}`} onClick={() => setPhoto(message)}>
-                              <img src={attachmentImage(message.attachment.asset)} alt={message.attachment.alt} draggable={false} width={210} height={280}
-                                onLoad={() => { const list = messagesContainerRef.current; if (list) list.scrollTop = list.scrollHeight; }} />
-                            </button>
-                            {message.body}
-                          </div>,
-                          { kind: 'photo', eventTime: message.time, imageSrc: attachmentImage(message.attachment.asset), imageAspect: '3:4' }
-                        )
-                        : evidence.wrap(
-                          message,
-                          thread.name,
-                          message.body,
-                          <div className="messages-bubble">{message.body}</div>,
-                          {
-                            kind: 'message',
-                            conversationId: thread.id,
-                            visibleAlias: thread.name,
-                            eventTime: message.time,
-                          }
-                        )}
+                      {evidence.wrap(
+                        message,
+                        thread.name,
+                        message.body,
+                        <div className="messages-bubble">{message.body}</div>,
+                        {
+                          kind: 'message',
+                          conversationId: thread.id,
+                          visibleAlias: thread.name,
+                          eventTime: message.time,
+                        }
+                      )}
                       {message.time && <time>{formatDisplayTime(message.time, 'timeOnly')}</time>}
                       {message.reaction && <div className="messages-reaction">{evidence.wrap({ ...message, id: `${message.id}:reaction` }, thread.name,
                         `${reactionLabels[message.reaction.type] || 'Phản ứng'} · ${message.reaction.time}`,
@@ -224,11 +204,6 @@ export function MessagesApp(props: VirtualAppProps) {
         {evidence.wrap(draft, thread?.name || 'Bản nháp đã hủy', [draft.body, draft.scheduledTime, draft.canceledTime].filter(Boolean).join(' · '), <div className="messages-draft-body"><p>{draft.body}</p>{draft.scheduledTime && <p>Dự kiến gửi: {draft.scheduledTime}</p>}{draft.canceledTime && <p>Đã hủy lúc: {draft.canceledTime}</p>}</div>)}
         <p className="messages-read-only">Chỉ xem</p>
       </BottomSheet>}
-      {photo?.attachment && (
-        <FullscreenImageViewer contentKey={photo.attachment.id} title={photo.time} onBack={() => setPhoto(null)}>
-          <img src={attachmentImage(photo.attachment.asset)} alt={photo.attachment.alt} draggable={false} className="max-h-full max-w-full object-contain" />
-        </FullscreenImageViewer>
-      )}
       {evidence.modal}
     </div>
   );

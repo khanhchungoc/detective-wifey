@@ -28,6 +28,33 @@ function contactConversationId(suspects: readonly TaggedSuspect[], name: string,
   return undefined;
 }
 
+/** SMS threads that moved into a Zola chat. Message ids did not change. */
+const MOVED_SMS_THREADS: Record<string, string> = {
+  thread_016: 'thread_005',
+  thread_017: 'thread_006',
+  thread_021: 'thread_l2_nam',
+  thread_023: 'thread_004',
+  thread_024: 'thread_010',
+  thread_025: 'thread_003',
+};
+
+/** A save made before the move still names the SMS app: point its clue at Zola. */
+function upgradeMovedSms(suspect: TaggedSuspect): TaggedSuspect {
+  if (suspect.sourceApp !== 'messages') return suspect;
+  const { evidence } = suspect;
+  const oldId = resolveConversationId('messages', evidence?.recordId, suspect.conversationId || evidence?.conversationId);
+  const conversationId = oldId ? MOVED_SMS_THREADS[oldId] : undefined;
+  if (!conversationId && evidence?.recordId !== 'photo_l0_007') return suspect;
+  return {
+    ...suspect,
+    sourceApp: 'internet-messaging',
+    ...(conversationId ? { conversationId } : {}),
+    ...(evidence && conversationId
+      ? { evidence: { ...evidence, conversationId, recordId: evidence.recordId === oldId ? conversationId : evidence.recordId } }
+      : {}),
+  };
+}
+
 /**
  * Normalizes an array of TaggedSuspect items:
  * - Strips "Tin nhắn: " prefix from names.
@@ -42,14 +69,15 @@ export function normalizeTaggedSuspects(
   const groupedMap = new Map<string, TaggedSuspect>();
   const nonGrouped: TaggedSuspect[] = [];
 
-  for (const s of suspects) {
+  const upgraded = suspects.map(upgradeMovedSms);
+  for (const s of upgraded) {
     const cleanedName = cleanDisplayName(s.displayName);
     const convId = resolveConversationId(
       s.sourceApp,
       s.evidence?.recordId,
       s.conversationId || s.evidence?.conversationId,
       s.displayName,
-    ) || (s.evidence?.kind === 'person' ? contactConversationId(suspects, cleanedName, s.sourceApp) : undefined);
+    ) || (s.evidence?.kind === 'person' ? contactConversationId(upgraded, cleanedName, s.sourceApp) : undefined);
 
     if (convId) {
       const key = `${s.sourceApp}::${convId}`;

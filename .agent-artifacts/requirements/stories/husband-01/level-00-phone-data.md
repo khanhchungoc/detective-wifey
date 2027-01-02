@@ -5,13 +5,15 @@ level: 0
 
 # Kịch bản Dữ liệu Điện thoại - Màn 0 (Hướng dẫn): Tăng ca tối thứ Bảy
 
-> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Dữ liệu chi tiết cho 3 ứng dụng hoạt động ở Màn 0 (`messages`, `phone`, `photos`) trong phạm vi D-Day +/- 2 ngày (10/09/2026 - 12/09/2026 22:15). Đảm bảo >= 75% bản ghi là sinh hoạt đời thường / giải oan và tuân thủ tuyệt đối chuẩn xưng hô tiếng Việt theo độ tuổi nhân khẩu học trong [husband-profile.md](husband-profile.md) và [level-00-storyboard.md](level-00-storyboard.md).
+> **Thẩm quyền Tác giả**: Được thiết kế bởi `level-designer`. Dữ liệu chi tiết cho 4 ứng dụng hoạt động ở Màn 0 (`internet-messaging`, `messages`, `phone`, `photos`) trong phạm vi D-Day +/- 2 ngày (10/09/2026 - 12/09/2026 22:15). Đảm bảo >= 75% bản ghi là sinh hoạt đời thường / giải oan và tuân thủ tuyệt đối chuẩn xưng hô tiếng Việt theo độ tuổi nhân khẩu học trong [husband-profile.md](husband-profile.md) và [level-00-storyboard.md](level-00-storyboard.md).
 
 ---
 
-## 1. Ứng dụng `messages` (SMS)
+## 1. Ứng dụng `messages` (SMS) và `internet-messaging` (Zola)
 
-Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_016`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
+Mỗi người chỉ chat ở một app. Zola: Vợ (`thread_005`), Mẹ (`thread_010`), Tuấn Chó (`thread_006`), Nam Dev (`thread_l2_nam`). SMS: các luồng còn lại.
+
+Tổng cộng **7 hội thoại**, 3 SMS và 4 Zola (2 luồng chứa manh mối chính: `thread_l0_001`, `thread_005`; 5 luồng sinh hoạt / giải oan -> > 80% tổng số tin nhắn là sinh hoạt / giải oan).
 
 ### 1.1. `thread_l0_001` - Tùng Sửa Xe (`contact_l0_001`, SĐT `0933112244`) [MANH MỐI CHÍNH]
 *Chồng (31t) nhắn với Lê Ngọc Vy (24t) - xưng hô `anh - em`. Lời thoại cố tình giữ trung tính như trao đổi lấy đồ sửa xe, không nhắc quán cà phê hay đồ uống.*
@@ -23,7 +25,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_001_03` | 12/09 20:15 | Tùng Sửa Xe | Em giữ bàn trên tầng 2 rồi nhé, trên này thoáng hơn. | **`CLUE-ZOLA-01`** (Gợi điểm gặp lúc 20:15, không nêu tên quán) |
 | `msg_l0_001_04` | 12/09 22:10 | Tùng Sửa Xe | Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé. | **`CLUE-ZOLA-01`** (`toast_001` - Mồi nhử tự nhiên, không spoil) |
 
-### 1.2. `thread_016` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
+### 1.2. `thread_005` - Vợ (`contact_010`, SĐT `0900112233`) [MANH MỐI NGOẠI PHẠM + SINH HOẠT]
 *Chồng (31t) nhắn với vợ Trần Minh Thư (25t) - xưng hô `anh - em`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -45,7 +47,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_003_02` | 12/09 17:48 | Thịnh (outgoing) | Dạ em vừa xuất lại file PDF gửi mail chị rồi ạ. Thứ Hai chị giao giúp em ở sảnh Technosoft nhé chị. | Giải oan (xưng `em - chị` chuẩn) |
 | `msg_l0_003_03` | 12/09 17:50 | Chị Hằng In Ấn | Ok em, chị nhận được rồi. Cảm ơn em nhé. | Giải oan |
 
-### 1.4. `thread_024` - Mẹ (`contact_001`, SĐT `0915220011`) [SINH HOẠT]
+### 1.4. `thread_010` - Mẹ (`contact_001`, SĐT `0915220011`) [SINH HOẠT]
 *Chồng (31t) nhắn với Mẹ (56t) - xưng hô `con - mẹ`, mẹ viết đúng chính tả không viết tắt.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -54,7 +56,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_004_02` | 10/09 19:20 | Thịnh (outgoing) | Tuần này con bận chút việc công ty mẹ ạ, để cuối tuần sau con đưa Thư về ăn cơm với mẹ nhé. | Sinh hoạt |
 | `msg_l0_004_03` | 10/09 19:24 | Mẹ | Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé. | Sinh hoạt |
 
-### 1.5. `thread_017` - Tuấn Chó (`contact_006`, SĐT `0977889900`) [SINH HOẠT]
+### 1.5. `thread_006` - Tuấn Chó (`contact_006`, SĐT `0977889900`) [SINH HOẠT]
 *Chồng (31t) nhắn với bạn thân Tuấn Chó (29t) - xưng hô `tôi - ông`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -63,7 +65,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 | `msg_l0_005_02` | 11/09 18:35 | Thịnh (outgoing) | Đá chứ, tôi mới mua đôi giày mới chưa kịp thử đây. | Sinh hoạt |
 | `msg_l0_005_03` | 11/09 18:37 | Tuấn Chó | Ngon luôn, nhớ mang nước nhé ông. | Sinh hoạt |
 
-### 1.6. `thread_021` - Nam Dev (`contact_004`, SĐT `0966112233`) [SINH HOẠT]
+### 1.6. `thread_l2_nam` - Nam Dev (`contact_004`, SĐT `0966112233`) [SINH HOẠT]
 *Chồng (31t) nhắn với đồng nghiệp Nam Dev (30t) - xưng hô `ông - tôi`.*
 
 | Message ID | Thời điểm | Người gửi | Nội dung | Ghi chú pháp y |
@@ -82,7 +84,7 @@ Tổng cộng **7 hội thoại** (2 luồng chứa manh mối chính: `thread_l
 ## 2. Ứng dụng `phone` (Điện thoại - Danh bạ & Nhật ký cuộc gọi)
 
 ### 2.1. Danh bạ (`contacts[]`)
-*7 liên hệ đồng bộ 100% tên hiển thị và số điện thoại với `messages`.*
+*7 liên hệ đồng bộ 100% tên hiển thị và số điện thoại với `messages` và `internet-messaging`.*
 
 | Contact ID | Tên hiển thị (`displayName`) | Số điện thoại (`primaryPhone`) | Ghi chú (`notesField`) | Ghi chú pháp y |
 |---|---|---|---|---|

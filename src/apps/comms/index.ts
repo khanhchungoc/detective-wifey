@@ -36,5 +36,4 @@ export const messagesDefinition: AppDefinition = {
   isLocked: false,
   component: LazyMessagesApp,
   preload: loadMessagesApp,
-  media: caseData => import('./media').then(m => m.messagesMedia(caseData)),
 };

@@ -1,0 +1,172 @@
+{
+  "threads": [
+    {
+      "threadId": "thread_005",
+      "contactId": "contact_010",
+      "avatarGradient": "from-slate-400 to-slate-600",
+      "timestamp": "12/09/2026 20:30",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l0_002_01",
+          "sender": "them",
+          "text": "Trưa nay em nấu canh bí đỏ với thịt rang cháy cạnh, anh về ăn sớm nhé.",
+          "time": "12/09/2026 10:20",
+          "timestamp": "12/09/2026 10:20"
+        },
+        {
+          "id": "msg_l0_002_02",
+          "sender": "me",
+          "text": "Nhất vợ luôn, 12h anh có mặt ở nhà ❤️",
+          "time": "12/09/2026 10:22",
+          "timestamp": "12/09/2026 10:22"
+        },
+        {
+          "id": "msg_l0_002_03",
+          "sender": "them",
+          "text": "Tối nay mấy giờ anh xong việc? Em phần cơm nhé.",
+          "time": "12/09/2026 18:10",
+          "timestamp": "12/09/2026 18:10"
+        },
+        {
+          "id": "msg_l0_002_04",
+          "sender": "me",
+          "text": "Chắc hơi muộn tí vợ ơi, nay có vài việc phát sinh.",
+          "time": "12/09/2026 18:15",
+          "timestamp": "12/09/2026 18:15"
+        },
+        {
+          "id": "msg_l0_002_05",
+          "sender": "me",
+          "text": "Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️",
+          "time": "12/09/2026 20:10",
+          "clueRefId": "CLUE-ZOLA-07",
+          "timestamp": "12/09/2026 20:10"
+        },
+        {
+          "id": "msg_l0_002_06",
+          "sender": "them",
+          "text": "Vâng, anh nhớ ăn tạm gì cho đỡ đói nhé.",
+          "time": "12/09/2026 20:12",
+          "timestamp": "12/09/2026 20:12"
+        },
+        {
+          "id": "msg_l0_002_07",
+          "sender": "me",
+          "text": "Đang cày đây này.",
+          "time": "12/09/2026 20:30",
+          "type": "image",
+          "imageAsset": "l0-photo-laptop-reflection",
+          "imageAlt": "Ảnh laptop đang mở code, mảng tối của màn hình phản chiếu anh ôm một cô gái",
+          "photoId": "photo_l0_007",
+          "clueRefId": "CLUE-PHOT-07",
+          "timestamp": "12/09/2026 20:30"
+        }
+      ]
+    },
+    {
+      "threadId": "thread_l2_nam",
+      "contactId": "contact_004",
+      "avatarGradient": "from-slate-400 to-slate-600",
+      "timestamp": "12/09/2026 16:43",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l0_006_01",
+          "sender": "them",
+          "text": "Bản vá giỏ hàng chạy ổn rồi ông ơi. Cuối tuần cứ nghỉ ngơi đi, thứ Hai review tiếp.",
+          "time": "12/09/2026 16:40",
+          "timestamp": "12/09/2026 16:40"
+        },
+        {
+          "id": "msg_l0_006_02",
+          "sender": "me",
+          "text": "Ok ông, cảm ơn ông nhé 👍",
+          "time": "12/09/2026 16:43",
+          "timestamp": "12/09/2026 16:43"
+        }
+      ]
+    },
+    {
+      "threadId": "thread_006",
+      "contactId": "contact_006",
+      "avatarGradient": "from-slate-400 to-slate-600",
+      "timestamp": "11/09/2026 18:37",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l0_005_01",
+          "sender": "them",
+          "text": "Chủ Nhật 5h chiều sân Trung Kính vẫn đá đều chứ ông?",
+          "time": "11/09/2026 18:30",
+          "timestamp": "11/09/2026 18:30"
+        },
+        {
+          "id": "msg_l0_005_02",
+          "sender": "me",
+          "text": "Đá chứ, tôi mới mua đôi giày mới chưa kịp thử đây.",
+          "time": "11/09/2026 18:35",
+          "timestamp": "11/09/2026 18:35"
+        },
+        {
+          "id": "msg_l0_005_03",
+          "sender": "them",
+          "text": "Ngon luôn, nhớ mang nước nhé ông.",
+          "time": "11/09/2026 18:37",
+          "timestamp": "11/09/2026 18:37"
+        }
+      ]
+    },
+    {
+      "threadId": "thread_010",
+      "contactId": "contact_001",
+      "avatarGradient": "from-slate-400 to-slate-600",
+      "timestamp": "10/09/2026 19:24",
+      "unreadCount": 0,
+      "messages": [
+        {
+          "id": "msg_l0_004_01",
+          "sender": "them",
+          "text": "Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn.",
+          "time": "10/09/2026 19:15",
+          "timestamp": "10/09/2026 19:15"
+        },
+        {
+          "id": "msg_l0_004_02",
+          "sender": "me",
+          "text": "Tuần này con bận chút việc công ty mẹ ạ, để cuối tuần sau con đưa Thư về ăn cơm với mẹ nhé.",
+          "time": "10/09/2026 19:20",
+          "timestamp": "10/09/2026 19:20"
+        },
+        {
+          "id": "msg_l0_004_03",
+          "sender": "them",
+          "text": "Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé.",
+          "time": "10/09/2026 19:24",
+          "timestamp": "10/09/2026 19:24"
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "contactId": "contact_010",
+      "avatarGradient": "from-slate-400 to-slate-600"
+    },
+    {
+      "contactId": "contact_004",
+      "avatarGradient": "from-slate-400 to-slate-600"
+    },
+    {
+      "contactId": "contact_006",
+      "avatarGradient": "from-slate-400 to-slate-600"
+    },
+    {
+      "contactId": "contact_001",
+      "avatarGradient": "from-slate-400 to-slate-600"
+    }
+  ],
+  "otherThreads": [],
+  "cloudDocuments": [],
+  "timelinePosts": []
+}

@@ -21,7 +21,7 @@ describe('US-003 Internet Messaging App Module Suite', () => {
 
   it('keeps the alias ordinary while the dinner clue spans the alias thread and the wife alibi', () => {
     const data = readMessagingData(loadCase('case_01').appsData['internet-messaging']);
-    assert.equal(data.threads!.length, 12);
+    assert.equal(data.threads!.length, 13);
     assert.equal(data.threads!.findIndex(item => item.threadId === 'thread_003'), 8, 'Khoa BE remains at position #9');
     assert.equal(data.otherThreads!.some(thread => thread.threadId === 'thread_903'), false, 'Old alias thread is gone');
     const thread = data.threads!.find(thread => thread.contactName === 'Khoa BE');
@@ -33,7 +33,7 @@ describe('US-003 Internet Messaging App Module Suite', () => {
     assert.equal(thread.suspectId, '', 'No author metadata leaks the real identity');
     assert.equal(thread.unreadCount, 0, 'Unread counts never steer the player');
     assert.equal(thread.systemBanner, '', 'No disappearing-message shortcut');
-    assert.equal(thread.messages.length, 16, 'Work chatter keeps the alias thread ordinary');
+    assert.equal(thread.messages.length, 20, 'Work chatter keeps the alias thread ordinary');
     assert.equal(thread.lastMessage, 'Vâng ạ, e gửi file từ sáng.');
     const reservation = thread.messages.find(message => message.id === 'msg_003_0014');
     assert.ok(reservation);

@@ -23,71 +23,6 @@ import {
   type ImageOriginDelta,
 } from '../../shared/ui/FullscreenImageViewer';
 
-const DEFAULT_CONTACTS: MessagingContact[] = [
-  {
-    id: 'contact_018',
-    name: 'Anh Bách QLDA - Ban Quản Lý Toà Nhà',
-    department: 'Phòng 402 - Toà Diamond',
-    section: 'A',
-    avatarGradient: 'from-slate-500 to-slate-700',
-  },
-  {
-    id: 'contact_020',
-    name: 'Bác Bảo Vệ Chung Cư',
-    department: 'Trực ca đêm sảnh B',
-    section: 'B',
-    avatarGradient: 'from-blue-400 to-indigo-600',
-  },
-  {
-    id: 'contact_021',
-    name: 'Lan Anh Kế Toán',
-    department: 'Phòng Tài Chính Kế Toán',
-    section: 'L',
-    avatarGradient: 'from-teal-400 to-emerald-600',
-    avatarIndex: 28,
-  },
-];
-
-const DEFAULT_CLOUD_DOCS: MessagingCloudDocument[] = [
-  {
-    id: 'doc_001',
-    fileName: 'quy_uoc_hook.txt',
-    date: '11/10/2026',
-    fileSize: '1 KB',
-    description: 'Quy ước đặt tên hook của nhóm',
-    fileType: 'text',
-    textMessage: 'Tên hook bắt đầu bằng use, theo camelCase. Ví dụ: useCart.',
-  },
-  {
-    id: 'doc_005',
-    fileName: 'Bang_luong_thang_9_CTY.xlsx',
-    date: '05/10/2026',
-    fileSize: '320 KB',
-    description: 'Bảng lương nội bộ & KPI dự án Technosoft',
-    fileType: 'xlsx',
-  },
-];
-
-const DEFAULT_OTHER_THREADS: MessagingThread[] = [
-  {
-    threadId: 'thread_036',
-    contactName: 'Viettel CSKH',
-    avatarGradient: 'from-red-500 to-rose-600',
-    lastMessage: 'Viettel: Quý khách được tặng 50% giá trị thẻ nạp...',
-    timestamp: '1 ngày',
-    unreadCount: 0,
-    isMuted: true,
-    messages: [
-      {
-        id: 'msg_036_0001',
-        sender: 'them',
-        text: 'Viettel thông báo: Quý khách được tặng 50% giá trị thẻ nạp khi nạp qua Ví điện tử hôm nay.',
-        time: '08:00',
-      },
-    ],
-  },
-];
-
 export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   caseData,
   onTagSuspect,
@@ -100,20 +35,9 @@ export const InternetMessagingApp: React.FC<VirtualAppProps> = ({
   );
 
   const threads: MessagingThread[] = messagingData.threads || [];
-  const otherThreads: MessagingThread[] =
-    messagingData.otherThreads && messagingData.otherThreads.length > 0
-      ? messagingData.otherThreads
-      : DEFAULT_OTHER_THREADS;
-
-  const contacts: MessagingContact[] =
-    messagingData.contacts && messagingData.contacts.length > 0
-      ? messagingData.contacts
-      : DEFAULT_CONTACTS;
-
-  const cloudDocuments: MessagingCloudDocument[] =
-    messagingData.cloudDocuments && messagingData.cloudDocuments.length > 0
-      ? messagingData.cloudDocuments
-      : DEFAULT_CLOUD_DOCS;
+  const otherThreads: MessagingThread[] = messagingData.otherThreads || [];
+  const contacts: MessagingContact[] = messagingData.contacts || [];
+  const cloudDocuments: MessagingCloudDocument[] = messagingData.cloudDocuments || [];
 
   const currentUser = messagingData.currentUser;
 

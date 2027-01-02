@@ -9,6 +9,8 @@ export interface MessagingMessage {
   type?: 'text' | 'location' | 'image' | 'video';
   imageAsset?: string;
   imageAlt?: string;
+  /** A picture that is its own clue card, apart from the conversation card. */
+  photoId?: string;
   videoAsset?: string;
   videoThumb?: string;
   videoDuration?: string;
@@ -146,3 +148,6 @@ export type ZolaCloudDocument = MessagingCloudDocument;
 export type ZolaTimelinePost = MessagingTimelinePost;
 export type ZolaDiscoverData = MessagingDiscoverData;
 export type ZolaDataContract = MessagingDataContract;
+
+/** Board label of a picture with its own `photoId`: never the chat name, so it does not join that card. */
+export const PHOTO_CARD_NAME = 'Ảnh anh gửi';

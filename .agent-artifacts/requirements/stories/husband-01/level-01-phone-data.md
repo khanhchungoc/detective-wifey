@@ -261,9 +261,11 @@ Mỏ neo đối chiếu: vợ mặc size M ([husband-profile.md](husband-profile
 
 Danh bạ 32 mục: 17 mục gốc dưới đây cộng 15 bạn bè từ [friend-aliases.md](../friend-aliases.md) (`contact_019` - `contact_033`, chỉ sinh hoạt). 17 mục gốc (số đầy đủ hiện trong thẻ liên hệ; thêm California Fitness `19006868` và Thông tin gói cước `191` để mỗi luồng SMS có liên hệ): Vợ `0900112233`; Mẹ `0915220011`; Bé Ngọc KTX `0922334455`; Nam Dev `0933445566`; Bách Chut `0933778899`; Thảo PT California `0944556677`; Tuấn Chó `0977112233`; Lan Anh Kế Toán `0966778899`; Mai Lễ Tân `0988990011`; Khoa BE `0988886677`; Ban Quản Lý `0243556677`; Anh Tuấn Thợ Điện `0912345801`; Giao Nước `0904556677`; Giao Hàng `0905667788`; Tổng đài nhà mạng `18008098`. Không ghi chú, ảnh thật hay nhãn quan hệ trên "Khoa BE".
 
-## 6. `messages` - SMS (một luồng cho mỗi liên hệ Phone)
+## 6. `messages` - SMS (người không dùng Zola)
 
-Quy tắc danh bạ chung: mỗi liên hệ trong Phone mở được một luồng SMS có ít nhất 6 tin lịch sử (32 luồng; 15 luồng bạn bè `thread_031` - `thread_045` là lịch sử 09/2026 - 03/10, không có tin ngày D). Bảng dưới là các tin mới quanh D; lịch sử cũ trước 10/10 nằm trong gói `level_01/`. Luồng SMS của "Khoa BE" chỉ có việc văn phòng trung tính (cáp phòng họp, tài liệu, brief), không có tin tình cảm. California Fitness có thêm 5 tin xác nhận buổi PT, gồm buổi 18:00 ngày 15/10.
+Mỗi người chỉ chat ở một app: Vợ, Mẹ, Tuấn Chó, Anh Tuấn Thợ Điện, Khoa BE, Nam Dev chỉ ở `internet-messaging` (tin SMS cũ của họ đã gộp vào chat Zola).
+
+Quy tắc danh bạ chung: mỗi luồng SMS gắn với một liên hệ trong Phone (15 luồng bạn bè `thread_031` - `thread_045` là lịch sử 09/2026 - 03/10, không có tin ngày D). Bảng dưới là các tin mới quanh D; lịch sử cũ trước 10/10 nằm trong gói `level_01/`. Chat Zola của "Khoa BE" (gồm cả tin việc văn phòng cũ) có việc văn phòng trung tính (cáp phòng họp, tài liệu, brief), không có tin tình cảm. California Fitness có thêm 5 tin xác nhận buổi PT, gồm buổi 18:00 ngày 15/10.
 
 | Luồng | Ngày giờ | Nội dung hiển thị |
 |---|---|---|
@@ -272,9 +274,8 @@ Quy tắc danh bạ chung: mỗi liên hệ trong Phone mở được một lu�
 | `thread_022` | 13/10 10:05; 10:40 | "Don den hoc dang duoc giao." / "Don hang da giao thanh cong." |
 | `thread_018` | D 08:05 | "Nhac lich bao tri thang B sang thu bay, 09h-11h." |
 | `thread_020` | 14/10 09:00 | "Uu dai goi data cuoi tuan. Bo qua neu khong co nhu cau." |
-| `thread_024` | 12/10 18:00; 18:04 | Mẹ: "Mẹ gọi không được, lát gọi lại nhé." / Thịnh: "Con gọi lại ngay." |
 
-Không có SMS mang manh mối từ "Khoa BE".
+"Khoa BE" không có SMS.
 
 ## 7. Sinh hoạt trong các ứng dụng còn lại
 

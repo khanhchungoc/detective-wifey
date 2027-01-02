@@ -1,7 +1,7 @@
 import { useMotionState } from '../../../shared/motion/useMotionState';
 import React from 'react';
 import { IoCallOutline, IoCheckmark, IoCheckmarkDone, IoChevronBack, IoCloseOutline, IoEllipsisHorizontal, IoEllipsisVertical, IoHappyOutline, IoImageOutline, IoLocation, IoMicOutline, IoPlay, IoPushOutline, IoTimeOutline, IoVideocamOutline } from 'react-icons/io5';
-import { MessagingThread, type MessagingContact, type MessagingMessage } from '../types';
+import { MessagingThread, PHOTO_CARD_NAME, type MessagingContact, type MessagingMessage } from '../types';
 import { groupSenderAvatarIndex, groupSenderLabel } from '../groupChat';
 import { chatImage, chatVideo, chatVideoThumb } from '../assets/chatImages';
 import { MessagingImageViewer } from './MessagingImageViewer';
@@ -319,6 +319,12 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
           const evidenceName = senderLabel || thread.contactName;
           const displayTime = formatDisplayTime(msgTime, 'timeOnly');
 
+          // A `photoId` picture is its own card, so the board can link it to a message of the same chat.
+          const cardName = msg.photoId ? PHOTO_CARD_NAME : undefined;
+          const recordId = msg.photoId || msg.id;
+          const conversationId = msg.photoId ? undefined : thread.threadId;
+          const imageAspect = msg.photoId ? '3:4' as const : undefined;
+
           // Standard Message Bubble
           return (
             <React.Fragment key={msg.id}>
@@ -348,13 +354,14 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
               )}
               <StoryEvidenceTarget
                 item={{
-                  title: evidenceName,
+                  title: cardName || evidenceName,
                   snippet: msg.text,
-                  suspectToTag: senderLabel || (thread.contactName !== 'Vợ' ? thread.contactName : (isMe ? (husbandFullName ? `Chồng (${husbandFullName})` : 'Chồng') : 'Vợ')),
+                  suspectToTag: cardName || senderLabel || (thread.contactName !== 'Vợ' ? thread.contactName : (isMe ? (husbandFullName ? `Chồng (${husbandFullName})` : 'Chồng') : 'Vợ')),
                   subtitle: msgTime,
                   kind: image || videoSrc ? 'photo' : 'message',
-                  conversationId: thread.threadId,
-                  visibleAlias: evidenceName,
+                  conversationId,
+                  imageAspect,
+                  visibleAlias: cardName || evidenceName,
                   eventTime: msgTime,
                   direction: isMe ? 'outgoing' : 'incoming',
                   sender: isMe ? 'me' : 'them',
@@ -364,13 +371,14 @@ export const MessagingChatThreadView: React.FC<MessagingChatThreadViewProps> = (
                   videoUrl: videoSrc,
                   source: caseId ? {
                     caseId,
-                    recordId: msg.id,
+                    recordId,
                     clueRefId: msg.clueRefId || undefined,
                     kind: image || videoSrc ? 'photo' : 'message',
-                    conversationId: thread.threadId,
-                    visibleAlias: thread.contactName,
+                    conversationId,
+                  imageAspect,
+                    visibleAlias: cardName || thread.contactName,
                     eventTime: msgTime,
-                    title: thread.contactName,
+                    title: cardName || thread.contactName,
                     senderName: senderNameOf(msg),
                     snippet: msg.text,
                     direction: isMe ? 'outgoing' : 'incoming',

@@ -37,64 +37,6 @@
       ]
     },
     {
-      "threadId": "thread_016",
-      "lastMessageTimestamp": "12/09 20:30",
-      "contactId": "contact_010",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_l0_002_01",
-          "timestamp": "12/09/2026 10:20",
-          "sender": "incoming",
-          "bodyText": "Trưa nay em nấu canh bí đỏ với thịt rang cháy cạnh, anh về ăn sớm nhé."
-        },
-        {
-          "messageId": "msg_l0_002_02",
-          "timestamp": "12/09/2026 10:22",
-          "sender": "outgoing",
-          "bodyText": "Nhất vợ luôn, 12h anh có mặt ở nhà ❤️"
-        },
-        {
-          "messageId": "msg_l0_002_03",
-          "timestamp": "12/09/2026 18:10",
-          "sender": "incoming",
-          "bodyText": "Tối nay mấy giờ anh xong việc? Em phần cơm nhé."
-        },
-        {
-          "messageId": "msg_l0_002_04",
-          "timestamp": "12/09/2026 18:15",
-          "sender": "outgoing",
-          "bodyText": "Chắc hơi muộn tí vợ ơi, nay có vài việc phát sinh."
-        },
-        {
-          "messageId": "msg_l0_002_05",
-          "timestamp": "12/09/2026 20:10",
-          "sender": "outgoing",
-          "bodyText": "Anh đang ngồi công ty fix lỗi gấp, chắc 9 rưỡi mới về. Vợ ăn trước nhé ❤️",
-          "clueRefId": "CLUE-ZOLA-07"
-        },
-        {
-          "messageId": "msg_l0_002_06",
-          "timestamp": "12/09/2026 20:12",
-          "sender": "incoming",
-          "bodyText": "Vâng, anh nhớ ăn tạm gì cho đỡ đói nhé."
-        },
-        {
-          "messageId": "msg_l0_002_07",
-          "timestamp": "12/09/2026 20:30",
-          "sender": "outgoing",
-          "bodyText": "Đang cày đây này.",
-          "attachment": {
-            "photoId": "photo_l0_007",
-            "asset": "l0-photo-laptop-reflection",
-            "alt": "Ảnh laptop đang mở code, mảng tối của màn hình phản chiếu anh ôm một cô gái",
-            "clueRefId": "CLUE-PHOT-07"
-          }
-        }
-      ]
-    },
-    {
       "threadId": "thread_l0_003",
       "lastMessageTimestamp": "12/09 17:50",
       "contactId": "contact_l0_002",
@@ -122,27 +64,6 @@
       ]
     },
     {
-      "threadId": "thread_021",
-      "lastMessageTimestamp": "12/09 16:43",
-      "contactId": "contact_004",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_l0_006_01",
-          "timestamp": "12/09/2026 16:40",
-          "sender": "incoming",
-          "bodyText": "Bản vá giỏ hàng chạy ổn rồi ông ơi. Cuối tuần cứ nghỉ ngơi đi, thứ Hai review tiếp."
-        },
-        {
-          "messageId": "msg_l0_006_02",
-          "timestamp": "12/09/2026 16:43",
-          "sender": "outgoing",
-          "bodyText": "Ok ông, cảm ơn ông nhé 👍"
-        }
-      ]
-    },
-    {
       "threadId": "thread_018",
       "lastMessageTimestamp": "11/09 20:00",
       "contactId": "contact_012",
@@ -154,60 +75,6 @@
           "timestamp": "11/09/2026 20:00",
           "sender": "incoming",
           "bodyText": "Thông báo: Tòa CT2 tạm ngừng cấp nước từ 08:00 đến 10:00 sáng Chủ Nhật 13/09 để bảo trì đường ống. Kính mong quý cư dân thông cảm."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_017",
-      "lastMessageTimestamp": "11/09 18:37",
-      "contactId": "contact_006",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_l0_005_01",
-          "timestamp": "11/09/2026 18:30",
-          "sender": "incoming",
-          "bodyText": "Chủ Nhật 5h chiều sân Trung Kính vẫn đá đều chứ ông?"
-        },
-        {
-          "messageId": "msg_l0_005_02",
-          "timestamp": "11/09/2026 18:35",
-          "sender": "outgoing",
-          "bodyText": "Đá chứ, tôi mới mua đôi giày mới chưa kịp thử đây."
-        },
-        {
-          "messageId": "msg_l0_005_03",
-          "timestamp": "11/09/2026 18:37",
-          "sender": "incoming",
-          "bodyText": "Ngon luôn, nhớ mang nước nhé ông."
-        }
-      ]
-    },
-    {
-      "threadId": "thread_024",
-      "lastMessageTimestamp": "10/09 19:24",
-      "contactId": "contact_001",
-      "isPinned": false,
-      "unreadCount": 0,
-      "messages": [
-        {
-          "messageId": "msg_l0_004_01",
-          "timestamp": "10/09/2026 19:15",
-          "sender": "incoming",
-          "bodyText": "Cuối tuần hai đứa có về quê không con? Mẹ vừa thu hoạch ít rau sạch trong vườn."
-        },
-        {
-          "messageId": "msg_l0_004_02",
-          "timestamp": "10/09/2026 19:20",
-          "sender": "outgoing",
-          "bodyText": "Tuần này con bận chút việc công ty mẹ ạ, để cuối tuần sau con đưa Thư về ăn cơm với mẹ nhé."
-        },
-        {
-          "messageId": "msg_l0_004_03",
-          "timestamp": "10/09/2026 19:24",
-          "sender": "incoming",
-          "bodyText": "Ừ, hai vợ chồng giữ gìn sức khỏe, đừng thức khuya quá nhé."
         }
       ]
     }

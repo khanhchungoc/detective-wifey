@@ -1,3 +1,4 @@
+import { normalizeTaggedSuspects, type TaggedSuspect } from '../investigation/tagSuspect';
 import { describe, expect, it } from 'vitest';
 import { loadCase } from '../case-runtime';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
@@ -85,11 +86,9 @@ describe('Level 0 suggested clues & confrontation flow', () => {
           displayName: 'Vợ',
           sourceApp: 'messages',
           timestamp: 4000,
-          conversationId: 'thread_016',
           evidence: {
             caseId: 'case_00',
             recordId: 'photo_l0_007',
-            conversationId: 'thread_016',
             clueRefId: 'CLUE-PHOT-07',
             title: 'Vợ',
             snippet: 'Đang cày đây này.',
@@ -97,7 +96,8 @@ describe('Level 0 suggested clues & confrontation flow', () => {
         },
       ];
 
-      const derivedNodes = deriveNodesFromTaggedEvidence(kg, taggedSuspects);
+      // The wife's tags are in the shape of a save made before her chat moved to Zola.
+      const derivedNodes = deriveNodesFromTaggedEvidence(kg, normalizeTaggedSuspects(taggedSuspects as TaggedSuspect[]));
       const { placedNodes } = restoreCorkboardState(null, derivedNodes);
 
       const zolaNode = placedNodes.find(
