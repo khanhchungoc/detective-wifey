@@ -71,7 +71,6 @@ timestamp: "2026-12-15"
   * **Body**: at most 7 content lines (a time line counts 1, the media row 2). Matching keys (phone and account numbers) come first, then the newest entries, drawn oldest to newest (`planCardContent`). Time is `dd/mm · hh:mm` with `↗` sent or `↙` received (screen-reader text only for the words).
   * **Overflow**: `+N chi tiết` (44px hit area) opens the full evidence view. Every selected card also has the `Phóng to` tab, and the full view holds the per-message delete.
   * **Media**: one 48x36 thumbnail with a `+N` badge and the sender's caption. A photo with no chat shows a large 4:3 picture under the header. A tap on a picture opens the full view, except while a string waits for its second card.
-  * **Match**: one tilted red `Khớp` stamp.
 * **Confrontation Dossier**: Sealed darkroom casefile (`#141A22`, uniform `#2A3544` border without left crimson spine or protruding file tab), cool-gray physical Polaroid frames (`#EEF2F6` / `#E6EBF0`), and compact swipeable dark-mode evidence linkage cards (`.dossier-evidence-card`, `#0B1119`).
 
 * **Typography (handwriting + system sans)**: All text on board cards, and names on the dossier and the verdict, use Pangolin (`font-handwriting`). All other text uses `font-sans`. `.soft-type` in `src/index.css` renders all of it at weight 400. The red rubber stamp (`font-dossier`) keeps its own font and weight.

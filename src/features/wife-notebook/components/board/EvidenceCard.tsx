@@ -92,7 +92,6 @@ export interface EvidenceCardProps {
   isDragging: boolean;
   /** Place among resting cards once it has been dragged. Lifted cards use their class. */
   stackZ?: number;
-  isUnmasked: boolean;
   /** Another card is waiting for its string: a tap on a picture links instead of opening it. */
   isLinking?: boolean;
   sourceApp?: SourceApp;
@@ -122,7 +121,6 @@ export function EvidenceCard({
   isSelected,
   isDragging,
   stackZ,
-  isUnmasked,
   isLinking = false,
   sourceApp,
   rideRouteLookup,
@@ -132,7 +130,6 @@ export function EvidenceCard({
   onNavigateToSource,
   onDelete,
 }: EvidenceCardProps) {
-  const isAlias = node.type === 'alias';
   useCardFont();
   const { isPhoto, blocks, extraMedia, hidden, hiddenEntryId } = planCardContent(node, rideRouteLookup);
   const navigate = node.sourceAppId
@@ -154,8 +151,6 @@ export function EvidenceCard({
     ? 'z-[32] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/75'
     : isSelected
     ? 'z-[31] border-game-crimson-deep board-card--lifted ring-2 ring-game-crimson/85'
-    : isUnmasked && isAlias
-    ? 'z-20 border-game-crimson-deep ring-1 ring-game-crimson-deep'
     : 'z-20 border-game-paper-border';
 
   return (
@@ -284,17 +279,6 @@ export function EvidenceCard({
           </button>
         )}
       </div>
-
-      {isAlias && isUnmasked && (
-        <div
-          role="img"
-          aria-label="Khớp danh tính"
-          title="Khớp danh tính"
-          className="ml-auto mt-1 w-fit -rotate-[8deg] rounded-[2px] border-[1.5px] border-game-crimson-deep px-1.5 font-handwriting text-ios-caption-1 uppercase text-game-crimson-deep"
-        >
-          Khớp
-        </div>
-      )}
 
       <CardActions
         visible={isSelected}

@@ -73,7 +73,7 @@ describe('board markup', () => {
   it('gives a card one keyboard button that holds no other button', () => {
     const html = renderToStaticMarkup(
       <EvidenceCard
-        node={at('a', 0, 0)} tiltDeg={0} isSelected isDragging={false} isUnmasked={false}
+        node={at('a', 0, 0)} tiltDeg={0} isSelected isDragging={false}
         dragHandlers={{}} onPress={() => {}} onNavigateToSource={() => {}} onDelete={() => {}}
       />,
     );

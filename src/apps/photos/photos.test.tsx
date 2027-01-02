@@ -95,7 +95,6 @@ describe('case-supplied photo library', () => {
       placedNodes: [{ ...nodes[0], x: 545, y: 160 }],
       edges: [],
       activePairing: { sourceNodeId: null },
-      unmaskedSuspectIds: [],
       selectedEdgeId: null,
       onSelectNode: vi.fn(),
       onMoveNode: vi.fn(),

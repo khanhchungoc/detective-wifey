@@ -52,7 +52,6 @@ interface CorkboardCanvasProps {
   verifiedKeyEdgeIds?: readonly string[];
   rideRouteLookup?: ReadonlyMap<string, ResolvedRideRouteCardData>;
   activePairing: PairingState;
-  unmaskedSuspectIds: string[];
   /** Strings that carry a true contradiction; they get the "not equal" mark. */
   selectedEdgeId: string | null;
   selectedNodeId?: string | null;
@@ -90,7 +89,6 @@ const CorkboardContents = memo(function CorkboardContents({
   verifiedKeyEdgeIds,
   rideRouteLookup,
   activePairing,
-  unmaskedSuspectIds,
   selectedEdgeId,
   selectedNodeId,
   onSelectNode,
@@ -153,7 +151,6 @@ const CorkboardContents = memo(function CorkboardContents({
             stackZ={stackZ(node.nodeId)}
             isSelected={selectedNodeId === node.nodeId || activePairing.sourceNodeId === node.nodeId}
             isDragging={activeDragId === node.nodeId}
-            isUnmasked={unmaskedSuspectIds.includes(node.nodeId)}
             isLinking={Boolean(activePairing.sourceNodeId) && activePairing.sourceNodeId !== node.nodeId}
             sourceApp={node.sourceAppId ? getSourceApp?.(node.sourceAppId) : undefined}
             rideRouteLookup={rideRouteLookup}
