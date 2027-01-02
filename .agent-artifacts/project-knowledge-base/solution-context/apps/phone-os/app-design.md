@@ -209,39 +209,7 @@ To ensure high-fidelity parity with contemporary iOS while remaining 100% compli
 
 Used universally across any protected app entry or sub-folder (*Techcornbank root, Photos hidden album, Zola hidden chat*).
 
-```
-┌────────────────────────────────────────────────────────┐
-│ [< Thoát ra]              KHÓA BẢO MẬT                 │
-├────────────────────────────────────────────────────────┤
-│                                                        │
-│                     [Lock] Techcornbank                     │
-│               Nhập mã PIN 4 số để truy cập             │
-│                                                        │
-│                    ○   ○   ○   ○                       │
-│                   (Chấm nhập mã)                       │
-│                                                        │
-├────────────────────────────────────────────────────────┤
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   1   │   │   2   │   │   3   │         │
-│              │       │   │  ABC  │   │  DEF  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   4   │   │   5   │   │   6   │         │
-│              │  GHI  │   │  JKL  │   │  MNO  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   7   │   │   8   │   │   9   │         │
-│              │ PQRS  │   │  TUV  │   │ WXYZ  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│                          ┌───────┐   ┌───────┐         │
-│                          │   0   │   │ [Del] │         │
-│                          │       │   │       │         │
-│                          └───────┘   └───────┘         │
-├────────────────────────────────────────────────────────┤
-│ [Alert] Sai mã sẽ làm tăng mức độ nghi ngờ của chồng!  │
-│ Số lần thử còn lại: [ • • • ] (3/4)                    │
-└────────────────────────────────────────────────────────┘
-```
+See the wireframe in [pin-lockpad.md](pin-lockpad.md#1-passcode-screen-wireframe--ergonomics).
 
 ### 3.4. Top Notification Toast Banner (`NotificationBanner`)
 Slides down over any currently open app screen when a simulated real-time event triggers:

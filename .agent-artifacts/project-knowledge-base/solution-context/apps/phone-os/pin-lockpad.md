@@ -21,37 +21,23 @@ The shared PIN lockpad renders over protected folders, hidden chat threads, and 
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ [< Thoát ra]              KHÓA BẢO MẬT                 │
-├────────────────────────────────────────────────────────┤
-│                                                        │
-│                     [Lock] Techcornbank                     │
-│               Nhập mật mã gồm 4 chữ số                 │
-│                                                        │
+│                        [Lock]                          │
+│                     Nhập mật mã                        │
+│            Tìm manh mối về mã này trong GeeMail        │
 │                    ○   ○   ○   ○                       │
-│                   (PIN Dot Indicators)                 │
-│                                                        │
-├────────────────────────────────────────────────────────┤
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   1   │   │   2   │   │   3   │         │
-│              │       │   │  ABC  │   │  DEF  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   4   │   │   5   │   │   6   │         │
-│              │  GHI  │   │  JKL  │   │  MNO  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   7   │   │   8   │   │   9   │         │
-│              │ PQRS  │   │  TUV  │   │ WXYZ  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│                          ┌───────┐   ┌───────┐         │
-│                          │   0   │   │ [Del] │         │
-│                          │       │   │       │         │
-│                          └───────┘   └───────┘         │
-├────────────────────────────────────────────────────────┤
-│ ⚠️ Sai mã sẽ làm tăng mức độ nghi ngờ của chồng!       │
-│ Lượt thử còn lại: [ • • • ] (3/4)                      │
+│                   (lỗi: Sai mã PIN)                    │
+│                   1     2     3                        │
+│                         ABC   DEF                      │
+│                   4     5     6                        │
+│                   7     8     9                        │
+│                         0                              │
+│                                          [Hủy / Xóa]   │
+│                  Lượt còn lại: 3/3                     │
+│        Nhập sai PIN hay đối chất hụt đều mất 1 lượt.   │
 └────────────────────────────────────────────────────────┘
 ```
+
+One view (`src/shared/ui/PasscodeScreen.tsx`) serves the phone passcode and in-app locks. The blurred screen behind it is the background. One bottom-right button reads "Hủy" with no digits and "Xóa" with digits. Keys are translucent circles that shrink with the screen height and stay at 48px or more.
 
 ---
 
