@@ -39,7 +39,7 @@
           "choiceId": "choice_004",
           "aboutSuspectId": "suspect_02",
           "slot": "left",
-          "wifeLine": "Thợ điện nào nửa đêm dặn \"không để bà ấy biết\"?",
+          "wifeLine": "Thợ điện nhà mình chu đáo nhỉ, nửa đêm còn dặn 'không để bà ấy biết'. Bà ấy là ai đấy?",
           "onFalse": {
             "husbandLine": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?",
             "husbandMood": "smug"
@@ -49,7 +49,7 @@
           "choiceId": "choice_005",
           "aboutSuspectId": "suspect_05",
           "slot": "right",
-          "wifeLine": "Thảo PT đợi anh tối nay là sao?",
+          "wifeLine": "Gớm, có người đợi anh tối nay cơ đấy. Thảo PT là ai?",
           "onFalse": {
             "husbandLine": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình.",
             "husbandMood": "smug"
@@ -86,7 +86,7 @@
           "choiceId": "choice_006",
           "slot": "up",
           "wifeLine": "Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?",
-          "unverifiedWifeLine": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?",
+          "unverifiedWifeLine": "Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?",
           "unlinkedWifeLine": "Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?",
           "unlinkedReply": {
             "husbandLine": "Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế.",
@@ -109,7 +109,7 @@
             "order_003"
           ],
           "slot": "left",
-          "wifeLine": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
+          "wifeLine": "Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?",
           "onFalse": {
             "husbandLine": "Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình.",
             "husbandMood": "smug"
@@ -164,7 +164,7 @@
           "slot": "up",
           "wifeLine": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
           "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
-          "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?",
+          "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?",
           "unlinkedReply": {
             "husbandLine": "Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?",
             "husbandMood": "nervous"
@@ -214,7 +214,7 @@
           "choiceId": "choice_018",
           "isWeak": true,
           "slot": "right",
-          "wifeLine": "Họp với sếp mà về không than sếp câu nào. Bất thường.",
+          "wifeLine": "Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?",
           "onFalse": {
             "husbandLine": "Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng.",
             "husbandMood": "smug"

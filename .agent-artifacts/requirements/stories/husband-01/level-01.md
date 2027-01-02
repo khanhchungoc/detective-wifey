@@ -102,7 +102,7 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 | beatId | topic | choiceId / slot | unverifiedWifeLine | wifeLine | combinedWifeLine | onTrue | onFalse |
 |---|---|---|---|---|---|---|---|
 | `beat_001` | Khoa BE là ai? | `choice_003` / `up` | *"Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?"* | *"'Khoa BE' thật ra là Nguyễn Thị Thu Hương, đúng không?"* | - | `nervous`: *"Thì... là Hương bên Marketing. Anh lưu tên vậy vì sợ em hiểu lầm thôi, chỉ là đồng nghiệp!"* | `smug`: *"Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"* |
-| `beat_002` | Chỉ là đồng nghiệp thôi à? | `choice_006` / `up` | *"Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
+| `beat_002` | Chỉ là đồng nghiệp thôi à? | `choice_006` / `up` | *"Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?"* | *"Thiệp anh ghi 15/09 - 15/10 kèm trái tim. Cô ta nhắn 'Ngày 15 này tròn 1 tháng rồi đó'. Đồng nghiệp nào kỷ niệm tròn một tháng?"* | - | `nervous`: *"Thì... tròn một tháng làm chung dự án! Trái tim là anh gõ nhầm. Tối nay anh còn bận họp mà!"* | `smug`: *"Anh sợ em ghen nên mới đổi. Em xem, em ghen thật đấy thôi!"* |
 | `beat_003` | Tối nay anh thật sự ở đâu? | `choice_009` / `up` | *"Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?"* | *"Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?"* | - | `broken`: *"Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi..."* | `smug`: *"Anh họp suốt ở công ty, có đi ăn ở đâu đâu!"* |
 
 #### Câu hỏi chấm bậc (`unlinkedWifeLine`, câu yếu `isWeak`)
@@ -113,7 +113,7 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 |---|---|---|
 | `beat_001` | *"Khoa BE, rồi lại cả Hương... Hai cái tên này em thấy quen nhau quá đấy."* | *"Một cậu backend, một cô Marketing, đều người công ty anh. Em ghép hai người ấy làm gì?"* |
 | `beat_002` | *"Cái thiệp có trái tim em thấy rồi, tin nhắn của cô ta em cũng đọc rồi. Đồng nghiệp kiểu gì thế?"* | *"Thiệp cả phòng viết chung, vẽ thêm tim cho vui. Cô ấy nhắn ai chả thân mật thế."* |
-| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"* | *"Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?"* |
+| `beat_003` | *"Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?"* | *"Họp tới khuya thì phải gọi cơm về ăn chứ. Chẳng lẽ vợ bắt chồng nhịn đói mà họp?"* |
 
 | beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
 |---|---|---|---|
@@ -122,7 +122,7 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 | `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
 | `beat_002` | `choice_016` / `left` | *"Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?"* | *"Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."* |
 | `beat_003` | `choice_017` / `left` | *"Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?"* | *"Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy."* |
-| `beat_003` | `choice_018` / `right` | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
+| `beat_003` | `choice_018` / `right` | *"Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?"* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
 
 #### Mở màn, bẫy nghi ngờ và kết thúc
 
@@ -130,8 +130,8 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 |---|---|---|---|
 | `opening` | `choice_001` / `left` | *"{{husband.shortName}}, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?"* | `confident`: *"Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"* |
 | `beat_001` bẫy | `choice_004` / `left` | *"Thợ điện nào nửa đêm dặn \"không để bà ấy biết\"?"* | `smug`: *"Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"* |
-| `beat_001` bẫy | `choice_005` / `right` | *"Thảo PT đợi anh tối nay là sao?"* | `smug`: *"Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."* |
-| `beat_002` bẫy | `choice_007` / `left` | *"Lẵng hoa gửi Đỗ Thị Mai là sao?"* | `smug`: *"Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."* |
+| `beat_001` bẫy | `choice_005` / `right` | *"Gớm, có người đợi anh tối nay cơ đấy. Thảo PT là ai?"* | `smug`: *"Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."* |
+| `beat_002` bẫy | `choice_007` / `left` | *"Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?"* | `smug`: *"Hoa sinh nhật sếp Tuấn Anh, Lan Anh dặn để tên Mai nhận cho kín. Sảnh lễ tân đâu phải danh sách người tình."* |
 | `beat_002` bẫy | `choice_008` / `right` | *"Bé Ngọc dặn anh \"đừng kể gì\" là chuyện gì?"* | `smug`: *"Em gái anh trượt môn Vĩ mô nhờ anh giấu mẹ. Em định bắt ghen hay đi méc mẹ?"* |
 | `beat_003` bẫy | `choice_010` / `down` | *"8 rưỡi tối anh chuyển tiền cho Lan Anh làm gì?"* | `smug`: *"Lan Anh thu quỹ sinh nhật sếp, cả nhóm mỗi người một trăm. Em đọc thêm hai dòng là giải oan được rồi."* |
 | `ending` | `choice_012` / `right` (`forgive`) | *"Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi."* | `broken`: *"Anh chặn ngay. Anh thề với em, không có lần sau."* |

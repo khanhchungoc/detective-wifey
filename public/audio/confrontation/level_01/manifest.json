@@ -12,7 +12,7 @@
     }
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
-  "totalClips": 16,
+  "totalClips": 13,
   "expectedClips": 46,
   "pendingClips": [
     {
@@ -33,7 +33,7 @@
     {
       "id": "choice_006_wife_unverified",
       "speaker": "wife",
-      "sourceText": "Đồng nghiệp bình thường mà anh phải đổi tên người ta à?"
+      "sourceText": "Đồng nghiệp bình thường mà phải đổi cả tên. Công ty anh làm tình báo à?"
     },
     {
       "id": "choice_006_husband_true",
@@ -133,7 +133,7 @@
     {
       "id": "choice_009_wife_unlinked",
       "speaker": "wife",
-      "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Thế tối nay anh họp hay anh ăn?"
+      "sourceText": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?"
     },
     {
       "id": "choice_009_husband_unlinked",
@@ -153,7 +153,7 @@
     {
       "id": "choice_018_wife",
       "speaker": "wife",
-      "sourceText": "Họp với sếp mà về không than sếp câu nào. Bất thường."
+      "sourceText": "Họp với sếp mà mặt tươi như đi ăn cưới. Công ty anh đổi sếp à?"
     },
     {
       "id": "choice_018_husband_false",
@@ -164,6 +164,21 @@
       "id": "choice_009_wife_denied_evidence_meeting_cancelled",
       "speaker": "wife",
       "sourceText": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"
+    },
+    {
+      "id": "choice_004_wife",
+      "speaker": "wife",
+      "sourceText": "Thợ điện nhà mình chu đáo nhỉ, nửa đêm còn dặn 'không để bà ấy biết'. Bà ấy là ai đấy?"
+    },
+    {
+      "id": "choice_005_wife",
+      "speaker": "wife",
+      "sourceText": "Gớm, có người đợi anh tối nay cơ đấy. Thảo PT là ai?"
+    },
+    {
+      "id": "choice_007_wife",
+      "speaker": "wife",
+      "sourceText": "Đỗ Thị Mai được hẳn lẵng hoa. Em thì được mỗi mớ rau anh mua hộ, thế Mai là ai?"
     }
   ],
   "items": [
@@ -224,20 +239,6 @@
       "spokenText": "Khoa là dev backend, nhắn việc với anh suốt. Em ghen cả với đàn ông à?"
     },
     {
-      "id": "choice_004_wife",
-      "file": "choice_004_wife.mp3",
-      "phase": "beat_001",
-      "choiceId": "choice_004",
-      "speaker": "wife",
-      "variant": "red_herring",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 3,
-      "bytes": 24384,
-      "sourceText": "Thợ điện nào nửa đêm dặn \"không để bà ấy biết\"?",
-      "spokenText": "Thợ điện nào nửa đêm dặn, không để bà ấy biết?"
-    },
-    {
       "id": "choice_004_husband_false",
       "file": "choice_004_husband_false.mp3",
       "phase": "beat_001",
@@ -252,20 +253,6 @@
       "spokenText": "Bà ấy là mẹ anh! Bình nóng lạnh là quà sinh nhật mẹ. Em xem TikTok thợ điện nhiều quá nên ghen luôn với mẹ chồng à?"
     },
     {
-      "id": "choice_005_wife",
-      "file": "choice_005_wife.mp3",
-      "phase": "beat_001",
-      "choiceId": "choice_005",
-      "speaker": "wife",
-      "variant": "red_herring",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 1.81,
-      "bytes": 14976,
-      "sourceText": "Thảo PT đợi anh tối nay là sao?",
-      "spokenText": "Thảo Pê Tê đợi anh tối nay là sao?"
-    },
-    {
       "id": "choice_005_husband_false",
       "file": "choice_005_husband_false.mp3",
       "phase": "beat_001",
@@ -278,20 +265,6 @@
       "bytes": 51840,
       "sourceText": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình.",
       "spokenText": "Người ta đợi anh tập trị liệu cột sống rồi còn trừ buổi của anh. Em bắt được lưng đau, chưa bắt được người tình."
-    },
-    {
-      "id": "choice_007_wife",
-      "file": "choice_007_wife.mp3",
-      "phase": "beat_002",
-      "choiceId": "choice_007",
-      "speaker": "wife",
-      "variant": "red_herring",
-      "voiceId": "voice_cnqeyenrfoah",
-      "model": "gemini-3.8-flash-lite-tts",
-      "durationSec": 2.77,
-      "bytes": 22656,
-      "sourceText": "Lẵng hoa gửi Đỗ Thị Mai là sao?",
-      "spokenText": "Lẵng hoa gửi Đỗ Thị Mai là sao?"
     },
     {
       "id": "choice_007_husband_false",
