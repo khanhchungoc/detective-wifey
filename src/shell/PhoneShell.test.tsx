@@ -184,6 +184,34 @@ describe('app surface and stationary system chrome', () => {
   });
 });
 
+describe('phone lock', () => {
+  const lockscreenConfig = {
+    narrativeStartIso: '2026-10-15T23:45:00', narrativeDate: 'Thứ Năm, 15 tháng 10', narrativeTime: '23:45',
+    batteryPercent: '42%', notifications: [],
+  };
+  const lockButton = 'Khóa màn hình</span>';
+
+  it('offers the lock button only when the lock screen can open and close', () => {
+    const lockable = { ...props, onLockPhone: noop, onUnlockPhone: noop, lockscreenConfig };
+    expect(renderToStaticMarkup(<PhoneShell {...lockable} />)).toContain(lockButton);
+    expect(renderToStaticMarkup(<PhoneShell {...lockable} lockscreenConfig={undefined} />)).not.toContain(lockButton);
+    expect(renderToStaticMarkup(<PhoneShell {...lockable} onUnlockPhone={undefined} />)).not.toContain(lockButton);
+  });
+
+  it('keeps the open app mounted but inert behind the lock screen, without a home bar', () => {
+    // Motion, used by the lock screen, adds listeners to the window and the media query.
+    const listeners = { addEventListener: noop, removeEventListener: noop };
+    vi.stubGlobal('window', { ...listeners, matchMedia: () => ({ matches: false, ...listeners }) });
+    const screenTag = (html: string) => html.match(/<div data-phone-screen="true"[^>]*>/)?.[0];
+    const locked = renderToStaticMarkup(<PhoneShell {...props} isLocked onUnlockPhone={noop} lockscreenConfig={lockscreenConfig} />);
+    expect(screenTag(locked)).toContain('inert=""');
+    expect(locked).toContain('data-phone-lockscreen');
+    expect(locked).toContain('<main>App content</main>');
+    expect(locked).not.toContain('phone-system-home');
+    expect(screenTag(renderToStaticMarkup(<PhoneShell {...props} />))).not.toContain('inert=""');
+  });
+});
+
 describe('story clock', () => {
   it('shows the story time and date on Home, not the device clock', () => {
     vi.setSystemTime(new Date(2031, 0, 2, 4, 5));

@@ -160,5 +160,28 @@ describe('system control gesture ownership', () => {
     );
     expect(html).toContain('data-notification-swipe-hint');
   });
-});
 
+  it('groups the buttons in two titled sections', () => {
+    const html = renderToStaticMarkup(
+      <ControlCenter open disabled={false} isFullscreen={false} onToggleFullscreen={() => {}}
+        onToggleMute={() => {}} onGoHome={() => {}} onOpenLevels={() => {}} onOpenBriefing={() => {}}
+        onRestartLevel={() => {}} onLockPhone={() => {}} onOpenChange={() => {}} />
+    );
+    const groups = html.split('role="group"').slice(1);
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toContain('>Điện thoại</h3>');
+    for (const label of ['Khóa màn hình', 'Toàn màn hình', 'Tắt tiếng']) expect(groups[0]).toContain(label);
+    expect(groups[1]).toContain('>Trò chơi</h3>');
+    for (const label of ['Hồ sơ vụ án', 'Chọn màn chơi', 'Chơi lại', 'Về màn tiêu đề']) expect(groups[1]).toContain(label);
+    const ids = [...html.matchAll(/data-cc-action="(\d+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size).toBe(7);
+  });
+
+  it('has no lock button without a lock handler', () => {
+    const html = renderToStaticMarkup(
+      <ControlCenter open disabled={false} isFullscreen={false} onToggleFullscreen={() => {}}
+        onGoHome={() => {}} onOpenLevels={() => {}} onOpenChange={() => {}} />
+    );
+    expect(html).not.toContain('Khóa màn hình');
+  });
+});
