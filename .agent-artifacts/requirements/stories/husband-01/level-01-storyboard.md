@@ -20,7 +20,7 @@ level: 1
 
 ## 1. Hồ sơ Nhân khẩu học Nghi phạm & Nhân vật Trong Màn (Suspect & Cast Personas)
 
-*Kế thừa chân dung chồng Thịnh (31 tuổi), vợ Thư (28 tuổi) và dàn nhân vật cố định từ [husband-profile.md](husband-profile.md). Mọi hội thoại tiếng Việt bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên (`anh/em/chị/cô/chú/bác/con/mày/tao`) theo đúng độ tuổi, giới tính, thứ bậc và mối quan hệ thực tế với người chồng (chồng 29 tuổi):*
+*Kế thừa chân dung chồng Thịnh (31 tuổi), vợ Thư (25 tuổi) và dàn nhân vật cố định từ [husband-profile.md](husband-profile.md). Mọi hội thoại tiếng Việt bắt buộc tuân thủ chuẩn xưng hô tiếng Việt tự nhiên (`anh/em/chị/cô/chú/bác/con/mày/tao`) theo đúng độ tuổi, giới tính, thứ bậc và mối quan hệ thực tế với người chồng (chồng 29 tuổi):*
 
 | ID Nhân vật / Nghi phạm | Họ tên Thật | Tuổi & Giới tính | Nghề nghiệp & Nhân khẩu học | Quan hệ với Chồng & Cách xưng hô chuẩn | Vỏ bọc trong máy (`alias`) | Khẩu khí & Thói quen ngôn ngữ (`chatTone`) | Vai trò trong Màn |
 |---|---|---|---|---|---|---|---|
@@ -30,7 +30,7 @@ level: 1
 | `suspect_04` | Nguyễn Lan Anh | 27 tuổi, Nữ | Kế toán nội bộ kiêm thủ quỹ công đoàn Technosoft | Nhỏ hơn 2 tuổi; `a` - `e` | "Lan Anh Kế Toán" (`contact_007`, SĐT `0966778899`) | Lịch sự công sở, hay giục đóng quỹ, dùng 😤 khi trêu | Bẫy nghi ngờ (Vô tội) |
 | `suspect_05` | Phạm Thu Thảo | 24 tuổi, Nữ | Huấn luyện viên cá nhân California Fitness (tầng 5 tòa Minh An) | Nhỏ hơn 5 tuổi; `a` - `e` | "Thảo PT California" (`contact_005`, SĐT `0944556677`) | Năng động, chuyên môn, nhắc đau cột sống, hơi gắt khi khách bỏ buổi | Bẫy nghi ngờ (Vô tội) |
 | `suspect_06` | Đỗ Thị Mai | 24 tuổi, Nữ | Lễ tân sảnh tòa nhà Minh An | Nhỏ hơn 5 tuổi; `a` - `e` | "Mai Lễ Tân" (`contact_009`, SĐT `0988990011`) | Lịch sự dịch vụ, `ạ` cuối câu, 🙏 | Bẫy nghi ngờ (Vô tội) |
-| `contact_wife` | Trần Minh Thư | 28 tuổi, Nữ | Vợ hợp pháp, kế toán | Nhỏ hơn 1 tuổi; `anh` - `em` | "Vợ" (`contact_010`, SĐT `0900112233`) | Quan tâm, nhẹ nhàng; ngày D có chuyện vui muốn nói | Nhân vật mỏ neo (người chơi) |
+| `contact_wife` | Trần Minh Thư | 25 tuổi, Nữ | Vợ hợp pháp, kế toán | Nhỏ hơn 6 tuổi; `anh` - `em` | "Vợ" (`contact_010`, SĐT `0900112233`) | Quan tâm, nhẹ nhàng; ngày D có chuyện vui muốn nói | Nhân vật mỏ neo (người chơi) |
 | `contact_mom` | Nguyễn Thị Hòa | 56 tuổi, Nữ | Mẹ ruột Thịnh ở quê, sinh nhật 18/10 | Bề trên; Thịnh xưng `con` gọi `mẹ` | "Mẹ" (`contact_001`, SĐT `0915220011`) | Chính tả chuẩn, không viết tắt, hay dặn "đừng mua gì tốn kém" | Sinh hoạt / Giải oan thợ điện |
 | `contact_dev` | Nam Dev và Bách Chut | 30 và 27 tuổi, Nam | Đồng nghiệp Team Dev Technosoft | Nam ngang hàng (`ông - tôi`); Bách nhỏ hơn (`a - e`) | "Team Dev Technosoft" (nhóm), "Nam Dev" (`contact_004`) | Tiếng lóng dev, viết tắt, `ae` | Sinh hoạt công việc / Phá ngoại phạm |
 | `contact_hr` | Phòng Nhân sự Technosoft | - | Tài khoản HR trong nhóm toàn công ty | Lịch sự hành chính | "HR Technosoft" trong nhóm "Technosoft - Toàn công ty" | Văn phong thông báo | Nguồn tên pháp lý của Hương |

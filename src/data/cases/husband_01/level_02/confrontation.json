@@ -89,7 +89,7 @@
           "choiceId": "l2_choice_004",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "wifeLine": "Cắt đứt kiểu gì mà hai người vẫn nhắn nhau trong chat ẩn? Anh diễn cho tôi xem đấy à?",
+          "wifeLine": "Cắt đứt kiểu gì mà hai người vẫn nhắn nhau trong chat ẩn? Anh diễn cho em xem đấy à?",
           "unverifiedWifeLine": "Anh cắt đứt với cô ta thật chưa?",
           "unlinkedWifeLine": "Chat ẩn của hai người em mở ra đọc rồi đấy. Cắt đứt mà nói chuyện thế à?",
           "unlinkedReply": {
@@ -122,7 +122,7 @@
             "tx_l2_ngoc"
           ],
           "slot": "left",
-          "wifeLine": "Bé Ngọc xin tiền rồi dặn anh đừng nói với tôi, chuyện gì đấy?",
+          "wifeLine": "Bé Ngọc xin tiền rồi dặn anh đừng nói với em, chuyện gì đấy?",
           "onFalse": {
             "husbandLine": "Em gái anh gom tiền mua quà sinh nhật cho em đấy! Em vừa phá hỏng bất ngờ của chính mình rồi.",
             "husbandMood": "smug"
@@ -172,7 +172,7 @@
           "choiceId": "l2_choice_007",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi.",
+          "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, em ăn hết rồi.",
           "unverifiedWifeLine": "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?",
           "unlinkedWifeLine": "Lẩu Nấm Ngõ Nhỏ em thấy trong máy anh rồi. Kẹt xe mà kẹt được vào tận quán lẩu à?",
           "unlinkedReply": {
@@ -235,6 +235,15 @@
     }
   ],
   "ending": [
+    {
+      "choiceId": "l2_choice_009",
+      "outcome": "divorce",
+      "slot": "left",
+      "cardLabel": "Mời anh dọn ra ngoài",
+      "wifeLine": "Cô ta tháng 4 đi lấy chồng, còn tôi tháng 3 này bỏ chồng. Anh dọn đồ đi.",
+      "husbandLine": "Đừng em... người ta đi lấy chồng, em lại bỏ chồng, thì anh ở với ai?",
+      "husbandMood": "broken"
+    },
     {
       "choiceId": "l2_choice_010",
       "outcome": "forgive",

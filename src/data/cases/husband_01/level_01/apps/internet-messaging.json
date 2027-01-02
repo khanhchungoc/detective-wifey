@@ -266,7 +266,7 @@
         {
           "id": "msg_004_0002",
           "sender": "them",
-          "text": "Được em. Bình em đặt về thẳng nhà bà ấy à?",
+          "text": "Để anh xem lịch đã em. Bình em đặt về thẳng nhà bà ấy à?",
           "time": "13/10/2026 08:25",
           "timestamp": "13/10/2026 08:25"
         },
@@ -305,7 +305,7 @@
         {
           "id": "msg_048_0003",
           "sender": "them",
-          "text": "Chủ nhật qua nhà anh đua xe không em? Rủ cả vợ em.",
+          "text": "Tối thứ 7 qua nhà anh đua xe không em? Rủ cả vợ em.",
           "time": "15/10/2026 22:41",
           "timestamp": "15/10/2026 22:41"
         },
@@ -334,6 +334,27 @@
       "unreadCount": 0,
       "historyPriority": "high",
       "messages": [
+        {
+          "id": "msg_005_m1_01",
+          "sender": "them",
+          "text": "Áo khoác em không cần nữa, còn số kia thì em cần anh chặn. Chặn chưa?",
+          "time": "13/09/2026 08:10",
+          "timestamp": "13/09/2026 08:10"
+        },
+        {
+          "id": "msg_005_m1_02",
+          "sender": "me",
+          "text": "Chặn từ tối qua rồi vợ. Máy anh đây, em kiểm tra lúc nào cũng được.",
+          "time": "13/09/2026 08:12",
+          "timestamp": "13/09/2026 08:12"
+        },
+        {
+          "id": "msg_005_m1_03",
+          "sender": "them",
+          "text": "Ừ. Lúc nào cũng được, em nhớ câu đấy rồi.",
+          "time": "13/09/2026 08:13",
+          "timestamp": "13/09/2026 08:13"
+        },
         {
           "id": "msg_005_0070",
           "sender": "them",
@@ -682,8 +703,8 @@
           "id": "msg_008_0030",
           "sender": "me",
           "text": "Học hành kiểu gì thế. A chuyển rồi đấy.",
-          "time": "15/10/2026 20:02",
-          "timestamp": "15/10/2026 20:02"
+          "time": "15/10/2026 20:11",
+          "timestamp": "15/10/2026 20:11"
         },
         {
           "id": "msg_008_0031",

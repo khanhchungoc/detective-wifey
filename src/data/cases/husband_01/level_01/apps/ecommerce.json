@@ -56,13 +56,13 @@
       "recipientPersonId": "husband_01",
       "shippingAddress": "Căn hộ 1206, tòa CT2, chung cư An Bình, 18 ngõ 68 Trung Kính, Hà Nội",
       "status": "cancelled",
-      "totalAmount": "0 đ",
+      "totalAmount": "89.000đ",
       "paymentMethod": "Thanh toán trực tuyến",
       "items": [
         {
           "productTitle": "Áo polo nam",
           "variantName": "xanh, L",
-          "price": "0 đ",
+          "price": "89.000đ",
           "quantity": 1
         }
       ],

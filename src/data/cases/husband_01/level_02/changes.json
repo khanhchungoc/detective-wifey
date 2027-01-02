@@ -16,5 +16,17 @@
       "savedName": "Thu Hương MKT (đã chặn)"
     },
     "reason": "Chồng sửa tên trước mặt vợ."
+  },
+  {
+    "action": "update",
+    "path": "ecommerce/orders/order_001",
+    "set": { "status": "completed" },
+    "reason": "Đơn đã giao từ tháng 10/2026."
+  },
+  {
+    "action": "update",
+    "path": "ecommerce/orders/order_004",
+    "set": { "status": "completed" },
+    "reason": "Đơn đã giao từ tháng 10/2026."
   }
 ]
