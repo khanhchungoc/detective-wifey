@@ -2,7 +2,7 @@
   "wifeHint": {
     "lockChallengeId": "lock_zola_chat",
     "afterStrikesLost": 2,
-    "text": "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
+    "text": "Lão giấu chat rồi. Mã 4 số, ngày với tháng. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
   },
   "caseId": "case_02",
   "husbandId": "husband_01",
