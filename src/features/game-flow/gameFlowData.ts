@@ -210,6 +210,7 @@ export function buildLockscreenConfig(
       ...(split > 0 ? { sender: toast.snippetBody.slice(0, split) } : {}),
       body: split > 0 ? toast.snippetBody.slice(split + 2) : toast.snippetBody,
       timeLabel: time ?? 'Vừa xong',
+      targetThreadId: toast.targetThreadId,
     };
   });
 

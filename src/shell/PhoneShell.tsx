@@ -58,7 +58,7 @@ export interface PhoneShellProps {
   lockscreenConfig?: PhoneLockscreenConfig;
   currentStrikes?: number;
   maxStrikes?: number;
-  onUnlockPhone?: (targetAppId?: string) => void;
+  onUnlockPhone?: (targetAppId?: string, targetThreadId?: string) => void;
   onLockscreenBack?: () => void;
   onLockscreenPasscodeFail?: () => void;
   onOpenBriefing?: () => void;

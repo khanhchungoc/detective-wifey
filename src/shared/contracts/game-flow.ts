@@ -102,6 +102,7 @@ export interface LockscreenNotificationItem {
   /** Message text: the toast's `snippetBody` without the sender. */
   body: string;
   timeLabel: string;
+  targetThreadId?: string;
 }
 
 export interface PhoneLockscreenConfig {

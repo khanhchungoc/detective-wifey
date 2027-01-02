@@ -60,6 +60,8 @@ export interface NotificationToast {
   sourceAppId: string;
   senderTitle: string;
   snippetBody: string;
+  /** Conversation the lock screen card opens: a thread id, or a shop chat id for ecommerce. */
+  targetThreadId?: string;
   triggerDelaySeconds?: number;
   clueRefId?: string;
 }

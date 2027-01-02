@@ -102,6 +102,7 @@
       "sourceAppId": "messages",
       "senderTitle": "Tin nhắn • 22:10",
       "snippetBody": "Tùng Sửa Xe: Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.",
+      "targetThreadId": "thread_l0_001",
       "triggerDelaySeconds": 2
     }
   ],
