@@ -137,11 +137,13 @@ export function ControlCenter({
     };
   }, []);
 
+  const passThrough = !showStatusBar && !showHint;
   // Without a status bar the pull zone lies over app content, so taps must pass through it.
+  // The home screen (showHint) has nothing under it, and the tutorial points at the button there.
   // Read the swipe from the document instead. Touch events, not pointer events: Android Chrome
   // cancels a pointer as soon as it treats the drag as a scroll.
   useEffect(() => {
-    if (showStatusBar || disabled || open) return;
+    if (!passThrough || disabled || open) return;
     let from: { x: number; y: number } | null = null;
     const begin = (x: number, y: number) => {
       const zone = document.querySelector('[data-control-center-trigger]')?.getBoundingClientRect();
@@ -167,7 +169,7 @@ export function ControlCenter({
       ['touchcancel', cancel], ['pointerdown', mouseDown], ['pointerup', mouseUp]] as [string, EventListener][];
     for (const [type, listener] of listeners) document.addEventListener(type, listener, { capture: true, passive: type !== 'touchmove' });
     return () => { for (const [type, listener] of listeners) document.removeEventListener(type, listener, true); };
-  }, [showStatusBar, disabled, open]);
+  }, [passThrough, disabled, open]);
 
   const onKeyDown = useDialogFocus(open, dialogRef, () => change(false));
 
@@ -215,7 +217,7 @@ export function ControlCenter({
       className={`absolute top-0 z-40 flex h-[var(--phone-system-top,59px)] min-h-[44px] items-start justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-300 ${
         showStatusBar ? 'inset-x-0' : 'left-1/2 -translate-x-1/2 w-28'
       }`}
-      style={{ touchAction: 'none', top: 'env(safe-area-inset-top, 0px)', pointerEvents: disabled || open || !showStatusBar ? 'none' : 'auto' }}
+      style={{ touchAction: 'none', top: 'env(safe-area-inset-top, 0px)', pointerEvents: disabled || open || passThrough ? 'none' : 'auto' }}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary) return;
         event.stopPropagation(); suppressClick.current = false;
