@@ -12,7 +12,7 @@
     }
   },
   "generatedAt": "2026-12-21T12:13:47.095Z",
-  "totalClips": 15,
+  "totalClips": 16,
   "expectedClips": 46,
   "pendingClips": [
     {
@@ -164,11 +164,6 @@
       "id": "choice_009_wife_denied_evidence_meeting_cancelled",
       "speaker": "wife",
       "sourceText": "Họp dời sang thứ Hai rồi, em đọc được. Thế 18 giờ 55 anh họp với ai?"
-    },
-    {
-      "id": "choice_003_wife_unverified",
-      "speaker": "wife",
-      "sourceText": "Khoa BE là ai mà nhắn tin suốt, hơn 11 giờ đêm anh còn gọi điện?"
     }
   ],
   "items": [
@@ -199,6 +194,20 @@
       "bytes": 52224,
       "sourceText": "Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?",
       "spokenText": "Lừa dối gì đâu vợ? Nay anh họp sprint tới tối mịt mới về. Em lại xem clip bắt ghen trên TikTok rồi đúng không?"
+    },
+    {
+      "id": "choice_003_wife_unverified",
+      "file": "choice_003_wife_unverified.mp3",
+      "phase": "beat_001",
+      "choiceId": "choice_003",
+      "speaker": "wife",
+      "variant": "unverified",
+      "voiceId": "voice_cnqeyenrfoah",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 5.68,
+      "bytes": 45888,
+      "sourceText": "Khoa BE là ai mà nhắn tin suốt, 11 rưỡi đêm anh còn gọi điện?",
+      "spokenText": "Khoa Bê E là ai mà nhắn tin suốt, mười một giờ rưỡi đêm anh còn gọi điện?"
     },
     {
       "id": "choice_003_husband_false",

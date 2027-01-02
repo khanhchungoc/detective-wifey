@@ -367,8 +367,9 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       computeRevealedCharCount(breakdownTable, breakdownEnv, breakdownEnv.durationSec, breakdownEnv.durationSec),
     ).toBe(breakdownTable.chars.length);
 
-    // Later added lines such as l3_choice_011_husband_false align cleanly from start to end.
+    // Newly added l3_choice_010_husband_false & l3_choice_011_husband_false align cleanly from start to end.
     for (const [dir, fileName, line] of [
+      ['audio-masters/confrontation/level_03', 'l3_choice_010_husband_false.wav', 'Nó đùa câu cửa miệng \'cần ny 500 tỷ\' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!'],
       ['audio-masters/confrontation/level_03', 'l3_choice_011_husband_false.wav', 'Em bắt quay clip anh gửi hẳn video ở văn phòng tối om lúc 9 rưỡi rồi còn gì! Em không tin mắt mình nữa à?'],
       ['audio-masters/confrontation/level_01', 'choice_001_wife.wav', 'Thịnh, nếu tôi nói anh đang lừa dối tôi thêm 1 lần nữa, anh có cãi tới cùng không?'],
       ['audio-masters/confrontation/level_01', 'choice_009_husband_true.wav', 'Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...'],

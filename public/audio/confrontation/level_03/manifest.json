@@ -12,7 +12,7 @@
     }
   },
   "generatedAt": "2026-12-20T16:00:55.684Z",
-  "totalClips": 18,
+  "totalClips": 20,
   "expectedClips": 33,
   "pendingClips": [
     {
@@ -79,16 +79,6 @@
       "id": "l3_choice_012_husband",
       "speaker": "husband",
       "sourceText": "Vợ ơi đừng đuổi anh... anh trả hết tiền và đồ cho bà ta ngay, đừng bỏ anh mà!"
-    },
-    {
-      "id": "l3_choice_006_husband_true",
-      "speaker": "husband",
-      "sourceText": "Thì... dạo này anh thua lỗ coin với chứng khoán mất gần 15 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà..."
-    },
-    {
-      "id": "l3_choice_010_husband_false",
-      "speaker": "husband",
-      "sourceText": "Nó đùa câu cửa miệng 'cần ny 500 tỷ, anh Thịnh chỉ cần ngoan' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!"
     }
   ],
   "items": [
@@ -189,6 +179,20 @@
       "bytes": 62400,
       "sourceText": "Hợp đồng freelance với An Phát ngoài 3 triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?",
       "spokenText": "Hợp đồng làm ngoài với An Phát, ngoài ba triệu mỗi tháng trả qua tài khoản, anh còn nhận thêm khoản nào khác không?"
+    },
+    {
+      "id": "l3_choice_006_husband_true",
+      "file": "l3_choice_006_husband_true.mp3",
+      "phase": "l3_beat_002",
+      "choiceId": "l3_choice_006",
+      "speaker": "husband",
+      "variant": "onTrue",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-tts",
+      "durationSec": 10.01,
+      "bytes": 80640,
+      "sourceText": "Thì... dạo này anh thua lỗ coin với chứng khoán mất 18 triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà...",
+      "spokenText": "Thì... <short pause> dạo này anh thua lỗ coin với chứng khoán mất mười tám triệu, chị Oanh quý anh làm việc được nên mở thẻ phụ chuyển thêm cho anh xoay xở thôi mà..."
     },
     {
       "id": "l3_choice_006_husband_false",
@@ -315,6 +319,20 @@
       "bytes": 33408,
       "sourceText": "Còn Trang Bịp bảo 'anh Thịnh chỉ cần ngoan' là có ý gì?",
       "spokenText": "Còn Trang Bịp bảo, anh Thịnh chỉ cần ngoan, là có ý gì?"
+    },
+    {
+      "id": "l3_choice_010_husband_false",
+      "file": "l3_choice_010_husband_false.mp3",
+      "phase": "l3_beat_003",
+      "choiceId": "l3_choice_010",
+      "speaker": "husband",
+      "variant": "onFalse",
+      "voiceId": "voice_hcbdongew3sc",
+      "model": "gemini-3.8-flash-lite-tts",
+      "durationSec": 7.5,
+      "bytes": 60480,
+      "sourceText": "Nó đùa câu cửa miệng 'cần ny 500 tỷ' để nhờ anh với Bách Chut tư vấn mua laptop dưới 25 củ đấy. Em đọc cả đoạn chat nhóm đi!",
+      "spokenText": "Nó đùa câu cửa miệng, cần người yêu năm trăm tỷ, để nhờ anh với Bách Chut tư vấn mua laptop dưới hai lăm củ đấy. Em đọc cả đoạn chat nhóm đi!"
     },
     {
       "id": "l3_choice_011_wife_unverified",
