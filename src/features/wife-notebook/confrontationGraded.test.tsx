@@ -157,6 +157,32 @@ describe('graded beat: what a pick costs', () => {
   });
 });
 
+describe('graded beat: Level 0 safe practice', () => {
+  const level00 = loadCase('case_00');
+  const context = { caseConfig: level00, knowledgeGraph: level00.knowledgeGraph!, activeEdges: [], placedNodes: [] };
+  const beat1 = advanceScriptedConfrontation(
+    createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01', currentStrikes: 5 })!,
+    'choice_l0_01', context);
+
+  it('shows the lead with two weak cards', () => {
+    expect(ids(beat1)).toEqual(['choice_l0_03', 'choice_l0_10', 'choice_l0_09']);
+  });
+
+  it.each(['choice_l0_03', 'choice_l0_09'])('never costs a strike for %s', choiceId => {
+    expect(advanceScriptedConfrontation(beat1, choiceId, context)).toMatchObject({
+      phase: 'failed', newStrikesRemaining: 5, isSafePractice: true, isMaxStrikesReached: false,
+    });
+  });
+
+  it('does not claim a lost turn', () => {
+    const html = renderToStaticMarkup(
+      <FailedPanel isSafePractice cause="no_proof" strikesLeft={5} maxStrikes={5} isDeckReady onBack={() => {}} />,
+    );
+    expect(html).toContain('Chưa mất lượt');
+    expect(html).not.toContain('Mất 1 lượt');
+  });
+});
+
 describe('graded beat data', () => {
   it.each(['case_00', 'case_01', 'case_02', 'case_03'])('%s: a graded beat has two weak cards and an unlinked reply', caseId => {
     for (const beat of loadCase(caseId).confrontationScript!.beats) {

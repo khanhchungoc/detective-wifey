@@ -294,14 +294,21 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       const unlinked = run(['choice_l0_01', 'choice_l0_03']);
       expect(unlinked.lastHusbandAudioId).toBe('choice_l0_03_husband_unlinked');
       expect(unlinked.husbandLine).toBe(case00.confrontationScript!.beats[0].choices[0].unlinkedReply!.husbandLine);
-      expect(unlinked.failureCause).toBe('missing_link');
+      expect(unlinked).toMatchObject({ failureCause: 'unlinked', husbandMood: 'nervous',
+        lastWifeAudioId: 'choice_l0_03_wife_unlinked', newStrikesRemaining: 5 });
     });
 
     it('lets him deny the cafe photo but not the laptop reflection', () => {
       const ask = ['choice_l0_01', 'choice_l0_03', 'choice_l0_05'];
       const cafe = run(ask, edges('edge_l0_alias_identity', 'edge_l0_alibi_photo'));
-      expect(cafe).toMatchObject({ phase: 'failed', lastWifeAudioId: 'choice_l0_05_wife_unverified',
-        lastHusbandAudioId: 'choice_l0_05_husband_unlinked' });
+      // The laptop card is pinned, so she names it; he answers the denied clue.
+      expect(cafe).toMatchObject({ phase: 'failed', failureCause: 'unlinked',
+        lastWifeAudioId: 'choice_l0_05_wife_unlinked',
+        lastHusbandAudioId: 'choice_l0_05_husband_denied_evidence_l0_alibi_cafe' });
+      // Without the laptop card she asks about the cafe photo.
+      const noLaptop = run(ask, edges('edge_l0_alias_identity', 'edge_l0_alibi_photo'),
+        cards.filter(item => item.nodeId !== 'node_record_photo_laptop'));
+      expect(noLaptop.lastWifeAudioId).toBe('choice_l0_05_wife_denied_evidence_l0_alibi_cafe');
       const laptop = run(ask, edges('edge_l0_alias_identity', 'edge_l0_alibi_laptop'));
       expect(laptop).toMatchObject({ phase: 'ending', lastWifeAudioId: 'choice_l0_05_wife',
         lastHusbandAudioId: 'choice_l0_05_husband_true' });

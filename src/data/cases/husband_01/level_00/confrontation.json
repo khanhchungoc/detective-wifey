@@ -27,6 +27,7 @@
           "slot": "up",
           "wifeLine": "Tùng Sửa Xe sao lại tên là Lê Ngọc Vy, ở 45 Nguyễn Khang?",
           "unverifiedWifeLine": "Tùng Sửa Xe là ai mà mười giờ đêm còn nhắn giữ áo khoác cho anh?",
+          "unlinkedWifeLine": "Tin nhắn giữ áo khoác em đọc rồi, danh bạ 'anh Tùng' em cũng xem rồi. Sửa xe kiểu gì thế?",
           "isLead": true,
           "onTrue": {
             "husbandLine": "...À thì, Vy là chủ tiệm sửa xe. Anh lưu tên thợ cho dễ nhớ. Anh vẫn ở công ty mà.",
@@ -37,8 +38,8 @@
             "husbandMood": "smug"
           },
           "unlinkedReply": {
-            "husbandLine": "Thì sao? Em lục máy anh cả tối mà chỉ được có thế thôi à?",
-            "husbandMood": "smug"
+            "husbandLine": "Em đọc kỹ thế... Anh buồn ngủ quá, mai nói được không?",
+            "husbandMood": "nervous"
           }
         },
         {
@@ -51,6 +52,26 @@
           "wifeLine": "Chị Hằng chiều nay vừa gọi vừa nhắn \"Em ơi\" là sao?",
           "onFalse": {
             "husbandLine": "Chị ấy in thẻ nhân viên, file bị lệch lề. Em ghen được cả với máy in thì anh chịu thật.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_l0_09",
+          "isWeak": true,
+          "slot": "right",
+          "wifeLine": "Anh có mỗi cái xe máy, em chưa thấy hỏng bao giờ, thế sửa cái gì?",
+          "onFalse": {
+            "husbandLine": "Anh sửa trước khi nó hỏng, cho em đỡ phải lo.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_l0_10",
+          "isWeak": true,
+          "slot": "down",
+          "wifeLine": "Từ bao giờ anh biết tự đi sửa xe thế, hôm thủng lốp anh còn gọi em ra dắt hộ, đứng nhìn em đổ mồ hôi cơ mà?",
+          "onFalse": {
+            "husbandLine": "Chính vì thế anh mới phải kiếm thợ ruột, để em đỡ phải dắt.",
             "husbandMood": "smug"
           }
         }
@@ -66,6 +87,7 @@
           "slot": "up",
           "wifeLine": "Anh gửi ảnh bảo đang cày. Thế cô gái trong màn hình ôm anh cũng đang fix lỗi à?",
           "unverifiedWifeLine": "Anh nói thật đi, tối nay anh ngồi ở công ty hay ngồi chỗ khác?",
+          "unlinkedWifeLine": "Anh bảo ngồi công ty. Cái ảnh laptop anh gửi, em phóng to xem rồi.",
           "isLead": true,
           "onTrue": {
             "husbandLine": "...Anh định chụp mỗi cái laptop thôi. Anh sai rồi, tối nay anh không ở công ty.",
@@ -76,14 +98,42 @@
             "husbandMood": "smug"
           },
           "unlinkedReply": {
-            "husbandLine": "Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang.",
-            "husbandMood": "smug"
+            "husbandLine": "Em phóng to thật à... Để anh đi đổ rác đã.",
+            "husbandMood": "nervous"
           },
           "bonusReply": {
             "edgeId": "edge_l0_address_cafe",
             "wifeLine": "Cô trong màn hình, cộng với quán đúng địa chỉ \"thợ sửa xe\". Trùng hợp ghê nhỉ?",
             "husbandLine": "...Thôi, anh khai. Lỗi này hết fix được rồi.",
             "husbandMood": "broken"
+          },
+          "deniedReplies": [
+            {
+              "evidenceId": "evidence_l0_alibi_cafe",
+              "wifeLine": "Ảnh hai ly nước ở Góc Phố em thấy rồi. Công ty anh dọn ra đấy từ bao giờ?",
+              "husbandLine": "Thì sao? Có cái ảnh cốc nước mà em làm như bắt được quả tang.",
+              "husbandMood": "smug"
+            }
+          ]
+        },
+        {
+          "choiceId": "choice_l0_11",
+          "isWeak": true,
+          "slot": "left",
+          "wifeLine": "Fix lỗi gì mà cả tối không nghe anh kêu câu nào, hay lỗi nó tự sửa rồi anh ngồi chơi?",
+          "onFalse": {
+            "husbandLine": "Kêu chứ. Anh kêu trong lòng, sợ em nghe thấy lại xót.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "choice_l0_12",
+          "isWeak": true,
+          "slot": "right",
+          "wifeLine": "Tối thứ Bảy công ty anh còn ai làm cùng? Kể tên đây, em gọi hỏi thăm từng người một xem sao.",
+          "onFalse": {
+            "husbandLine": "Gọi đi. Giờ này họ ngủ hết rồi, mai anh bị đuổi thì em nuôi.",
+            "husbandMood": "smug"
           }
         }
       ]

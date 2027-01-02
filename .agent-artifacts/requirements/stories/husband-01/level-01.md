@@ -117,11 +117,11 @@ Thẻ câu hỏi in đúng câu vợ sẽ nói ở trạng thái bảng hiện t
 
 | beatId | choiceId / slot | wifeLine (câu yếu) | onFalse (`smug`) |
 |---|---|---|---|
-| `beat_001` | `choice_013` / `left` | *"11 rưỡi đêm còn gọi cho Khoa BE, em hỏi thật, server nhà anh sập hay cả công ty sập thế?"* | *"Đúng rồi đấy! Server sập thì phải gọi. Em đoán hay thế, mai lên làm tester cho team anh đi."* |
-| `beat_001` | `choice_014` / `down` | *"Con trai gì mà ngày nào anh cũng nhắn, còn nhiều hơn nhắn cho vợ anh, em hỏi thế có gì sai?"* | *"Vì nó hỏi thì anh trả lời được. Em toàn hỏi 'em có béo không', ai dám rep."* |
-| `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế chung cái gì mà phải đổi cả tên?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
-| `beat_002` | `choice_016` / `left` | *"Lưu con gái thành con trai được, thế em lưu anh là 'Chị {{husband.shortName}}' nhé?"* | *"Lưu đi. Thế khỏi ai dám tán em, anh càng yên tâm."* |
-| `beat_003` | `choice_017` / `left` | *"Họp gì từ chiều đến tối, công ty anh bầu tổng thống à?"* | *"Bầu tổng thống xong còn được nghỉ. Anh thì mai vẫn phải đi làm."* |
+| `beat_001` | `choice_013` / `left` | *"Khoa BE là cậu nào? Đám cưới mình em đếm đủ bạn anh rồi, sao không thấy cậu này đi phong bì?"* | *"Người ta mới vào công ty. Em muốn thì anh bảo cậu ấy mừng bù."* |
+| `beat_001` | `choice_014` / `down` | *"Danh bạ anh ai cũng 'anh', 'chị' đàng hoàng, riêng cậu Khoa này cộc lốc mỗi chữ BE. Cậu ấy không có họ à?"* | *"Có chứ. Họ Back, đệm End. Em tra sổ hộ khẩu không ra đâu."* |
+| `beat_002` | `choice_015` / `down` | *"Cô ấy bên Marketing, anh bên IT, sáng không chung bàn, trưa không chung việc, thế lấy đâu ra chuyện mà nói?"* | *"Chung cái thang máy, chung cái máy lọc nước. Em định cấm anh uống nước à?"* |
+| `beat_002` | `choice_016` / `left` | *"Đồng nghiệp thân thế, sao chưa thấy anh rủ về nhà ăn cơm bao giờ?"* | *"Rủ về cho em hỏi cung à? Người ta còn phải đi làm, đâu rảnh làm nhân chứng."* |
+| `beat_003` | `choice_017` / `left` | *"Họp về mà còn thơm hơn lúc đi, công ty anh có tiệm gội à?"* | *"Công ty đầu tư phúc lợi. Anh thơm lên là nhờ KPI đấy."* |
 | `beat_003` | `choice_018` / `right` | *"Họp với sếp mà về không than sếp câu nào. Bất thường."* | *"Than sếp to quá thì lấy gì nuôi em? Để anh than nhỏ trong lòng."* |
 
 #### Mở màn, bẫy nghi ngờ và kết thúc

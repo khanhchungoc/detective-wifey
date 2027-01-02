@@ -106,7 +106,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(EM_DASH_REGEX.test(html)).toBe(false);
   });
 
-  it('Beat stage renders character-anchored Wife recall + Husband reply and numbered vertical options 1..3', () => {
+  it('Beat stage renders Husband reply without Wife recall and numbered vertical options 1..3', () => {
     let state = createScriptedConfrontation({
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
@@ -129,9 +129,9 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(beatHtml).toContain('Vợ :');
+    // Her previous line hides while the question cards show.
+    expect(beatHtml).not.toContain('Vợ :');
     expect(beatHtml).toContain(`${husbandFixture.shortName} :`);
-    expect(beatHtml).toContain(state.lastWifeLine!);
     expect(beatHtml).toContain(state.husbandLine!);
     expect(beatHtml).toContain('data-testid="confrontation-husband-line"');
     // Paper transcript and question cards, never truncated, no gradients or raw hex.

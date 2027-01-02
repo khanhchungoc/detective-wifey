@@ -218,6 +218,7 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
   // The new count shows only once the husband's deflection is on screen.
   const strikesLeft = turn.displayPhase === 'failed' ? session.newStrikesRemaining : session.currentStrikes;
   const topicLabel = getTopicLabel(turn);
+  const areCardsShown = finale.turn.isDeckReady && ['beat', 'ending'].includes(finale.turn.displayPhase);
   const isBusy = !turn.isDeckReady;
 
   return (
@@ -280,15 +281,16 @@ export const ScriptedRoom: React.FC<ScriptedRoomProps> = (props) => {
               activeHusbandLine={turn.activeHusbandLine}
               visibleHusbandLine={turn.visibleHusbandLine}
               lastWifeLine={
-                turn.isLeaving ? turn.activeWifeLine : turn.displayPhase === 'resolved' ? null : session.lastWifeLine
+                turn.isLeaving ? turn.activeWifeLine
+                  // Her previous line gives its room to the question cards.
+                  : turn.displayPhase === 'resolved' || areCardsShown ? null : session.lastWifeLine
               }
-              hideLastWifeOnShort={finale.turn.isDeckReady && ['beat', 'ending'].includes(finale.turn.displayPhase)}
               prefersReducedMotion={prefersReducedMotion}
             />
           </div>
         </section>
 
-        <footer className="relative z-20 shrink-0 px-4 pb-[8dvh] short:pb-0">
+        <footer className="relative z-20 shrink-0 px-4">
           {topicLabel && (
             <p className="truncate pt-3 font-sans text-ios-footnote font-semibold text-game-text-secondary">
               {topicLabel}
