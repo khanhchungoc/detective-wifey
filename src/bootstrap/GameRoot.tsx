@@ -102,7 +102,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
   const contexts = useMemo(() => Object.fromEntries(Object.values(APP_REGISTRY)
     .map(app => [app.appId, createAppContext(caseConfig, app.appId)])), [caseConfig]);
   const appBadgeCounts = useMemo(() => Object.fromEntries(ALL_LAUNCHER_APP_IDS
-    .map(id => [id, getAppBadgeCount(id, caseConfig.appsData, caseConfig.lockChallenges, state.unlockedChallenges)])), [caseConfig, state.unlockedChallenges]);
+    .map(id => [id, getAppBadgeCount(id, caseConfig.appsData, caseConfig.lockChallenges)])), [caseConfig]);
   // Level-scoped app enablement: up to 12 apps displayed on SpringBoard, with out-of-scope apps disabled.
   const enabledAppIds = useMemo(() => new Set(
     (caseConfig.activeAppIds || [])
@@ -480,6 +480,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               }}
               isMuted={isMuted}
               onToggleMute={handleToggleMute}
+              onLockPhone={() => setFlowStage('phone-lockscreen')}
               onOpenNotebook={() => setOpenNotebookCase(caseConfig.caseId)}
               onCloseNotebook={() => setOpenNotebookCase(null)}
               notebookOpen={notebookOpen}

@@ -14,21 +14,23 @@ describe.each(['case_02', 'case_03'])('Zola hidden chat (%s)', (caseId) => {
   const hidden = all.filter((thread) => isHiddenThread(thread, config.lockChallenges));
   const unlocked = new Set(config.lockChallenges.map((lock) => lock.challengeId));
 
-  it('leaves the locked chat out of the list and the badges', () => {
+  it('leaves the locked chat out of the list and the badges, even after unlock', () => {
     expect(hidden).toHaveLength(1);
-    const html = renderToStaticMarkup(
-      <InternetMessagingApp
-        caseData={createAppContext(config, 'internet-messaging')}
-        unlockedChallenges={new Set()}
-        onTagSuspect={() => {}}
-        onReturnHome={() => {}}
-      />,
-    );
-    expect(html).not.toContain(hidden[0].lastMessage);
-    expect(html).not.toContain('Nhập PIN');
+    for (const unlockedChallenges of [new Set<string>(), unlocked]) {
+      const html = renderToStaticMarkup(
+        <InternetMessagingApp
+          caseData={createAppContext(config, 'internet-messaging')}
+          unlockedChallenges={unlockedChallenges}
+          onTagSuspect={() => {}}
+          onReturnHome={() => {}}
+        />,
+      );
+      expect(html).not.toContain(hidden[0].lastMessage);
+      expect(html).not.toContain('Nhập PIN');
+    }
 
-    const locked = getAppBadgeCount('internet-messaging', config.appsData, config.lockChallenges);
-    const open = getAppBadgeCount('internet-messaging', config.appsData, config.lockChallenges, unlocked);
-    expect(open - locked).toBe(hidden[0].unreadCount ?? 0);
+    const inList = all.filter((thread) => !hidden.includes(thread))
+      .reduce((total, thread) => total + (thread.unreadCount ?? 0), 0);
+    expect(getAppBadgeCount('internet-messaging', config.appsData, config.lockChallenges)).toBe(inList);
   });
 });

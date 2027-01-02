@@ -331,6 +331,7 @@ export class PlaySession {
   tryUnlock = (challengeId: string, code: string): boolean => {
     const challenge = this.state.caseConfig.lockChallenges.find(item => item.challengeId === challengeId);
     if (!challenge || challenge.expectedAnswer !== code) return false;
+    if (this.state.unlockedChallenges.has(challengeId)) return true;
     this.revision++;
     this.update({ unlockedChallenges: new Set(this.state.unlockedChallenges).add(challengeId) });
     this.save();

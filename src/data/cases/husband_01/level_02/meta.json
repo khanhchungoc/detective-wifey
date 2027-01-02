@@ -2,7 +2,7 @@
   "wifeHint": {
     "lockChallengeId": "lock_zola_chat",
     "afterMistakes": 2,
-    "text": "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
+    "text": "Lão giấu chat rồi. Mã 4 số, ngày với tháng. Ngày nào mà 'vẫn là của mình' thế nhỉ?"
   },
   "caseId": "case_02",
   "husbandId": "husband_01",
@@ -534,12 +534,12 @@
   },
   "sixthSense": [
     {
-      "nodeId": "node_l2_lua_chat",
-      "line": "Trên Zola hình như có đoạn chat anh ấy giấu kỹ lắm..."
-    },
-    {
       "nodeId": "node_l2_wedding_card",
       "line": "Lễ tân nhận đồ gửi cho anh ấy. Không biết có kẹp theo gì không?"
+    },
+    {
+      "nodeId": "node_l2_lua_chat",
+      "line": "Dev mà, giấu chat chắc có nghề. Trên Zola kiểu gì cũng còn chỗ không hiện trong danh sách."
     },
     {
       "nodeId": "node_l2_sms_cover",

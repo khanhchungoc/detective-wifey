@@ -27,9 +27,17 @@ test('the Level 2 hidden chat shows up only for its code in the Zola search box'
   await search.fill('');
   await app.getByRole('button', { name: 'Ưu tiên', exact: true }).click();
   await search.pressSequentially('1209');
+  await expect(app.getByText('Trò chuyện đã ẩn')).toBeVisible();
   await expect(app.getByText('Về nhà nhớ xóa tin nha anh.')).toBeVisible();
+  await expect(hidden).toBeVisible();
+  await hidden.click();
   await app.getByRole('button', { name: 'Quay lại danh sách chat' }).click();
+  await app.getByRole('button', { name: 'Quay lại', exact: true }).click();
+
+  // Still hidden after the first unlock, and the code opens the list again.
   await app.getByRole('button', { name: 'Khác', exact: true }).click();
+  await expect(hidden).toHaveCount(0);
+  await search.fill('1209');
   await expect(hidden).toBeVisible();
   expect(errors).toEqual([]);
 });
