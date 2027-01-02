@@ -478,6 +478,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               }}
               isMuted={isMuted}
               onToggleMute={handleToggleMute}
+              onLockPhone={() => setFlowStage('phone-lockscreen')}
               onOpenNotebook={() => setOpenNotebookCase(caseConfig.caseId)}
               onCloseNotebook={() => setOpenNotebookCase(null)}
               notebookOpen={notebookOpen}
