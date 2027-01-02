@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadCase, validateCaseConfig } from '../../../../features/case-runtime/caseRuntime';
 import { resolveBeatChoicePresentation } from '../../../../features/wife-notebook/confrontationEngine';
+import { getVisibleBeatChoices } from '../../../../features/wife-notebook/confrontationRelevance';
 import { deriveNodesFromTaggedEvidence } from '../../../../features/wife-notebook/corkboardState';
 import { createEdgeBetweenNodes, evaluateBoard } from '../../../../features/wife-notebook/evidenceEngine';
 import type { TaggedEvidenceItem } from '../../../../features/wife-notebook/types';
@@ -95,6 +96,29 @@ describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
     const answer = resolveBeatChoicePresentation(lead(beatId), beatId, { knowledgeGraph: graph, activeEdges: strings, placedNodes: cards });
     expect(answer.matched).toBe(false);
     expect(answer.reply.husbandLine).toBe(lead(beatId).deniedReplies!.find((reply) => reply.evidenceId === evidenceId)!.husbandLine);
+  });
+
+  it.each(UNDENIABLE)('%s: %j pinned but not linked is a free miss', (beatId, refs) => {
+    const { cards } = board(...refs);
+    const answer = resolveBeatChoicePresentation(lead(beatId), beatId, { knowledgeGraph: graph, activeEdges: [], placedNodes: cards });
+    expect(answer).toMatchObject({ isFree: true, wifeLine: lead(beatId).unlinkedWifeLine });
+  });
+
+  it('shows the lead with distinct card slots, and asks the denied question about a proven deniable clue', () => {
+    for (const [beatId, refs] of [...UNDENIABLE, ...DENIABLE.map(([id, , cardRefs]) => [id, cardRefs] as const)]) {
+      const { cards, strings } = board(...refs);
+      for (const activeEdges of [[], strings]) {
+        const index = script.beats.findIndex((beat) => beat.beatId === beatId);
+        const shown = getVisibleBeatChoices(script, index, { caseConfig: level, knowledgeGraph: graph, activeEdges, placedNodes: cards });
+        expect(shown[0].isLead).toBe(true);
+        expect(new Set(shown.map((choice) => choice.slot)).size).toBe(shown.length);
+      }
+    }
+    for (const [beatId, evidenceId, refs] of DENIABLE) {
+      const { cards, strings } = board(...refs);
+      const answer = resolveBeatChoicePresentation(lead(beatId), beatId, { knowledgeGraph: graph, activeEdges: strings, placedNodes: cards });
+      expect(answer).toMatchObject({ isFree: true, wifeLine: lead(beatId).deniedReplies!.find((reply) => reply.evidenceId === evidenceId)!.wifeLine });
+    }
   });
 
   it('needs the hidden chat for question 2 only', () => {

@@ -18,9 +18,13 @@
           "choiceId": "l2_choice_002",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "cardLabel": "\"Lừa Đảo\" thật ra là ai?",
           "wifeLine": "Số 'Lừa Đảo' này in ngay trên thiệp cưới của Vy. Anh lưu tên cũng thật thà đấy chứ?",
           "unverifiedWifeLine": "Số lừa đảo nào mà anh gọi hẳn 14 phút?",
+          "unlinkedWifeLine": "Thiệp cưới kẹp trong áo em thấy rồi, số 'Lừa Đảo' trong máy em cũng xem rồi. Anh giải thích đi.",
+          "unlinkedReply": {
+            "husbandLine": "Thiệp người quen mời, anh nhét túi quên đưa em. Còn số kia gọi mời vay vốn suốt, liên quan gì nhau?",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Thì... đó là số thứ hai của Vy. Anh lưu là lừa đảo để tự nhắc mình đừng nghe. Anh cắt đứt rồi mà!",
@@ -33,6 +37,7 @@
           "deniedReplies": [
             {
               "evidenceId": "evidence_l2_identity_shop",
+              "wifeLine": "Anh dặn tiệm hoa gọi số 'Lừa Đảo', em đọc rồi. Hoa giao cho kẻ lừa đảo à?",
               "husbandLine": "À... số của shipper hoa ấy mà! Gọi nhiều quá nên anh lưu nhầm thành lừa đảo.",
               "husbandMood": "smug"
             }
@@ -47,10 +52,29 @@
             "node_l2_order_roses"
           ],
           "slot": "left",
-          "cardLabel": "Mai ký nhận hoa gì thế?",
           "wifeLine": "Mai Lễ Tân ký nhận bó hồng to đùng là sao?",
           "onFalse": {
             "husbandLine": "Mai ký nhận đồ cho cả tòa nhà! Em ghen với lễ tân thì ghen luôn với bác bảo vệ đi.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_011",
+          "isWeak": true,
+          "slot": "down",
+          "wifeLine": "Bị lừa mất bao nhiêu rồi mà phải lưu hẳn vào danh bạ, khai ra cho em còn biết đường cắt tiền tiêu vặt?",
+          "onFalse": {
+            "husbandLine": "Chưa mất đồng nào. Em cắt trước thế mới gọi là lừa.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_012",
+          "isWeak": true,
+          "slot": "right",
+          "wifeLine": "Người ta gặp lừa đảo thì chặn, anh thì lưu số, định nuôi nó à?",
+          "onFalse": {
+            "husbandLine": "Lưu để biết mà tránh. Anh làm IT, anh quản lý rủi ro.",
             "husbandMood": "smug"
           }
         }
@@ -65,9 +89,13 @@
           "choiceId": "l2_choice_004",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "cardLabel": "Anh cắt đứt thật chưa?",
           "wifeLine": "Cắt đứt kiểu gì mà hai người vẫn nhắn nhau trong chat ẩn? Anh diễn cho tôi xem đấy à?",
           "unverifiedWifeLine": "Anh cắt đứt với cô ta thật chưa?",
+          "unlinkedWifeLine": "Chat ẩn của hai người em mở ra đọc rồi đấy. Cắt đứt mà nói chuyện thế à?",
+          "unlinkedReply": {
+            "husbandLine": "Nhắn vài câu cho xong chuyện cũ thôi. Anh khóa vì sợ em đọc câu được câu chăng rồi nghĩ ngợi.",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Anh... anh chỉ dỗ cho cô ấy yên tâm đi lấy chồng thôi. Tối nay anh kẹt xe thật, không gặp ai hết!",
@@ -80,6 +108,7 @@
           "deniedReplies": [
             {
               "evidenceId": "evidence_l2_two_orders",
+              "wifeLine": "Một bó cúc, một bó hai mươi bông hồng đỏ, em thấy đủ hai đơn rồi. Anh có mấy vợ?",
               "husbandLine": "Bó kia anh đặt hộ sếp Tuấn Anh tặng vợ sếp. Sếp bận, nhờ anh thôi!",
               "husbandMood": "smug"
             }
@@ -93,7 +122,6 @@
             "tx_l2_ngoc"
           ],
           "slot": "left",
-          "cardLabel": "Bé Ngọc dặn giấu gì?",
           "wifeLine": "Bé Ngọc xin tiền rồi dặn anh đừng nói với tôi, chuyện gì đấy?",
           "onFalse": {
             "husbandLine": "Em gái anh gom tiền mua quà sinh nhật cho em đấy! Em vừa phá hỏng bất ngờ của chính mình rồi.",
@@ -107,10 +135,29 @@
             "tx_l2_quatang"
           ],
           "slot": "right",
-          "cardLabel": "Quà gửi chị Oanh là gì?",
           "wifeLine": "Quà 1 triệu 850 gửi chị Oanh là quà gì?",
           "onFalse": {
             "husbandLine": "Khách hàng mới của anh. 8/3 không tặng khách thì lấy đâu ra tiền nộp cho vợ?",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_013",
+          "isWeak": true,
+          "slot": "left",
+          "wifeLine": "Cắt đứt rồi sao tối nay trông anh ỉu thế, hay là người ta cắt anh chứ anh có cắt ai đâu?",
+          "onFalse": {
+            "husbandLine": "Anh cắt. Dứt khoát một nhát, như em cắt lương anh.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_014",
+          "isWeak": true,
+          "slot": "down",
+          "wifeLine": "Anh thề trên cái thẻ lương đi, còn dính dáng gì thì từ mai em giữ luôn cả thưởng Tết của anh.",
+          "onFalse": {
+            "husbandLine": "Thẻ lương em giữ rồi, anh thề trên cái gì bây giờ?",
             "husbandMood": "smug"
           }
         }
@@ -125,9 +172,13 @@
           "choiceId": "l2_choice_007",
           "aboutSuspectId": "suspect_01",
           "slot": "up",
-          "cardLabel": "Tối nay anh kẹt ở đâu?",
           "wifeLine": "Vy khoe lẩu 2 người ở Lẩu Nấm Ngõ Nhỏ, còn anh thì có mặt ở đúng quán đó. Phần cơm của anh, tôi ăn hết rồi.",
           "unverifiedWifeLine": "Anh kẹt xe thật, hay là kẹt ở chỗ nào khác?",
+          "unlinkedWifeLine": "Lẩu Nấm Ngõ Nhỏ em thấy trong máy anh rồi. Kẹt xe mà kẹt được vào tận quán lẩu à?",
+          "unlinkedReply": {
+            "husbandLine": "Quán đấy đồng nghiệp khen, anh lưu lại để bữa nào dẫn em đi. Lưu quán ăn cũng bị hỏi cung à?",
+            "husbandMood": "nervous"
+          },
           "isLead": true,
           "onTrue": {
             "husbandLine": "Anh sai rồi... Cô ấy sắp cưới, anh định ăn bữa cuối cho xong. Anh sợ em buồn nên mới nói dối...",
@@ -140,6 +191,7 @@
           "deniedReplies": [
             {
               "evidenceId": "evidence_l2_jam",
+              "wifeLine": "Anh nhắn 'Kẹt cứng ở Mai Dịch', mà máy anh lại có Lẩu Nấm Ngõ Nhỏ. Anh ngồi hai chỗ một lúc à?",
               "husbandLine": "Thì... anh ghé quán lẩu mua mang về cho em. Đông quá, chờ mãi không được nên anh về tay không!",
               "husbandMood": "smug"
             }
@@ -153,10 +205,29 @@
             "msg_l2_company_03"
           ],
           "slot": "left",
-          "cardLabel": "Hương đi, anh tiễn à?",
           "wifeLine": "Hương đổi số rồi sắp vào Sài Gòn. Tối nay anh đi tiễn cô ta đúng không?",
           "onFalse": {
             "husbandLine": "HR báo cho cả công ty đấy! Số mới của Hương là số khác, tuần sau cô ấy mới bay. Em ghen nhầm người rồi.",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_015",
+          "isWeak": true,
+          "slot": "down",
+          "wifeLine": "Kẹt xe cả tối mà hoa vẫn tươi thế, anh đứng tưới à?",
+          "onFalse": {
+            "husbandLine": "Anh che cho nó cả đường. Chồng nhà người ta có che được thế không?",
+            "husbandMood": "smug"
+          }
+        },
+        {
+          "choiceId": "l2_choice_016",
+          "isWeak": true,
+          "slot": "right",
+          "wifeLine": "Kẹt lâu thế mà không gọi em than câu nào?",
+          "onFalse": {
+            "husbandLine": "Gọi thì em lại bảo đang đi đường còn nghịch điện thoại.",
             "husbandMood": "smug"
           }
         }
