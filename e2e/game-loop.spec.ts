@@ -268,16 +268,16 @@ test.describe('Level 1 main game loop', () => {
 
     // Lose outcome: Thịnh deflects, only "return to investigation" is offered, no verdict roast.
     await expect(interrogation.getByTestId('confrontation-husband-line')).toContainText(/Lan Anh thu quỹ sinh nhật sếp/);
-    await expect(interrogation.getByText('Mất 1 lượt.')).toBeVisible();
+    await expect(interrogation.getByText('Đối chất hụt: khi thắng sẽ bị trừ sao.')).toBeVisible();
     await expect(interrogation.getByTestId('confrontation-failure-reason')).toContainText(/nhầm người/i);
-    // The life is saved as soon as the run fails, so a reload cannot refund it.
+    // The mistake is saved as soon as the run fails, so a reload cannot take it back.
     await expect.poll(() => page.evaluate(() =>
-      (JSON.parse(window.localStorage.getItem('detective:v3:jealous_wife:session') ?? '{}') as { suspicionStrikes?: number })
-        .suspicionStrikes)).toBe(4);
+      (JSON.parse(window.localStorage.getItem('detective:v3:jealous_wife:session') ?? '{}') as { mistakes?: number })
+        .mistakes)).toBe(1);
     await expect(interrogation.getByRole('button', { name: /Tạo thẻ Roast/ })).toHaveCount(0);
     await expect(interrogation.getByText(/Anh fix bug hay fix luôn lời khai/)).toHaveCount(0);
 
-    // Retreating returns to the evidence board without a second charge.
+    // Retreating returns to the evidence board without counting it twice.
     await interrogation.getByTestId('confrontation-return-investigate').click();
     await expect(interrogation).toBeHidden();
     await expect(page.locator('[data-node-id]').first()).toBeVisible();

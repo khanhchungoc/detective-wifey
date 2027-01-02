@@ -6,6 +6,7 @@ import { createEdgeBetweenNodes, evaluateUnmaskedSuspects, getStringLinks } from
 import { getSuspectsOnBoard } from './confrontationSuspects';
 import {
   advanceScriptedConfrontation,
+  countsAsMistake,
   createScriptedConfrontation,
 } from './confrontationEngine';
 import { calculateConfrontationPreflight } from './confrontationScoring';
@@ -172,7 +173,6 @@ describe('Level 0 suggested clues & confrontation flow', () => {
         activeEdges,
         placedNodes,
         accusedSuspectId: 'suspect_01',
-        currentStrikes: 5,
       })!;
       expect(session.isWrongSuspect).toBe(false);
       expect(session.isSafePractice).toBe(true);
@@ -209,7 +209,6 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       });
       expect(session.phase).toBe('resolved');
       expect(session.stars).toBe(3);
-      expect(session.newStrikesRemaining).toBe(5);
     },
   );
 
@@ -222,7 +221,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
     };
     return choiceIds.reduce(
       (session, choiceId) => advanceScriptedConfrontation(session, choiceId, context),
-      createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01', currentStrikes: 5 })!,
+      createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01' })!,
     );
   };
 
@@ -246,14 +245,13 @@ describe('Level 0 suggested clues & confrontation flow', () => {
     expect(new Set(replies).size).toBe(replies.length);
   });
 
-  it('does not deduct strikes on Level 0 safe-practice failure', () => {
+  it('does not charge stars on Level 0 safe-practice failure', () => {
     let session = createScriptedConfrontation({
       caseConfig: case00,
       knowledgeGraph: kg,
       activeEdges: [],
       placedNodes: [],
       accusedSuspectId: 'suspect_01',
-      currentStrikes: 5,
     })!;
 
     session = advanceScriptedConfrontation(session, 'choice_l0_01', {
@@ -271,8 +269,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
 
     expect(session.phase).toBe('failed');
     expect(session.isSafePractice).toBe(true);
-    expect(session.newStrikesRemaining).toBe(5);
-    expect(session.isMaxStrikesReached).toBe(false);
+    expect(countsAsMistake(session)).toBe(false);
   });
 
   describe('dialogue follows the cards and strings on the board', () => {
@@ -284,7 +281,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       const context = { caseConfig: case00, knowledgeGraph: kg, activeEdges, placedNodes };
       return choiceIds.reduce(
         (session, choiceId) => advanceScriptedConfrontation(session, choiceId, context),
-        createScriptedConfrontation({ ...context, accusedSuspectId, currentStrikes: 5 })!,
+        createScriptedConfrontation({ ...context, accusedSuspectId })!,
       );
     };
 
@@ -295,7 +292,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(unlinked.lastHusbandAudioId).toBe('choice_l0_03_husband_unlinked');
       expect(unlinked.husbandLine).toBe(case00.confrontationScript!.beats[0].choices[0].unlinkedReply!.husbandLine);
       expect(unlinked).toMatchObject({ failureCause: 'unlinked', husbandMood: 'nervous',
-        lastWifeAudioId: 'choice_l0_03_wife_unlinked', newStrikesRemaining: 5 });
+        lastWifeAudioId: 'choice_l0_03_wife_unlinked' });
     });
 
     it('lets him deny the cafe photo but not the laptop reflection', () => {
@@ -337,7 +334,7 @@ describe('Level 0 suggested clues & confrontation flow', () => {
       expect(opening.choices.map(choice => choice.choiceId)).toEqual([choiceId]);
       expect(run([choiceId], edges(), cards, accused)).toMatchObject({
         phase: 'failed', failureCause: 'wrong_suspect', lastWifeAudioId: `${choiceId}_wife`,
-        lastHusbandAudioId: audioId, newStrikesRemaining: 5,
+        lastHusbandAudioId: audioId,
       });
     });
   });

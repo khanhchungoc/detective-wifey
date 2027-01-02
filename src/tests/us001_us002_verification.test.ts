@@ -29,31 +29,18 @@ const c1 = loadCase('case_01');
 assert.equal(c1.caseId, 'case_01');
 assert.equal(c1.husbandId, 'husband_01');
 assert.equal(c1.levelNumber, 1);
-assert.equal(c1.allowedStrikes, 5, 'Level 1 must allow exactly 5 strikes');
 assert.ok(c1.suspectPool.length >= 1, 'Must have at least 1 initial suspect');
 assert.equal(c1.deviceMetadata.narrativeTime, '23:45');
 assert.equal(c1.deviceMetadata.batteryPercent, '8%');
 assert.equal(c1.deviceMetadata.carrierTag, '5G');
 assert.equal(c1.deviceMetadata.pwaThemeColor, '#0f172a');
-console.log('  -> PASS: Level 1 case initialized with correct strikes and telemetry.\n');
+console.log('  -> PASS: Level 1 case initialized with correct telemetry.\n');
 
-console.log('[US-001 - AC 2] Suspicion Strike Boundary Enforcement Across Levels');
+console.log('[US-001 - AC 2] Level Numbers Across Levels');
 const c2 = loadCase('case_02');
-assert.equal(c2.levelNumber, 2);
-assert.equal(c2.allowedStrikes, 4, 'Level 2 must enforce allowed strike boundary of 4');
-
 const c3 = loadCase('case_03');
+assert.equal(c2.levelNumber, 2);
 assert.equal(c3.levelNumber, 3);
-assert.equal(c3.allowedStrikes, 3, 'Level 3 must enforce allowed strike boundary of 3');
-
-// Tamper strike check
-const invalidStrikeCase: CaseConfig = {
-  ...case01,
-  allowedStrikes: 3, // invalid for level 1 (must be 5)
-};
-const strikeValidation = validateCaseConfig(invalidStrikeCase);
-assert.equal(strikeValidation.isValid, false);
-console.log('  -> PASS: Strike boundaries strictly enforced (L1: 5, L2: 4, L3: 3).\n');
 
 console.log('[US-001 - AC 3] Ground Truth Integrity and Suspect Culprit Mapping');
 assert.equal(c1.groundTruth.verdict, 'cheating');
@@ -87,13 +74,9 @@ console.log('[US-001 - AC 5] Level Catalog Manifest Exposure for Level Selector'
 const levels = getAvailableLevels('husband_01');
 assert.equal(levels.length, 4, 'Catalog must return 4 levels (Level 0 tutorial + Levels 1-3)');
 assert.equal(levels[0].levelNumber, 0);
-assert.equal(levels[0].allowedStrikes, 5);
 assert.equal(levels[1].levelNumber, 1);
-assert.equal(levels[1].allowedStrikes, 5);
 assert.equal(levels[2].levelNumber, 2);
-assert.equal(levels[2].allowedStrikes, 4);
 assert.equal(levels[3].levelNumber, 3);
-assert.equal(levels[3].allowedStrikes, 3);
 console.log('  -> PASS: Catalog manifest returns ordered level metadata list.\n');
 
 console.log('[US-001 - AC 6] Ordinary Daily Activity in Supplied Apps');
@@ -150,7 +133,7 @@ await store.saveActiveSession({
   caseId: 'case_01',
   levelNumber: 1,
   activeApp: 'internet-messaging',
-  suspicionStrikes: 4,
+  mistakes: 2,
   taggedSuspects: [
     { suspectId: 's1', displayName: 'Hương Đồng Nghiệp', sourceApp: 'internet-messaging', timestamp: Date.now() },
   ],
@@ -163,7 +146,7 @@ const restored = await store.getActiveSession('jealous_wife');
 assert.ok(restored !== null);
 assert.equal(restored?.caseId, 'case_01');
 assert.equal(restored?.activeApp, 'internet-messaging');
-assert.equal(restored?.suspicionStrikes, 4);
+assert.equal(restored?.mistakes, 2);
 assert.equal(restored?.taggedSuspects.length, 1);
 console.log('  -> PASS: Session persistence and restoration verified.\n');
 

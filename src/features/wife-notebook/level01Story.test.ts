@@ -228,14 +228,14 @@ describe('Level 1 suspect picker (real level_01.json)', () => {
     expect(board([thread('thread_012', 'Technosoft - Toàn công ty', 'msg_012_0001'), thread('thread_005', 'Vợ', 'msg_005_0082')])).toEqual([]);
   });
 
-  it('accusing the electrician is a wrong accusation: his roast, 0 stars, one strike', () => {
+  it('accusing the electrician is a wrong accusation: his roast, 0 stars', () => {
     const preflight = calculateConfrontationPreflight({ caseConfig: case01, knowledgeGraph: GRAPH, activeEdges: [], accusedSuspectId: 'suspect_02' });
     expect(preflight.isWrongSuspect).toBe(true);
     const result = evaluateConfrontation({
-      caseConfig: case01, knowledgeGraph: GRAPH, activeEdges: [], unmaskedSuspectIds: [], currentStrikes: 5,
+      caseConfig: case01, knowledgeGraph: GRAPH, activeEdges: [], unmaskedSuspectIds: [],
       accusedSuspectId: 'suspect_02', rngRoll: 0,
     });
-    expect(result).toMatchObject({ stars: 0, isRedHerringAccusation: true, newStrikesRemaining: 4 });
+    expect(result).toMatchObject({ stars: 0, isRedHerringAccusation: true });
     expect(result.husbandDialogue).toContain('Bà ấy là mẹ anh');
   });
 

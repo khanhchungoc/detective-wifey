@@ -76,9 +76,8 @@ const DENIABLE: Array<[string, string, string[]]> = [
 const lead = (beatId: string) => script.beats.find((beat) => beat.beatId === beatId)!.choices.find((choice) => choice.isLead)!;
 
 describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
-  it('loads with 4 strikes, 8 open apps and one chat lock', () => {
+  it('loads with 8 open apps and one chat lock', () => {
     expect(validateCaseConfig(level).isValid).toBe(true);
-    expect(level.allowedStrikes).toBe(4);
     expect(level.activeAppIds.filter((id) => !level.grayedOutAppIds?.includes(id))).toHaveLength(8);
     expect(level.lockChallenges).toHaveLength(1);
   });
@@ -154,6 +153,6 @@ describe('Level 2 (case_02 - Bó hoa thứ hai)', () => {
     expect(shop.chats.flatMap((item) => item.messages).some((message) => message.text.includes('12/09'))).toBe(true);
     expect(level.lockChallenges[0]).toMatchObject({ expectedAnswer: '1209', clueSourceApp: 'ecommerce' });
     expect(JSON.stringify(level.appsData['web-browser'])).toContain('vào ô tìm kiếm để mở lại trò chuyện đã ẩn');
-    expect(level.wifeHint).toMatchObject({ text: "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?", afterStrikesLost: 2, lockChallengeId: level.lockChallenges[0].challengeId });
+    expect(level.wifeHint).toMatchObject({ text: "Lão giấu chat rồi. Ngày nào mà 'vẫn là của mình' thế nhỉ?", afterMistakes: 2, lockChallengeId: level.lockChallenges[0].challengeId });
   });
 });

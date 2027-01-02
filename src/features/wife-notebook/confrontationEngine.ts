@@ -267,7 +267,12 @@ function toActiveChoices(
 const findHerring = (script: ConfrontationScript, matches: (choice: ConfrontationBeatChoice) => boolean) =>
   script.beats.flatMap(beat => beat.choices).find(choice => !choice.isLead && matches(choice));
 
-/** The run is over: the husband got away. The flow counts the mistake. */
+/** A failed run lowers the stars, except in safe practice or with a proof pinned but not linked. */
+export function countsAsMistake(state: ScriptedConfrontationState): boolean {
+  return state.phase === 'failed' && !state.isSafePractice && state.failureCause !== 'unlinked';
+}
+
+/** The run is over: the husband got away. */
 function failRun(
   state: ScriptedConfrontationState,
   caseConfig: CaseConfig,

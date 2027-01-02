@@ -85,9 +85,7 @@ describe('buildLevelCards', () => {
   it('ships bundled data for case_02 and case_03', () => {
     const case02 = loadCase('case_02');
     expect(case02.levelNumber).toBe(2);
-    expect(case02.allowedStrikes).toBe(4);
     expect(buildLockscreenConfig(case02).passcode).toBeUndefined();
-    expect(loadCase('case_03').allowedStrikes).toBe(3);
   });
 });
 
@@ -157,14 +155,13 @@ describe('briefing mission block', () => {
     expect(html).not.toContain('data-briefing-rules');
   });
 
-  it('states the case strike limit, and mentions PINs only when a wrong PIN costs a strike', () => {
-    const level1 = render('case_01');
-    expect(level1).toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
-    expect(level1).toContain(`Sai ${loadCase('case_01').allowedStrikes} lần là bị lộ.`);
-    expect(level1).not.toContain('mã PIN');
-    expect(render('case_02')).not.toContain('mã PIN');
-    expect(render('case_03')).toContain(
-      `Sai ${loadCase('case_03').allowedStrikes} lần là bị lộ, tính cả nhập sai mã PIN.`,
-    );
+  it('states that a miss costs stars, and never a tries limit', () => {
+    for (const caseId of ['case_01', 'case_02', 'case_03']) {
+      const html = render(caseId);
+      expect(html).toContain('Đối chất hụt sẽ bị trừ sao.');
+      expect(html).not.toContain('bị lộ');
+      expect(html).not.toContain('mã PIN');
+    }
+    expect(render('case_01')).toContain('Nhấn giữ chi tiết đáng ngờ để ghim');
   });
 });

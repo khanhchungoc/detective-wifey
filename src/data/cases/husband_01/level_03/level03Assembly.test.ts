@@ -21,11 +21,10 @@ import { readMessagingData } from '../../../../apps/internet-messaging/data';
 import { readBankingData, bankingSubAccountChallenge, bankingVaultChallenge } from '../../../../apps/banking/bankingData';
 
 describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
-  it('loads and validates cleanly with 3 strikes, shared PIN (3010) on Photos, Zola & Banking sub-account, and 10/12 active apps', () => {
+  it('loads and validates cleanly with a shared PIN (3010) on Photos, Zola & Banking sub-account, and 10/12 active apps', () => {
     const case03 = loadCase('case_03');
     expect(validateCaseConfig(case03).isValid).toBe(true);
     expect(case03.levelNumber).toBe(3);
-    expect(case03.allowedStrikes).toBe(3);
     expect(case03.narrativeDate).toBe('2027-10-30');
     expect(case03.deviceMetadata.narrativeTime).toBe('23:10');
     expect(case03.groundTruth.verdict).toBe('sugar_relationship');
@@ -376,7 +375,6 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
       knowledgeGraph: kg,
       activeEdges: shopooSolveEdges,
       accusedSuspectId: 'suspect_01',
-      currentStrikes: 4,
     })!;
     expect(state.phase).toBe('opening');
 

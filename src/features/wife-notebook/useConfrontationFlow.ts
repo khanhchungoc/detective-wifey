@@ -6,6 +6,7 @@ import {
   hasConfrontationScript,
   createScriptedConfrontation,
   advanceScriptedConfrontation,
+  countsAsMistake,
   type ConfrontationEvaluationResult,
   type ConfrontationPreflightInfo,
   type ScriptedConfrontationState,
@@ -60,8 +61,7 @@ export function useConfrontationFlow({
 
   // The mistake is saved as soon as the run fails, so a reload cannot take it back. The ref counts once.
   useEffect(() => {
-    if (scriptedConfrontation?.phase !== 'failed' || scriptedConfrontation.isSafePractice) return;
-    if (scriptedConfrontation.failureCause === 'unlinked') return;
+    if (!scriptedConfrontation || !countsAsMistake(scriptedConfrontation)) return;
     if (scriptedMistakeCountedRef.current) return;
     scriptedMistakeCountedRef.current = true;
     onMistake?.();

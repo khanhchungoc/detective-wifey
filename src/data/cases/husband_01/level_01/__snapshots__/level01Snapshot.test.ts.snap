@@ -16,7 +16,6 @@ exports[`Level 1 assembled case snapshot > matches the runtime-loaded case with 
     "professional-network",
     "team-collaboration",
   ],
-  "allowedStrikes": 5,
   "appsData": {
     "banking": {
       "accountNumber": "1903****8899",

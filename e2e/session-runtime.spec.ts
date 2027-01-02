@@ -75,7 +75,7 @@ test.describe('Session & Case Runtime @smoke', () => {
         caseId: 'case_01',
         levelNumber: 1,
         activeApp: 'home',
-        suspicionStrikes: 1,
+        mistakes: 1,
         taggedSuspects: [
           {
             suspectId: 'tag_seed_1',

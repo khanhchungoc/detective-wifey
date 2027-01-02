@@ -47,7 +47,7 @@ function solvedBoard({ graph }: Level, edgeIds: string[]) {
 function start(level: Level, pins: TaggedEvidenceItem[], edges: BoardString[] = [], accusedSuspectId = 'suspect_01') {
   const { placedNodes } = restoreCorkboardState(null, deriveNodesFromTaggedEvidence(level.graph, pins));
   const ctx = { caseConfig: level.caseConfig, knowledgeGraph: level.graph, activeEdges: edges, placedNodes };
-  const session = createScriptedConfrontation({ ...ctx, accusedSuspectId, currentStrikes: 5 })!;
+  const session = createScriptedConfrontation({ ...ctx, accusedSuspectId })!;
   const pick = (state: typeof session, choiceId: string) => advanceScriptedConfrontation(state, choiceId, ctx);
   return { pick, beat: pick(session, session.choices[0].choiceId) };
 }

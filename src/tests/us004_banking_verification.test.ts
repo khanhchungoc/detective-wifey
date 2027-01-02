@@ -157,7 +157,7 @@ describe('US-004 banking inspection', () => {
     vi.stubGlobal('localStorage', { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) });
     const adapter = new LocalStorageAdapter();
     const evidence = transactionEvidence(loadCase('case_01'), readBankingData(loadCase('case_01').appsData.banking)!.transactions[0]).source;
-    const session: ActiveSessionState = { schemaVersion: 1, gameId: 'test-banking', caseId: 'case_01', levelNumber: 1, activeApp: 'banking', suspicionStrikes: 5, taggedSuspects: [{ suspectId: 'tag', displayName: 'Từ dữ liệu', sourceApp: 'banking', timestamp: 1, evidence }], unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 1 };
+    const session: ActiveSessionState = { schemaVersion: 1, gameId: 'test-banking', caseId: 'case_01', levelNumber: 1, activeApp: 'banking', taggedSuspects: [{ suspectId: 'tag', displayName: 'Từ dữ liệu', sourceApp: 'banking', timestamp: 1, evidence }], unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 1 };
     await adapter.saveActiveSession(session);
     expect((await adapter.getActiveSession('test-banking'))?.taggedSuspects[0].evidence).toEqual(evidence);
   });
