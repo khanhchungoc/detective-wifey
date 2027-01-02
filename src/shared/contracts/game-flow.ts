@@ -45,7 +45,6 @@ export interface LevelCardItem {
   levelTitle: string;
   summary: string;
   activeAppCount: number;
-  allowedStrikes: number;
   /** Màn 0 guide file. Never starts a case; tutorial content is built later. */
   isGuide?: boolean;
   /** Visible but not playable yet (e.g. the Màn 0 guide before its content ships). */
@@ -81,10 +80,8 @@ export interface CaseBriefingData {
   hookQuestion: string;
   statedAlibi: string;
   suspicionHook: string;
-  /** Wrong tries the case allows; the briefing states it. */
-  allowedStrikes?: number;
-  /** The case has PIN locks, so a wrong PIN also costs a try. */
-  hasPinLocks?: boolean;
+  /** The guide level costs no stars, so its briefing states no rule. */
+  isGuide?: boolean;
   introBeats: IntroDialogueBeat[];
 }
 

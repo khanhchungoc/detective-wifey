@@ -76,7 +76,6 @@ describe('husband_01 level_00 modular CaseConfig assembly', () => {
     expect(level00.caseId).toBe('case_00');
     expect(level00.husbandId).toBe('husband_01');
     expect(level00.levelNumber as number).toBe(0);
-    expect(level00.allowedStrikes).toBe(5);
     expect(level00.lockChallenges).toEqual([]);
 
     expect(level00.groundTruth.verdict).toBe('cheating');

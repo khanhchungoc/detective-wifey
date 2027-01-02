@@ -3,15 +3,15 @@ type: Design Specification Topic
 app_id: phone_os
 topic: pin-lockpad
 status: approved
-description: "iOS Passcode lockpad design system, numeric dialer typography with alphabet subtext, PIN dot feedback, error shake physics, and suspicion strike rules."
-tags: [design-tokens, security, lockpad, passcode, pin, strike-engine, phone-os]
+description: "iOS Passcode lockpad design system, numeric dialer typography with alphabet subtext, PIN dot feedback, error shake physics, suspicion strike rules."
+tags: [design-tokens, security, lockpad, passcode, pin, phone-os]
 timestamp: "2026-10-14T09:25:00+07:00"
 ---
 
 # Phone OS - Shared PIN Lockpad & Passcode Specification
 
 > **Parent Design Master**: [app-design.md](app-design.md)  
-> **Standard**: Authentic iOS Passcode Screen with Detective Strike Integration
+> **Standard**: Authentic iOS Passcode Screen for the Detective Game
 
 ---
 
@@ -21,37 +21,21 @@ The shared PIN lockpad renders over protected folders, hidden chat threads, and 
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ [< Thoát ra]              KHÓA BẢO MẬT                 │
-├────────────────────────────────────────────────────────┤
-│                                                        │
-│                     [Lock] Techcornbank                     │
-│               Nhập mật mã gồm 4 chữ số                 │
-│                                                        │
+│                        [Lock]                          │
+│                     Nhập mật mã                        │
+│            Tìm manh mối về mã này trong GeeMail        │
 │                    ○   ○   ○   ○                       │
-│                   (PIN Dot Indicators)                 │
-│                                                        │
-├────────────────────────────────────────────────────────┤
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   1   │   │   2   │   │   3   │         │
-│              │       │   │  ABC  │   │  DEF  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   4   │   │   5   │   │   6   │         │
-│              │  GHI  │   │  JKL  │   │  MNO  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   7   │   │   8   │   │   9   │         │
-│              │ PQRS  │   │  TUV  │   │ WXYZ  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│                          ┌───────┐   ┌───────┐         │
-│                          │   0   │   │ [Del] │         │
-│                          │       │   │       │         │
-│                          └───────┘   └───────┘         │
-├────────────────────────────────────────────────────────┤
-│ ⚠️ Sai mã sẽ làm tăng mức độ nghi ngờ của chồng!       │
-│ Lượt thử còn lại: [ • • • ] (3/4)                      │
+│                   (lỗi: Sai mã PIN)                    │
+│                   1     2     3                        │
+│                         ABC   DEF                      │
+│                   4     5     6                        │
+│                   7     8     9                        │
+│                         0                              │
+│                                          [Hủy / Xóa]   │
 └────────────────────────────────────────────────────────┘
 ```
+
+One view (`src/shared/ui/PasscodeScreen.tsx`) serves the phone passcode and in-app locks. The blurred screen behind it is the background. One bottom-right button reads "Hủy" with no digits and "Xóa" with digits. Keys are translucent circles that shrink with the screen height and stay at 48px or more.
 
 ---
 
@@ -97,8 +81,6 @@ Authentic iOS passcodes feature dual-tiered button typography:
 
 ---
 
-## 4. Detective Strike Status & Lockout Rules
+## 4. Wrong PIN Rules
 
-* **Strike Warning Badge**: Displayed in the lockpad footer with warning icon and tabular strike counter:
-  `Lượt thử còn lại: 3/4`
-* **Exhaustion Lockout**: Failing all strikes triggers the Husband Suspicion Lockout Engine (temporary lock countdown or level restart prompt).
+* A wrong PIN shakes the dots and shows "Sai mã PIN". Tries are unlimited and cost nothing. No counter and no lockout.

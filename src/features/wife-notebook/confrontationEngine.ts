@@ -12,6 +12,7 @@ import type { CaseKnowledgeGraph, BoardString } from '../../shared/contracts/kno
 import type { PlacedNode } from './types';
 import {
   hasConfrontationScript,
+  starsForMistakes,
 } from './confrontationScoring';
 import { evaluateBoard } from './evidenceEngine';
 import {
@@ -36,15 +37,6 @@ export type {
   ConfrontationEvaluationResult,
 } from './confrontationScoring';
 
-export type WinStars = 1 | 2 | 3;
-
-/** Stars of a won run: one less for each life lost in this level, wrong PINs included. Never below 1. */
-function getWinStars(caseConfig: CaseConfig, state: ScriptedConfrontationState): WinStars {
-  const lost = state.isSafePractice ? 0 : caseConfig.allowedStrikes - state.currentStrikes;
-  if (lost <= 0) return 3;
-  return lost === 1 ? 2 : 1;
-}
-
 export type ConfrontationStepPhase =
   | 'opening'
   | 'beat'
@@ -54,7 +46,7 @@ export type ConfrontationStepPhase =
 
 /**
  * Why a run failed. The failed panel explains it without giving the answer.
- * Graded beats only: 'unlinked' ends the run but costs no strike, 'no_proof' is a lead asked with no proof at all.
+ * Graded beats only: 'unlinked' ends the run but costs no star, 'no_proof' is a lead asked with no proof at all.
  */
 export type ConfrontationFailureCause = 'wrong_suspect' | 'red_herring' | 'missing_link' | 'unlinked' | 'no_proof';
 
@@ -76,7 +68,7 @@ export interface ScriptedConfrontationParams {
   activeEdges: readonly BoardString[];
   placedNodes?: readonly PlacedNode[];
   accusedSuspectId?: string;
-  currentStrikes: number;
+  mistakes?: number;
 }
 
 export interface ScriptedConfrontationState {
@@ -101,13 +93,12 @@ export interface ScriptedConfrontationState {
   selectedEndingChoiceId: string | null;
   selectedEndingOutcome: 'divorce' | 'forgive' | null;
   verdict: VerdictType;
-  stars: 0 | WinStars;
+  stars: 0 | 1 | 2 | 3;
   wifeTitle?: string;
   narrativeRoast?: string;
   culprit?: CaseConfig['culprit'];
-  currentStrikes: number;
-  newStrikesRemaining: number;
-  isMaxStrikesReached: boolean;
+  /** Mistakes made in this level before this run. */
+  mistakes: number;
   isSafePractice?: boolean;
   isWrongSuspect: boolean;
   failureCause?: ConfrontationFailureCause;
@@ -171,7 +162,7 @@ export function resolveBeatChoicePresentation(
   expectedHusbandAudioId: string;
   reply: ConfrontationReply<ConfrontationMood>;
   matched: boolean;
-  /** A miss that costs no strike. */
+  /** A miss that costs no star. */
   isFree?: boolean;
 } {
   const { choiceId } = choice;
@@ -276,7 +267,12 @@ function toActiveChoices(
 const findHerring = (script: ConfrontationScript, matches: (choice: ConfrontationBeatChoice) => boolean) =>
   script.beats.flatMap(beat => beat.choices).find(choice => !choice.isLead && matches(choice));
 
-/** The run is over: the husband got away. Level 0 is safe practice and costs no strike, like an 'unlinked' miss. */
+/** A failed run lowers the stars, except in safe practice or with a proof pinned but not linked. */
+export function countsAsMistake(state: ScriptedConfrontationState): boolean {
+  return state.phase === 'failed' && !state.isSafePractice && state.failureCause !== 'unlinked';
+}
+
+/** The run is over: the husband got away. */
 function failRun(
   state: ScriptedConfrontationState,
   caseConfig: CaseConfig,
@@ -290,8 +286,6 @@ function failRun(
   },
 ): ScriptedConfrontationState {
   const isSafePractice = state.isSafePractice ?? caseConfig.levelNumber === 0;
-  const isFree = isSafePractice || turn.failureCause === 'unlinked';
-  const newStrikesRemaining = isFree ? state.currentStrikes : Math.max(0, state.currentStrikes - 1);
   return {
     ...state,
     phase: 'failed',
@@ -303,8 +297,6 @@ function failRun(
     choices: [],
     canAccuse: false,
     stars: 0,
-    newStrikesRemaining,
-    isMaxStrikesReached: isFree ? false : newStrikesRemaining === 0,
     isSafePractice,
     failureCause: turn.failureCause,
     missingProof: turn.missingProof,
@@ -335,7 +327,7 @@ export function createScriptedConfrontation({
   caseConfig,
   knowledgeGraph,
   accusedSuspectId,
-  currentStrikes,
+  mistakes = 0,
 }: ScriptedConfrontationParams): ScriptedConfrontationState | null {
   if (!hasConfrontationScript(caseConfig)) {
     return null;
@@ -375,9 +367,7 @@ export function createScriptedConfrontation({
     selectedEndingOutcome: null,
     verdict: caseConfig.groundTruth.verdict,
     stars: 0,
-    currentStrikes,
-    newStrikesRemaining: currentStrikes,
-    isMaxStrikesReached: false,
+    mistakes,
     isSafePractice,
     culprit: caseConfig.culprit,
     isWrongSuspect,
@@ -395,7 +385,7 @@ export function advanceScriptedConfrontation(
     knowledgeGraph,
     activeEdges,
     placedNodes,
-  }: Omit<ScriptedConfrontationParams, 'currentStrikes'>,
+  }: Omit<ScriptedConfrontationParams, 'mistakes'>,
 ): ScriptedConfrontationState {
   if (!hasConfrontationScript(caseConfig)) return state;
   const script = caseConfig.confrontationScript;
@@ -456,7 +446,7 @@ export function advanceScriptedConfrontation(
         husbandMood: choice.husbandMood,
         choices: [],
         canAccuse: true,
-        stars: getWinStars(caseConfig, state),
+        stars: starsForMistakes(state.mistakes),
         wifeTitle,
         narrativeRoast: caseConfig.groundTruth.narrativeRoast,
       };
@@ -559,7 +549,7 @@ export function advanceScriptedConfrontation(
       topic: null,
       choices: [],
       canAccuse: true,
-      stars: getWinStars(caseConfig, state),
+      stars: starsForMistakes(state.mistakes),
       wifeTitle,
       narrativeRoast: caseConfig.groundTruth.narrativeRoast,
     };
@@ -582,7 +572,7 @@ export function advanceScriptedConfrontation(
       husbandMood: endingChoice.husbandMood,
       choices: [],
       canAccuse: true,
-      stars: getWinStars(caseConfig, state),
+      stars: starsForMistakes(state.mistakes),
       wifeTitle,
       narrativeRoast: caseConfig.groundTruth.narrativeRoast,
     };

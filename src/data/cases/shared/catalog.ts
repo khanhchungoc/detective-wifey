@@ -19,7 +19,6 @@ function levelMetadata({ meta }: LevelParts): LevelMetadata {
     levelNumber,
     levelTitle: catalog.title,
     storySnippet: catalog.snippet,
-    allowedStrikes: Number(meta.allowedStrikes),
     unlockRequirementLevel: levelNumber,
     activeAppCount: strings(meta.activeAppIds).filter((id) => !grayed.has(id)).length,
   };

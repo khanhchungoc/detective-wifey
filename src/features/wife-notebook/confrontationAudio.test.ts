@@ -134,7 +134,6 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       caseConfig: case03,
       knowledgeGraph: kg,
       activeEdges: [],
-      currentStrikes: 4,
     })!;
     expect(state.caseId).toBe('case_03');
     expect(state.choices[0].wifeAudioId).toBe('l3_choice_001_wife');
@@ -233,7 +232,6 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       caseConfig: case03,
       knowledgeGraph: kg,
       activeEdges: sgEdgesExceptAlibi,
-      currentStrikes: 4,
     })!;
     beat3State = advanceScriptedConfrontation(beat3State, 'l3_choice_001', { caseConfig: case03, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
     beat3State = advanceScriptedConfrontation(beat3State, 'l3_choice_003', { caseConfig: case03, knowledgeGraph: kg, activeEdges: sgEdgesExceptAlibi });
@@ -264,7 +262,6 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       caseConfig: case01,
       knowledgeGraph: kg,
       activeEdges: [],
-      currentStrikes: 5,
     })!;
     expect(initial.caseId).toBe('case_01');
     expect(initial.choices[0].wifeAudioId).toBe('choice_001_wife');
@@ -515,14 +512,12 @@ describe('Confrontation audio mapping, speech-sync, and playback', () => {
       caseConfig: case03,
       knowledgeGraph: case03.knowledgeGraph,
       activeEdges: [],
-      currentStrikes: 4,
     })!;
 
     const html = renderToStaticMarkup(
       createElement(ConfrontationModal, {
         isOpen: true,
         session,
-        maxStrikes: 4,
         isMuted: true,
         onToggleMute: vi.fn(),
         onSelectChoice: vi.fn(),

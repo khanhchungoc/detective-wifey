@@ -10,7 +10,7 @@ import {
   PasscodePadView,
   PhoneLockscreen,
 } from './PhoneLockscreen';
-import { PIN_ERROR_MESSAGE } from '../../shared/strikes';
+import { PIN_ERROR_MESSAGE } from '../../shared/pinError';
 
 const level1Config: PhoneLockscreenConfig = {
   narrativeStartIso: '2026-10-15T23:45:00',
@@ -50,10 +50,7 @@ describe('PhoneLockscreen (US-038)', () => {
     const html = renderToStaticMarkup(
       <PhoneLockscreen
         config={level1Config}
-        currentStrikes={0}
-        maxStrikes={3}
         onUnlock={vi.fn()}
-        onPasscodeFailStrike={vi.fn()}
       />,
     );
 
@@ -139,10 +136,7 @@ describe('PhoneLockscreen (US-038)', () => {
     const html = renderToStaticMarkup(
       <PhoneLockscreen
         config={multiConfig}
-        currentStrikes={0}
-        maxStrikes={3}
         onUnlock={vi.fn()}
-        onPasscodeFailStrike={vi.fn()}
       />,
     );
 
@@ -153,7 +147,6 @@ describe('PhoneLockscreen (US-038)', () => {
 
   it('triggers FaceID scan on Level 0-1 unlock and notification tap preserves targetAppId without strikes', () => {
     const onUnlock = vi.fn();
-    const onPasscodeFailStrike = vi.fn();
 
     // Direct unlock (no notification tapped)
     const directState = lockscreenReducer(createInitialLockscreenState(), {
@@ -175,7 +168,6 @@ describe('PhoneLockscreen (US-038)', () => {
     // Completing scan invokes onUnlock(pendingAppId) and never onPasscodeFailStrike
     onUnlock(notifState.pendingAppId);
     expect(onUnlock).toHaveBeenCalledWith('internet-messaging');
-    expect(onPasscodeFailStrike).not.toHaveBeenCalled();
 
     // Swipe-up threshold check (dy <= -44, dominant vertical)
     expect(isLockscreenSwipeUp(0, -44)).toBe(true);
@@ -196,7 +188,6 @@ describe('PhoneLockscreen (US-038)', () => {
 
   it('opens passcode pad on Level 2-3 and unlocks with correct 4-digit PIN preserving targetAppId', () => {
     const onUnlock = vi.fn();
-    const onPasscodeFailStrike = vi.fn();
 
     let state = lockscreenReducer(createInitialLockscreenState(), {
       type: 'REQUEST_UNLOCK',
@@ -214,11 +205,7 @@ describe('PhoneLockscreen (US-038)', () => {
         expectedPasscode: level2Config.passcode!,
       });
       if (nextPin.length === 4) {
-        if (nextPin === level2Config.passcode) {
-          onUnlock(state.pendingAppId);
-        } else {
-          onPasscodeFailStrike();
-        }
+        if (nextPin === level2Config.passcode) onUnlock(state.pendingAppId);
       }
     }
 
@@ -226,12 +213,10 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(state.errorMessage).toBeNull();
     expect(state.isShaking).toBe(false);
     expect(onUnlock).toHaveBeenCalledWith('banking');
-    expect(onPasscodeFailStrike).not.toHaveBeenCalled();
   });
 
-  it('clears dots, shakes, shows error message, and calls onPasscodeFailStrike on wrong 4-digit PIN', () => {
+  it('clears dots, shakes, shows error message, and never limits wrong 4-digit PINs', () => {
     const onUnlock = vi.fn();
-    const onPasscodeFailStrike = vi.fn();
 
     let state = lockscreenReducer(createInitialLockscreenState(), {
       type: 'REQUEST_UNLOCK',
@@ -246,11 +231,7 @@ describe('PhoneLockscreen (US-038)', () => {
         expectedPasscode: level2Config.passcode!,
       });
       if (nextPin.length === 4) {
-        if (nextPin === level2Config.passcode) {
-          onUnlock(state.pendingAppId);
-        } else {
-          onPasscodeFailStrike();
-        }
+        if (nextPin === level2Config.passcode) onUnlock(state.pendingAppId);
       }
     }
 
@@ -258,33 +239,28 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(state.isShaking).toBe(true);
     expect(state.errorMessage).toBe(PIN_ERROR_MESSAGE);
     expect(onUnlock).not.toHaveBeenCalled();
-    expect(onPasscodeFailStrike).toHaveBeenCalledTimes(1);
 
-    // Verify rendered keypad view shows sentence-case title, hint, quiet strike counter, error, and shake state
+    // Verify rendered keypad view shows sentence-case title, hint, error, and shake state
     const html = renderToStaticMarkup(
       <PasscodePadView
         passcodeHint={level2Config.passcodeHint}
         enteredPin={state.enteredPin}
         errorMessage={state.errorMessage}
         isShaking={state.isShaking}
-        currentStrikes={1}
-        maxStrikes={3}
         onDigitPress={vi.fn()}
         onDelete={vi.fn()}
         onCancel={vi.fn()}
       />,
     );
-    expect(html).toContain('Nhập mật khẩu');
+    expect(html).toContain('Nhập mật mã');
     expect(html).toContain(level2Config.passcodeHint!);
-    expect(html).toContain('Lượt còn lại: 2/3');
+    expect(html).not.toContain('Lượt');
     expect(html).toContain(PIN_ERROR_MESSAGE);
     expect(html).toContain('data-pin-shaking="true"');
     expect(html).toContain('Hủy');
   });
 
-  it('returns to lockscreen on Cancel ("Hủy") without consuming a strike', () => {
-    const onPasscodeFailStrike = vi.fn();
-
+  it('returns to lockscreen on Cancel ("Hủy")', () => {
     let state = lockscreenReducer(createInitialLockscreenState(), {
       type: 'REQUEST_UNLOCK',
       hasPasscode: true,
@@ -302,7 +278,6 @@ describe('PhoneLockscreen (US-038)', () => {
     expect(state.enteredPin).toBe('');
     expect(state.pendingAppId).toBeUndefined();
     expect(state.errorMessage).toBeNull();
-    expect(onPasscodeFailStrike).not.toHaveBeenCalled();
   });
 });
 

@@ -410,8 +410,7 @@ describe('TutorialPopupGuide component', () => {
     expect(html).toContain('Xuất sắc, xong Màn 0');
     expect(html).toContain('Tìm, Ghim, Nối, Đối chất.');
     expect(html).toContain('Từ Màn 1');
-    expect(html).toContain('đều mất 1 lượt.');
-    expect(html).not.toContain('sao');
+    expect(html).toContain('Đối chất hụt sẽ bị trừ sao. Nhập sai mã PIN thì không.');
     expect(html).toContain('Vào Màn 1 ngay');
     expect(html).toContain('Chơi lại Màn 0');
     expect(html).toContain('min-h-[48px]');

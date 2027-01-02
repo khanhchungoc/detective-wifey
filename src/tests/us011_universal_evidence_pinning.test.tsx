@@ -316,7 +316,6 @@ describe('US-011 - Universal Evidence Long-Press & Pinning Suite', () => {
         scheduledDelay = delay;
         return () => {};
       },
-      onCaught: vi.fn(),
     }, mockCase);
 
     session.tag('Anh Tuấn Thợ Điện', 'internet-messaging', mockEvidenceItem.source);

@@ -37,15 +37,6 @@ export function validateCaseConfig(config: CaseConfig): { isValid: boolean; erro
     return { isValid: false, error: 'Dữ liệu màn chơi không hợp lệ. Vui lòng tải lại trang!' };
   }
 
-  // Enforce strike boundaries per level
-  const expectedStrikes = config.levelNumber <= 1 ? 5 : config.levelNumber === 2 ? 4 : 3;
-  if (config.allowedStrikes !== expectedStrikes) {
-    return {
-      isValid: false,
-      error: `Số lượt thử allowedStrikes (${config.allowedStrikes}) không khớp với quy định Màn ${config.levelNumber} (${expectedStrikes}).`,
-    };
-  }
-
   if (!Array.isArray(config.suspectPool) || config.suspectPool.length === 0) {
     return { isValid: false, error: 'Dữ liệu màn chơi không hợp lệ. Vui lòng tải lại trang!' };
   }

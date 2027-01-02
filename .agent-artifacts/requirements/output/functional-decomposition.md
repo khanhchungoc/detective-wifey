@@ -6,6 +6,8 @@ tags: [requirement, decomposition, slicing, app-matrix]
 timestamp: "2026-10-13T14:15:00+07:00"
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # Functional Decomposition - Jealous Wife Detective Game (*Bắt được Tiểu tam*)
 
 As built: [US-022](epic-02-investigation-suspicion-mechanics/us-022-giac-quan-thu-6-sixth-sense-app-badging-hint-engine.md) replaces the hint rules in the text below.

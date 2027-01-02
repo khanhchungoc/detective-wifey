@@ -209,39 +209,7 @@ To ensure high-fidelity parity with contemporary iOS while remaining 100% compli
 
 Used universally across any protected app entry or sub-folder (*Techcornbank root, Photos hidden album, Zola hidden chat*).
 
-```
-┌────────────────────────────────────────────────────────┐
-│ [< Thoát ra]              KHÓA BẢO MẬT                 │
-├────────────────────────────────────────────────────────┤
-│                                                        │
-│                     [Lock] Techcornbank                     │
-│               Nhập mã PIN 4 số để truy cập             │
-│                                                        │
-│                    ○   ○   ○   ○                       │
-│                   (Chấm nhập mã)                       │
-│                                                        │
-├────────────────────────────────────────────────────────┤
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   1   │   │   2   │   │   3   │         │
-│              │       │   │  ABC  │   │  DEF  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   4   │   │   5   │   │   6   │         │
-│              │  GHI  │   │  JKL  │   │  MNO  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│              ┌───────┐   ┌───────┐   ┌───────┐         │
-│              │   7   │   │   8   │   │   9   │         │
-│              │ PQRS  │   │  TUV  │   │ WXYZ  │         │
-│              └───────┘   └───────┘   └───────┘         │
-│                          ┌───────┐   ┌───────┐         │
-│                          │   0   │   │ [Del] │         │
-│                          │       │   │       │         │
-│                          └───────┘   └───────┘         │
-├────────────────────────────────────────────────────────┤
-│ [Alert] Sai mã sẽ làm tăng mức độ nghi ngờ của chồng!  │
-│ Số lần thử còn lại: [ • • • ] (3/4)                    │
-└────────────────────────────────────────────────────────┘
-```
+See the wireframe in [pin-lockpad.md](pin-lockpad.md#1-passcode-screen-wireframe--ergonomics).
 
 ### 3.4. Top Notification Toast Banner (`NotificationBanner`)
 Slides down over any currently open app screen when a simulated real-time event triggers:
@@ -257,7 +225,7 @@ Slides down over any currently open app screen when a simulated real-time event 
 └────────────────────────────────────────────────────────┘
 ```
 
-### 3.5. Level 0 Tutorial Entry, Guided Coaching Bar & Caught Snooping Fail Screen
+### 3.5. Level 0 Tutorial Entry, Guided Coaching Bar
 
 #### Level 0 Entry Prompt (`Level0EntryModal` - US-031)
 Offered on first play (and accessible anytime via the Level Selector as *"Màn 0 · Chưa học / Đã bỏ qua / Đã hoàn thành"*):
@@ -288,22 +256,6 @@ Docked at the bottom of the viewport outside the interactive target area (never 
 └────────────────────────────────────────────────────────┘
 ```
 * **Visual Coaching Rules**: SVG gesture illustration runs at most 2 loops then rests (`prefers-reduced-motion` shows static step sequence). Stops immediately when the player performs the real interaction.
-
-#### Caught Snooping Fail Screen (`CaughtSnoopingModal` - Strike Limit Reached)
-Triggered in normal levels (L1-L3) when suspicion strikes reach `maxStrikes`:
-```
-┌────────────────────────────────────────────────────────┐
-│                   [Warning] BỊ GIẬT LẠI MÁY!           │
-│                                                        │
-│        "Em làm gì mà bấm sai mật khẩu máy anh          │
-│               liên tục thế? Đưa máy đây!"              │
-│                                                        │
-│             Thước đo nghi ngờ đã chạm đỉnh!            │
-│                                                        │
-│              [ [Refresh] Chơi lại màn này ]            │
-│                 [ [Home] Chọn màn khác ]               │
-└────────────────────────────────────────────────────────┘
-```
 
 ---
 

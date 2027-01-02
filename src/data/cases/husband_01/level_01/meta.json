@@ -4,7 +4,7 @@
   "levelNumber": 1,
   "catalog": {
     "title": "MÀN 1: Điện thoại ngoài phòng tắm",
-    "snippet": "Độ khó: Dễ (5 lượt nghi ngờ • 0 khóa PIN). Anh đi tắm, lần đầu tiên để điện thoại ở ngoài."
+    "snippet": "Độ khó: Dễ (0 khóa PIN). Anh đi tắm, lần đầu tiên để điện thoại ở ngoài."
   },
   "voicePack": "level_01",
   "narrativeDate": "2026-10-15",
@@ -50,7 +50,6 @@
       }
     ]
   },
-  "allowedStrikes": 5,
   "groundTruth": {
     "verdict": "cheating",
     "culpritSuspectId": "suspect_01",

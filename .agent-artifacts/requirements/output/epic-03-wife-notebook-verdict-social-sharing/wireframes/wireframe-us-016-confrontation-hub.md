@@ -5,6 +5,8 @@ description: "Anytime Confrontation Hub & Dynamic Excuse Engine ASCII wireframe 
 tags: [requirement, wireframe, confrontation, excuse-engine, verdict, epic-03]
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # Đối Chất & Chối Bay Chối Biến - Màn Hình Đối Chất Trực Tiếp
 
 ## Người dùng, mục tiêu và bối cảnh

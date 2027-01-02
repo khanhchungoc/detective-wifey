@@ -67,7 +67,7 @@ All numerical displays subject to real-time mutation or column alignment MUST en
 - Status bar clock (`23:45`)
 - Battery level (`42%`)
 - Lockout timer countdowns (`00:59`)
-- PIN dot indicators and strike counts (`Lượt thử còn lại: 3/4`)
+- PIN dot indicators
 
 ### 3.2. Negative Optical Tracking
 Headlines and titles $\ge 17\text{px}$ use negative tracking (`-0.015em` to `-0.025em`) to match Apple's display type tightness. Captions and small labels $\le 11\text{px}$ use neutral or slight positive tracking (`+0.01em`) to maintain legibility.

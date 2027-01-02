@@ -19,7 +19,6 @@ import {
   preloadImageAssets,
   LevelSelectorHub,
   LevelContextBriefing,
-  CaughtGameOverModal,
   EpilogueNotice,
   buildHusbandProfiles,
   buildLevelCards,
@@ -78,11 +77,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
     repository: repository ?? new LocalStorageAdapter(), loadCaseByLevel, getAvailableLevels, getAppDefinition,
     now: Date.now,
     schedule: (callback, delay) => { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
-    onCaught: () => {
-      setOpenNotebookCase(null);
-      setBriefingRecallOpen(false);
-      setRestartConfirmOpen(false);
-    },
   }, initialCaseConfig));
   const state = useSyncExternalStore(game.subscribe, game.getSnapshot, game.getSnapshot);
   useEffect(() => { void game.initialize(); return game.stop; }, [game]);
@@ -495,8 +489,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
               onNotify={game.notify}
               isLocked={flowStage === 'phone-lockscreen'}
               lockscreenConfig={lockscreenConfig}
-              currentStrikes={state.strikes}
-              maxStrikes={caseConfig.allowedStrikes}
               onUnlockPhone={(targetAppId, targetThreadId) => {
                 playSfx('unlock');
                 setFlowStage('phone-home');
@@ -509,7 +501,6 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 }
               }}
               onLockscreenBack={() => setFlowStage(lockscreenReturnStage)}
-              onLockscreenPasscodeFail={game.failChallenge}
               onControlCenterOpen={handleControlCenterOpen}
               onOpenBriefing={() => {
                 playSfx('folder');
@@ -522,7 +513,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 setBriefingRecallOpen(false);
                 setFlowStage('level-selector');
               }}
-              hasBlockingOverlay={briefingRecallOpen || restartConfirmOpen || Boolean(pendingChallenge) || state.isCaught}
+              hasBlockingOverlay={briefingRecallOpen || restartConfirmOpen || Boolean(pendingChallenge)}
               renderLevelSelector={onClose => <LevelSelectorSheet levels={game.availableLevels()}
                 activeLevelNumber={caseConfig.levelNumber} unlockedMaxLevel={state.playerProgress.unlockedLevel}
                 starRatings={state.playerProgress.bestStarRatings}
@@ -540,10 +531,9 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   caseTitle={caseTitle}
                   caseConfig={caseConfig}
                   knowledgeGraph={caseConfig.knowledgeGraph}
-                  currentStrikes={state.strikes}
-                  maxStrikes={caseConfig.allowedStrikes}
+                  mistakes={state.mistakes}
                   wifeHint={caseConfig.wifeHint
-                    && caseConfig.allowedStrikes - state.strikes >= caseConfig.wifeHint.afterStrikesLost
+                    && state.mistakes >= caseConfig.wifeHint.afterMistakes
                     && !state.unlockedChallenges.has(caseConfig.wifeHint.lockChallengeId)
                     ? caseConfig.wifeHint.text : undefined}
                   isMuted={isMuted}
@@ -560,8 +550,7 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                   onUpdateTaggedSuspects={game.updateTaggedSuspects}
                   onConfrontationActiveChange={isLevel0 ? setConfrontationActive : undefined}
                   onWonBeatsChange={isLevel0 ? handleWonBeatsChange : undefined}
-                  onApplyConfrontationStrike={isLevel0 ? () => {} : game.applyConfrontationPenalty}
-                  onCaught={game.catchInConfrontation}
+                  onMistake={isLevel0 ? undefined : game.recordMistake}
                   hasNextLevel={game.hasNextLevel()}
                   onConfrontationVictory={(stars, wifeTitle) => {
                     game.recordConfrontationVerdict(stars, wifeTitle);
@@ -639,22 +628,9 @@ export function GameRoot({ repository, initialCaseConfig, initialStage = 'startu
                 {pendingChallenge && <SharedPinLockpad key={`${caseConfig.caseId}:${pendingChallenge.challenge.challengeId}`}
                   appName={pendingChallenge.appName}
                   clueAppName={getAppDefinition(pendingChallenge.challenge.clueSourceApp as AppId)?.displayName} targetChallengeId={pendingChallenge.challenge.challengeId}
-                  expectedPin={pendingChallenge.challenge.expectedAnswer} currentStrikes={state.strikes}
-                  maxStrikes={caseConfig.allowedStrikes} onSuccess={id => transition('sheet-out', () => game.solveChallenge(id))}
-                  onFailStrike={game.failChallenge} onCancel={() => transition('sheet-out', game.cancelChallenge)} />}
-                <CaughtGameOverModal
-                  isOpen={state.isCaught}
-                  husbandName={caseConfig.husband.shortName}
-                  levelNumber={caseConfig.levelNumber}
-                  maxStrikes={caseConfig.allowedStrikes}
-                  reason={state.caughtReason}
-                  onRestart={replayLevel}
-                  onBackToLevels={() => {
-                    setOpenNotebookCase(null);
-                    void game.restart();
-                    setFlowStage('level-selector');
-                  }}
-                />
+                  expectedPin={pendingChallenge.challenge.expectedAnswer}
+                  onSuccess={id => transition('sheet-out', () => game.solveChallenge(id))}
+                  onCancel={() => transition('sheet-out', game.cancelChallenge)} />}
               </>}
             >
               <PinnedEvidenceContext value={pinnedEvidence}>

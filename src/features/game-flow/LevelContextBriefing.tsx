@@ -97,9 +97,8 @@ export interface LevelContextBriefingSurfaceProps extends LevelContextBriefingPr
   onReplayBeat?: () => void;
 }
 
-function briefingRules({ allowedStrikes, hasPinLocks }: CaseBriefingData): string | null {
-  if (allowedStrikes === undefined) return null;
-  return `Sai ${allowedStrikes} lần là bị lộ${hasPinLocks ? ', tính cả nhập sai mã PIN' : ''}.`;
+function briefingRules({ isGuide }: CaseBriefingData): string | null {
+  return isGuide ? null : 'Đối chất hụt sẽ bị trừ sao.';
 }
 
 const BriefingDisclosure: React.FC<{

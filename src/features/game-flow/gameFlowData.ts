@@ -85,7 +85,6 @@ export function buildLevelCards(
       // The selector file shows story only; difficulty and rule text stay out of it.
       summary: lvl.storySnippet.replace(/^Độ khó:[^)]*\)\.\s*/, ''),
       activeAppCount: lvl.activeAppCount ?? 0,
-      allowedStrikes: lvl.allowedStrikes,
       isGuide,
       unlocked,
       bestStars: starRatings[lvl.caseId] ?? 0,
@@ -170,9 +169,7 @@ export function buildCaseBriefing(
     suspicionHook:
       storyBriefing?.suspicionHook ||
       `${narrativeTime}. Điện thoại chồng vừa hiện thông báo mới với nội dung bị ẩn.`,
-    allowedStrikes: caseConfig.allowedStrikes,
-    // Hidden chats open from the search box, where a wrong code is free.
-    hasPinLocks: caseConfig.lockChallenges.some((lock) => lock.targetType !== 'chat'),
+    isGuide: caseConfig.levelNumber === 0,
     introBeats,
   };
 }

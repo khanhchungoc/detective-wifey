@@ -38,7 +38,6 @@ function recordsContaining(node: unknown, needle: string, found: Record<string, 
 
 describe('Level 1 story content through runtime adapters', () => {
   it('preserves ordinary daily activity and exposes all supplied categories', () => {
-    expect(level01.allowedStrikes).toBe(5);
     expect(level01.lockChallenges).toEqual([]);
     expect(level01.suspectPool.map(suspect => suspect.suspectId)).toEqual([
       'suspect_01', 'suspect_02', 'suspect_03', 'suspect_04', 'suspect_05', 'suspect_06',

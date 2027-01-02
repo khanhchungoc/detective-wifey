@@ -24,16 +24,16 @@ const phoneEdge: BoardString = {
   relationship: 'bridges_identity',
 };
 
-function play(choiceIds: string[], options: { strikes?: number; suspect?: string; edges?: BoardString[] } = {}) {
+function play(choiceIds: string[], options: { suspect?: string; edges?: BoardString[] } = {}) {
   const ctx = { caseConfig: case01, knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH, activeEdges: options.edges ?? [] };
   return choiceIds.reduce<ScriptedConfrontationState>(
     (state, id) => advanceScriptedConfrontation(state, id, ctx),
-    createScriptedConfrontation({ ...ctx, accusedSuspectId: options.suspect, currentStrikes: options.strikes ?? 5 })!,
+    createScriptedConfrontation({ ...ctx, accusedSuspectId: options.suspect })!,
   );
 }
 
 const room = (session: ScriptedConfrontationState, hasNextLevel?: boolean) => renderToStaticMarkup(
-  <ConfrontationModal isOpen session={session} maxStrikes={5} hasNextLevel={hasNextLevel}
+  <ConfrontationModal isOpen session={session} hasNextLevel={hasNextLevel}
     onContinueInvestigation={vi.fn()} onClose={vi.fn()} />,
 );
 
@@ -44,17 +44,17 @@ describe('why a run failed', () => {
     expect(play(['choice_001', 'choice_004'], { suspect: 'suspect_04' }).failureCause).toBe('wrong_suspect');
   });
 
-  it('shows the reason and the lives that remain', () => {
+  it('shows the reason and the star cost', () => {
     const html = room(play(['choice_001', 'choice_003']));
     expect(html).toContain('Chưa đủ bằng chứng. Đi tìm thêm rồi hỏi lại.');
-    expect(html).toContain('Lượt còn lại: 4/5');
+    expect(html).toContain('khi thắng sẽ bị trừ sao');
     expect(html).toContain('Quay lại điều tra');
   });
 
   it('names the missing proof in a beat that is not graded', () => {
     const caseConfig = loadCase('case_03');
     const ctx = { caseConfig, knowledgeGraph: caseConfig.knowledgeGraph!, activeEdges: [] };
-    const opened = createScriptedConfrontation({ ...ctx, currentStrikes: 4 })!;
+    const opened = createScriptedConfrontation({ ...ctx })!;
     const beat = advanceScriptedConfrontation(opened, opened.choices[0].choiceId, ctx);
     const failed = advanceScriptedConfrontation(beat, 'l3_choice_003', ctx);
     expect(failed.failureCause).toBe('missing_link');
@@ -62,32 +62,29 @@ describe('why a run failed', () => {
     expect(room(failed)).toContain(`còn thiếu bằng chứng: ${missingProof}. Quay lại bảng`);
   });
 
-  it('leads to the ending when no life remains', () => {
-    const html = room(play(['choice_001', 'choice_004'], { strikes: 1 }));
-    expect(html).toContain('Xem kết cục');
-    expect(html).not.toContain('Quay lại điều tra');
-    expect(html).toContain('Lượt còn lại: 0/5');
+  it('always offers the way back, however many mistakes came before', () => {
+    const html = room({ ...play(['choice_001', 'choice_004']), mistakes: 9 });
+    expect(html).toContain('Quay lại điều tra');
+    expect(html).not.toContain('Lượt');
   });
 });
 
 describe('confirm step', () => {
-  const confirm = (strikesLeft: number, levelNumber = 1, needsStrings = false) => renderToStaticMarkup(
+  const confirm = (levelNumber = 1, needsStrings = false) => renderToStaticMarkup(
     <ConfrontationConfirmModal isOpen levelNumber={levelNumber}
       suspectsOnBoard={[{ id: 'suspect_01', displayName: 'Pinned contact' }]} selectedSuspectId="suspect_01"
-      preflight={{ ...calculateConfrontationPreflight({ activeEdges: [] }), strikesLeft, maxStrikes: 5, needsStrings }}
+      preflight={{ ...calculateConfrontationPreflight({ activeEdges: [] }), needsStrings }}
       onConfirmConfront={vi.fn()} onCancel={vi.fn()} />,
   );
 
-  it('shows the remaining count and warns on the last life', () => {
-    expect(confirm(3)).toContain('mất 1 lượt. Lượt còn lại: 3/5.');
-    expect(confirm(3)).not.toContain('hết màn');
-    expect(confirm(1)).toContain('hết màn, mọi manh mối đã ghim sẽ mất');
-    expect(confirm(1, 0)).not.toContain('hết màn');
+  it('warns that a miss costs a star, except on the guide level', () => {
+    expect(confirm()).toContain('Mỗi lần đối chất hụt bị trừ 1 sao, thấp nhất còn 1 sao.');
+    expect(confirm(0)).toContain('Màn hướng dẫn: sai không bị trừ sao.');
   });
 
   it('asks for strings when pinned cards have none', () => {
-    expect(confirm(3, 1, true)).toContain('Chưa có dây nối nào');
-    expect(confirm(3)).not.toContain('Chưa có dây nối nào');
+    expect(confirm(1, true)).toContain('Chưa có dây nối nào');
+    expect(confirm()).not.toContain('Chưa có dây nối nào');
   });
 });
 

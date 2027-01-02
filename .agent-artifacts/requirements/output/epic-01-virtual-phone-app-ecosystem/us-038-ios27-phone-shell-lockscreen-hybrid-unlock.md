@@ -7,6 +7,8 @@ tags: [requirement, user-story, phone-os, lockscreen, ios27, faceid, passcode, n
 timestamp: "2026-11-27"
 ---
 
+> **Superseded (2027-01-02):** strikes, tries counters and the caught game over are removed. PIN entry is unlimited. A wrong confrontation answer only lowers the stars of the win (0 mistakes = 3, 1 = 2, 2 or more = 1). There is no game over. Ignore text below that says otherwise.
+
 # US-038 - iOS 27 Phone Shell Lockscreen & Hybrid Unlock
 
 ### Epic: [Epic 01: Virtual Phone Shell & MVP Parody App Suite (Release 1)](./epic.md)

@@ -5,6 +5,7 @@ import { case02Fixture as case02, case03Fixture as case03 } from '../../tests/he
 import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import {
   advanceScriptedConfrontation,
+  countsAsMistake,
   createScriptedConfrontation,
   evaluateConfrontation,
   hasConfrontationScript,
@@ -60,7 +61,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: [],
-      currentStrikes: 5,
     })!;
 
     expect(initial).not.toBeNull();
@@ -84,7 +84,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       <ConfrontationModal
         isOpen
         session={initial}
-        maxStrikes={5}
         onSelectChoice={vi.fn()}
         onContinueInvestigation={vi.fn()}
         onClose={vi.fn()}
@@ -101,7 +100,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(html).toContain('>1<');
     expect(html).not.toContain('>2<');
     expect(html).not.toContain('grid-cols-[1fr_44px_1fr]');
-    expect(html).toContain('aria-label="Lượt còn lại:');
+    expect(html).not.toContain('Lượt còn lại');
     expect(RAW_EMOJI_REGEX.test(html)).toBe(false);
     expect(EM_DASH_REGEX.test(html)).toBe(false);
   });
@@ -111,7 +110,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: VERIFIED_EDGES_ALL,
-      currentStrikes: 5,
     })!;
     state = advanceScriptedConfrontation(state, 'choice_001', {
       caseConfig: case01,
@@ -123,7 +121,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       <ConfrontationModal
         isOpen
         session={state}
-        maxStrikes={5}
         onSelectChoice={vi.fn()}
         onContinueInvestigation={vi.fn()}
         onClose={vi.fn()}
@@ -161,7 +158,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: VERIFIED_EDGES_ALL,
-      currentStrikes: 5,
     })!;
     for (const choiceId of ['choice_001', 'choice_003', 'choice_006', 'choice_009', 'choice_012']) {
       state = advanceScriptedConfrontation(state, choiceId, {
@@ -171,7 +167,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       });
     }
     const html = renderToStaticMarkup(
-      <ConfrontationModal isOpen session={state} maxStrikes={5} onContinueInvestigation={vi.fn()} onClose={vi.fn()} />,
+      <ConfrontationModal isOpen session={state} onContinueInvestigation={vi.fn()} onClose={vi.fn()} />,
     );
     expect(html).toContain('data-testid="confrontation-verdict-stamp"');
     expect(html).not.toContain('Tạo thẻ Roast khoe MXH');
@@ -187,12 +183,11 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(getTypewriterStepMs(400)).toBe(10);
   });
 
-  it('False branch: missing evidence or red herring triggers smug mood, locks canAccuse, hides all accusation buttons, and deducts 1 strike', () => {
+  it('False branch: missing evidence or red herring triggers smug mood, locks canAccuse, hides all accusation buttons, and counts 1 mistake', () => {
     let state = createScriptedConfrontation({
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: [],
-      currentStrikes: 5,
     })!;
 
     state = advanceScriptedConfrontation(state, 'choice_001', {
@@ -216,8 +211,7 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(failedMissingEdge.husbandMood).toBe('smug');
     expect(failedMissingEdge.canAccuse).toBe(false);
     expect(failedMissingEdge.choices).toEqual([]);
-    expect(failedMissingEdge.newStrikesRemaining).toBe(4);
-    expect(failedMissingEdge.isMaxStrikesReached).toBe(false);
+    expect(countsAsMistake(failedMissingEdge)).toBe(true);
 
     // Attempt red herring even when all canonical edges are connected
     const failedRedHerring = advanceScriptedConfrontation(state, 'choice_005', {
@@ -229,32 +223,11 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(failedRedHerring.husbandMood).toBe('smug');
     expect(failedRedHerring.canAccuse).toBe(false);
 
-    // Last strike check (currentStrikes = 1 -> 0 -> isMaxStrikesReached = true)
-    let lastStrikeState = createScriptedConfrontation({
-      caseConfig: case01,
-      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
-      activeEdges: [],
-      currentStrikes: 1,
-    })!;
-    lastStrikeState = advanceScriptedConfrontation(lastStrikeState, 'choice_001', {
-      caseConfig: case01,
-      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
-      activeEdges: [],
-    });
-    lastStrikeState = advanceScriptedConfrontation(lastStrikeState, 'choice_004', {
-      caseConfig: case01,
-      knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
-      activeEdges: [],
-    });
-    expect(lastStrikeState.newStrikesRemaining).toBe(0);
-    expect(lastStrikeState.isMaxStrikesReached).toBe(true);
-
     // Verify DOM strictly hides all accusation/verdict actions and shows only return button
     const failedHtml = renderToStaticMarkup(
       <ConfrontationModal
         isOpen
         session={failedMissingEdge}
-        maxStrikes={5}
         onSelectChoice={vi.fn()}
         onContinueInvestigation={vi.fn()}
         onForgiveAndAdvance={vi.fn()}
@@ -263,7 +236,8 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       />,
     );
     expect(failedHtml).toContain('Quay lại điều tra');
-    expect(failedHtml).toContain('Lượt còn lại: 4/5');
+    expect(failedHtml).toContain('Đối chất hụt: khi thắng sẽ bị trừ sao.');
+    expect(failedHtml).not.toContain('Lượt');
     expect(failedHtml).not.toContain('Ký đơn đi');
     expect(failedHtml).not.toContain('Tha thứ &amp; Qua màn');
     expect(failedHtml).not.toContain('Chốt hồ sơ &amp; Qua màn');
@@ -279,7 +253,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: phoneOnlyEdges,
       accusedSuspectId: 'suspect_01',
-      currentStrikes: 5,
     })!;
     beat2State = advanceScriptedConfrontation(beat2State, 'choice_001', {
       caseConfig: case01,
@@ -317,7 +290,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: phoneAndNameEdges,
       accusedSuspectId: 'suspect_01',
-      currentStrikes: 5,
     })!;
     beat3State = advanceScriptedConfrontation(beat3State, 'choice_001', {
       caseConfig: case01,
@@ -358,7 +330,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: VERIFIED_EDGES_ALL,
       accusedSuspectId: 'suspect_04',
-      currentStrikes: 5,
     })!;
 
     state = advanceScriptedConfrontation(state, 'choice_001', {
@@ -387,7 +358,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     let state = createScriptedConfrontation({
       ...ctx,
       accusedSuspectId: 'suspect_01',
-      currentStrikes: 5,
     })!;
     expect(state.husbandMood).toBe('confident');
 
@@ -437,7 +407,6 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       <ConfrontationModal
         isOpen
         session={state}
-        maxStrikes={5}
         onSelectChoice={vi.fn()}
         onContinueInvestigation={vi.fn()}
         onClose={vi.fn()}
@@ -451,17 +420,15 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(divorced.stars).toBe(3);
     expect(divorced.wifeTitle).toBe('Khoa nào mặc váy?');
     expect(divorced.narrativeRoast).toBe(case01.groundTruth.narrativeRoast);
-    expect(divorced.newStrikesRemaining).toBe(5);
-    // Stars drop with the lives lost in the level run: one lost gives 2, two or more give 1.
-    for (const [currentStrikes, stars] of [[4, 2], [3, 1], [1, 1]]) {
-      expect(advanceScriptedConfrontation({ ...state, currentStrikes }, 'choice_012', ctx).stars).toBe(stars);
+    // Stars drop with the mistakes made in the level: one gives 2, two or more give 1.
+    for (const [mistakes, stars] of [[0, 3], [1, 2], [2, 1], [9, 1]]) {
+      expect(advanceScriptedConfrontation({ ...state, mistakes }, 'choice_012', ctx).stars).toBe(stars);
     }
 
     const resolvedHtml = renderToStaticMarkup(
       <ConfrontationModal
         isOpen
         session={divorced}
-        maxStrikes={5}
         onContinueInvestigation={vi.fn()}
         onForgiveAndAdvance={vi.fn()}
         onShareRoastCard={vi.fn()}
@@ -477,27 +444,25 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
     expect(resolvedHtml).not.toContain('role="alert"');
   });
 
-  it('Accusing the real electrician (suspect_02) gives his roast and a strike, never a win', () => {
+  it('Accusing the real electrician (suspect_02) gives his roast and counts a mistake, never a win', () => {
     const ctx = { caseConfig: case01, knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH, activeEdges: VERIFIED_EDGES_ALL };
-    let state = createScriptedConfrontation({ ...ctx, accusedSuspectId: 'suspect_02', currentStrikes: 5 })!;
+    let state = createScriptedConfrontation({ ...ctx, accusedSuspectId: 'suspect_02' })!;
     expect(state.isWrongSuspect).toBe(true);
     state = advanceScriptedConfrontation(state, 'choice_001', ctx);
     state = advanceScriptedConfrontation(state, 'choice_003', ctx);
     expect(state.phase).toBe('failed');
-    expect(state.newStrikesRemaining).toBe(4);
+    expect(countsAsMistake(state)).toBe(true);
 
     const result = evaluateConfrontation({
       caseConfig: case01,
       knowledgeGraph: LEVEL_01_KNOWLEDGE_GRAPH,
       activeEdges: VERIFIED_EDGES_ALL,
       unmaskedSuspectIds: [],
-      currentStrikes: 5,
       accusedSuspectId: 'suspect_02',
       rngRoll: 0,
     });
     expect(result.isRedHerringAccusation).toBe(true);
     expect(result.stars).toBe(0);
-    expect(result.newStrikesRemaining).toBe(4);
     expect(result.husbandDialogue).toContain('Bà ấy là mẹ anh');
   });
 
@@ -509,14 +474,12 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       createScriptedConfrontation({
         caseConfig: case02,
         activeEdges: [],
-        currentStrikes: 4,
       }),
     ).toBeNull();
     expect(
       createScriptedConfrontation({
         caseConfig: case03,
         activeEdges: [],
-        currentStrikes: 3,
       }),
     ).toBeNull();
 
@@ -524,19 +487,17 @@ describe('Beat-by-Beat Scripted Confrontation Flow & Interrogation UI', () => {
       caseConfig: case02,
       activeEdges: [],
       unmaskedSuspectIds: [],
-      currentStrikes: 4,
     });
     const htmlL2 = renderToStaticMarkup(
       <ConfrontationModal
         isOpen
         evaluation={evalL2}
-        maxStrikes={4}
         onContinueInvestigation={vi.fn()}
         onClose={vi.fn()}
       />,
     );
     expect(htmlL2).toContain('Tiếp tục điều tra');
-    expect(htmlL2).toContain('Lượt còn lại: 3/4');
+    expect(htmlL2).toContain('khi thắng sẽ bị trừ sao');
   });
 
   it('HusbandCharacterImage renders all 4 moods (confident, smug, nervous, broken) cleanly in framed and stage variants', () => {

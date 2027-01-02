@@ -258,7 +258,7 @@ export function useConfrontationDialogueTurn({
 
     const targetCaseId = session.caseId;
     const wifeAudioId = choice.wifeAudioId ?? null;
-    // Advance engine state immediately so strikes/victory persist cleanly.
+    // Advance engine state immediately so mistake/victory persist cleanly.
     onSelectChoice(choice.choiceId);
 
     setWifeTurn({

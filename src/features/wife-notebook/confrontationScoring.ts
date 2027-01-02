@@ -88,10 +88,14 @@ export interface ConvictionChance {
   displayText: string; // e.g. "Rất thấp (Very low)"
 }
 
+/** Stars of a won run: one less for each mistake in this level. Never below 1. */
+export function starsForMistakes(mistakes: number): 1 | 2 | 3 {
+  if (mistakes <= 0) return 3;
+  return mistakes === 1 ? 2 : 1;
+}
+
 export interface ConfrontationPreflightInfo {
-  /** Set by the confirm flow: lives remaining, the total, and pins that have no string yet. */
-  strikesLeft?: number;
-  maxStrikes?: number;
+  /** Set by the confirm flow when pins have no string yet. */
   needsStrings?: boolean;
   accusedSuspectId?: string;
   accusedSuspectName?: string;
@@ -113,7 +117,7 @@ export interface ConfrontationEvaluationParams {
   knowledgeGraph?: CaseKnowledgeGraph;
   activeEdges: BoardString[];
   unmaskedSuspectIds: string[];
-  currentStrikes: number;
+  mistakes?: number;
   accusedSuspectId?: string;
   placedNodes?: PlacedNode[];
   taggedSuspects?: TaggedEvidenceItem[];
@@ -139,8 +143,6 @@ export interface ConfrontationEvaluationResult {
   narrativeRoast?: string;
   isRedHerringAccusation: boolean;
   accusedSuspectName?: string;
-  newStrikesRemaining: number;
-  isMaxStrikesReached: boolean;
 }
 
 /** The level's own answer for accusing this person: their red herring question's denial. */
@@ -181,7 +183,7 @@ function collectLinkedNodeIds(
  * Computes preflight details and RNG success probability based on clues found.
  *
  * Rules:
- * - < 50% (< 5 clues of 10): 0% success (Guaranteed fail -> 0 stars, +1 strike, warning shown).
+ * - < 50% (< 5 clues of 10): 0% success (Guaranteed fail -> 0 stars, +1 mistake, warning shown).
  * - 5-8 clues (50%-80%): Success rate rises from 0% to 90% -> 1 star victory on success.
  * - 9 clues (90%): 100% success -> 2 stars victory.
  * - 10 clues (100%): 100% success -> 3 stars victory.
@@ -407,7 +409,7 @@ export function evaluateConfrontation({
   knowledgeGraph,
   activeEdges,
   unmaskedSuspectIds,
-  currentStrikes,
+  mistakes = 0,
   accusedSuspectId,
   placedNodes,
   taggedSuspects,
@@ -476,7 +478,7 @@ export function evaluateConfrontation({
   const admission = (fromLast: number) => admissions[Math.max(0, admissions.length - fromLast)] ?? 'Anh xin lỗi...';
 
   if (isRngSuccess && preflight.potentialStars > 0 && !isRedHerringAccusation) {
-    stars = preflight.potentialStars;
+    stars = Math.min(preflight.potentialStars, starsForMistakes(mistakes)) as 1 | 2 | 3;
 
     if (stars === 3) {
       // 3 Stars: Watertight victory (Bắt quả tang trọn vẹn)
@@ -511,10 +513,6 @@ export function evaluateConfrontation({
     }
   }
 
-  // 6. Suspicion strike calculation for 0-star premature confrontations
-  const newStrikesRemaining = stars === 0 ? Math.max(0, currentStrikes - 1) : currentStrikes;
-  const isMaxStrikesReached = stars === 0 && newStrikesRemaining === 0;
-
   return {
     stars,
     verifiedSmokingGunCount: verifiedCount,
@@ -532,7 +530,5 @@ export function evaluateConfrontation({
     narrativeRoast,
     isRedHerringAccusation,
     accusedSuspectName,
-    newStrikesRemaining,
-    isMaxStrikesReached,
   };
 }

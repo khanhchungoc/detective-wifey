@@ -23,7 +23,6 @@ describe('caseRuntime', () => {
     const byLevel = loadCaseByLevel(1, 'husband_01');
     expect(byId.caseId).toBe('case_01');
     expect(byLevel.caseId).toBe('case_01');
-    expect(byLevel.allowedStrikes).toBe(5);
   });
 
   it('describes Level 1 as the phone left outside the bathroom with an epilogue hook', () => {
@@ -53,7 +52,6 @@ describe('caseRuntime', () => {
     expect(validateCaseConfig(null as unknown as CaseConfig).isValid).toBe(false);
     expect(validateCaseConfig({ ...base, caseId: '   ' }).isValid).toBe(false);
     expect(validateCaseConfig({ ...base, levelNumber: 9 as 1 }).isValid).toBe(false);
-    expect(validateCaseConfig({ ...base, allowedStrikes: 2 }).isValid).toBe(false);
     expect(validateCaseConfig({ ...base, suspectPool: [] }).isValid).toBe(false);
     expect(
       validateCaseConfig({

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import {
-  IoBackspaceOutline,
   IoBagHandle,
   IoCard,
   IoChatbubble,
@@ -19,17 +18,15 @@ import type {
   LockscreenNotificationItem,
   PhoneLockscreenConfig,
 } from '../../shared/contracts/game-flow';
-import { PIN_ERROR_MESSAGE, STRIKE_LABEL, strikesLeftText } from '../../shared/strikes';
+import { PIN_ERROR_MESSAGE } from '../../shared/pinError';
+import { PasscodeScreen } from '../../shared/ui/PasscodeScreen';
 import { playSfx } from '../../shared/audio/gameAudio';
 import { AppIconVisual } from './AppIconSquircle';
 
 export interface PhoneLockscreenProps {
   config: PhoneLockscreenConfig;
-  currentStrikes: number;
-  maxStrikes: number;
   onUnlock: (targetAppId?: string, targetThreadId?: string) => void;
   onBack?: () => void;
-  onPasscodeFailStrike: () => void;
 }
 
 export type LockscreenMode = 'lockscreen' | 'scanning' | 'passcode';
@@ -58,24 +55,6 @@ export const SWIPE_UP_COMMIT_PX = -96;
 const SNAP_SPRING = { type: 'spring' as const, stiffness: 400, damping: 40 };
 const EASE_OUT_IOS = [0.22, 1, 0.36, 1] as const;
 const EASE_LIFT_OFF = [0.4, 0, 1, 1] as const;
-
-const KEYPAD_ROWS: ReadonlyArray<ReadonlyArray<{ digit: string; letters: string }>> = [
-  [
-    { digit: '1', letters: '' },
-    { digit: '2', letters: 'ABC' },
-    { digit: '3', letters: 'DEF' },
-  ],
-  [
-    { digit: '4', letters: 'GHI' },
-    { digit: '5', letters: 'JKL' },
-    { digit: '6', letters: 'MNO' },
-  ],
-  [
-    { digit: '7', letters: 'PQRS' },
-    { digit: '8', letters: 'TUV' },
-    { digit: '9', letters: 'WXYZ' },
-  ],
-];
 
 export function createInitialLockscreenState(): LockscreenState {
   return {
@@ -227,8 +206,6 @@ interface PasscodePadViewProps {
   enteredPin: string;
   errorMessage: string | null;
   isShaking: boolean;
-  currentStrikes: number;
-  maxStrikes: number;
   onDigitPress: (digit: string) => void;
   onDelete: () => void;
   onCancel: () => void;
@@ -239,14 +216,11 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
   enteredPin,
   errorMessage,
   isShaking,
-  currentStrikes,
-  maxStrikes,
   onDigitPress,
   onDelete,
   onCancel,
 }) => {
   const shouldReduceMotion = Boolean(useReducedMotion());
-  const remainingStrikes = Math.max(0, maxStrikes - currentStrikes);
 
   return (
     <motion.div
@@ -255,161 +229,26 @@ export const PasscodePadView: React.FC<PasscodePadViewProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
       transition={shouldReduceMotion ? { duration: 0.14 } : SNAP_SPRING}
-      className="glass-scrim relative z-10 flex flex-1 flex-col items-center justify-between px-6 pt-16 pb-6"
+      className="relative z-10 flex min-h-0 flex-1 flex-col"
     >
-      <div className="flex flex-col items-center text-center w-full max-w-xs">
-        <IoLockClosedOutline aria-hidden="true" className="w-5 h-5 text-white/85 mb-2" />
-        <h2 className="text-ios-headline font-medium text-white">
-          Nhập mật khẩu
-        </h2>
-        {passcodeHint ? (
-          <p className="mt-1 text-ios-footnote text-white/70 leading-snug">
-            {passcodeHint}
-          </p>
-        ) : null}
-
-        <p
-          data-passcode-strikes="true"
-          className="mt-2 text-ios-caption-1 text-white/60 tabular-nums"
-        >
-          {STRIKE_LABEL}: {strikesLeftText(remainingStrikes, maxStrikes)}
-        </p>
-
-        <motion.div
-          aria-label={`Đã nhập ${enteredPin.length} trên 4 chữ số`}
-          data-pin-shaking={isShaking ? 'true' : 'false'}
-          animate={
-            isShaking && !shouldReduceMotion
-              ? { x: [0, -10, 10, -8, 8, -4, 4, 0] }
-              : { x: 0 }
-          }
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
-          className="mt-6 flex items-center justify-center gap-4"
-        >
-          {[0, 1, 2, 3].map(index => {
-            const filled = index < enteredPin.length;
-            return (
-              <motion.span
-                key={index}
-                data-pin-dot={filled ? 'filled' : 'empty'}
-                animate={
-                  filled && !shouldReduceMotion
-                    ? { scale: [1, 1.16, 1] }
-                    : { scale: 1 }
-                }
-                transition={{ duration: 0.16, ease: EASE_OUT_IOS }}
-                className={`w-3 h-3 rounded-full border transition-colors ${
-                  filled
-                    ? 'bg-white border-white'
-                    : 'bg-transparent border-white/50'
-                }`}
-              />
-            );
-          })}
-        </motion.div>
-
-        <div className="mt-3 min-h-5 flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            {errorMessage ? (
-              <motion.p
-                key={errorMessage}
-                role="alert"
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16, ease: EASE_OUT_IOS }}
-                className="text-ios-footnote font-medium text-rose-300 text-center"
-              >
-                {errorMessage}
-              </motion.p>
-            ) : null}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      <div className="w-full max-w-xs flex flex-col items-center gap-4">
-        {KEYPAD_ROWS.map((row, rowIndex) => (
-          <div key={rowIndex} className="grid grid-cols-3 gap-5">
-            {row.map(({ digit, letters }) => (
-              <motion.button
-                key={digit}
-                type="button"
-                data-pin-digit={digit}
-                onClick={() => onDigitPress(digit)}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-                transition={SNAP_SPRING}
-                className="glass-subtle touch-target-min w-16 h-16 rounded-full flex flex-col items-center justify-center text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-              >
-                <span className="text-ios-lockpad-digit leading-none tabular-nums">
-                  {digit}
-                </span>
-                {letters ? (
-                  <span className="text-ios-lockpad-subtext text-white/65 mt-0.5">
-                    {letters}
-                  </span>
-                ) : null}
-              </motion.button>
-            ))}
-          </div>
-        ))}
-
-        <div className="grid grid-cols-3 gap-5 items-center">
-          <motion.button
-            type="button"
-            data-pin-cancel="true"
-            onClick={onCancel}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-            transition={SNAP_SPRING}
-            className="touch-target-min w-16 h-16 rounded-full flex items-center justify-center text-ios-callout font-normal text-white/85 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          >
-            Hủy
-          </motion.button>
-
-          <motion.button
-            type="button"
-            data-pin-digit="0"
-            onClick={() => onDigitPress('0')}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-            transition={SNAP_SPRING}
-            className="glass-subtle touch-target-min w-16 h-16 rounded-full flex flex-col items-center justify-center text-white transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          >
-            <span className="text-ios-lockpad-digit leading-none tabular-nums">0</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            data-pin-delete="true"
-            aria-label="Xóa số"
-            disabled={enteredPin.length === 0}
-            onClick={onDelete}
-            whileTap={
-              shouldReduceMotion || enteredPin.length === 0
-                ? undefined
-                : { scale: 0.92 }
-            }
-            transition={SNAP_SPRING}
-            className="touch-target-min w-16 h-16 rounded-full flex items-center justify-center text-white/85 hover:text-white disabled:opacity-30 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          >
-            <IoBackspaceOutline aria-hidden="true" className="w-6 h-6" />
-          </motion.button>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="mt-2 w-[115px] h-1 rounded-full bg-white/60"
-        />
-      </div>
+      <PasscodeScreen
+        className="flex-1 min-h-0"
+        hint={passcodeHint}
+        enteredLength={enteredPin.length}
+        errorMessage={errorMessage}
+        isShaking={isShaking}
+        onDigit={onDigitPress}
+        onDelete={onDelete}
+        onCancel={onCancel}
+      />
     </motion.div>
   );
 };
 
 export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
   config,
-  currentStrikes,
-  maxStrikes,
   onUnlock,
   onBack,
-  onPasscodeFailStrike,
 }) => {
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [state, dispatch] = useReducer(
@@ -489,12 +328,8 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
         expectedPasscode: config.passcode,
       });
 
-      if (nextPin.length === 4) {
-        if (nextPin === config.passcode) {
-          onUnlock(state.pendingAppId, state.pendingThreadId);
-        } else {
-          onPasscodeFailStrike();
-        }
+      if (nextPin === config.passcode) {
+        onUnlock(state.pendingAppId, state.pendingThreadId);
       }
     },
     [
@@ -504,7 +339,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
       state.pendingAppId,
       state.pendingThreadId,
       onUnlock,
-      onPasscodeFailStrike,
     ],
   );
 
@@ -617,8 +451,6 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
             enteredPin={state.enteredPin}
             errorMessage={state.errorMessage}
             isShaking={state.isShaking}
-            currentStrikes={currentStrikes}
-            maxStrikes={maxStrikes}
             onDigitPress={handleDigitPress}
             onDelete={handleDeleteDigit}
             onCancel={handleCancelPasscode}

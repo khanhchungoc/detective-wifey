@@ -11,7 +11,6 @@ export const case02Fixture: CaseConfig = {
   ...case01,
   caseId: 'case_02',
   levelNumber: 2,
-  allowedStrikes: 4,
   confrontationScript: undefined,
   activeAppIds: ['ecommerce', 'ride-hailing', 'web-browser', 'internet-messaging', 'banking', 'comms'],
   lockChallenges: [
@@ -31,7 +30,6 @@ export const case03Fixture: CaseConfig = {
   ...case01,
   caseId: 'case_03',
   levelNumber: 3,
-  allowedStrikes: 3,
   confrontationScript: undefined,
   activeAppIds: case01.activeAppIds.slice(0, 11),
   lockChallenges: [],

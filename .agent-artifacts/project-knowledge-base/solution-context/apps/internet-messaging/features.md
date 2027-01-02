@@ -33,7 +33,7 @@ Zola serves as the husband's primary domestic chat application. For the player (
 
 ### 2.3. Hidden & PIN-Protected Conversations
 * **Protected Thread Access**: Pinned secret chat requires a 4-digit PIN modal.
-* **Lockout Penalty**: Incorrect entries dispatch strike events to the Suspicion Engine. Correct PIN unlocks the full uncensored conversation.
+* **Wrong PIN**: Tries are unlimited and cost nothing. Correct PIN unlocks the full uncensored conversation.
 
 ### 2.4. Cross-App Suspect Tagging
 * Tapping any suspicious contact name or bubble sender allows the player to tag them directly into **Sổ Tay Bắt Ghen Của Vợ**.

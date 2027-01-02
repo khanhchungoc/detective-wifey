@@ -43,31 +43,28 @@ describe('findAppChallenge', () => {
 });
 
 describe('SharedPinLockpad', () => {
-  it('renders app security title, 10 numeric keys, delete key, and strike counter', () => {
+  it('renders app security title, 10 numeric keys, and no tries counter', () => {
     const html = renderToStaticMarkup(
       <SharedPinLockpad
         appName="VietPay"
         clueAppName="GeeMail"
         targetChallengeId="lock_banking"
         expectedPin="1234"
-        currentStrikes={3}
-        maxStrikes={4}
         onSuccess={noop}
-        onFailStrike={noop}
         onCancel={noop}
       />,
     );
 
-    expect(html).toContain('Khóa Bảo Mật VietPay');
-    expect(html).toContain('NHẬP MÃ PIN 4 SỐ');
-    expect(html).toContain('Thoát ra');
-    expect(html).toContain('aria-label="Xóa"');
-    expect(html).toContain('3/4');
+    expect(html).toContain('Khóa bảo mật VietPay');
+    expect(html).toContain('Nhập mật mã');
     expect(html).toContain('Tìm manh mối về mã này trong GeeMail');
-    expect(html).toContain('Nhập sai PIN hay đối chất hụt đều mất 1 lượt.');
+    // No digits yet, so the corner button cancels.
+    expect(html).toContain('data-pin-cancel="true"');
+    expect(html).toContain('Hủy');
+    expect(html).not.toContain('Lượt');
 
     for (const digit of ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
-      expect(html).toContain(`>${digit}</button>`);
+      expect(html).toContain(`data-pin-digit="${digit}"`);
     }
   });
 });

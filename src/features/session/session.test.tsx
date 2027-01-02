@@ -32,7 +32,7 @@ const sampleSession: ActiveSessionState = {
   caseId: 'case_01',
   levelNumber: 1,
   activeApp: 'internet-messaging',
-  suspicionStrikes: 1,
+  mistakes: 1,
   taggedSuspects: [
     {
       suspectId: 'tag_1',
@@ -186,7 +186,7 @@ describe('SessionWriter', () => {
 });
 
 describe('ResumeSessionModal', () => {
-  it('renders level number, pinned clue count, strikes, and both action buttons', () => {
+  it('renders level number, pinned clue count, and both action buttons', () => {
     const html = renderToStaticMarkup(
       <ResumeSessionModal session={sampleSession} onResume={() => {}} onRestart={() => {}} />,
     );
@@ -194,7 +194,7 @@ describe('ResumeSessionModal', () => {
     expect(html).toContain('Tiếp Tục Điều Tra?');
     expect(html).toContain('Màn 1');
     expect(html).toContain('1 manh mối đã ghim');
-    expect(html).toContain('1 điểm nghi ngờ');
+    expect(html).not.toContain('điểm nghi ngờ');
     expect(html).toContain('Tiếp tục điều tra');
     expect(html).toContain('Bắt đầu lại màn này');
   });

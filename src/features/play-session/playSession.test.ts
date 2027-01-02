@@ -25,7 +25,7 @@ function setup(config?: CaseConfig, overrides: Partial<PlaySessionDependencies> 
     schedule: (callback, delay) => { const timer = setTimeout(callback, delay); return () => clearTimeout(timer); },
     getAppDefinition: appId => ({ appId, displayName: appId, component: () => null,
       icon: () => null, themeGradient: '', themeColor: '', isLocked: false }) satisfies AppDefinition,
-    onCaught: vi.fn(), ...overrides,
+    ...overrides,
   };
   return { game: new PlaySession(dependencies, config), dependencies, repository, saved: () => saved };
 }
@@ -99,56 +99,40 @@ describe('play lifecycle', () => {
     game.selectLevel(2);
     const lock = game.getSnapshot().caseConfig.lockChallenges[0];
     expect(game.tryUnlock(lock.challengeId, '0000')).toBe(false);
-    expect(game.getSnapshot().strikes).toBe(4);
+    expect(game.getSnapshot().mistakes).toBe(0);
     expect(game.getSnapshot().unlockedChallenges.size).toBe(0);
     expect(game.tryUnlock(lock.challengeId, lock.expectedAnswer)).toBe(true);
     expect(game.getSnapshot().unlockedChallenges.has(lock.challengeId)).toBe(true);
     game.stop();
   });
 
-  it('cancels an exhausted-strike callback when switching cases', async () => {
-    vi.useFakeTimers();
-    const { game, dependencies } = setup();
-    for (let index = 0; index < 5; index++) game.failChallenge();
-    game.selectLevel(2);
-    await vi.runAllTimersAsync();
-    expect(dependencies.onCaught).not.toHaveBeenCalled();
-    expect(game.getSnapshot().caseConfig.caseId).toBe('case_02');
-    expect(game.getSnapshot().strikes).toBe(4);
+  it('keeps mistakes across a reload without ending the game, and clears them on a new level', async () => {
+    const { game, saved, repository } = setup();
+    for (let index = 0; index < 6; index++) game.recordMistake();
     game.stop();
+    await vi.waitFor(() => expect(saved()?.mistakes).toBe(6));
+
+    const reloaded = setup(undefined, { repository }).game;
+    await reloaded.initialize();
+    expect(reloaded.resumeOngoing()).toBe(true);
+    expect(reloaded.getSnapshot().mistakes).toBe(6);
+    expect(repository.clearActiveSession).not.toHaveBeenCalled();
+    reloaded.selectLevel(2);
+    expect(reloaded.getSnapshot().mistakes).toBe(0);
+    reloaded.stop();
   });
 
-  it('sets isCaught to true on strike exhaustion, clears saved session, and resets on restart', async () => {
-    vi.useFakeTimers();
-    const { game, dependencies, repository } = setup();
-    for (let index = 0; index < 5; index++) game.failChallenge();
-    expect(game.getSnapshot().isCaught).toBe(false);
-    expect(game.getSnapshot().caughtReason).toBeNull();
-
-    await vi.runAllTimersAsync();
-    expect(dependencies.onCaught).toHaveBeenCalledTimes(1);
-    expect(game.getSnapshot().isCaught).toBe(true);
-    expect(game.getSnapshot().caughtReason).toBe('passcode');
-    expect(game.getSnapshot().strikes).toBe(0);
-    expect(repository.clearActiveSession).toHaveBeenCalled();
-
-    await game.restart();
-    expect(game.getSnapshot().isCaught).toBe(false);
-    expect(game.getSnapshot().caughtReason).toBeNull();
-    expect(game.getSnapshot().strikes).toBe(5);
-    game.stop();
-  });
-
-  it('keeps a life lost in a confrontation after a reload, and opens game over at 0 lives', async () => {
-    const { game, saved } = setup();
-    for (let index = 0; index < 5; index++) game.applyConfrontationPenalty();
-    expect(game.getSnapshot().isCaught).toBe(false);
-    game.parkOngoingSession();
-    await vi.waitFor(() => expect(saved()?.suspicionStrikes).toBe(0));
-
+  it.each([0, 5])('loads an older save with %i lives left and no mistake count', async lives => {
+    const { game, repository } = setup();
+    const old = { schemaVersion: 3, gameId: 'jealous_wife', caseId: 'case_01', levelNumber: 1, activeApp: 'home',
+      suspicionStrikes: lives, taggedSuspects: [{ suspectId: 'tag_1', displayName: 'Khoa BE',
+        sourceApp: 'internet-messaging', timestamp: 1 }], unlockedChallenges: ['lock'], elapsedSeconds: 0, lastSavedAt: 1 };
+    await repository.saveActiveSession(old as unknown as ActiveSessionState);
+    await game.initialize();
     expect(game.resumeOngoing()).toBe(true);
-    await vi.waitFor(() => expect(game.getSnapshot().isCaught).toBe(true));
-    expect(game.getSnapshot().caughtReason).toBe('confrontation');
+    expect(game.getSnapshot().mistakes).toBe(0);
+    expect(game.getSnapshot().taggedSuspects).toHaveLength(1);
+    expect(game.getSnapshot().unlockedChallenges.has('lock')).toBe(true);
     game.stop();
   });
 
@@ -187,7 +171,7 @@ describe('play lifecycle', () => {
     const { repository } = setup();
     const session: ActiveSessionState = {
       schemaVersion: 3, gameId: 'jealous_wife', caseId: 'case_01', levelNumber: 1, activeApp: 'home',
-      suspicionStrikes: 3, taggedSuspects: [{ suspectId: 'tag_1', displayName: 'Khoa BE',
+      mistakes: 3, taggedSuspects: [{ suspectId: 'tag_1', displayName: 'Khoa BE',
         sourceApp: 'internet-messaging', timestamp: 1 }], unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 1,
     };
     repository.getActiveSession = vi.fn(async () => session);
@@ -225,7 +209,7 @@ describe('save compatibility and ordering', () => {
     });
     const writer = new SessionWriter(repository, 'jealous_wife');
     const snapshot = (caseId: string): ActiveSessionState => ({ schemaVersion: 3, gameId: 'jealous_wife',
-      caseId, levelNumber: 1, activeApp: 'home', suspicionStrikes: 5, taggedSuspects: [],
+      caseId, levelNumber: 1, activeApp: 'home', mistakes: 5, taggedSuspects: [],
       unlockedChallenges: [], elapsedSeconds: 0, lastSavedAt: 0 });
     const first = writer.save(snapshot('old-case'));
     await Promise.resolve();
@@ -243,7 +227,7 @@ describe('save compatibility and ordering', () => {
     vi.stubGlobal('localStorage', { getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value), removeItem: (key: string) => storage.delete(key) });
     const legacy: ActiveSessionState = { schemaVersion: 3, gameId: 'jealous_wife', caseId: 'case_01',
-      levelNumber: 1, activeApp: 'internet-messaging', suspicionStrikes: 4,
+      levelNumber: 1, activeApp: 'internet-messaging', mistakes: 4,
       taggedSuspects: [{ suspectId: 'tag_10', displayName: 'Tên cũ', sourceApp: 'internet-messaging', timestamp: 10 }],
       unlockedChallenges: ['legacy-lock'], elapsedSeconds: 45, lastSavedAt: 10 };
     storage.set('detective:v3:jealous_wife:session', JSON.stringify(legacy));
@@ -287,7 +271,7 @@ describe('save compatibility and ordering', () => {
       caseId: 'case_02',
       levelNumber: 2,
       activeApp: 'messages',
-      suspicionStrikes: 2,
+      mistakes: 2,
       taggedSuspects: [
         { suspectId: 'tag_2', displayName: 'Bí Ẩn', sourceApp: 'messages', timestamp: 200 },
       ],
@@ -304,7 +288,7 @@ describe('save compatibility and ordering', () => {
     expect(game.resumeOngoing()).toBe(true);
     expect(game.getSnapshot().caseConfig.caseId).toBe('case_02');
     expect(game.getSnapshot().activeAppId).toBe('messages');
-    expect(game.getSnapshot().strikes).toBe(2);
+    expect(game.getSnapshot().mistakes).toBe(2);
     expect(game.getSnapshot().taggedSuspects).toHaveLength(1);
     expect(game.getSnapshot().ongoingSession).toBeNull();
     expect(game.getSnapshot().resumableSession).toBeNull();

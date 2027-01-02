@@ -278,7 +278,7 @@ test.describe('Level 3 Confrontation Audio & Text Sync', () => {
             caseId: 'case_03',
             levelNumber: 3,
             activeApp: 'home',
-            suspicionStrikes: 4,
+            mistakes: 0,
             taggedSuspects,
             unlockedChallenges: [],
             elapsedSeconds: 10,

@@ -57,11 +57,8 @@ export interface PhoneShellProps {
   enableNavigationGuard?: boolean;
   isLocked?: boolean;
   lockscreenConfig?: PhoneLockscreenConfig;
-  currentStrikes?: number;
-  maxStrikes?: number;
   onUnlockPhone?: (targetAppId?: string, targetThreadId?: string) => void;
   onLockscreenBack?: () => void;
-  onLockscreenPasscodeFail?: () => void;
   onOpenBriefing?: () => void;
   onControlCenterOpen?: () => void;
   onRequestLevelSelector?: () => void;
@@ -87,11 +84,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
   enableNavigationGuard = true,
   isLocked = false,
   lockscreenConfig,
-  currentStrikes = 5,
-  maxStrikes = 5,
   onUnlockPhone,
   onLockscreenBack,
-  onLockscreenPasscodeFail,
   onOpenBriefing,
   onControlCenterOpen,
   onRequestLevelSelector,
@@ -517,11 +511,8 @@ export const PhoneShell: React.FC<PhoneShellProps> = ({
       {isLocked && lockscreenConfig && onUnlockPhone && (
         <PhoneLockscreen
           config={{ ...lockscreenConfig, wallpaperUrl: lockscreenConfig.wallpaperUrl ?? defaultWallpaper }}
-          currentStrikes={currentStrikes}
-          maxStrikes={maxStrikes}
           onUnlock={onUnlockPhone}
           onBack={onLockscreenBack}
-          onPasscodeFailStrike={onLockscreenPasscodeFail ?? (() => {})}
         />
       )}
 

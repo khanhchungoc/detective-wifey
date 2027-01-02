@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { BoardString } from '../../shared/contracts/knowledge-graph';
 import { loadCase } from '../case-runtime';
 import { FailedPanel } from './components/interrogation/FailedPanel';
-import { advanceScriptedConfrontation, createScriptedConfrontation } from './confrontationEngine';
+import { advanceScriptedConfrontation, countsAsMistake, createScriptedConfrontation } from './confrontationEngine';
 import { deriveNodesFromTaggedEvidence, restoreCorkboardState } from './corkboardState';
 import { getStringId } from './evidenceEngine';
 import type { TaggedEvidenceItem } from './types';
@@ -50,7 +50,7 @@ function board({ pinned = [], strings = [], others = [] }: {
   const ctx = { caseConfig: level, knowledgeGraph: graph, activeEdges, placedNodes };
   const pick = (state: NonNullable<ReturnType<typeof createScriptedConfrontation>>, choiceId: string) =>
     advanceScriptedConfrontation(state, choiceId, ctx);
-  const opened = createScriptedConfrontation({ ...ctx, accusedSuspectId: 'suspect_01', currentStrikes: 5 })!;
+  const opened = createScriptedConfrontation({ ...ctx, accusedSuspectId: 'suspect_01' })!;
   return { pick, beat1: pick(opened, opened.choices[0].choiceId) };
 }
 
@@ -119,41 +119,46 @@ describe('graded beat: cards per board state', () => {
 });
 
 describe('graded beat: what a pick costs', () => {
-  it('ends the run without a strike when a proof is pinned but not linked', () => {
+  it('ends the run without losing a star when a proof is pinned but not linked', () => {
     const { pick, beat1 } = board({ pinned: [ORDER_CALL] });
-    expect(pick(beat1, 'choice_003')).toMatchObject({
-      phase: 'failed', failureCause: 'unlinked', newStrikesRemaining: 5, isMaxStrikesReached: false,
+    const missed = pick(beat1, 'choice_003');
+    expect(countsAsMistake(missed)).toBe(false);
+    expect(missed).toMatchObject({
+      phase: 'failed', failureCause: 'unlinked',
       husbandMood: 'nervous', husbandLine: lead(0).unlinkedReply!.husbandLine,
       lastHusbandAudioId: 'choice_003_husband_unlinked',
     });
   });
 
-  it('answers the denied question with the changed excuse, without a strike', () => {
+  it('answers the denied question with the changed excuse, without losing a star', () => {
     const { pick, beat } = beat3([CANCELLED]);
     expect(pick(beat, 'choice_009')).toMatchObject({
-      failureCause: 'unlinked', newStrikesRemaining: 5, husbandMood: 'nervous',
+      failureCause: 'unlinked', husbandMood: 'nervous',
       husbandLine: lead(2).deniedReplies![0].husbandLine,
     });
   });
 
-  it('costs a strike for a lead with no proof, and does not say the direction is right', () => {
+  it('costs a star for a lead with no proof, and does not say the direction is right', () => {
     const { pick, beat1 } = board({});
     const failed = pick(beat1, 'choice_003');
-    expect(failed).toMatchObject({ failureCause: 'no_proof', newStrikesRemaining: 4, husbandMood: 'smug' });
+    expect(failed).toMatchObject({ failureCause: 'no_proof', husbandMood: 'smug' });
     expect(failed.missingProof).toBeUndefined();
+    expect(countsAsMistake(failed)).toBe(true);
   });
 
-  it('costs a strike for a weak question, also with a proof pinned', () => {
+  it('costs a star for a weak question, also with a proof pinned', () => {
     const { pick, beat1 } = board({ pinned: [ORDER_CALL] });
-    expect(pick(beat1, 'choice_013')).toMatchObject({ failureCause: 'red_herring', newStrikesRemaining: 4 });
+    const failed = pick(beat1, 'choice_013');
+    expect(failed).toMatchObject({ failureCause: 'red_herring' });
+    expect(countsAsMistake(failed)).toBe(true);
   });
 
   it('shows only the way back after a free miss', () => {
     const html = renderToStaticMarkup(
-      <FailedPanel isSafePractice={false} cause="unlinked" strikesLeft={5} maxStrikes={5} isDeckReady onBack={() => {}} />,
+      <FailedPanel isSafePractice={false} cause="unlinked" isDeckReady onBack={() => {}} />,
     );
     expect(html).toContain('Quay lại điều tra');
-    expect(html).not.toContain('lượt');
+    expect(html).not.toContain('sao');
   });
 });
 
@@ -161,25 +166,25 @@ describe('graded beat: Level 0 safe practice', () => {
   const level00 = loadCase('case_00');
   const context = { caseConfig: level00, knowledgeGraph: level00.knowledgeGraph!, activeEdges: [], placedNodes: [] };
   const beat1 = advanceScriptedConfrontation(
-    createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01', currentStrikes: 5 })!,
+    createScriptedConfrontation({ ...context, accusedSuspectId: 'suspect_01' })!,
     'choice_l0_01', context);
 
   it('shows the lead with two weak cards', () => {
     expect(ids(beat1)).toEqual(['choice_l0_03', 'choice_l0_10', 'choice_l0_09']);
   });
 
-  it.each(['choice_l0_03', 'choice_l0_09'])('never costs a strike for %s', choiceId => {
-    expect(advanceScriptedConfrontation(beat1, choiceId, context)).toMatchObject({
-      phase: 'failed', newStrikesRemaining: 5, isSafePractice: true, isMaxStrikesReached: false,
-    });
+  it.each(['choice_l0_03', 'choice_l0_09'])('never costs a star for %s', choiceId => {
+    const failed = advanceScriptedConfrontation(beat1, choiceId, context);
+    expect(failed).toMatchObject({ phase: 'failed', isSafePractice: true });
+    expect(countsAsMistake(failed)).toBe(false);
   });
 
-  it('does not claim a lost turn', () => {
+  it('does not claim a lost star', () => {
     const html = renderToStaticMarkup(
-      <FailedPanel isSafePractice cause="no_proof" strikesLeft={5} maxStrikes={5} isDeckReady onBack={() => {}} />,
+      <FailedPanel isSafePractice cause="no_proof" isDeckReady onBack={() => {}} />,
     );
-    expect(html).toContain('Chưa mất lượt');
-    expect(html).not.toContain('Mất 1 lượt');
+    expect(html).toContain('không bị trừ sao');
+    expect(html).not.toContain('khi thắng sẽ bị trừ sao');
   });
 });
 
