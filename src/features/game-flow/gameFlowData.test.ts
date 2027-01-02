@@ -6,7 +6,7 @@ import { buildCaseBriefing, buildHusbandProfiles, buildLevelCards, buildLockscre
 import { LevelContextBriefing } from './LevelContextBriefing';
 
 describe('buildLockscreenConfig for Level 1', () => {
-  it('shows two masked messaging notifications and the 8% charging battery', () => {
+  it('shows both messaging notifications and the 8% charging battery', () => {
     const config = buildLockscreenConfig(loadCase('case_01'));
     expect(config.batteryPercent).toBe('8%');
     expect(config.narrativeTime).toBe('23:45');
@@ -14,21 +14,36 @@ describe('buildLockscreenConfig for Level 1', () => {
       ['internet-messaging', '22:58'],
       ['internet-messaging', '23:42'],
     ]);
-    // Masked bodies never reveal sender names or text.
-    expect(config.notifications.every((n) => n.body === 'Bạn có 1 tin nhắn mới')).toBe(true);
     expect(config.passcode).toBeUndefined();
   });
 });
 
-describe('buildLockscreenConfig story text', () => {
-  it('shows lockscreenBody when set and masks the other notifications', () => {
-    const bodies = (caseId: string) =>
-      buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => n.body);
-    const masked = 'Bạn có 1 tin nhắn mới';
-    expect(bodies('case_00')).toEqual(['Tùng Sửa Xe: Áo khoác anh để quên em cất rồi.']);
-    expect(bodies('case_01')).toEqual([masked, masked]);
-    expect(bodies('case_02')).toEqual(['Tiệm Hoa Ban Mai: Cảm ơn anh đã đặt 2 bó hoa!', masked]);
-    expect(bodies('case_03')).toEqual([masked, '+3.500.000 đ']);
+describe('buildLockscreenConfig notification text', () => {
+  const cards = (caseId: string) =>
+    buildLockscreenConfig(loadCase(caseId)).notifications.map((n) => [n.sender, n.body]);
+
+  it('makes the sender the header for message and shop apps', () => {
+    expect(cards('case_00')).toEqual([
+      ['Tùng Sửa Xe', 'Áo khoác anh để quên em cất rồi, mai rảnh em gửi lại nhé.'],
+    ]);
+    expect(cards('case_02')).toEqual([
+      ['Tiệm Hoa Ban Mai', 'Cảm ơn anh đã đặt 2 bó hoa! Đánh giá để nhận voucher 20k nhé.'],
+      ['Vy Góc Phố - Đừng Nghe', 'Áo khoác em gửi lễ tân công ty anh rồi nhé.'],
+    ]);
+  });
+
+  it('splits at the first ": " only, so a group member stays in the body', () => {
+    expect(cards('case_01')).toEqual([
+      ['Anh Tuấn Thợ Điện', 'Sáng mai anh vào lắp sớm. Em yên tâm, không để bà ấy biết đâu.'],
+      ['Hội Poker Tối Thứ 6', 'A9: Thịnh còn nợ anh 2 phỉnh tuần trước đấy nhé, đừng có lặn 😏'],
+    ]);
+  });
+
+  it('keeps the app name without ": " and never splits a banking notice', () => {
+    expect(cards('case_03')).toEqual([
+      [undefined, 'Bạn có 1 tin nhắn mới'],
+      [undefined, '+3.500.000 đ từ NGOC BICH HONG: Gui em Thinh'],
+    ]);
   });
 });
 
