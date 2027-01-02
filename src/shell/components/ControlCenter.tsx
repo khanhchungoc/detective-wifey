@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   IoChevronDown,
   IoChevronUp,
@@ -7,6 +7,7 @@ import {
   IoExpandOutline,
   IoHomeOutline,
   IoLayersOutline,
+  IoLockClosedOutline,
   IoRefreshOutline,
   IoVolumeHighOutline,
   IoVolumeMuteOutline,
@@ -63,6 +64,7 @@ export function ControlCenter({
   onRestartLevel,
   isMuted = false,
   onToggleMute,
+  onLockPhone,
   open: controlledOpen,
   onOpenChange,
 }: {
@@ -78,6 +80,8 @@ export function ControlCenter({
   onRestartLevel?: () => void;
   isMuted?: boolean;
   onToggleMute?: () => void;
+  /** Absent when there is no lock screen to show. */
+  onLockPhone?: () => void;
   open?: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -167,13 +171,21 @@ export function ControlCenter({
 
   const onKeyDown = useDialogFocus(open, dialogRef, () => change(false));
 
-  const actions = [
+  const headingId = useId();
+  const phoneActions = [
+    ...(onLockPhone ? [{ label: 'Khóa màn hình', icon: IoLockClosedOutline, run: onLockPhone, opensOverlayOrNavigates: true }] : []),
     { label: isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', icon: isFullscreen ? IoContractOutline : IoExpandOutline, run: onToggleFullscreen, opensOverlayOrNavigates: false },
     ...(onToggleMute ? [{ label: isMuted ? 'Bật tiếng' : 'Tắt tiếng', icon: isMuted ? IoVolumeMuteOutline : IoVolumeHighOutline, run: onToggleMute, opensOverlayOrNavigates: false }] : []),
+  ];
+  const gameActions = [
     ...(onOpenBriefing ? [{ label: 'Hồ sơ vụ án', icon: IoDocumentTextOutline, run: onOpenBriefing, opensOverlayOrNavigates: true }] : []),
     { label: 'Chọn màn chơi', icon: IoLayersOutline, run: onOpenLevels, opensOverlayOrNavigates: true },
     ...(onRestartLevel ? [{ label: 'Chơi lại', icon: IoRefreshOutline, run: onRestartLevel, opensOverlayOrNavigates: true }] : []),
     { label: 'Về màn tiêu đề', icon: IoHomeOutline, run: onGoHome, opensOverlayOrNavigates: true },
+  ];
+  const sections = [
+    { title: 'Điện thoại', actions: phoneActions, offset: 0, grid: 'grid-flow-col auto-cols-fr' },
+    { title: 'Trò chơi', actions: gameActions, offset: phoneActions.length, grid: 'grid-cols-2' },
   ];
 
   const handleActionClick = (index: number, run: () => void, opensOverlayOrNavigates: boolean) => {
@@ -319,35 +331,43 @@ export function ControlCenter({
           className="mx-auto flex w-full max-w-md flex-col px-6 text-white"
           style={{ paddingTop: 'max(72px, calc(env(safe-area-inset-top, 0px) + 40px))' }}
         >
-          <h2 className="mb-6 text-2xl font-semibold tracking-tight">Trung tâm điều khiển</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {actions.map(({ label, icon: Icon, run, opensOverlayOrNavigates }, index) => {
-              const isPending = pendingActionIndex === index;
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  data-cc-action={index}
-                  data-pressed={isPending ? 'true' : undefined}
-                  aria-busy={isPending || undefined}
-                  className={`glass-subtle flex min-h-[120px] flex-col items-start justify-between rounded-[28px] p-5 text-left transition-[transform,background-color] duration-150 ease-out active:scale-[0.94] data-[pressed=true]:scale-[0.94] data-[pressed=true]:bg-white/25 motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:data-[pressed=true]:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
-                    isPending ? 'bg-white/25' : ''
-                  } ${index === 0 && actions.length % 2 ? 'col-span-2' : ''}`}
-                  onClick={() => handleActionClick(index, run, opensOverlayOrNavigates)}
-                >
-                  {isPending ? (
-                    <span
-                      aria-hidden="true"
-                      data-cc-spinner="true"
-                      className="h-8 w-8 rounded-full border-2 border-white/30 border-t-white animate-spin"
-                    />
-                  ) : (
-                    <Icon aria-hidden className="h-8 w-8" />
-                  )}
-                  <span className="mt-3 text-sm font-semibold">{label}</span>
-                </button>
-              );
-            })}
+          <h2 className="mb-4 text-2xl font-semibold tracking-tight">Trung tâm điều khiển</h2>
+          <div className="flex flex-col gap-4">
+            {sections.map(({ title, actions, offset, grid }, sectionIndex) => (
+              <div key={title} role="group" aria-labelledby={`${headingId}-${sectionIndex}`}>
+                <h3 id={`${headingId}-${sectionIndex}`} className="mb-2 text-sm font-semibold text-white/70">{title}</h3>
+                <div className={`grid gap-3 ${grid}`}>
+                  {actions.map(({ label, icon: Icon, run, opensOverlayOrNavigates }, position) => {
+                    const index = offset + position;
+                    const isPending = pendingActionIndex === index;
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        data-cc-action={index}
+                        data-pressed={isPending ? 'true' : undefined}
+                        aria-busy={isPending || undefined}
+                        className={`glass-subtle flex min-h-[88px] flex-col items-start justify-between gap-2 rounded-3xl p-3 text-left transition-[transform,background-color] duration-150 ease-out active:scale-[0.94] data-[pressed=true]:scale-[0.94] data-[pressed=true]:bg-white/25 motion-reduce:transition-colors motion-reduce:active:scale-100 motion-reduce:data-[pressed=true]:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                          isPending ? 'bg-white/25' : ''
+                        } ${sectionIndex === 1 && position === 0 && actions.length % 2 ? 'col-span-2' : ''}`}
+                        onClick={() => handleActionClick(index, run, opensOverlayOrNavigates)}
+                      >
+                        {isPending ? (
+                          <span
+                            aria-hidden="true"
+                            data-cc-spinner="true"
+                            className="h-7 w-7 rounded-full border-2 border-white/30 border-t-white animate-spin"
+                          />
+                        ) : (
+                          <Icon aria-hidden className="h-7 w-7" />
+                        )}
+                        <span className="text-sm font-semibold leading-tight">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
           <button
             type="button"
@@ -359,7 +379,7 @@ export function ControlCenter({
               }
               change(false);
             }}
-            className="mt-8 flex min-h-11 items-center justify-center self-center rounded-full px-8 transition-[transform,background-color] duration-150 ease-out hover:bg-white/15 active:scale-90 motion-reduce:transition-colors motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="mt-4 flex min-h-11 items-center justify-center self-center rounded-full px-8 transition-[transform,background-color] duration-150 ease-out hover:bg-white/15 active:scale-90 motion-reduce:transition-colors motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           >
             <IoChevronUp aria-hidden className="h-6 w-6" />
           </button>
