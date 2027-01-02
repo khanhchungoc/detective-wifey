@@ -351,7 +351,6 @@ describe('Level 3 (case_03 - Chiếc đồng hồ 300k)', () => {
         verifiedKeyEdgeIds: evaluateBoard(kg, allEdges, placedNodes).redStringIds,
         viewport: { x: 0, y: 0, zoom: 1 },
         activePairing: { sourceNodeId: null },
-        unmaskedSuspectIds: [],
         selectedEdgeId: null,
         onSelectNode: () => {},
         onMoveNode: () => {},

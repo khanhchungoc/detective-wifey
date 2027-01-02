@@ -445,7 +445,6 @@ export const WifeNotebookModal: React.FC<WifeNotebookModalProps> = ({
           verifiedKeyEdgeIds={board.redStringIds}
           rideRouteLookup={rideRouteLookup}
           activePairing={activePairing}
-          unmaskedSuspectIds={unmaskedSuspectIds}
           selectedEdgeId={selectedEdgeId}
           selectedNodeId={selectedCardId}
           onSelectNode={handleSelectNode}
