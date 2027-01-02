@@ -215,9 +215,9 @@
           "choiceId": "l2_choice_015",
           "isWeak": true,
           "slot": "down",
-          "wifeLine": "Kẹt xe cả tối mà hoa vẫn tươi thế, anh đứng tưới à?",
+          "wifeLine": "Hoa héo thế này, anh kẹt xe hay kẹt trong lò sấy?",
           "onFalse": {
-            "husbandLine": "Anh che cho nó cả đường. Chồng nhà người ta có che được thế không?",
+            "husbandLine": "Hoa héo vì nhớ em đấy. Anh còn héo hơn nó.",
             "husbandMood": "smug"
           }
         },
