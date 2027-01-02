@@ -20,7 +20,7 @@ Nút nằm dưới tab sổ tay ở mép phải, cách 16px để không bấm n
     |   [Ứng dụng có vòng + mắt nhỏ]   |
     +----------------------------------+
 
-    Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> lớp mờ: mắt đứng yên, chữ lớn bên dưới, chạm để đóng
+    Bấm -> cắt cảnh mắt vợ (ảnh động 2 giây) + tiếng trống -> lớp mờ: mắt cận cảnh vẫn chuyển động, chữ lớn bên dưới, chạm để đóng
 
     Đã có gợi ý: bấm mắt -> ngăn kéo trượt từ bên phải
 

@@ -25,7 +25,7 @@ test.describe('Sixth sense hint list @smoke', () => {
     await expect(drawer.locator('li')).toHaveCount(1);
     await expect(drawer.getByRole('button', { name: /^Hồi sau 00:\d\d$/ })).toBeDisabled();
 
-    // Replay: the still picture and the line at once, no use spent, the list stays.
+    // Replay: the looping eyes and the line at once, no use spent, the list stays.
     await drawer.getByRole('button', { name: first }).click();
     await expect(bubble).toHaveText(first);
     await page.getByRole('button', { name: 'Đóng gợi ý' }).click();

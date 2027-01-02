@@ -4,6 +4,7 @@ import { CutIn } from '../../shared/ui/CutIn';
 import { SixthSenseIcon } from '../../shared/ui/SixthSenseIcon';
 import { playSfx } from '../../shared/audio/gameAudio';
 import wifeEyes from './assets/l0-wife-eyes-sketch.webp';
+import wifeEyesLoop from './assets/l0-wife-eyes-loop.webp';
 import wifeEyesStill from './assets/l0-wife-eyes-still.webp';
 import { SixthSenseList } from './SixthSenseList';
 import {
@@ -59,6 +60,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
 
   useEffect(() => {
     new Image().src = wifeEyes;
+    new Image().src = wifeEyesLoop;
     new Image().src = wifeEyesStill;
   }, []);
 
@@ -137,6 +139,7 @@ export function SixthSenseButton({ caseConfig, tags, state, freePress, onSpend }
           name="sixth-sense"
           src={wifeEyes}
           still={wifeEyesStill}
+          loop={wifeEyesLoop}
           aspectClass="aspect-[320/103]"
           animate={shown.isNew}
           onShown={() => { if (shown.isNew) playSfx('sense'); }}

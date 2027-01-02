@@ -8,18 +8,20 @@ interface CutInProps {
   /** Animated picture, CUT_IN_MS long. */
   src: string;
   /**
-   * Shown instead of the animation for reduced motion, and once the animation ends under a caption.
+   * Shown instead of any animation for reduced motion.
    * Leave it out to play the animation for every player.
    */
   still?: string;
+  /** Animated picture that keeps running once the animation ends under a caption. */
+  loop?: string;
   /** Width and height of the picture, as a Tailwind aspect class. */
   aspectClass: string;
   /**
    * Text under the picture. With it, the screen behind is blurred and the cut-in stays until the
-   * player closes it: a tap or CUT_IN_MS shows the text over the still picture, the next tap closes.
+   * player closes it: a tap or CUT_IN_MS shows the text over the `loop` picture, the next tap closes.
    */
   caption?: ReactNode;
-  /** False shows the still picture and the caption at once. */
+  /** False shows the `loop` picture and the caption at once. */
   animate?: boolean;
   /** Called once, when the picture is on screen (or has failed to load). */
   onShown?: () => void;
@@ -28,7 +30,7 @@ interface CutInProps {
 }
 
 /** A full-phone picture band between a tap and its result. */
-export function CutIn({ name, src, still, aspectClass, caption, animate = true, onShown, onDone }: CutInProps) {
+export function CutIn({ name, src, still, loop, aspectClass, caption, animate = true, onShown, onDone }: CutInProps) {
   const captioned = caption !== undefined;
   const [playing, setPlaying] = useState(animate);
   const done = useRef(onDone);
@@ -91,7 +93,7 @@ export function CutIn({ name, src, still, aspectClass, caption, animate = true, 
         <div className="relative w-full">
           <picture className="block w-full">
             {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
-            <img src={playing ? src : still ?? src} alt="" draggable={false} onLoad={showPicture} onError={showPicture} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
+            <img src={playing ? src : loop ?? src} alt="" draggable={false} onLoad={showPicture} onError={showPicture} className={`cut-in-slide w-full border-y-4 border-game-crimson object-cover ${aspectClass}`} />
           </picture>
           {captioned && (
             <div role="status" className="absolute inset-x-0 top-full px-6 pt-6 text-center">
