@@ -115,7 +115,7 @@ Thắng cả 4 câu thì được danh hiệu "Cục Thuế tại gia", thiếu 
 
 ### 4.3. Thông số Thiết bị & Thông báo Khởi phát
 - `narrativeTime`: `23:10`, `batteryPercent`: `34%`, `carrierTag`: `5G`, `pwaThemeColor`: `#0f172a`.
-- `toast_l3_01` (`internet-messaging`, `Zola • 22:55`): "Bạn có 1 tin nhắn mới (Nội dung đã ẩn)"
+- `toast_l3_01` (`internet-messaging`, `Zola • 22:55`): "Bạn có 1 tin nhắn mới"
 - `toast_l3_02` (`banking`, `Techcornbank • 21:40`): "+3.500.000 đ từ NGOC BICH HONG: Gui em Thinh" (mồi bẫy Hồng Emerald)
 
 ---

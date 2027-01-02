@@ -800,7 +800,7 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                       overflowY: isNotifScrollable ? 'auto' : 'visible',
                       WebkitOverflowScrolling: 'touch',
                     }}
-                    className="relative z-10 flex flex-col gap-2.5 -mx-5 px-5 -mt-4 pt-4 max-h-[calc(min(248px,34dvh)+1rem)] overflow-y-auto overscroll-y-contain"
+                    className="relative z-10 flex flex-col gap-2.5 -mx-5 px-5 -mt-4 pt-4 max-h-[calc(min(340px,100dvh-430px)+1rem)] overflow-y-auto overscroll-y-contain"
                   >
                     {visibleNotifications.map((notif, index) => {
                       const iconComponent = notif.icon ?? getFallbackNotificationIcon(notif.appId);
@@ -829,16 +829,18 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                             iconClassName="w-6 h-6"
                           />
                           <span className="flex-1 min-w-0 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]">
+                            {/* Only an image icon names the app by itself. */}
+                            {notif.sender && !notif.iconAsset ? <span className="sr-only">{notif.appName}</span> : null}
                             <span className="flex items-baseline justify-between gap-2">
                               <span className="text-ios-subheadline font-semibold text-white truncate">
-                                {notif.appName}
+                                {notif.sender ?? notif.appName}
                               </span>
                               <span className="text-ios-caption-1 text-white/75 shrink-0 tabular-nums">
                                 {notif.timeLabel}
                               </span>
                             </span>
-                            <span className="mt-0.5 line-clamp-2 text-ios-footnote text-white/90 leading-snug">
-                              {notif.maskedBody}
+                            <span className="mt-0.5 block break-words text-ios-footnote text-white/90 leading-snug">
+                              {notif.body}
                             </span>
                           </span>
                         </motion.button>

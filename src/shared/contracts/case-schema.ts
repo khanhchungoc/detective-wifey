@@ -60,8 +60,6 @@ export interface NotificationToast {
   sourceAppId: string;
   senderTitle: string;
   snippetBody: string;
-  /** Text the lock screen may show. Masked when omitted. */
-  lockscreenBody?: string;
   triggerDelaySeconds?: number;
   clueRefId?: string;
 }
