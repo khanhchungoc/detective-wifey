@@ -184,6 +184,8 @@ export interface LockscreenAppIconMeta {
   themeGradient?: string;
 }
 
+const SENDER_APPS = ['messages', 'internet-messaging', 'ecommerce'];
+
 export function buildLockscreenConfig(
   caseConfig: CaseConfig,
   wallpaperUrl?: string,
@@ -192,10 +194,12 @@ export function buildLockscreenConfig(
   const lockscreenChallenge = caseConfig.lockChallenges.find(
     (challenge) => challenge.targetType === 'app' && challenge.targetId === 'lockscreen',
   );
-  // Lock screen mirrors the case's own notification hooks, in full.
+  // Lock screen mirrors the case's own notification hooks, in full. Message apps write
+  // "Sender: content", and the sender becomes the card header.
   const notifications: LockscreenNotificationItem[] = (caseConfig.notifications ?? []).map((toast) => {
     const meta = resolveAppIcon?.(toast.sourceAppId);
     const time = toast.senderTitle.match(/\b\d{1,2}:\d{2}\b/)?.[0];
+    const split = SENDER_APPS.includes(toast.sourceAppId) ? toast.snippetBody.indexOf(': ') : -1;
     return {
       id: `lock_${toast.toastId}`,
       appId: toast.sourceAppId,
@@ -203,7 +207,8 @@ export function buildLockscreenConfig(
       icon: meta?.icon,
       iconAsset: meta?.iconAsset,
       themeGradient: meta?.themeGradient,
-      body: toast.snippetBody,
+      ...(split > 0 ? { sender: toast.snippetBody.slice(0, split) } : {}),
+      body: split > 0 ? toast.snippetBody.slice(split + 2) : toast.snippetBody,
       timeLabel: time ?? 'Vừa xong',
     };
   });

@@ -829,9 +829,11 @@ export const PhoneLockscreen: React.FC<PhoneLockscreenProps> = ({
                             iconClassName="w-6 h-6"
                           />
                           <span className="flex-1 min-w-0 [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]">
+                            {/* Only an image icon names the app by itself. */}
+                            {notif.sender && !notif.iconAsset ? <span className="sr-only">{notif.appName}</span> : null}
                             <span className="flex items-baseline justify-between gap-2">
                               <span className="text-ios-subheadline font-semibold text-white truncate">
-                                {notif.appName}
+                                {notif.sender ?? notif.appName}
                               </span>
                               <span className="text-ios-caption-1 text-white/75 shrink-0 tabular-nums">
                                 {notif.timeLabel}
