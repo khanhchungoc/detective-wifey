@@ -31,15 +31,17 @@ describe('all levels: identity and lock screen', () => {
       if (!personId || typeof avatarIndex !== 'number') continue;
       owners.set(avatarIndex, (owners.get(avatarIndex) ?? new Set()).add(personId));
     }
-    // shortcut: photo 0 is shared by person_004 (Level 1) and the disguised person_030 contact (Level 3).
-    // Remove this entry once the Level 3 story owner picks a new photo.
-    const known = [[0, ['person_004', 'person_030']]];
-    expect([...owners].filter(([, ids]) => ids.size > 1).map(([index, ids]) => [index, [...ids]])).toEqual(known);
+    expect([...owners].filter(([, ids]) => ids.size > 1).map(([index, ids]) => [index, [...ids]])).toEqual([]);
   });
 
   it('shows only an initial for the disguised Level 2 contact', () => {
     const contact = loadCase('case_02').suspectPool.find(suspect => suspect.suspectId === 'suspect_01')!;
     expect(resolveContactAvatar(contact.displayName).kind).toBe('initial');
+  });
+
+  it('shows only an initial for the unknown Level 3 number', () => {
+    loadCase('case_03');
+    expect(resolveContactAvatar('Số lạ 0909 888 999').kind).toBe('initial');
   });
 
   it.each(CASES)('%s: every chat notification text exists in that chat', caseId => {
