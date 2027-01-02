@@ -57,7 +57,7 @@ test('dry run makes no network call and skips existing clips', async () => {
 
 test('changed legacy line is blocked until --replace-legacy with --ids', (t) => {
   const root = sandbox(t);
-  edit(root, 'public/audio/intro/level_01/manifest.json', (m) => { m.items[0].sourceText = 'old'; });
+  edit(root, 'public/audio/intro/level_01/manifest.json', (m) => { m.items[0].sourceText = 'old'; delete m.items[0].provider; });
   edit(root, 'audio-masters/voice-profiles.json', (p) => { p.husband_01.husband.voiceId = 'v1'; });
   const status = (options) => plan({ root, ...options }).find((line) => line.id === 'intro_l1_1').status;
   assert.equal(status(), 'blocked');
