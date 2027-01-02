@@ -1,3 +1,5 @@
+import type { AppId } from './app-contracts';
+
 export type EvidenceKind =
   | 'person'
   | 'conversation'
@@ -73,6 +75,8 @@ export interface UniversalEvidenceItem extends EvidenceMediaFields {
   suspectToTag: string;
   subtitle?: string;
   source?: EvidenceSource;
+  /** The app that owns the record, when another app shows it. */
+  sourceApp?: AppId;
   kind?: EvidenceKind;
   conversationId?: string;
   visibleAlias?: string;

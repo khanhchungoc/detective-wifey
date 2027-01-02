@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { IoAdd, IoClose, IoRemove, IoRefreshOutline } from 'react-icons/io5';
 import { useSwipeBack } from '../../../shared/gestures/useSwipeBack';
 import { StoryEvidenceTarget, type UniversalEvidenceItem } from '../../../features/investigation';
-import { chatImage } from '../assets/chatImages';
-import { PHOTO_CARD_NAME, type MessagingMessage } from '../types';
+import { chatImage, chatMediaEvidence } from '../../../shared/content/chatMedia';
+import type { MessagingMessage } from '../types';
 import { clampImage, fitImage, zoomImage, type ImageBounds, type ImageView } from './imageViewport';
 
 interface Props {
@@ -60,10 +60,6 @@ export function MessagingImageViewer({ message, contactName, onClose, onEvidence
     pointers.current.delete(id);
     if (!pointers.current.size) setManipulating(false);
   };
-
-  const cardName = message.photoId ? PHOTO_CARD_NAME : contactName;
-  const cardConversationId = message.photoId ? undefined : conversationId;
-  const imageAspect = message.photoId ? '3:4' as const : undefined;
 
   const viewer = <div {...swipe} ref={dialog} role="dialog" aria-label="Xem ảnh" aria-modal={!suspended} aria-hidden={suspended} inert={suspended}
     style={{ backfaceVisibility: 'hidden' }}
@@ -162,32 +158,7 @@ export function MessagingImageViewer({ message, contactName, onClose, onEvidence
         }
       }}>
       <StoryEvidenceTarget disabled={manipulating || suspended} className="flex h-full w-full items-center justify-center"
-        item={{
-          title: cardName,
-          snippet: message.imageAlt || message.text,
-          subtitle: `${contactName} · ${message.time}`,
-          suspectToTag: cardName,
-          kind: chatImage(message.imageAsset) ? 'photo' : 'message',
-          conversationId: cardConversationId,
-          imageAspect,
-          visibleAlias: cardName,
-          eventTime: message.time,
-          imageSrc: chatImage(message.imageAsset),
-          source: caseId ? {
-            caseId,
-            recordId: message.photoId || message.id,
-            clueRefId: message.clueRefId,
-            kind: chatImage(message.imageAsset) ? 'photo' : 'message',
-            conversationId: cardConversationId,
-            imageAspect,
-            visibleAlias: cardName,
-            eventTime: message.time,
-            title: cardName,
-            senderName,
-            snippet: message.imageAlt || message.text,
-            imageSrc: chatImage(message.imageAsset),
-          } : undefined,
-        }}
+        item={chatMediaEvidence(message, { caseId, conversationId, contactName, senderName })}
         onTriggerEvidence={onEvidence}>
         <img ref={image} src={chatImage(message.imageAsset)} alt={message.imageAlt || message.text} draggable={false}
           onLoad={() => update(clampImage(viewRef.current, bounds()))}

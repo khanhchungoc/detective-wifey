@@ -64,11 +64,11 @@ describe('case-supplied photo library', () => {
 
   it('ships Level 1 photos as everyday content only, with no dinner clue', () => {
     const photos = readPhotosData(loadCase('case_01').appsData.photos).photos;
-    expect(photos).toHaveLength(17);
+    expect(photos).toHaveLength(20); // 6 Level 0, 11 Level 1, 3 from chats
     expect(photos.some(photo => photo.id === 'photo_dinner_claypot')).toBe(false);
     // The six carried Level 0 photos keep their own place and clue data.
     const own = photos.filter(photo => !photo.id.startsWith('photo_l0_'));
-    expect(own).toHaveLength(11);
+    expect(own).toHaveLength(13);
     expect(own.some(photo => photo.clueRefId || photo.locationTag)).toBe(false);
     expect(photos.find(photo => photo.id === 'photo_003')?.title).toBe('Dây sạc bị đứt');
     expect(photos.every(photo => !/15\/10.*(19|2[0-3]):/.test(photo.timestamp ?? ''))).toBe(true);

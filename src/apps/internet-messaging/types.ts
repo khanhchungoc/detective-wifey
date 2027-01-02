@@ -11,6 +11,10 @@ export interface MessagingMessage {
   imageAlt?: string;
   /** A picture that is its own clue card, apart from the conversation card. */
   photoId?: string;
+  /** A Photos record that already holds this picture or video. Photos then adds no second one. */
+  galleryId?: string;
+  /** Title of the copy in the Photos app. */
+  photoTitle?: string;
   videoAsset?: string;
   videoThumb?: string;
   videoDuration?: string;
@@ -150,4 +154,4 @@ export type ZolaDiscoverData = MessagingDiscoverData;
 export type ZolaDataContract = MessagingDataContract;
 
 /** Board label of a picture with its own `photoId`: never the chat name, so it does not join that card. */
-export const PHOTO_CARD_NAME = 'Ảnh anh gửi';
+export { PHOTO_CARD_NAME } from '../../shared/content/chatMedia';

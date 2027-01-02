@@ -70,7 +70,7 @@ describe('Level 1 story content through runtime adapters', () => {
     expect(data['web-browser'].history).toHaveLength(7);
     expect(data['web-browser'].history[5].id).toBe('hist_026');
     expect(data['web-browser'].tabs.map((tab: { title: string }) => tab.title)).toEqual(['CSS grid căn cột', 'So sánh bình nóng lạnh']);
-    expect(readPhotosData(data.photos).albums.flatMap(album => album.photos)).toHaveLength(11);
+    expect(readPhotosData(data.photos).albums.flatMap(album => album.photos)).toHaveLength(13); // 11 authored + 2 from chats
     expect(data['personal-notes'].notes.filter((note: { id: string }) => num(note.id) <= 6)).toHaveLength(6);
     expect(data.email.emails.filter((mail: { id: string }) => num(mail.id) <= 8)).toHaveLength(8);
     expect(data['professional-network'].posts.length).toBeGreaterThanOrEqual(12);

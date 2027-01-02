@@ -221,10 +221,19 @@ export const PhotoInfoDrawer: React.FC<PhotoInfoDrawerProps> = ({
             <p className="text-ios-subheadline font-semibold text-white">{formattedDate}</p>
             <div className="flex items-center gap-1.5 text-ios-caption-1 text-slate-400">
               <IoCloudOutline className="w-4 h-4 text-[#2979FF]" />
-              <span>{exif.filename}</span>
+              <span>{photo.chat ? photo.title : exif.filename}</span>
             </div>
           </div>
 
+          {/* A picture from a chat carries no camera or place data, so none is shown. */}
+          {photo.chat ? (
+            <StoryEvidenceTarget item={evidenceItem} onTriggerEvidence={onTriggerEvidence}>
+              <div className="bg-[#1C1C1E] rounded-2xl p-3.5 border border-white/10 space-y-1 cursor-pointer">
+                <p className="text-ios-subheadline font-semibold text-white">Từ cuộc trò chuyện với {photo.chat.contactName}</p>
+                <p className="text-ios-caption-1 text-slate-300">{photo.chat.message.text}</p>
+              </div>
+            </StoryEvidenceTarget>
+          ) : (<>
           {/* Camera & Hardware EXIF Card */}
           <StoryEvidenceTarget
             item={evidenceItem}
@@ -305,6 +314,7 @@ export const PhotoInfoDrawer: React.FC<PhotoInfoDrawerProps> = ({
               </div>
             </div>
           </StoryEvidenceTarget>
+          </>)}
         </div>
         </motion.div>
       </motion.div>
