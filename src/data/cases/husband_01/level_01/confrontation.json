@@ -162,7 +162,7 @@
             "msg_005_0079"
           ],
           "slot": "up",
-          "wifeLine": "Anh bảo họp sprint tới tối mịt. Thế sao thẻ anh quẹt 640 nghìn ở Cơm Niêu Phố Cổ? Công ty anh họp trong quán cơm à?",
+          "wifeLine": "Họp sprint tới tối mịt? Thế 640 nghìn ở Cơm Niêu Phố Cổ là ai quẹt? Công ty anh họp trong niêu cơm à?",
           "unverifiedWifeLine": "Anh bảo tối nay họp sprint tới khuya với sếp Tuấn Anh. Có thật là anh ở công ty cả tối không?",
           "unlinkedWifeLine": "Cơm Niêu Phố Cổ, 640 nghìn, em thấy rồi. Công ty anh dọn phòng họp vào niêu cơm từ bao giờ?",
           "unlinkedReply": {
@@ -171,7 +171,7 @@
           },
           "isLead": true,
           "onTrue": {
-            "husbandLine": "Anh xin lỗi... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi, anh sai rồi...",
+            "husbandLine": "Anh... không có họp nào cả. Anh đi ăn với Hương. Mới một tháng thôi... Anh sai rồi.",
             "husbandMood": "broken"
           },
           "onFalse": {
@@ -228,9 +228,9 @@
       "choiceId": "choice_012",
       "outcome": "forgive",
       "slot": "right",
-      "wifeLine": "Hôm nay tôi được lên team lead, tâm trạng đang tốt nên cho anh một lần này nữa. Chặn số 'Khoa BE' ngay trước mặt tôi.",
+      "wifeLine": "Hôm nay tôi lên team lead, đang vui, nên anh còn đúng một lần. Một. Chặn 'Khoa BE' ngay trước mặt tôi.",
       "cardLabel": "Cho anh một cơ hội cuối",
-      "husbandLine": "Anh chặn ngay. Anh thề với em, không có lần sau.",
+      "husbandLine": "Anh chặn... anh chặn ngay. Anh thề, không có lần sau đâu em.",
       "husbandMood": "broken"
     }
   ]

@@ -93,6 +93,18 @@
       "choice_l0_12_husband_false": "[chuckles] Gọi đi. Giờ này họ ngủ hết rồi... mai anh bị đuổi thì em nuôi.",
       "choice_l0_06_wife": "[coldly] Chặn số ngay, em đứng đây xem. Áo khoác cũng khỏi lấy.",
       "choice_l0_06_husband": "[resigned] Chặn, anh chặn ngay đây. Còn cái áo... coi như anh quyên góp."
+    },
+    "level_01": {
+      "choice_009_wife": "[coldly] Họp sprint tới tối mịt? [pause] Thế 640 nghìn ở Cơm Niêu Phố Cổ là ai quẹt? [firmly] Công ty anh họp trong niêu cơm à?",
+      "choice_009_husband_true": "[voice breaking] Anh... không có họp nào cả. [sniffs] Anh đi ăn với Hương. [crying] Mới một tháng thôi... [voice breaking] Anh sai rồi.",
+      "choice_012_wife": "[coldly] Hôm nay tôi lên team lead, đang vui, nên anh còn đúng một lần. [pause] Một. [firmly] Chặn 'Khoa BE' ngay trước mặt tôi.",
+      "choice_012_husband": "[crying] Anh chặn... [voice breaking] anh chặn ngay. [sniffs] Anh thề, không có lần sau đâu em."
+    },
+    "level_03": {
+      "l3_choice_011_wife": "[angry] 21:25 anh còn quay video thề đang tăng ca một mình. [shouting] Thế mà 19:00 anh đã sang Indochina Plaza mừng sinh nhật bà Oanh! [pause] [quietly] Tôi tin anh thêm một lần, anh lừa tôi thêm một lần. [pause] Anh còn gì để nói?",
+      "l3_choice_011_husband_true": "[sobbing] Vợ ơi... anh sai rồi... [gasps] Anh thua coin, không dám nói... [crying] Chị Oanh cho tiền dễ quá, anh mờ mắt... [sobbing] Anh chỉ muốn bù lỗ... [gasps] rồi mua quà cho em thôi...",
+      "l3_choice_012_wife": "[angry] Anh giấu tôi đi làm Sugar Baby. [shouting] Cầm cái đồng hồ 18 triệu rưỡi, [pause] [quietly] sang Indochina Plaza ở luôn với phú bà đi.",
+      "l3_choice_012_husband": "[sobbing] Đừng đuổi anh... [gasps] Anh trả hết, trả cả tiền cả đồ... [crying] Vợ ơi, đừng bỏ anh mà!"
     }
   },
   "husband_01": {
@@ -129,6 +141,11 @@
         "stability": 0.5
       },
       "seed": 31,
+      "moodSettings": {
+        "broken": {
+          "stability": 0
+        }
+      },
       "tone": "Lập trình viên, trưởng nhóm kỹ thuật. Nửa đùa nửa thật, hay nịnh vợ, chen tiếng lóng công sở IT. Khi bị dồn thì lúng túng hoặc chống chế.",
       "accent": "Giọng Bắc, Hà Nội",
       "formsOfAddress": "Xưng anh, gọi em hoặc vợ.",
