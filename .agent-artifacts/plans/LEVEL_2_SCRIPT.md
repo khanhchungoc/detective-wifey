@@ -48,4 +48,4 @@ Kết: ly hôn hoặc tha thứ. Danh hiệu: "Cảnh sát giao hoa".
 
 ## 5. Hình
 
-Không cần ảnh mới. Ảnh hoa Màn 2 xem [placeholder-images.json](../../src/data/placeholder-images.json).
+Không cần ảnh mới.
